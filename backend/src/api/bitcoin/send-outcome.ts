@@ -29,11 +29,15 @@ export function nodeVerdict(error: unknown): boolean {
   return VERDICTS.has((error as { code?: unknown } | null)?.code as number);
 }
 
-/** @param handedOver whether the call to the node had begun when the error arose. */
+/**
+ * Before the call began the message is one of our own checks and says what to put
+ * right. The node's words stay out of the answer.
+ * @param handedOver whether the call to the node had begun when the error arose.
+ */
 export function describeSendFailure(error: unknown, call: SendCall, handedOver: boolean): SendFailure {
   const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
   if (!handedOver || nodeVerdict(error)) {
-    return { status: 400, outcome: 'refused', error: message && code ? `${call} RPC error: ` + JSON.stringify({ code, message: IN_A_BLOCK[String(code)] }) : FALLBACK[call] };
+    return { status: 400, outcome: 'refused', error: message && code ? `${call} RPC error: ` + JSON.stringify({ code, message: handedOver ? IN_A_BLOCK[String(code)] : message }) : FALLBACK[call] };
   }
   if (call === 'testmempoolaccept') {
     return { status: 503, outcome: 'not-sent', error: 'The node could not check this right now. Nothing was sent. Try again.' };

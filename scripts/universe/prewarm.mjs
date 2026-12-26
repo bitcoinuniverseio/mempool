@@ -9,7 +9,7 @@
  *
  * --check reads no contents and says how much of the folders is in memory now.
  * Memory that runs short pushes files out again, so check right before the switch.
- * Exit codes: 0 done, 2 wrong use, 3 stopped because of the pressure.
+ * Exit codes: 0 done, 2 wrong use, 3 stopped because of the pressure, 4 --check cannot tell.
  */
 import { open, readdir, lstat, readFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
@@ -66,14 +66,15 @@ export async function prewarm(files, { filesPerSecond, maxRise, pressure = readP
   return { status: 'done', files: count, bytes, gone, start, now: await pressure() };
 }
 
-/** Bytes of these files that are in memory now, as fincore of util-linux counts them. */
+/** Bytes of these files that are in memory now, as fincore of util-linux counts them. Null where it is not installed. */
 export async function resident(files) {
   let held = 0;
   for (let i = 0; i < files.length; i += 500) {
     const paths = files.slice(i, i + 500).map(file => file.path);
     // fincore reports a file that has just gone and still answers for the others.
-    const { stdout } = await run('fincore', ['--bytes', '--noheadings', '--output', 'RES', '--', ...paths], { maxBuffer: 1 << 24 }).catch(e => { if (e.code === 'ENOENT') throw e; return e; });
-    for (const line of stdout.split('\n')) if (line.trim()) held += Number(line);
+    const answer = await run('fincore', ['--bytes', '--noheadings', '--output', 'RES', '--', ...paths], { maxBuffer: 1 << 24 }).catch(e => e);
+    if (answer.code === 'ENOENT') return null;
+    for (const line of answer.stdout.split('\n')) if (line.trim()) held += Number(line);
   }
   return held;
 }
@@ -90,6 +91,11 @@ async function main(args) {
   }
   // Memory holds whole pages. Compared with plain sizes, many small files would hide that others are missing.
   const pages = files.reduce((sum, file) => sum + Math.ceil(file.size / PAGE) * PAGE, 0); const held = await resident(files);
+  if (held === null) {
+    // The reading above has succeeded all the same. Only the question what is in memory stays open.
+    console.log(`${files.length} files, ${(size / 1e6).toFixed(1)} MB, in memory: unknown, fincore (package util-linux-extra) is not installed`);
+    return check ? 4 : 0;
+  }
   console.log(`${files.length} files, ${(size / 1e6).toFixed(1)} MB, in memory: ${pages ? (Math.floor(held / pages * 1000) / 10).toFixed(1) : '100.0'}%`);
   return 0;
 }

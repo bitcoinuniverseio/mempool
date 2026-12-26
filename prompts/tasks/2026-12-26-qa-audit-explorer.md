@@ -48,6 +48,9 @@ REF: https://dev.explorer.bitcoinuniverse.io | https://github.com/bitcoinunivers
    - Expected vs Actual: Expected live spot exchange rates in USD/EUR/etc. Actual: GET /api/v1/prices returns HTTP 200 with {"time":0,"USD":-1,"EUR":-1,"GBP":-1,...}. Frontend now gracefully labels "Fiat (unavailable)" and "Fiat prices are not available right now." (partial improvement over EXP-HP-001), but fiat conversion remains broken site-wide.
    - Evidence: pass3_trace.json (steps.btc_routes_and_tx_math.routeChecks.prices), pass1_trace.json (steps.calculator, p1_07_calculator.png).
    - Proposed fix: Restore the backend spot price oracle with multi-provider fallback and cached last-known timestamped rates.
+   - Status 2026-12-26, decided by Codex: "leave fiat unavailable until a verified Universe-owned source exists. No external provider, invented zero, stale value presented as current, or implied fiat conversion. Keep BTC and sats fully functional." The proposed fix above (several providers, last known rates) is therefore not followed.
+   - Missing: a verified Universe-owned price source. Open, no owner named yet.
+   - Checked: live prices are switched off (`FIAT_PRICE` disabled), no provider is asked. `/api/v1/prices` answers -1 with state `disabled`. The stored history ends on 2026-08-28 10:00 UTC, and `/api/v1/historical-price` gave that price for every later date, and 0 for dates before 2010. Fixed on branch `fix/fiat-only-near-its-date`: a stored price answers for at most 8 days, otherwise there is none.
 
 5. [EXP-WEB-20261226-05] (P1) Intermittent TLS cert mismatch (net::ERR_CERT_COMMON_NAME_INVALID) on dev API/tx fetch
    - Location: https://dev.explorer.bitcoinuniverse.io/tx/777e0a57175df9c1b41406d1b33ac6abe28023959a8f2f91e5318e938c2b4343

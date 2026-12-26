@@ -196,6 +196,13 @@ onion). It covers collection metadata only. Balances, ownership, transfers,
 history and every other chain fact come from the owned Elements node and
 indexer, and the origin gate rejects any attempt to widen the exception.
 
+## Agent tools
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `UNIVERSE_DATA_MCP_ORIGINS` | unset | More browser origins that may call the MCP endpoint, separated by commas |
+| `UNIVERSE_DATA_ASSET_ORIGIN` | unset | Loopback origin of the gateway, such as `http://127.0.0.1:8099`. It turns on the MCP tool `check_outputs`. Any other host is ignored |
+
 ## Gateway
 
 `scripts/universe/gateway.mjs`. Every variable is optional and every default is

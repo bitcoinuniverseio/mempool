@@ -61,7 +61,8 @@ export class ZcashViewingKeyWorkspaceComponent implements OnInit,OnDestroy {
  keyChanged(text:string):void{
   const key=(text||'').trim(),found=recogniseKey(key);
   if(found){this.keyType=found.type;if(found.network)this.network=found.network;}
-  this.spendingKey=/^secret-/.test(key)||looksSecretLike(key);
+  // The shared check also refuses viewing keys, because no search needs one. This page does.
+  this.spendingKey=/^secret-/.test(key)||!found&&looksSecretLike(key);
   this.clear();
  }
  /** The scanner's own words are for logs; a person needs to know what to do. */

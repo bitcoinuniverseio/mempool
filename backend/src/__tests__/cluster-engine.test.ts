@@ -5,7 +5,9 @@ import {
   feerateDiagram,
   findClusters,
   mergeChunks,
+  thinDiagram,
   type ClusterInputTx,
+  type DiagramPoint,
 } from '../api/mempool-intelligence/cluster-engine';
 
 /**
@@ -250,6 +252,54 @@ describe('ancestor and descendant aggregates', () => {
     expect(tip.ancestorCount).toBe(4);
     expect(tip.ancestorFeeSats).toBe(400);
     expect(tip.ancestorVsize).toBe(400);
+  });
+});
+
+describe('thinDiagram', () => {
+  const curve = (steps: [number, number][]): DiagramPoint[] => {
+    let vsize = 0;
+    let feeSats = 0;
+    return [
+      { vsize: 0, feeSats: 0, feerate: null, chunkIndex: null },
+      ...steps.map(([size, fee], chunkIndex) => ({
+        vsize: (vsize += size), feeSats: (feeSats += fee), feerate: fee / size, chunkIndex,
+      })),
+    ];
+  };
+
+  it('returns a short curve unchanged', () => {
+    const points = curve([[100, 900], [100, 500], [100, 0]]);
+    expect(thinDiagram(points)).toEqual(points);
+    expect(thinDiagram([])).toEqual([]);
+  });
+
+  it('keeps exact points and stays within a five hundredth of every point it drops', () => {
+    // Steep at first, then a long flat tail, with one very large group in it.
+    const points = curve(Array.from({ length: 30000 }, (_, i) => [
+      i === 20000 ? 500000 : 150 + (i % 97),
+      Math.round(4e6 / (i + 10)) + (i % 5),
+    ]));
+    const thin = thinDiagram(points);
+    const last = points[points.length - 1];
+    expect(thin.length).toBeLessThan(1200);
+    expect(thin.slice(0, 101)).toEqual(points.slice(0, 101));
+    expect(thin[thin.length - 1]).toBe(last);
+    expect(thin.every((point) => points.includes(point))).toBe(true);
+    let at = 0;
+    let worst = 0;
+    for (const point of points) {
+      while (thin[at + 1].vsize < point.vsize) { at++; }
+      const [from, to] = [thin[at], thin[at + 1]];
+      const drawn = from.feeSats
+        + (to.feeSats - from.feeSats) * (point.vsize - from.vsize) / (to.vsize - from.vsize);
+      worst = Math.max(worst, Math.abs(drawn - point.feeSats));
+    }
+    expect(worst).toBeLessThanOrEqual(last.feeSats / 500);
+  });
+
+  it('thins a mempool that pays no fees at all', () => {
+    expect(thinDiagram(curve(Array.from({ length: 5000 }, () => [100, 0]))).length)
+      .toBeLessThan(700);
   });
 });
 

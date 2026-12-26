@@ -1017,7 +1017,7 @@ export function mediaPathsIn(text, limit = MEDIA_WARM_PER_ANSWER) {
   const paths = new Set();
   for (const [, asset, inscription, etching] of text.matchAll(MEDIA_IN_DATA)) {
     if (etching && /^0+$/.test(etching)) continue;
-    paths.add(asset || `/ordinals/content/${inscription || `${etching}i0`}`);
+    paths.add(asset || (etching ? `/api/v1/art/etching/${etching}` : `/ordinals/content/${inscription}`));
     if (paths.size >= limit) break;
   }
   return [...paths];
@@ -1033,7 +1033,12 @@ export async function warmHubMedia(perPass = 160) {
     wanted.push(...mediaPathsIn(hit.body.toString('utf8'), key === HUB_CATALOG_PATH ? 400 : MEDIA_WARM_PER_ANSWER));
   }
   for (const key of mediaWarmed.keys()) if (!hubCache.has(key)) mediaWarmed.delete(key);
-  await Promise.allSettled(wanted.map((path) => hubMedia({ upstream: HUB, path }, { width: 480, background: true })));
+  await Promise.allSettled(wanted.map((path) => {
+    const own = artRouteFor(path);
+    return own
+      ? art.etchingImage(own.txid, 480, true)
+      : hubMedia({ upstream: HUB, path }, { width: 480, background: true });
+  }));
   return wanted.length;
 }
 
@@ -1745,7 +1750,25 @@ function serveShareCard(response, slug) {
   stream.pipe(response);
 }
 
-function serveFile(response, file, status = 200, pagePath = null) {
+/**
+ * The finished compressed copy of a hash-named file that this reader accepts,
+ * or null to send the plain file. The copies are written once per build by
+ * precompress.mjs; a build without them is served as it always was.
+ */
+export function encodedCopy(file, acceptEncoding) {
+  if (!HASHED_ASSET.test(file)) return null;
+  const accepted = new Set();
+  for (const entry of String(acceptEncoding || '').toLowerCase().split(',')) {
+    const [name, ...parameters] = entry.split(';').map((part) => part.trim());
+    if (!parameters.some((parameter) => /^q=0(\.0*)?$/.test(parameter))) accepted.add(name);
+  }
+  for (const [encoding, suffix] of [['br', '.br'], ['gzip', '.gz']]) {
+    if (accepted.has(encoding) && existsSync(`${file}${suffix}`)) return { file: `${file}${suffix}`, encoding };
+  }
+  return null;
+}
+
+function serveFile(response, file, status = 200, pagePath = null, acceptEncoding = '') {
   const extension = extname(file).toLowerCase();
   const headers = {
     'content-type': CONTENT_TYPES.get(extension) || 'application/octet-stream',
@@ -1756,8 +1779,12 @@ function serveFile(response, file, status = 200, pagePath = null) {
         ? 'public, max-age=86400, stale-while-revalidate=604800'
         : 'no-cache',
   };
+  const copy = encodedCopy(file, acceptEncoding);
+  if (HASHED_ASSET.test(file)) headers.vary = 'Accept-Encoding';
+  if (copy) headers['content-encoding'] = copy.encoding;
+  const source = copy ? copy.file : file;
   try {
-    headers['content-length'] = String(statSync(file).size);
+    headers['content-length'] = String(statSync(source).size);
   } catch {
     // A file that vanished between the check and the read is a 404, not a crash.
     response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
@@ -1783,7 +1810,7 @@ function serveFile(response, file, status = 200, pagePath = null) {
     status,
     withSecurityHeaders(headers, isHtml, isHtml ? file : undefined),
   );
-  const stream = createReadStream(file);
+  const stream = createReadStream(source);
   stream.on('error', () => response.destroy());
   stream.pipe(response);
 }
@@ -1950,7 +1977,7 @@ const server = http.createServer((request, response) => {
 
   const file = staticFile(pathname);
   if (file) {
-    serveFile(response, file, 200, pathname);
+    serveFile(response, file, 200, pathname, request.headers['accept-encoding']);
     return;
   }
 

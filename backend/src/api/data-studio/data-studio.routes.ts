@@ -2,6 +2,7 @@ import { Application, Request, Response } from 'express';
 import config from '../../config';
 import { DataStudioService, dataStudioService, DataStudioEvidenceError, MCP_TOOLS } from './data-studio.service';
 import { streamData } from './data-studio-stream';
+import { OUTPUT_CHECK_TOOL, OutputCheckService, outputCheckService } from './output-check';
 function fail(res: Response, e: unknown) {
   if (res.headersSent) {
     res.destroy();
@@ -13,7 +14,10 @@ function fail(res: Response, e: unknown) {
   });
 }
 export class DataStudioRoutes {
-  constructor(private service: DataStudioService = dataStudioService) {}
+  constructor(
+    private service: DataStudioService = dataStudioService,
+    private outputs: OutputCheckService = outputCheckService
+  ) {}
   initRoutes(app: Application) {
     const prefix = config.MEMPOOL.API_URL_PREFIX + 'data/';
     app.get(prefix + 'catalog', async (_req, res) => {
@@ -23,6 +27,8 @@ export class DataStudioRoutes {
         fail(res, e);
       }
     });
+    // One description covers the whole public API, these routes included.
+    app.get(prefix + 'openapi.json', (_req, res) => res.redirect(308, '/openapi.json'));
     app.post(prefix + 'query', async (req, res) => {
       try {
         res.json(await this.service.$executeQuery(req.body));
@@ -151,7 +157,7 @@ export class DataStudioRoutes {
           else if (msg.method === 'ping') result = {};
           else if (msg.method === 'tools/list')
             result = {
-              tools: MCP_TOOLS.map((t) => ({
+              tools: [...MCP_TOOLS, ...(this.outputs.enabled ? [OUTPUT_CHECK_TOOL] : [])].map((t) => ({
                 ...t,
                 annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
               })),
@@ -173,6 +179,11 @@ export class DataStudioRoutes {
             else if (name === 'data_query')
               result = {
                 content: [{ type: 'text', text: JSON.stringify(await this.service.$executeQuery(args)) }],
+                isError: false,
+              };
+            else if (name === OUTPUT_CHECK_TOOL.name && this.outputs.enabled)
+              result = {
+                content: [{ type: 'text', text: JSON.stringify(await this.outputs.$check(args)) }],
                 isError: false,
               };
             else throw new DataStudioEvidenceError('invalid-tool', 'Unknown tool or invalid tool arguments.', 400);

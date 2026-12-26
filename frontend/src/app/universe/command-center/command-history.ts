@@ -1,6 +1,6 @@
-import { looksSecretLike } from './command-candidates';
+import { mayBecomeKeyMaterial } from '@app/shared/secret-detection';
 import { parseCommandQuery } from './command-query';
-const unsafeQuery=(value:string)=>looksSecretLike(value)||looksSecretLike(parseCommandQuery(value).text);
+const unsafeQuery=(value:string)=>mayBecomeKeyMaterial(value)||mayBecomeKeyMaterial(parseCommandQuery(value).text);
 /**
  * What the command center remembers, on this device only.
  *

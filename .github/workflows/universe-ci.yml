@@ -122,7 +122,7 @@ jobs:
         run: node scripts/universe/check-origins.mjs
 
       - name: Gateway routing
-        run: node --test scripts/universe/gateway.test.mjs scripts/universe/read-bridge.test.mjs scripts/universe/prewarm.test.mjs scripts/universe/gateway-https.test.mjs scripts/universe/onchain-art.test.mjs scripts/universe/chain-showcase.test.mjs scripts/universe/share-meta.test.mjs
+        run: node --test scripts/universe/gateway.test.mjs scripts/universe/read-bridge.test.mjs scripts/universe/prewarm.test.mjs scripts/universe/gateway-https.test.mjs scripts/universe/onchain-art.test.mjs scripts/universe/chain-showcase.test.mjs scripts/universe/share-meta.test.mjs scripts/universe/precompress.test.mjs scripts/universe/name-release.test.mjs
 
       - name: The Explorer admin address redirects to the Control Center
         run: node --test scripts/universe/admin-redirect.test.mjs
@@ -132,6 +132,9 @@ jobs:
 
       - name: The gateway bridges an upstream restart rather than failing
         run: node --test scripts/universe/gateway-restart.test.mjs
+
+      - name: The address index recovers from a long node outage and never repeats a broadcast
+        run: node --test scripts/universe/electrs-rpc-guard.test.mjs
 
       # The release gates are shell, and a shell script that has never been
       # parsed is a shell script that fails at three in the morning.
@@ -281,8 +284,8 @@ jobs:
         working-directory: backend
         # Several suites launch native engines and local HTTP processes. Jest's
         # default worker count makes those tests time out when the shared
-        # runner is busy, while the same suites pass in one process.
-        run: npm run test:ci -- --runInBand --forceExit
+        # runner is busy. Two workers halve the time and pass on two cores.
+        run: npm run test:ci -- --maxWorkers=2 --forceExit
 
       # The failure that shipped was a configuration one: the migrations never
       # ran against the engine production uses, so nothing caught the syntax it

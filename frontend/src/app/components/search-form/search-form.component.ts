@@ -23,6 +23,10 @@ import {
   matchExplorerIntent,
 } from '@app/universe/universe-identifier';
 import { ExplorerChain, ExplorerProtocolDefinition, UniverseSearchResponse } from '@app/universe/universe.types';
+import { isKeyMaterial, mayBecomeKeyMaterial } from '@app/shared/secret-detection';
+
+/** Said in the box itself, because nothing is sent and no page opens. */
+const KEY_NOTICE = $localize`:@@universe.search.key-notice:This looks like a private key or a recovery phrase. It was not sent. Never enter it on a website.`;
 
 @Component({
   selector: 'app-search-form',
@@ -231,7 +235,7 @@ export class SearchFormComponent implements OnInit {
     const searchResults$ = combineLatest([searchText$, this.searchAllChains$]).pipe(
       debounceTime(200),
       switchMap(([text, allChains]) => {
-        if (!text.length) {
+        if (!text.length || mayBecomeKeyMaterial(text)) {
           return of([
             [],
             { nodes: [], channels: [] },
@@ -286,9 +290,9 @@ export class SearchFormComponent implements OnInit {
       ).pipe(
         map((latestData) => {
           this.pools = latestData[1][2] || [];
-          const feedbackMessage = latestData[2] || '';
-
           let searchText = latestData[0];
+          const feedbackMessage = latestData[2] || (isKeyMaterial(searchText) ? KEY_NOTICE : '');
+
           if (!searchText.length) {
             return {
               searchText: '',
@@ -604,6 +608,12 @@ export class SearchFormComponent implements OnInit {
   search(result?: string): void {
     const searchText = result || this.searchForm.value.searchText.trim();
     if (searchText) {
+      if (isKeyMaterial(searchText)) {
+        this.dropdownHidden = false;
+        this.isSearching = false;
+        this.searchFeedback$.next(KEY_NOTICE);
+        return;
+      }
       this.isSearching = true;
       this.dropdownHidden = false;
       this.searchFeedback$.next('');
@@ -632,7 +642,7 @@ export class SearchFormComponent implements OnInit {
         return;
       }
 
-      if (this.activeChain !== 'bitcoin' || this.searchAllChains) {
+      if ((this.activeChain !== 'bitcoin' || this.searchAllChains) && !mayBecomeKeyMaterial(searchText)) {
         this.universeApiService.search$(searchText, this.activeChain, this.searchAllChains)
           .pipe(catchError(() => of(null)))
           .subscribe((response) => {

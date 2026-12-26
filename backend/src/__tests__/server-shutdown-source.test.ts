@@ -53,7 +53,7 @@ function sourceServer(mining: Promise<void>, database: Promise<void>) {
   if (!source.endsWith(bootstrap + '\r\n') && !source.endsWith(bootstrap + '\n')) throw new Error('Source bootstrap contract changed');
   const isolated = source.replace(bootstrap, '') + '\n(globalThis as any).TestServer = Server;';
   const code = ts.transpileModule(isolated, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText;
-  const processState = { exit: jest.fn(), on: jest.fn(), env: {}, exitCode: undefined as number | undefined };
+  const processState = { exit: jest.fn(), on: jest.fn(), env: {}, exitCode: undefined as number | undefined, getActiveResourcesInfo: () => ['TCPSocketWrap', 'TCPSocketWrap', 'Timeout'] };
   const sandbox: any = { exports: {}, process: processState, setInterval, clearInterval, setTimeout, clearTimeout,
     require: (name: string) => {
       const module = modules[name] as Record<string, unknown> | undefined ?? {};
@@ -101,11 +101,11 @@ describe('actual native signal shutdown source', () => {
     completeDriver();
     for (let i = 0; i < 128; i++) await Promise.resolve();
     expect(processState.exitCode).toBe(0);
-    // Only the unref'd shutdown deadline remains; it cannot keep the process alive.
-    expect(jest.getTimerCount()).toBe(1);
+    // Only the unref'd deadline and the grace for leftover handles remain; neither keeps the process alive.
+    expect(jest.getTimerCount()).toBe(2);
     expect(caches[2].get('fixture', 'retained')).toBe('value');
     for (const cache of caches) cache.destroy();
-    expect(jest.getTimerCount()).toBe(1);
+    expect(jest.getTimerCount()).toBe(2);
     jest.clearAllTimers();
     jest.useRealTimers();
   });
@@ -142,7 +142,7 @@ describe('actual native signal shutdown source', () => {
     expect(events).toEqual(['indexer-stopped', 'history-flushed', 'database-closed', 'transport-closed']);
     expect(processState.exit).not.toHaveBeenCalled();
     expect(processState.exitCode).toBe(0);
-    expect(jest.getTimerCount()).toBe(1);
+    expect(jest.getTimerCount()).toBe(2);
     jest.clearAllTimers();
     jest.useRealTimers();
   });
@@ -211,15 +211,21 @@ describe('actual native signal shutdown source', () => {
     jest.useRealTimers();
   });
 
-  it('exits with the drained status when leftover handles outlive a complete shutdown', /** @asyncUnsafe Jest owns the test. */ async () => {
+  it('exits with the drained status soon after a complete shutdown when handles stay open, and names them', /** @asyncUnsafe Jest owns the test. */ async () => {
     jest.useFakeTimers();
-    const { server, errors, processState } = sourceServer(Promise.resolve(), Promise.resolve());
+    const { server, events, errors, processState } = sourceServer(Promise.resolve(), Promise.resolve());
     server.forceExit('SIGTERM');
     for (let i = 0; i < 128; i++) await Promise.resolve();
     expect(processState.exitCode).toBe(0);
-    jest.advanceTimersByTime(sandboxDeadline(server));
+    const grace = Object.getPrototypeOf(server).constructor.LEFTOVER_HANDLES_GRACE_MS;
+    expect(grace).toBeLessThanOrEqual(5000);
+    jest.advanceTimersByTime(grace - 1);
+    expect(processState.exit).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
     expect(processState.exit).toHaveBeenCalledWith(0);
-    expect(errors).toEqual(['Graceful shutdown did not exit within 120 s; writers drained but open handles remain. Exiting.']);
+    expect(events).toContain('warn: Everything is saved, but handles are still open after 5 s: {"TCPSocketWrap":2,"Timeout":1}. Exiting.');
+    expect(errors).toEqual([]);
+    jest.clearAllTimers();
     jest.useRealTimers();
   });
 
@@ -266,8 +272,23 @@ describe('actual native signal shutdown source', () => {
     expect(events).toEqual(['indexer-stopped', 'history-flushed', 'database-closed', 'transport-closed']);
     expect(errors).toEqual([expect.stringContaining('driver-completion-lost; saving the disk cache and releasing resources anyway')]);
     expect(processState.exitCode).toBe(1);
-    // The diagnostic hold is released; only the unref'd deadline remains.
-    expect(jest.getTimerCount()).toBe(1);
+    // The diagnostic hold is released; only the unref'd deadline and grace remain.
+    expect(jest.getTimerCount()).toBe(2);
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
+  it('saves the mempool also when the history refuses, and only then holds for diagnosis', /** @asyncUnsafe Jest owns the test. */ async () => {
+    jest.useFakeTimers();
+    const { server, events, errors, modules } = sourceServer(Promise.resolve(), Promise.resolve());
+    (modules['./api/intelligence/time-machine/time-machine.service'] as any).timeMachineService.closeHistory = async () => { throw new Error('history-disk-full'); };
+    const saveCache = jest.fn(async () => { events.push('mempool-saved'); });
+    (modules['./api/disk-cache'] as any).default.$saveCacheToDisk = saveCache;
+    server.forceExit('SIGTERM');
+    for (let i = 0; i < 128; i++) await Promise.resolve();
+    expect(saveCache).toHaveBeenCalledTimes(1);
+    expect(events).toEqual(['indexer-stopped', 'mempool-saved']);
+    expect(errors).toEqual([expect.stringContaining('history-disk-full')]);
     jest.clearAllTimers();
     jest.useRealTimers();
   });
@@ -341,8 +362,17 @@ describe('actual native signal shutdown source', () => {
     expect(server.timers.size).toBe(0);
     expect(processState.exit).not.toHaveBeenCalled();
     expect(processState.exitCode).toBe(0);
-    expect(jest.getTimerCount()).toBe(1);
+    expect(jest.getTimerCount()).toBe(2);
     jest.clearAllTimers();
     jest.useRealTimers();
+  });
+
+  it('exits although the lock file cannot be removed: an error in the exit handler would cancel the exit', () => {
+    const { server, events, modules } = sourceServer(Promise.resolve(), Promise.resolve());
+    (modules['./config'] as any).default.DATABASE = { ENABLED: true };
+    (modules['./database'] as any).default.releasePidLock = () => { throw new Error('EACCES: permission denied, unlink'); };
+    server.server = { close: () => { events.push('http-closed'); } };
+    expect(() => server.exitCleanup()).not.toThrow();
+    expect(events).toEqual([expect.stringMatching(/^warn: Database lock file could not be removed: .*EACCES/), 'http-closed']);
   });
 });

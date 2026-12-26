@@ -62,6 +62,21 @@ describe('durable canonical Zcash net pool window', () => {
     expect(result.blocks).toHaveLength(144);
     expect(JSON.parse(readFileSync(file + '.testnet.json', 'utf8')).blocks).toHaveLength(145);
   });
+  it('rereads the window when a node upgrade adds a pool, and keeps the earlier file', async () => {
+    const { reader } = fixture(); const ledger = new ZcashPoolLedger(reader, file);
+    await ledger.advance('testnet'); const prior = readFileSync(file + '.testnet.json');
+    const earlier = reader.call.getMockImplementation()!;
+    reader.call.mockImplementation(async (method: string, params: unknown[]) => {
+      const answer: any = await earlier(method, params);
+      if (answer?.valuePools) answer.valuePools.push({ id: 'fdldf', chainValueZat: 0, valueDeltaZat: 0, monitored: false });
+      return answer;
+    });
+    const result = await ledger.advance('testnet');
+    expect(result).toMatchObject({ reorgRecovered: false, priorSnapshotArchivedThisRequest: true, verifiedThrough: { height: 16 } });
+    expect(result.blocks.every(block => block.pools.length === 7)).toBe(true);
+    const archive = readdirSync(directory).find(name => name.includes('.superseded-'));
+    expect(readFileSync(join(directory, archive!))).toEqual(prior);
+  });
   it('rejects source movement and leaves the exact prior checkpoint unchanged', async () => {
     const { reader, control } = fixture(); const ledger = new ZcashPoolLedger(reader, file);
     await ledger.advance('testnet'); const prior = readFileSync(file + '.testnet.json'); control.infoReads = 0; control.changed = true;

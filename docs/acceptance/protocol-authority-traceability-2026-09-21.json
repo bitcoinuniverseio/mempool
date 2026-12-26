@@ -1376,8 +1376,8 @@
     "schemaVersion": "universe-explorer-protocol-manifest-v1",
     "registryVersion": "1.1.0",
     "sourceRepository": "bitcoinuniverseio/backend-apis",
-    "sourceSha": "8c5577e705687782c188d5f63389352983a3f4f6",
-    "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+    "sourceSha": "e5c1e6926c3e64a21df729359723e254ebe36d86",
+    "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
     "protocols": [
       {
         "id": "ordinals",
@@ -2270,31 +2270,6 @@
         ]
       },
       {
-        "id": "patina",
-        "chain": "bitcoin",
-        "networks": [
-          "mainnet"
-        ],
-        "operations": [
-          {
-            "id": "registry",
-            "method": "GET",
-            "route": "/api/v1/universe/protocols",
-            "authorityPath": null,
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          {
-            "id": "objects",
-            "method": "GET",
-            "route": "/api/v1/universe/protocols/patina/objects",
-            "authorityPath": "/patina/artifacts",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          }
-        ]
-      },
-      {
         "id": "witness_circles",
         "chain": "bitcoin",
         "networks": [
@@ -2314,31 +2289,6 @@
             "method": "GET",
             "route": "/api/v1/universe/protocols/witness_circles/objects",
             "authorityPath": "/v1/witness/circles",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          }
-        ]
-      },
-      {
-        "id": "tandem",
-        "chain": "bitcoin",
-        "networks": [
-          "mainnet"
-        ],
-        "operations": [
-          {
-            "id": "registry",
-            "method": "GET",
-            "route": "/api/v1/universe/protocols",
-            "authorityPath": null,
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          {
-            "id": "objects",
-            "method": "GET",
-            "route": "/api/v1/universe/protocols/tandem/objects",
-            "authorityPath": "/tandem/verified/objects",
             "evidence": "source-contract",
             "acceptance": "NOT TESTED"
           }
@@ -2390,71 +2340,6 @@
             "method": "GET",
             "route": "/api/v1/universe/protocols/ordex/objects",
             "authorityPath": "/api/ordex/orders",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          }
-        ]
-      },
-      {
-        "id": "anima",
-        "chain": "bitcoin",
-        "networks": [
-          "mainnet"
-        ],
-        "operations": [
-          {
-            "id": "registry",
-            "method": "GET",
-            "route": "/api/v1/universe/protocols",
-            "authorityPath": null,
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          {
-            "id": "status",
-            "method": "GET",
-            "route": "/api/v1/anima/status",
-            "authorityPath": "/anima/status",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          {
-            "id": "transitions",
-            "method": "GET",
-            "route": "/api/v1/anima/events",
-            "authorityPath": "/anima/events",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          {
-            "id": "transition",
-            "method": "GET",
-            "route": "/api/v1/anima/events/:eventId",
-            "authorityPath": "/anima/events",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          {
-            "id": "items",
-            "method": "GET",
-            "route": "/api/v1/anima/organisms",
-            "authorityPath": "/anima/organisms",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          {
-            "id": "item",
-            "method": "GET",
-            "route": "/api/v1/anima/organisms/:organismId",
-            "authorityPath": "/anima/organism/:organismId",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          {
-            "id": "item-history",
-            "method": "GET",
-            "route": "/api/v1/anima/organisms/:organismId/history",
-            "authorityPath": "/anima/lineage/:organismId",
             "evidence": "source-contract",
             "acceptance": "NOT TESTED"
           }
@@ -2726,12 +2611,12 @@
     ]
   },
   "summary": {
-    "protocolCount": 39,
-    "operationCount": 124,
-    "authorityCount": 27,
+    "protocolCount": 36,
+    "operationCount": 113,
+    "authorityCount": 24,
     "protocolsWithSourceReferences": 3,
     "qualifiedProtocols": 0,
-    "blockedProtocols": 39,
+    "blockedProtocols": 36,
     "status": "BLOCKED"
   },
   "protocols": [
@@ -5593,83 +5478,6 @@
       ]
     },
     {
-      "id": "patina",
-      "chain": "bitcoin",
-      "networks": [
-        "mainnet"
-      ],
-      "authority": {
-        "id": "index-patina",
-        "owningRepositoryRevision": "de84d6b8bb36f2745199812fc546f96258d1c173",
-        "checkout": {
-          "repository": "index-patina",
-          "revision": "de84d6b8bb36f2745199812fc546f96258d1c173",
-          "branch": "main",
-          "concurrentDirty": false,
-          "candidateFileCount": 3,
-          "candidateFilesSha256": "90edb6b0e3d3b42a466b6de429f64ce985bd439faabf315668a76e59b3a0d3e2"
-        },
-        "sourceRegisterMatches": [],
-        "sourceRegisterMatchStatus": "REFERENCE-MISSING"
-      },
-      "governingDocumentationCandidates": [
-        "README.md",
-        "docs/README.md",
-        "src/protocol.ts"
-      ],
-      "operations": [
-        {
-          "id": "PROTO/patina/registry",
-          "contract": {
-            "id": "registry",
-            "method": "GET",
-            "route": "/api/v1/universe/protocols",
-            "authorityPath": null,
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          "status": "BLOCKED",
-          "acceptance": "NOT TESTED",
-          "authorityContract": "UNVERIFIED",
-          "requiredEvidence": [
-            "Normative or reference source at a pinned revision",
-            "Exact deployed authority build and supported network",
-            "Executable reader assertions with authoritative readback",
-            "Consumer result, checkpoint and recovery assertions where applicable"
-          ],
-          "remainingRequirement": "Identify normative parser/read-contract revision and actual authority build/network support for these exact operations; then bind executable acceptance tests and results.",
-          "nextAction": "Read the listed owning documentation and protocol reader paths at the saved SHA, compare actual deployed build when approved runtime access works, and test the declared authority paths from the operation matrix."
-        },
-        {
-          "id": "PROTO/patina/objects",
-          "contract": {
-            "id": "objects",
-            "method": "GET",
-            "route": "/api/v1/universe/protocols/patina/objects",
-            "authorityPath": "/patina/artifacts",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          "status": "BLOCKED",
-          "acceptance": "NOT TESTED",
-          "authorityContract": "UNVERIFIED",
-          "requiredEvidence": [
-            "Normative or reference source at a pinned revision",
-            "Exact deployed authority build and supported network",
-            "Executable reader assertions with authoritative readback",
-            "Consumer result, checkpoint and recovery assertions where applicable"
-          ],
-          "remainingRequirement": "Identify normative parser/read-contract revision and actual authority build/network support for these exact operations; then bind executable acceptance tests and results.",
-          "nextAction": "Read the listed owning documentation and protocol reader paths at the saved SHA, compare actual deployed build when approved runtime access works, and test the declared authority paths from the operation matrix."
-        }
-      ],
-      "status": "BLOCKED",
-      "blockingReasons": [
-        "The deployed authority build and network support are not verified.",
-        "Operation-level conformance, authoritative readback and consumer evidence are absent."
-      ]
-    },
-    {
       "id": "witness_circles",
       "chain": "bitcoin",
       "networks": [
@@ -5741,100 +5549,6 @@
             "method": "GET",
             "route": "/api/v1/universe/protocols/witness_circles/objects",
             "authorityPath": "/v1/witness/circles",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          "status": "BLOCKED",
-          "acceptance": "NOT TESTED",
-          "authorityContract": "UNVERIFIED",
-          "requiredEvidence": [
-            "Normative or reference source at a pinned revision",
-            "Exact deployed authority build and supported network",
-            "Executable reader assertions with authoritative readback",
-            "Consumer result, checkpoint and recovery assertions where applicable"
-          ],
-          "remainingRequirement": "Identify normative parser/read-contract revision and actual authority build/network support for these exact operations; then bind executable acceptance tests and results.",
-          "nextAction": "Read the listed owning documentation and protocol reader paths at the saved SHA, compare actual deployed build when approved runtime access works, and test the declared authority paths from the operation matrix."
-        }
-      ],
-      "status": "BLOCKED",
-      "blockingReasons": [
-        "The deployed authority build and network support are not verified.",
-        "Operation-level conformance, authoritative readback and consumer evidence are absent."
-      ]
-    },
-    {
-      "id": "tandem",
-      "chain": "bitcoin",
-      "networks": [
-        "mainnet"
-      ],
-      "authority": {
-        "id": "index-tandem",
-        "owningRepositoryRevision": "123bb27275815d28833b9ebf823ff3e667ececbd",
-        "checkout": {
-          "repository": "index-tandem",
-          "revision": "123bb27275815d28833b9ebf823ff3e667ececbd",
-          "branch": "develop",
-          "concurrentDirty": false,
-          "candidateFileCount": 27,
-          "candidateFilesSha256": "439db4baea3888c9984ea359af5c62048f55c29a5991f6389ae09a8ccfed9c2f"
-        },
-        "sourceRegisterMatches": [],
-        "sourceRegisterMatchStatus": "REFERENCE-MISSING"
-      },
-      "governingDocumentationCandidates": [
-        "README.md",
-        "src/protocol/bitcoin.ts",
-        "src/protocol/block-ordering.ts",
-        "src/protocol/index.ts",
-        "src/protocol/protocol.service.ts",
-        "src/protocol/state-engine.ts",
-        "test/agreement.service.spec.ts",
-        "test/api-serialization.spec.ts",
-        "test/app-bootstrap.spec.ts",
-        "test/carrier-address.spec.ts",
-        "test/carrier-program-migration.spec.ts",
-        "test/configuration.spec.ts",
-        "test/dependency-metadata.spec.ts",
-        "test/migration.spec.ts",
-        "test/openapi-contract.spec.ts",
-        "test/readiness.spec.ts",
-        "test/reorg.service.spec.ts",
-        "test/state-engine.spec.ts",
-        "test/tandem-query-address.spec.ts",
-        "test/verified-controller.spec.ts"
-      ],
-      "operations": [
-        {
-          "id": "PROTO/tandem/registry",
-          "contract": {
-            "id": "registry",
-            "method": "GET",
-            "route": "/api/v1/universe/protocols",
-            "authorityPath": null,
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          "status": "BLOCKED",
-          "acceptance": "NOT TESTED",
-          "authorityContract": "UNVERIFIED",
-          "requiredEvidence": [
-            "Normative or reference source at a pinned revision",
-            "Exact deployed authority build and supported network",
-            "Executable reader assertions with authoritative readback",
-            "Consumer result, checkpoint and recovery assertions where applicable"
-          ],
-          "remainingRequirement": "Identify normative parser/read-contract revision and actual authority build/network support for these exact operations; then bind executable acceptance tests and results.",
-          "nextAction": "Read the listed owning documentation and protocol reader paths at the saved SHA, compare actual deployed build when approved runtime access works, and test the declared authority paths from the operation matrix."
-        },
-        {
-          "id": "PROTO/tandem/objects",
-          "contract": {
-            "id": "objects",
-            "method": "GET",
-            "route": "/api/v1/universe/protocols/tandem/objects",
-            "authorityPath": "/tandem/verified/objects",
             "evidence": "source-contract",
             "acceptance": "NOT TESTED"
           },
@@ -5989,189 +5703,6 @@
             "method": "GET",
             "route": "/api/v1/universe/protocols/ordex/objects",
             "authorityPath": "/api/ordex/orders",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          "status": "BLOCKED",
-          "acceptance": "NOT TESTED",
-          "authorityContract": "UNVERIFIED",
-          "requiredEvidence": [
-            "Normative or reference source at a pinned revision",
-            "Exact deployed authority build and supported network",
-            "Executable reader assertions with authoritative readback",
-            "Consumer result, checkpoint and recovery assertions where applicable"
-          ],
-          "remainingRequirement": "Identify normative parser/read-contract revision and actual authority build/network support for these exact operations; then bind executable acceptance tests and results.",
-          "nextAction": "Read the listed owning documentation and protocol reader paths at the saved SHA, compare actual deployed build when approved runtime access works, and test the declared authority paths from the operation matrix."
-        }
-      ],
-      "status": "BLOCKED",
-      "blockingReasons": [
-        "The deployed authority build and network support are not verified.",
-        "Operation-level conformance, authoritative readback and consumer evidence are absent."
-      ]
-    },
-    {
-      "id": "anima",
-      "chain": "bitcoin",
-      "networks": [
-        "mainnet"
-      ],
-      "authority": {
-        "id": "index-anima",
-        "owningRepositoryRevision": "50f7d806e71de05028ef3b0741b7f91a5ccfdb50",
-        "checkout": {
-          "repository": "index-anima",
-          "revision": "50f7d806e71de05028ef3b0741b7f91a5ccfdb50",
-          "branch": "develop",
-          "concurrentDirty": false,
-          "candidateFileCount": 0,
-          "candidateFilesSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "sourceRegisterMatches": [],
-        "sourceRegisterMatchStatus": "REFERENCE-MISSING"
-      },
-      "governingDocumentationCandidates": [],
-      "operations": [
-        {
-          "id": "PROTO/anima/registry",
-          "contract": {
-            "id": "registry",
-            "method": "GET",
-            "route": "/api/v1/universe/protocols",
-            "authorityPath": null,
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          "status": "BLOCKED",
-          "acceptance": "NOT TESTED",
-          "authorityContract": "UNVERIFIED",
-          "requiredEvidence": [
-            "Normative or reference source at a pinned revision",
-            "Exact deployed authority build and supported network",
-            "Executable reader assertions with authoritative readback",
-            "Consumer result, checkpoint and recovery assertions where applicable"
-          ],
-          "remainingRequirement": "Identify normative parser/read-contract revision and actual authority build/network support for these exact operations; then bind executable acceptance tests and results.",
-          "nextAction": "Read the listed owning documentation and protocol reader paths at the saved SHA, compare actual deployed build when approved runtime access works, and test the declared authority paths from the operation matrix."
-        },
-        {
-          "id": "PROTO/anima/status",
-          "contract": {
-            "id": "status",
-            "method": "GET",
-            "route": "/api/v1/anima/status",
-            "authorityPath": "/anima/status",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          "status": "BLOCKED",
-          "acceptance": "NOT TESTED",
-          "authorityContract": "UNVERIFIED",
-          "requiredEvidence": [
-            "Normative or reference source at a pinned revision",
-            "Exact deployed authority build and supported network",
-            "Executable reader assertions with authoritative readback",
-            "Consumer result, checkpoint and recovery assertions where applicable"
-          ],
-          "remainingRequirement": "Identify normative parser/read-contract revision and actual authority build/network support for these exact operations; then bind executable acceptance tests and results.",
-          "nextAction": "Read the listed owning documentation and protocol reader paths at the saved SHA, compare actual deployed build when approved runtime access works, and test the declared authority paths from the operation matrix."
-        },
-        {
-          "id": "PROTO/anima/transitions",
-          "contract": {
-            "id": "transitions",
-            "method": "GET",
-            "route": "/api/v1/anima/events",
-            "authorityPath": "/anima/events",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          "status": "BLOCKED",
-          "acceptance": "NOT TESTED",
-          "authorityContract": "UNVERIFIED",
-          "requiredEvidence": [
-            "Normative or reference source at a pinned revision",
-            "Exact deployed authority build and supported network",
-            "Executable reader assertions with authoritative readback",
-            "Consumer result, checkpoint and recovery assertions where applicable"
-          ],
-          "remainingRequirement": "Identify normative parser/read-contract revision and actual authority build/network support for these exact operations; then bind executable acceptance tests and results.",
-          "nextAction": "Read the listed owning documentation and protocol reader paths at the saved SHA, compare actual deployed build when approved runtime access works, and test the declared authority paths from the operation matrix."
-        },
-        {
-          "id": "PROTO/anima/transition",
-          "contract": {
-            "id": "transition",
-            "method": "GET",
-            "route": "/api/v1/anima/events/:eventId",
-            "authorityPath": "/anima/events",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          "status": "BLOCKED",
-          "acceptance": "NOT TESTED",
-          "authorityContract": "UNVERIFIED",
-          "requiredEvidence": [
-            "Normative or reference source at a pinned revision",
-            "Exact deployed authority build and supported network",
-            "Executable reader assertions with authoritative readback",
-            "Consumer result, checkpoint and recovery assertions where applicable"
-          ],
-          "remainingRequirement": "Identify normative parser/read-contract revision and actual authority build/network support for these exact operations; then bind executable acceptance tests and results.",
-          "nextAction": "Read the listed owning documentation and protocol reader paths at the saved SHA, compare actual deployed build when approved runtime access works, and test the declared authority paths from the operation matrix."
-        },
-        {
-          "id": "PROTO/anima/items",
-          "contract": {
-            "id": "items",
-            "method": "GET",
-            "route": "/api/v1/anima/organisms",
-            "authorityPath": "/anima/organisms",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          "status": "BLOCKED",
-          "acceptance": "NOT TESTED",
-          "authorityContract": "UNVERIFIED",
-          "requiredEvidence": [
-            "Normative or reference source at a pinned revision",
-            "Exact deployed authority build and supported network",
-            "Executable reader assertions with authoritative readback",
-            "Consumer result, checkpoint and recovery assertions where applicable"
-          ],
-          "remainingRequirement": "Identify normative parser/read-contract revision and actual authority build/network support for these exact operations; then bind executable acceptance tests and results.",
-          "nextAction": "Read the listed owning documentation and protocol reader paths at the saved SHA, compare actual deployed build when approved runtime access works, and test the declared authority paths from the operation matrix."
-        },
-        {
-          "id": "PROTO/anima/item",
-          "contract": {
-            "id": "item",
-            "method": "GET",
-            "route": "/api/v1/anima/organisms/:organismId",
-            "authorityPath": "/anima/organism/:organismId",
-            "evidence": "source-contract",
-            "acceptance": "NOT TESTED"
-          },
-          "status": "BLOCKED",
-          "acceptance": "NOT TESTED",
-          "authorityContract": "UNVERIFIED",
-          "requiredEvidence": [
-            "Normative or reference source at a pinned revision",
-            "Exact deployed authority build and supported network",
-            "Executable reader assertions with authoritative readback",
-            "Consumer result, checkpoint and recovery assertions where applicable"
-          ],
-          "remainingRequirement": "Identify normative parser/read-contract revision and actual authority build/network support for these exact operations; then bind executable acceptance tests and results.",
-          "nextAction": "Read the listed owning documentation and protocol reader paths at the saved SHA, compare actual deployed build when approved runtime access works, and test the declared authority paths from the operation matrix."
-        },
-        {
-          "id": "PROTO/anima/item-history",
-          "contract": {
-            "id": "item-history",
-            "method": "GET",
-            "route": "/api/v1/anima/organisms/:organismId/history",
-            "authorityPath": "/anima/lineage/:organismId",
             "evidence": "source-contract",
             "acceptance": "NOT TESTED"
           },

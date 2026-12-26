@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { defer, finalize, Subscription, timeout } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { atomicBtc, checkedReconstruction, UtxoReconstructionView } from './utxo-reconstruction-view';
+import { checkedReconstructionV5, UtxoReconstructionV5View } from './utxo-reconstruction-v5-view';
 import { checkedReconstructionV4, UtxoReconstructionV4View } from './utxo-reconstruction-v4-view';
 import { checkedReconstructionV3, UtxoReconstructionV3View } from './utxo-reconstruction-v3-view';
 import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-reconstruction-v2-view';
@@ -18,6 +19,7 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
       <div class="recon-controls">
         <label for="reconstruction-version" class="recon-label">Method</label>
         <select id="reconstruction-version" class="form-select form-select-sm recon-select" [value]="version" (change)="selectVersion($any($event.target).value)" [disabled]="pending || view?.status === 'PARTIAL'">
+          <option value="v5">Confirmed coins</option>
           <option value="v1">Quick</option>
           <option value="v2">Careful</option>
           <option value="v3">Thorough</option>
@@ -25,6 +27,7 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
         </select>
         <button class="btn btn-primary" (click)="start()" [disabled]="pending || view?.status === 'PARTIAL'">{{ view ? 'Start over' : 'Start' }}</button>
         <button *ngIf="view?.status === 'PARTIAL'" class="btn btn-primary" (click)="advance()" [disabled]="pending">{{ error ? 'Try again' : 'Next page' }}</button>
+        <button *ngIf="v5View?.result" class="btn btn-outline-secondary" (click)="advance()" [disabled]="pending">Check pending again</button>
         <button *ngIf="view || pending" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
       </div>
       <p *ngIf="pending" class="recon-reading" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Reading…</p>
@@ -46,10 +49,11 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
             <div><span class="recon-total-n">{{ view.result.outputCount | number }}</span> <span class="recon-total-l">coins</span></div>
             <div><span class="recon-total-n">{{ btc(view.result.balanceAtomic) }}</span> <span class="recon-total-l">BTC</span></div>
           </div>
+          <p *ngIf="v5View as v5" class="recon-hint">{{ pendingNote(v5) }}</p>
           <div tabindex="0" role="region" aria-label="Coins held, scroll horizontally" class="table-responsive">
             <table class="table recon-table"><thead><tr><th>Coin</th><th class="text-right">Amount</th><th>When</th></tr></thead><tbody>
               <tr *ngFor="let output of visibleOutputs"><td class="recon-coin"><a [routerLink]="txPath(output.txid)" [title]="output.txid + ':' + output.vout">{{ output.txid.slice(0, 8) }}…{{ output.txid.slice(-6) }}:{{ output.vout }}</a></td>
-                <td class="text-right text-nowrap">{{ btc(output.valueAtomic) }} <small>BTC</small></td><td class="text-nowrap">{{ output.status.confirmed ? 'Block ' + (output.status.block_height | number) : 'Pending' }}</td></tr>
+                <td class="text-right text-nowrap">{{ btc(output.valueAtomic) }} <small>BTC</small></td><td class="text-nowrap">{{ output.status.confirmed ? 'Block ' + (output.status.block_height | number) : 'Pending' }}<ng-container *ngIf="leaving(output)"> · being spent</ng-container></td></tr>
             </tbody></table>
           </div>
           <p class="recon-hint">Showing {{ visibleOutputs.length | number }} of {{ view.result.outputCount | number }} coins.</p>
@@ -58,7 +62,7 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
         <details class="recon-proof small text-break"><summary>Proof details</summary>
         <p><strong>{{ view.status }}</strong> {{ view.reason }}</p>
         <p>Phase: {{ view.progress.phase }}. Confirmed transactions: {{ view.progress.confirmedTransactionsProcessed | number }} / {{ view.progress.confirmedTransactionsExpected | number }}.
-          Mempool transactions: {{ view.progress.mempoolTransactionsProcessed | number }} / {{ view.progress.mempoolTransactionsExpected === null ? 'not acquired' : (view.progress.mempoolTransactionsExpected | number) }}.
+          <ng-container *ngIf="exactView as exact">Mempool transactions: {{ exact.progress.mempoolTransactionsProcessed | number }} / {{ exact.progress.mempoolTransactionsExpected === null ? 'not acquired' : (exact.progress.mempoolTransactionsExpected | number) }}.</ng-container>
           Verified outputs: {{ view.progress.verifiedOutputs | number }} / {{ view.progress.candidateOutputs | number }}.</p>
         <p *ngIf="v3View as v3">{{ version.toUpperCase() }} page limit: {{ v3.progress.pageLimit }} transactions. Confirmed epoch: {{ v3.progress.confirmedEpoch }}.
           Confirmed tail: {{ v3.progress.confirmedTailTransactionsProcessed }} / {{ v3.progress.confirmedTailTransactionsExpected === null ? 'not acquired' : v3.progress.confirmedTailTransactionsExpected }}.
@@ -98,7 +102,8 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
         <p *ngIf="view.status === 'PARTIAL'">Partial reconstruction. No eligible output list or complete balance has been established.</p>
         <p *ngIf="view.status === 'INVALIDATED' || view.status === 'BLOCKED'">Restart explicitly after the source is stable and available. Prior progress does not establish eligible outputs.</p>
           <div *ngIf="view.result">
-          <p>Complete at the observed source tip and mempool identity; subsequent blocks or mempool changes require a new read.</p>
+          <p *ngIf="!v5View">Complete at the observed source tip and mempool identity; subsequent blocks or mempool changes require a new read.</p>
+          <p *ngIf="v5View as v5">Complete for confirmed transactions at block {{ v5.latestObservedTip.blockHeight }}. Waiting transactions: {{ v5.pending?.state }}, never proven complete.</p>
           <p>{{ view.result.outputCount | number }} outputs. Exact balance: {{ view.result.balanceAtomic }} sat ({{ btc(view.result.balanceAtomic) }} BTC).</p>
           </div>
         </details>
@@ -108,8 +113,9 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
 export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy {
   @Input() address = '';
   @Input() nativeSourceState: 'idle' | 'loading' | 'complete' | 'limit' | 'unavailable' = 'unavailable';
-  view: UtxoReconstructionView | UtxoReconstructionV2View | UtxoReconstructionV3View | UtxoReconstructionV4View | null = null;
-  version: 'v1' | 'v2' | 'v3' | 'v4' = 'v1';
+  view: UtxoReconstructionView | UtxoReconstructionV2View | UtxoReconstructionV3View | UtxoReconstructionV4View | UtxoReconstructionV5View | null = null;
+  /** The other methods pin the whole mempool, which mainnet never holds still for. */
+  version: 'v1' | 'v2' | 'v3' | 'v4' | 'v5' = 'v5';
   pending = false;
   error: string | null = null;
   private network: string;
@@ -129,11 +135,24 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   get v2View(): UtxoReconstructionV2View | null { return this.view?.schema === 'universe-address-utxo-reconstruction-v2' ? this.view : null; }
   get v3View(): UtxoReconstructionV3View | UtxoReconstructionV4View | null { return this.view?.schema === 'universe-address-utxo-reconstruction-v3' || this.view?.schema === 'universe-address-utxo-reconstruction-v4' ? this.view : null; }
   get v4View(): UtxoReconstructionV4View | null { return this.view?.schema === 'universe-address-utxo-reconstruction-v4' ? this.view : null; }
-  get confirmedSource(): UtxoReconstructionView['source'] | UtxoReconstructionV2View['confirmedAnchor'] { return this.v3View?.confirmedAnchor || this.v2View?.confirmedAnchor || (this.view as UtxoReconstructionView)?.source; }
-  get mempoolIdentity(): string { return this.v3View || this.v2View ? (this.v3View || this.v2View).mempoolAnchor?.identity || 'not acquired' : (this.view as UtxoReconstructionView)?.source.mempoolIdentity; }
+  get v5View(): UtxoReconstructionV5View | null { return this.view?.schema === 'universe-address-utxo-reconstruction-v5' ? this.view : null; }
+  /** The methods that read confirmed and waiting transactions as one. */
+  get exactView(): Exclude<UtxoReconstructionComponent['view'], UtxoReconstructionV5View> { return this.view && this.view.schema !== 'universe-address-utxo-reconstruction-v5' ? this.view : null; }
+  leaving(output: object): boolean { return (output as { pendingSpend?: boolean }).pendingSpend === true; }
+  pendingNote(view: UtxoReconstructionV5View): string {
+    const { pending, result } = view, block = `As of block ${view.latestObservedTip.blockHeight.toLocaleString()}.`;
+    if (!pending || pending.state === 'unverified') { return `${block} Pending payments could not be checked.`; }
+    const parts = [
+      ...(result.pendingSpendCount ? [`${atomicBtc(result.pendingSpendAtomic)} BTC being spent`] : []),
+      ...(pending.receipts.length ? [`${atomicBtc(pending.receiptsAtomic)} BTC arriving`] : []),
+    ];
+    return `${block} ${parts.length ? 'Pending: ' + parts.join(', ') + '.' : 'No pending payments seen.'}${pending.state === 'partial' ? ' There may be more.' : ''}`;
+  }
+  get confirmedSource(): UtxoReconstructionView['source'] | UtxoReconstructionV2View['confirmedAnchor'] { return this.v5View?.confirmedAnchor || this.v3View?.confirmedAnchor || this.v2View?.confirmedAnchor || (this.view as UtxoReconstructionView)?.source; }
+  get mempoolIdentity(): string { return this.v5View ? 'not needed' : this.v3View || this.v2View ? (this.v3View || this.v2View).mempoolAnchor?.identity || 'not acquired' : (this.view as UtxoReconstructionView)?.source.mempoolIdentity; }
   selectVersion(value: string): void {
-    if (this.destroyed || this.pending || this.view?.status === 'PARTIAL' || !['v1', 'v2', 'v3', 'v4'].includes(value)) { return; }
-    this.abandon(); this.version = value as 'v1' | 'v2' | 'v3' | 'v4';
+    if (this.destroyed || this.pending || this.view?.status === 'PARTIAL' || !['v1', 'v2', 'v3', 'v4', 'v5'].includes(value)) { return; }
+    this.abandon(); this.version = value as UtxoReconstructionComponent['version'];
   }
   get lede(): string {
     return this.nativeSourceState === 'limit' ? 'This address holds more coins than the quick list shows. Build the full list here, page by page.'
@@ -145,7 +164,7 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   }
   get statusLabel(): string {
     switch (this.view?.status) {
-      case 'COMPLETE_AT_OBSERVED_TIP': return 'Done';
+      case 'COMPLETE_AT_OBSERVED_TIP': case 'COMPLETE_CONFIRMED': return 'Done';
       case 'PARTIAL': return 'In progress';
       case 'CANCELLED': return 'Cancelled';
       default: return 'Stopped';
@@ -155,6 +174,7 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
     const p = this.view?.progress;
     if (!p) { return ''; }
     if (this.view.status === 'COMPLETE_AT_OBSERVED_TIP') { return 'Every coin checked'; }
+    if (this.view.status === 'COMPLETE_CONFIRMED') { return 'Every confirmed coin checked'; }
     switch (p.phase as string) {
       case 'confirmed': return `Reading history · ${p.confirmedTransactionsProcessed.toLocaleString()} of ${p.confirmedTransactionsExpected.toLocaleString()} transactions`;
       case 'reconcile-confirmed': return 'Catching up with new blocks';
@@ -167,11 +187,11 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   get progressPct(): number {
     const p = this.view?.progress;
     if (!p) { return 0; }
-    if (this.view.status === 'COMPLETE_AT_OBSERVED_TIP') { return 100; }
+    if (this.view.status === 'COMPLETE_AT_OBSERVED_TIP' || this.view.status === 'COMPLETE_CONFIRMED') { return 100; }
     const part = (done: number, total: number | null): number => total ? Math.min(1, done / total) : 0;
     const phase = p.phase as string;
     const history = part(p.confirmedTransactionsProcessed, p.confirmedTransactionsExpected);
-    const pending = ['outspends', 'complete'].includes(phase) ? 1 : part(p.mempoolTransactionsProcessed, p.mempoolTransactionsExpected);
+    const pending = ['outspends', 'complete'].includes(phase) ? 1 : part(this.exactView?.progress.mempoolTransactionsProcessed ?? 0, this.exactView?.progress.mempoolTransactionsExpected ?? null);
     const coins = phase === 'complete' ? 1 : part(p.verifiedOutputs, p.candidateOutputs);
     return Math.round((history * 0.6 + pending * 0.15 + coins * 0.25) * 100);
   }
@@ -204,13 +224,16 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   private base(address = this.address, network = this.network, version = this.version): string {
     return `${this.prefix(network)}/api/v1/address/${encodeURIComponent(address)}/utxo-reconstruction${version === 'v1' ? '' : '/' + version}`;
   }
+  private versionOf(view: NonNullable<UtxoReconstructionComponent['view']>): UtxoReconstructionComponent['version'] {
+    return view.schema.slice(-2) as UtxoReconstructionComponent['version'];
+  }
   private abandon(): void {
     const old = this.view;
     this.revision++; this.request?.unsubscribe(); this.request = undefined;
     this.pending = false; this.view = null; this.error = null; this.shown = 100;
     if (old && old.status !== 'CANCELLED') {
       // Cleanup is bound to the old address/network; it never writes the next scope's UI.
-      this.http.delete(this.base(old.address, old.network, old.schema === 'universe-address-utxo-reconstruction-v4' ? 'v4' : old.schema === 'universe-address-utxo-reconstruction-v3' ? 'v3' : old.schema === 'universe-address-utxo-reconstruction-v2' ? 'v2' : 'v1') + '/' + old.sessionId).pipe(timeout(5000)).subscribe({ error: () => {} });
+      this.http.delete(this.base(old.address, old.network, this.versionOf(old)) + '/' + old.sessionId).pipe(timeout(5000)).subscribe({ error: () => {} });
     }
     if (!this.destroyed) { this.cd.markForCheck(); }
   }
@@ -223,7 +246,7 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
     this.abandon();
     this.read('create');
   }
-  advance(): void { if (!this.destroyed && !this.pending && this.view?.status === 'PARTIAL') { this.read('next'); } }
+  advance(): void { if (!this.destroyed && !this.pending && (this.view?.status === 'PARTIAL' || this.v5View?.result)) { this.read('next'); } }
   cancel(): void {
     if (this.destroyed) { return; }
     const old = this.view;
@@ -235,7 +258,7 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   private read(action: 'create' | 'next' | 'cancel', previous = this.view): void {
     const revision = this.revision, address = this.address, network = this.network;
     this.pending = true; this.error = null;
-    const version = previous ? previous.schema === 'universe-address-utxo-reconstruction-v4' ? 'v4' : previous.schema === 'universe-address-utxo-reconstruction-v3' ? 'v3' : previous.schema === 'universe-address-utxo-reconstruction-v2' ? 'v2' : 'v1' : this.version;
+    const version = previous ? this.versionOf(previous) : this.version;
     const path = this.base(address, network, version);
     this.request = defer(() => action === 'create' ? this.http.post(path, {}) : action === 'next'
       ? this.http.post(`${path}/${previous.sessionId}/next`, { cursor: previous.cursor })
@@ -243,7 +266,8 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
         if (!this.destroyed && revision === this.revision) { this.pending = false; this.cd.markForCheck(); }
       })).subscribe({ next: value => {
         if (this.destroyed || revision !== this.revision) { return; }
-        try { this.view = version === 'v4' ? checkedReconstructionV4(value, address, network, previous as UtxoReconstructionV4View || undefined, action)
+        try { this.view = version === 'v5' ? checkedReconstructionV5(value, address, network, previous as UtxoReconstructionV5View || undefined, action)
+          : version === 'v4' ? checkedReconstructionV4(value, address, network, previous as UtxoReconstructionV4View || undefined, action)
           : version === 'v3' ? checkedReconstructionV3(value, address, network, previous as UtxoReconstructionV3View || undefined, action)
           : version === 'v2' ? checkedReconstructionV2(value, address, network, previous as UtxoReconstructionV2View || undefined, action)
           : checkedReconstruction(value, address, network, previous as UtxoReconstructionView || undefined, action); }
