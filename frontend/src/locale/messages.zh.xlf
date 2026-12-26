@@ -14786,6 +14786,966 @@
         <source>Created in block</source>
         <target>创建于区块</target>
       </trans-unit>
+      <trans-unit id="universe.portfolio.home.unlock" datatype="html">
+        <source>Unlock</source>
+        <target>解锁</target>
+      </trans-unit>
+      <trans-unit id="universe.outpoint.unconfigured" datatype="html">
+        <source>Not configured</source>
+        <target>未配置</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.shell.lock" datatype="html">
+        <source>Lock</source>
+        <target>锁定</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.authority-none" datatype="html">
+        <source>Not configured here</source>
+        <target>此处未配置</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.activity-page-failed" datatype="html">
+        <source>The next activity page could not be read. Try again.</source>
+        <target>无法读取下一页活动，请重试。</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.objects-page-failed" datatype="html">
+        <source>The next objects page could not be read. Try again.</source>
+        <target>无法读取下一页对象，请重试。</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.status-live" datatype="html">
+        <source>Readable in this explorer</source>
+        <target>可在本浏览器查看</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.status-blocked" datatype="html">
+        <source>Not readable here yet</source>
+        <target>此处暂不可查看</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.status-disabled" datatype="html">
+        <source>Deliberately turned off</source>
+        <target>已主动关闭</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.status-unknown" datatype="html">
+        <source>Support status unknown</source>
+        <target>支持状态未知</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.other-chain" datatype="html">
+        <source>Lives on <x id="chain" equiv-text="chain"/>. This explorer does not serve that chain.</source>
+        <target>位于 <x id="chain" equiv-text="chain"/>。本浏览器不提供该链。</target>
+      </trans-unit>
+      <trans-unit id="1e8f31e182a993c9472f6f24cdbabbbd84f9a070" datatype="html">
+        <source>Chain</source>
+        <target>链</target>
+      </trans-unit>
+      <trans-unit id="31666662b7bff1dd199884aad3f418197d8f0b3c" datatype="html">
+        <source>Load more</source>
+        <target>加载更多</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.reports.asset" datatype="html">
+        <source>Asset</source>
+        <target>资产</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.ephemeral.asset" datatype="html">
+        <source>Asset</source>
+        <target>资产</target>
+      </trans-unit>
+      <trans-unit id="160f1ffbd26df073d0fbd02cf8ce0d8cea7603b0" datatype="html">
+        <source>Fee</source>
+        <target>手续费</target>
+      </trans-unit>
+      <trans-unit id="130fd872c78271a8f86b1ab16a76e823969c47d9" datatype="html">
+        <source>Namespace</source>
+        <target>命名空间</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.share.asset" datatype="html">
+        <source>Asset</source>
+        <target>资产</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.empty-proven" datatype="html">
+        <source>No supported assets detected on this transaction</source>
+        <target>此交易中未检测到支持的资产</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.empty-outputs-proven" datatype="html">
+        <source>No supported assets on the outputs of this transaction</source>
+        <target>此交易的输出上没有支持的资产</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.coinbase" datatype="html">
+        <source>Coinbase transaction: no inputs to spend</source>
+        <target>Coinbase 交易：没有可花费的输入</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.inputs-clean" datatype="html">
+        <source>No supported assets on the inputs</source>
+        <target>输入上没有支持的资产</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.summary-coinbase" datatype="html">
+        <source>This is the coinbase transaction that pays the miner. It has no inputs to spend.</source>
+        <target>这是向矿工付款的 Coinbase 交易，没有可花费的输入。</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.summary-none" datatype="html">
+        <source>No supported protocol asset is involved in this transaction.</source>
+        <target>此交易不涉及任何支持的协议资产。</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.summary-pending" datatype="html">
+        <source>It is still waiting in the mempool, so this can change if it is replaced.</source>
+        <target>它仍在内存池中等待，如被替换，结果可能改变。</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.summary-replaced" datatype="html">
+        <source>It was replaced by another transaction and will not confirm as it stands.</source>
+        <target>它已被另一笔交易替换，不会以当前形式确认。</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.summary-orphaned" datatype="html">
+        <source>The block that contained it is no longer part of the chain.</source>
+        <target>包含它的区块已不在链上。</target>
+      </trans-unit>
+      <trans-unit id="universe.rarity.reason-mythic" datatype="html">
+        <source>The first satoshi of the genesis block</source>
+        <target>创世区块的第一个聪</target>
+      </trans-unit>
+      <trans-unit id="universe.rarity.reason-legendary" datatype="html">
+        <source>The first satoshi of a cycle, at block <x id="height" equiv-text="height"/></source>
+        <target>某周期的第一个聪，位于区块 <x id="height" equiv-text="height"/></target>
+      </trans-unit>
+      <trans-unit id="universe.rarity.reason-epic" datatype="html">
+        <source>The first satoshi of a halving epoch, at block <x id="height" equiv-text="height"/></source>
+        <target>某减半纪元的第一个聪，位于区块 <x id="height" equiv-text="height"/></target>
+      </trans-unit>
+      <trans-unit id="universe.rarity.reason-rare" datatype="html">
+        <source>The first satoshi of a difficulty period, at block <x id="height" equiv-text="height"/></source>
+        <target>某难度周期的第一个聪，位于区块 <x id="height" equiv-text="height"/></target>
+      </trans-unit>
+      <trans-unit id="universe.rarity.reason-uncommon" datatype="html">
+        <source>The first satoshi of block <x id="height" equiv-text="height"/></source>
+        <target>区块 <x id="height" equiv-text="height"/> 的第一个聪</target>
+      </trans-unit>
+      <trans-unit id="universe.action.mint" datatype="html">
+        <source>Mint</source>
+        <target>铸造</target>
+      </trans-unit>
+      <trans-unit id="universe.action.etch" datatype="html">
+        <source>Etch</source>
+        <target>蚀刻</target>
+      </trans-unit>
+      <trans-unit id="universe.action.deploy" datatype="html">
+        <source>Deploy</source>
+        <target>部署</target>
+      </trans-unit>
+      <trans-unit id="universe.action.inscribe" datatype="html">
+        <source>Inscribe</source>
+        <target>铭刻</target>
+      </trans-unit>
+      <trans-unit id="universe.action.burn" datatype="html">
+        <source>Burn</source>
+        <target>销毁</target>
+      </trans-unit>
+      <trans-unit id="universe.action.register" datatype="html">
+        <source>Register</source>
+        <target>注册</target>
+      </trans-unit>
+      <trans-unit id="universe.state.invalidated" datatype="html">
+        <source>Invalidated</source>
+        <target>已失效</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.smallest-units" datatype="html">
+        <source><x id="quantity" equiv-text="quantity"/> smallest units</source>
+        <target><x id="quantity" equiv-text="quantity"/> 个最小单位</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.outputs-clean" datatype="html">
+        <source>No supported assets on the outputs</source>
+        <target>输出上没有支持的资产</target>
+      </trans-unit>
+      <trans-unit id="966828f525b1b2e2e264237a4bd01b5883cbf4c1" datatype="html">
+        <source>Asset flow</source>
+        <target>资产流向</target>
+      </trans-unit>
+      <trans-unit id="c179b476d46babcd45084c95c87c05be030b6c50" datatype="html">
+        <source>How this was proven</source>
+        <target>如何验证</target>
+      </trans-unit>
+      <trans-unit id="6ed2834ab96ff888506c50f16187152f5a57a31f" datatype="html">
+        <source>block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="7a3eb441184cab9a8bb937832c7a819c9ca7bc2f" datatype="html">
+        <source>Protocol actions</source>
+        <target>协议操作</target>
+      </trans-unit>
+      <trans-unit id="01271770639fc43af38cf135f46a582f84d0630d" datatype="html">
+        <source>Evidence</source>
+        <target>证据</target>
+      </trans-unit>
+      <trans-unit id="35c205fb38907a12fb8b2623de7ca6062afb5c17" datatype="html">
+        <source> More notable satoshis are present than are listed here. </source>
+        <target> 还有更多特殊的聪未在此列出。 </target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.overview.asset" datatype="html">
+        <source>Asset</source>
+        <target>资产</target>
+      </trans-unit>
+      <trans-unit id="da8d3a94a0cc50d294d3e30b7866ee41f45241ef" datatype="html">
+        <source>Transaction output</source>
+        <target>交易输出</target>
+      </trans-unit>
+      <trans-unit id="85efbd7e2192c9ac19b6c74d19bd5b5bdec296ed" datatype="html">
+        <source> What this single output carries right now, and the evidence behind it. </source>
+        <target> 此输出当前包含的内容及其证据。 </target>
+      </trans-unit>
+      <trans-unit id="efad5ab00480d5a2ea66c81dfa3520074773d6b1" datatype="html">
+        <source>That is not an output reference</source>
+        <target>这不是输出引用</target>
+      </trans-unit>
+      <trans-unit id="9336c05a1f29c9d1f38b06ece92be0b2143f4c61" datatype="html">
+        <source>This output could not be read</source>
+        <target>无法读取此输出</target>
+      </trans-unit>
+      <trans-unit id="b7888c2a4097fb139c09bd815b49ffb0ce89d5b6" datatype="html">
+        <source> The request was rejected. Check the output reference, then try again. </source>
+        <target> 请求被拒绝。请检查输出引用后重试。 </target>
+      </trans-unit>
+      <trans-unit id="cd5eac2e5d82580fe8a9992b5e56b5bee01ab98c" datatype="html">
+        <source> Open the transaction instead </source>
+        <target> 改为打开交易 </target>
+      </trans-unit>
+      <trans-unit id="3c802a0309ebad7af5d32a94669f08dc179b95fc" datatype="html">
+        <source>Proven as of</source>
+        <target>验证截至</target>
+      </trans-unit>
+      <trans-unit id="4ebd15d1ec5811718c16c63ef7e98adecb095d2b" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="4c3159463834c66f8dd50a45356cf633200f625a" datatype="html">
+        <source>Attached assets</source>
+        <target>附带资产</target>
+      </trans-unit>
+      <trans-unit id="1c4c41135fc6d03dfaa206b38f57aa10cd5607d0" datatype="html">
+        <source> More notable satoshis exist on this output than are listed here. </source>
+        <target> 此输出上还有更多特殊的聪未在此列出。 </target>
+      </trans-unit>
+      <trans-unit id="e8d255c514c419b4495f6794c6569b9513b09942" datatype="html">
+        <source> None. This output carries bitcoin only. </source>
+        <target> 无。此输出仅包含比特币。 </target>
+      </trans-unit>
+      <trans-unit id="f7ce36bd73476b707f0088a53e977a4d527aca67" datatype="html">
+        <source>Bitcoin value</source>
+        <target>比特币金额</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.items.outputs" datatype="html">
+        <source>outputs</source>
+        <target>输出</target>
+      </trans-unit>
+      <trans-unit id="3d873a0972c8d5f26509069aeb25d2c15ddfffcf" datatype="html">
+        <source>On outputs</source>
+        <target>在输出上</target>
+      </trans-unit>
+      <trans-unit id="227fc44797f04eac55cef0884d1a6af600b6b47d" datatype="html">
+        <source>Not complete</source>
+        <target>不完整</target>
+      </trans-unit>
+      <trans-unit id="2d08f75366c29b9ba15c133121f5fa2976941e0e" datatype="html">
+        <source>No assets yet.</source>
+        <target>暂无资产。</target>
+      </trans-unit>
+      <trans-unit id="5e560a719480f739c8d8eec7404f02030655fc2c" datatype="html">
+        <source>Taking too long. Try again soon.</source>
+        <target>耗时过长，请稍后重试。</target>
+      </trans-unit>
+      <trans-unit id="1f8bd3dab2d127b300b9ecbf0b124b55f8b1f6b2" datatype="html">
+        <source>This address is on a different network.</source>
+        <target>该地址属于其他网络。</target>
+      </trans-unit>
+      <trans-unit id="289b1486009452791dc614d47ede9c61b1c2d860" datatype="html">
+        <source>Assets changed. Try again.</source>
+        <target>资产已变化，请重试。</target>
+      </trans-unit>
+      <trans-unit id="b30abbc4a1eb529185632410fd0323d0d5ed8c4e" datatype="html">
+        <source>Could not check these assets.</source>
+        <target>无法检查这些资产。</target>
+      </trans-unit>
+      <trans-unit id="319143b6909af23a51e64b9149a8aa6f7cc00fcd" datatype="html">
+        <source>Assets table</source>
+        <target>资产表</target>
+      </trans-unit>
+      <trans-unit id="2059fad0e4cf2363ceac714cf709f4cbe0f97dde" datatype="html">
+        <source>Coverage by protocol</source>
+        <target>各协议覆盖情况</target>
+      </trans-unit>
+      <trans-unit id="87db0e34d254b2408f1365a96f14b99f4c48ca54" datatype="html">
+        <source>Coverage</source>
+        <target>覆盖情况</target>
+      </trans-unit>
+      <trans-unit id="b0ca11fcc2fede66c2da25688cb512458506c32b" datatype="html">
+        <source>Found</source>
+        <target>已找到</target>
+      </trans-unit>
+      <trans-unit id="93bbb7e288ceb3da4f7069fcbf43664930b45c46" datatype="html">
+        <source>Checked to</source>
+        <target>已检查至</target>
+      </trans-unit>
+      <trans-unit id="18c73a1d78ce441cfa1d6711082627235e651299" datatype="html">
+        <source>Stop loading</source>
+        <target>停止加载</target>
+      </trans-unit>
+      <trans-unit id="a7a820662707ae3766bcabc95dc968ede5710d9a" datatype="html">
+        <source>Classifications</source>
+        <target>分类</target>
+      </trans-unit>
+      <trans-unit id="d37eba04a7fcace3c091a63cce49526f74b51671" datatype="html">
+        <source>In</source>
+        <target>转入</target>
+      </trans-unit>
+      <trans-unit id="6ae4213a1a2f5c1f1300041b6a704f08146e4513" datatype="html">
+        <source>Out</source>
+        <target>转出</target>
+      </trans-unit>
+      <trans-unit id="081724ddfe8b7a6462740f2aa1b0ec4a584b6fee" datatype="html">
+        <source>To fee</source>
+        <target>用作手续费</target>
+      </trans-unit>
+      <trans-unit id="43319b96a2f17ea24c755f2b4d85a9fcf4c56d05" datatype="html">
+        <source>Overall</source>
+        <target>合计</target>
+      </trans-unit>
+      <trans-unit id="b7da3e3505cc80f9bf3cffc8444c53e8a9ec70a5" datatype="html">
+        <source>Available</source>
+        <target>可用</target>
+      </trans-unit>
+      <trans-unit id="af38dcfdd4f5951173d77bfb1917ff9567e27f47" datatype="html">
+        <source>Reserved</source>
+        <target>已保留</target>
+      </trans-unit>
+      <trans-unit id="bf84432f130bc92c2d3e95dc4fcdd84084f53b38" datatype="html">
+        <source>Where it is (<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>)</source>
+        <target>所在位置（<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>）</target>
+      </trans-unit>
+      <trans-unit id="5b397322d16bd36d0b74f08f5b392b7b8a0ad057" datatype="html">
+        <source>Show more assets (<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> more)</source>
+        <target>显示更多资产（还有 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 个）</target>
+      </trans-unit>
+      <trans-unit id="c35ef6caf43ef7d53795e7ef0515a6fb7f50dacd" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="82c69b17993d5de6f5b90feb2239dc026001864c" datatype="html">
+        <source>Verification details</source>
+        <target>验证详情</target>
+      </trans-unit>
+      <trans-unit id="bdffff505b0be15ac1d901469c8b509307a74ac7" datatype="html">
+        <source>block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="8e6e71dabf484571ed9fe71edfc673847dd516d6" datatype="html">
+        <source>Seen but not applied</source>
+        <target>已发现但未生效</target>
+      </trans-unit>
+      <trans-unit id="d8c779b3befeb10ced25b1005a96f1f8fddea1c4" datatype="html">
+        <source>Block effect</source>
+        <target>区块影响</target>
+      </trans-unit>
+      <trans-unit id="1190cd975ead83f91016191c3d9f9285704cf6e6" datatype="html">
+        <source>from <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>来自 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="03850826da35f621d1a1fd0c0408a98f53f525a2" datatype="html">
+        <source>to <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>至 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="1556bf2cc240081bf81e01e9f27d85027cec68e2" datatype="html">
+        <source>Show more events (<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> more)</source>
+        <target>显示更多事件（还有 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 个）</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.cov.not-indexed" datatype="html">
+        <source>Not indexed yet</source>
+        <target>尚未索引</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.deploy" datatype="html">
+        <source>Deploy</source>
+        <target>部署</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.mint" datatype="html">
+        <source>Mint</source>
+        <target>铸造</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.inscribe-transfer" datatype="html">
+        <source>Inscribe transfer</source>
+        <target>铭刻转移</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.burn" datatype="html">
+        <source>Burn</source>
+        <target>销毁</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.register" datatype="html">
+        <source>Register</source>
+        <target>注册</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.claim" datatype="html">
+        <source>Claim</source>
+        <target>领取</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.lock" datatype="html">
+        <source>Lock</source>
+        <target>锁定</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.unlock" datatype="html">
+        <source>Unlock</source>
+        <target>解锁</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.refund" datatype="html">
+        <source>Refund</source>
+        <target>退款</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.fee" datatype="html">
+        <source>Fee</source>
+        <target>手续费</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.invalid" datatype="html">
+        <source>Invalid operation</source>
+        <target>无效操作</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.side.input" datatype="html">
+        <source>Input</source>
+        <target>输入</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.side.fee" datatype="html">
+        <source>Fee</source>
+        <target>手续费</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.smallest-units" datatype="html">
+        <source><x id="quantity" equiv-text="quantity"/> smallest units</source>
+        <target><x id="quantity" equiv-text="quantity"/> 个最小单位</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.sat-title" datatype="html">
+        <source>Sat <x id="number" equiv-text="number"/></source>
+        <target>聪 <x id="number" equiv-text="number"/></target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.event.applied" datatype="html">
+        <source>Applied</source>
+        <target>已生效</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.found" datatype="html">
+        <source><x id="count" equiv-text="count"/> found</source>
+        <target>找到 <x id="count" equiv-text="count"/> 个</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.found-at-least" datatype="html">
+        <source><x id="count" equiv-text="count"/> found so far</source>
+        <target>目前找到 <x id="count" equiv-text="count"/> 个</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.none-proven" datatype="html">
+        <source>None, proven by the source</source>
+        <target>无，已由数据源证实</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.unknown" datatype="html">
+        <source>Unknown, not proven empty</source>
+        <target>未知，未证实为空</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.count.asset" datatype="html">
+        <source>1 asset</source>
+        <target>1 个资产</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.count.assets" datatype="html">
+        <source><x id="count" equiv-text="count"/> assets</source>
+        <target><x id="count" equiv-text="count"/> 个资产</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.count.event" datatype="html">
+        <source>1 event</source>
+        <target>1 个事件</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.count.events" datatype="html">
+        <source><x id="count" equiv-text="count"/> events</source>
+        <target><x id="count" equiv-text="count"/> 个事件</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.coverage.all" datatype="html">
+        <source>All <x id="count" equiv-text="count"/> protocols checked</source>
+        <target>已检查全部 <x id="count" equiv-text="count"/> 个协议</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.coverage.some" datatype="html">
+        <source><x id="proven" equiv-text="proven"/> of <x id="total" equiv-text="total"/> protocols checked</source>
+        <target>已检查 <x id="total" equiv-text="total"/> 个协议中的 <x id="proven" equiv-text="proven"/> 个</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.fungible" datatype="html">
+        <source>Token</source>
+        <target>代币</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.name" datatype="html">
+        <source>Name</source>
+        <target>名称</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.namespace" datatype="html">
+        <source>Namespace</source>
+        <target>命名空间</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.district" datatype="html">
+        <source>District</source>
+        <target>地块</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.parcel" datatype="html">
+        <source>Parcel</source>
+        <target>子地块</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.colored-sats" datatype="html">
+        <source>Colored sats</source>
+        <target>染色聪</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.event" datatype="html">
+        <source>Protocol event</source>
+        <target>协议事件</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.headline.none" datatype="html">
+        <source>No assets</source>
+        <target>没有资产</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.headline.none-unproven" datatype="html">
+        <source>No assets found yet</source>
+        <target>尚未找到资产</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.headline.one" datatype="html">
+        <source>1 asset found</source>
+        <target>找到 1 个资产</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.headline.one-partial" datatype="html">
+        <source>1 asset found so far</source>
+        <target>目前找到 1 个资产</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.headline.complete" datatype="html">
+        <source><x id="count" equiv-text="count"/> assets found</source>
+        <target>找到 <x id="count" equiv-text="count"/> 个资产</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.headline.partial" datatype="html">
+        <source><x id="count" equiv-text="count"/> assets found so far</source>
+        <target>目前找到 <x id="count" equiv-text="count"/> 个资产</target>
+      </trans-unit>
+      <trans-unit id="c17f1f32da4ce81fc53478a2c40c55698618ca7a" datatype="html">
+        <source>smallest units</source>
+        <target>最小单位</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.inscribe" datatype="html">
+        <source>Inscribed</source>
+        <target>已铭刻</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.deploy" datatype="html">
+        <source>Deployed</source>
+        <target>已部署</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.etch" datatype="html">
+        <source>Etched</source>
+        <target>已蚀刻</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.mint" datatype="html">
+        <source>Minted</source>
+        <target>已铸造</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.transfer" datatype="html">
+        <source>Transferred</source>
+        <target>已转移</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.register" datatype="html">
+        <source>Registered</source>
+        <target>已注册</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.update" datatype="html">
+        <source>Updated</source>
+        <target>已更新</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.at-output" datatype="html">
+        <source>On output</source>
+        <target>在该输出上</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.shielded" datatype="html">
+        <source>Moved into shielded</source>
+        <target>已转入屏蔽池</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.kind.fungible" datatype="html">
+        <source>Fungible token</source>
+        <target>同质化代币</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.kind.name" datatype="html">
+        <source>Name</source>
+        <target>名称</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.kind.data" datatype="html">
+        <source>Data</source>
+        <target>数据</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.kind.event" datatype="html">
+        <source>Protocol event</source>
+        <target>协议事件</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.cov.read" datatype="html">
+        <source>Verified</source>
+        <target>已验证</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.cov.pending" datatype="html">
+        <source>Not indexed yet</source>
+        <target>尚未索引</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.cov.unconfigured" datatype="html">
+        <source>Not configured</source>
+        <target>未配置</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.cov.not-readable" datatype="html">
+        <source>Not readable by block yet</source>
+        <target>暂不能按区块查看</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.no-asset" datatype="html">
+        <source>Unnamed</source>
+        <target>未命名</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.ev.verified" datatype="html">
+        <source>Verified</source>
+        <target>已验证</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filter.all" datatype="html">
+        <source>All activity</source>
+        <target>全部活动</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filter.transfers" datatype="html">
+        <source>Transfers</source>
+        <target>转移</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filter.creations" datatype="html">
+        <source>Mints and creations</source>
+        <target>铸造与创建</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filter.burns" datatype="html">
+        <source>Burns</source>
+        <target>销毁</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filter.positions" datatype="html">
+        <source>Assets on outputs</source>
+        <target>输出上的资产</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filter.other" datatype="html">
+        <source>Other protocol operations</source>
+        <target>其他协议操作</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filtered-empty" datatype="html">
+        <source>No records match these filters.</source>
+        <target>没有符合这些筛选条件的记录。</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.legend" datatype="html">
+        <source>Held on this output. Not a transfer or a mint.</source>
+        <target>保存在此输出上，不是转移或铸造。</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.off-main-chain" datatype="html">
+        <source>This block is no longer on the main chain. Its asset activity is shown for reference only and is not current.</source>
+        <target>该区块已不在主链上，其资产活动仅供参考，并非当前状态。</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.empty-proven" datatype="html">
+        <source>No assets in this block.</source>
+        <target>该区块中没有资产。</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.empty-unproven" datatype="html">
+        <source>No assets found. Some protocols could not be checked.</source>
+        <target>未找到资产，部分协议无法检查。</target>
+      </trans-unit>
+      <trans-unit id="f53ab04e9d8449445abf482bf44b521e2e695c3c" datatype="html">
+        <source>Indexing</source>
+        <target>正在索引</target>
+      </trans-unit>
+      <trans-unit id="d7a1dba1854c27a3403bd9e7c4e44b4e5cf97211" datatype="html">
+        <source>Transfers</source>
+        <target>转移</target>
+      </trans-unit>
+      <trans-unit id="37a16843d60bbf3ffb5e064b7b85e1540b302aed" datatype="html">
+        <source>Mints</source>
+        <target>铸造</target>
+      </trans-unit>
+      <trans-unit id="c8ee804623012b6a8f6c1fa2ca13d856967729ab" datatype="html">
+        <source>Burns</source>
+        <target>销毁</target>
+      </trans-unit>
+      <trans-unit id="26d3ae8251fd314843966083775836cd0ca18e48" datatype="html">
+        <source>Filter block asset activity</source>
+        <target>筛选区块资产活动</target>
+      </trans-unit>
+      <trans-unit id="41efd4644a63c45aaca94db21dcd130b389411d2" datatype="html">
+        <source>Any protocol</source>
+        <target>任何协议</target>
+      </trans-unit>
+      <trans-unit id="cee936ea2199a1cbc1f366ee378f34ca403c53a7" datatype="html">
+        <source>Name or ticker</source>
+        <target>名称或代号</target>
+      </trans-unit>
+      <trans-unit id="891c9d8f4d04bcd2df9cc214f3af1e904a3d473d" datatype="html">
+        <source> Showing <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> records </source>
+        <target> 显示 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> 条记录中的 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 条 </target>
+      </trans-unit>
+      <trans-unit id="6409ffc5024592798a9d65610ef6c1a561557ef4" datatype="html">
+        <source>Asset</source>
+        <target>资产</target>
+      </trans-unit>
+      <trans-unit id="d3bcb39a442a52dd1ab7cf0727885450b1b72028" datatype="html">
+        <source>What</source>
+        <target>内容</target>
+      </trans-unit>
+      <trans-unit id="b5e3d98ce5cd62a38fbf888853be6dbce18896e3" datatype="html">
+        <source>Private payments stay private, so they are not listed.</source>
+        <target>私密付款保持私密，因此不会列出。</target>
+      </trans-unit>
+      <trans-unit id="dcb7efa0b71226173ee6bd663e7530d7b1276cf9" datatype="html">
+        <source>Channel board</source>
+        <target>频道面板</target>
+      </trans-unit>
+      <trans-unit id="a94e0010370e40f9e509dab41da6af45ecb73569" datatype="html">
+        <source>Live universe</source>
+        <target>实时宇宙</target>
+      </trans-unit>
+      <trans-unit id="71a9183a6414ee1e40724bedb6976144bb87178d" datatype="html">
+        <source>Stream details</source>
+        <target>数据流详情</target>
+      </trans-unit>
+      <trans-unit id="0cc554f4d7bb6a87515d2d95438e183b50702071" datatype="html">
+        <source>Channel</source>
+        <target>频道</target>
+      </trans-unit>
+      <trans-unit id="2e67d973d7bcce905555e6f827e8ebf56518fd8e" datatype="html">
+        <source>Completeness</source>
+        <target>完整度</target>
+      </trans-unit>
+      <trans-unit id="4f2f0b97734f9f3c1c90b4ee9f048e51640cb8ac" datatype="html">
+        <source>Announcements</source>
+        <target>通知</target>
+      </trans-unit>
+      <trans-unit id="17a2e4a41292ee6a4286cbe64b1ee50d0d6d7d7a" datatype="html">
+        <source>Each channel, how much it delivered, and how long ago its last word arrived</source>
+        <target>每个频道、已送达的数量以及最近一条消息的时间</target>
+      </trans-unit>
+      <trans-unit id="de5f9a20f76d0de8ff4ce342c970688bff24d6d2" datatype="html">
+        <source>Received here</source>
+        <target>此处已收到</target>
+      </trans-unit>
+      <trans-unit id="a06644965216feb86192752db99bf4d748dbde12" datatype="html">
+        <source>Last sequence</source>
+        <target>最近序号</target>
+      </trans-unit>
+      <trans-unit id="f867facd1c776bfaa6e0d3deeb94842ea6663306" datatype="html">
+        <source>Last arrival</source>
+        <target>最近到达</target>
+      </trans-unit>
+      <trans-unit id="3e15ba9df249acd2f15a14a175b21d7b1af98c74" datatype="html">
+        <source>Reported gaps</source>
+        <target>已报告的缺口</target>
+      </trans-unit>
+      <trans-unit id="45ffa27a54dbf14d70fa9c23f071f567eeb8ad86" datatype="html">
+        <source>The arrivals the view is showing</source>
+        <target>当前视图显示的到达记录</target>
+      </trans-unit>
+      <trans-unit id="a3ebd773207f77f032c55f971f30910d3e428da6" datatype="html">
+        <source>Sequence</source>
+        <target>序号</target>
+      </trans-unit>
+      <trans-unit id="85974982499c47c5987a107ade277da581e75cf2" datatype="html">
+        <source>Move through what this view has received</source>
+        <target>浏览此视图已收到的内容</target>
+      </trans-unit>
+      <trans-unit id="universe.rarity.common" datatype="html">
+        <source>Common</source>
+        <target>普通</target>
+      </trans-unit>
+      <trans-unit id="universe.sat.reason-mythic" datatype="html">
+        <source>The first satoshi of the genesis block. There is exactly one.</source>
+        <target>创世区块的第一个聪，独一无二。</target>
+      </trans-unit>
+      <trans-unit id="universe.sat.reason-legendary" datatype="html">
+        <source>The first satoshi of a cycle, which happens every six halvings.</source>
+        <target>某周期的第一个聪，每六次减半出现一次。</target>
+      </trans-unit>
+      <trans-unit id="universe.sat.reason-epic" datatype="html">
+        <source>The first satoshi of a halving epoch.</source>
+        <target>某减半纪元的第一个聪。</target>
+      </trans-unit>
+      <trans-unit id="universe.sat.reason-rare" datatype="html">
+        <source>The first satoshi of a difficulty adjustment period.</source>
+        <target>某难度调整周期的第一个聪。</target>
+      </trans-unit>
+      <trans-unit id="universe.sat.reason-uncommon" datatype="html">
+        <source>The first satoshi of a block.</source>
+        <target>某区块的第一个聪。</target>
+      </trans-unit>
+      <trans-unit id="universe.sat.reason-common" datatype="html">
+        <source>Not the first satoshi of any block, period, epoch, or cycle. Most satoshis are common.</source>
+        <target>不是任何区块、周期或纪元的第一个聪。大多数聪都是普通的。</target>
+      </trans-unit>
+      <trans-unit id="8f57a6db712c0f30834d93be93ecd8cb690e45f9" datatype="html">
+        <source>Satoshi</source>
+        <target>聪</target>
+      </trans-unit>
+      <trans-unit id="b5796ce6055403778e2d5906f0c41fe12fe739f3" datatype="html">
+        <source>That is not a satoshi number</source>
+        <target>这不是聪的编号</target>
+      </trans-unit>
+      <trans-unit id="23f32a382a1c656f7a294d14253cbcf78b6ada5c" datatype="html">
+        <source> A satoshi is addressed by its ordinal number, counted from the first satoshi ever mined. </source>
+        <target> 每个聪都以序数编号标识，从首个被挖出的聪开始计数。 </target>
+      </trans-unit>
+      <trans-unit id="0efd79e23762c2478f2ac145acb7bd5166305ee4" datatype="html">
+        <source>No such satoshi</source>
+        <target>不存在该聪</target>
+      </trans-unit>
+      <trans-unit id="b89b937d8525c4d75b72454965afeb311bb49034" datatype="html">
+        <source>Could not load this sat</source>
+        <target>无法加载此聪</target>
+      </trans-unit>
+      <trans-unit id="9c07c875877b975e0a2e9a7beca24598a3e977f1" datatype="html">
+        <source>Ordinal number</source>
+        <target>序数编号</target>
+      </trans-unit>
+      <trans-unit id="904ab03a8941fc04f4354a32aaf7809e8a70e6d1" datatype="html">
+        <source>Where it sits now</source>
+        <target>当前位置</target>
+      </trans-unit>
+      <trans-unit id="080df412edee594f747ebde6ab41c69388170764" datatype="html">
+        <source>Decimal position</source>
+        <target>十进制位置</target>
+      </trans-unit>
+      <trans-unit id="a2d71311a4dd5507364291ec1d2c64cf16c68225" datatype="html">
+        <source>Degree</source>
+        <target>度数</target>
+      </trans-unit>
+      <trans-unit id="6d3ae1bfbb13c2c2babfc1095ac7fbce478e2068" datatype="html">
+        <source>Percentile of supply</source>
+        <target>供应量百分位</target>
+      </trans-unit>
+      <trans-unit id="b812279a85edd76434340af46ecf86546eaf30c2" datatype="html">
+        <source>Mined in block</source>
+        <target>挖出区块</target>
+      </trans-unit>
+      <trans-unit id="f7f444d38825e3fc3ddb6112334d231a5235d4f8" datatype="html">
+        <source>Mined at</source>
+        <target>挖出时间</target>
+      </trans-unit>
+      <trans-unit id="8fbe185dd6b827bc6ce86a0c71a278143b9ffa6a" datatype="html">
+        <source>Cycle</source>
+        <target>周期</target>
+      </trans-unit>
+      <trans-unit id="ede99f84fc1c9444397b109e4c87b77a3b050e86" datatype="html">
+        <source>Epoch</source>
+        <target>纪元</target>
+      </trans-unit>
+      <trans-unit id="e7b3b7844a7bbd7b92ec3c5bf53afdcf8a9deddf" datatype="html">
+        <source>Difficulty period</source>
+        <target>难度周期</target>
+      </trans-unit>
+      <trans-unit id="580813b52d6330c551db7f5ab783bfcf540121de" datatype="html">
+        <source>Inscriptions on this satoshi</source>
+        <target>此聪上的铭文</target>
+      </trans-unit>
+      <trans-unit id="universe.health.overall-reasons" datatype="html">
+        <source>Overall</source>
+        <target>总体</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.holdings.col-asset" datatype="html">
+        <source>Asset</source>
+        <target>资产</target>
+      </trans-unit>
+      <trans-unit id="5221160d60bda96954f834952d7e40cabe3d52c0" datatype="html">
+        <source>Checking</source>
+        <target>正在检查</target>
+      </trans-unit>
+      <trans-unit id="a1c8f613458b8d9e26900696ebacdf58cea66dd2" datatype="html">
+        <source>This transaction was not found.</source>
+        <target>未找到此交易。</target>
+      </trans-unit>
+      <trans-unit id="d351f3ec936e4e30a9a18c27494faeae6f3fe7e2" datatype="html">
+        <source>We could not load the assets.</source>
+        <target>无法加载资产。</target>
+      </trans-unit>
+      <trans-unit id="71c355c28431d7d6a5ab9bc97469bb60f459e7eb" datatype="html">
+        <source>Identity</source>
+        <target>标识</target>
+      </trans-unit>
+      <trans-unit id="a8a4b4abe40500cdfb02e9736062a0b1f24de473" datatype="html">
+        <source>Asset id</source>
+        <target>资产 ID</target>
+      </trans-unit>
+      <trans-unit id="1979da7460819153e11d2078244645d94291b69c" datatype="html">
+        <source>Copy</source>
+        <target>复制</target>
+      </trans-unit>
+      <trans-unit id="624bd72d76e19dd259ed4dea54a1ef7610a7f2cf" datatype="html">
+        <source>Exact inputs</source>
+        <target>准确输入</target>
+      </trans-unit>
+      <trans-unit id="baffbd71f308df72da67a50a07f26086ee8b13cd" datatype="html">
+        <source>Exact outputs</source>
+        <target>准确输出</target>
+      </trans-unit>
+      <trans-unit id="1bc04a4410837caf1ee2fdfedbe5e3bac2c4aef0" datatype="html">
+        <source>Outputs counted</source>
+        <target>已统计的输出</target>
+      </trans-unit>
+      <trans-unit id="ef90545bc832876c0d7f9a10363c75137472bbb5" datatype="html">
+        <source>Copied</source>
+        <target>已复制</target>
+      </trans-unit>
+      <trans-unit id="de0e23cd8a89e81778ecf0d476efc5fc4cdb6ac7" datatype="html">
+        <source>Could not copy. Select the value to copy it yourself.</source>
+        <target>无法复制，请选中后自行复制。</target>
+      </trans-unit>
+      <trans-unit id="e81e72b32927697a75a60fbb89e1967f1e4d017b" datatype="html">
+        <source>Ruleset</source>
+        <target>规则集</target>
+      </trans-unit>
+      <trans-unit id="50ea3c19b81a2835e2c2d3ea6c49798222c00a57" datatype="html">
+        <source>Not published, so amounts are shown in the smallest units</source>
+        <target>未公布，因此数量以最小单位显示</target>
+      </trans-unit>
+      <trans-unit id="e6279757ba61c97b23a3926351650deda60b9b86" datatype="html">
+        <source>Protocol effects</source>
+        <target>协议影响</target>
+      </trans-unit>
+      <trans-unit id="676d1eb315c4eb840085e877d5dee72d2593d333" datatype="html">
+        <source>Read at block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</source>
+        <target>读取于区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>。</target>
+      </trans-unit>
+      <trans-unit id="7c87e7a5717d99b1128604fb6b6b6a87bbdb3657" datatype="html">
+        <source>Not published</source>
+        <target>未公布</target>
+      </trans-unit>
+      <trans-unit id="6134da51c251ac21cfc34e0aa40f731827369900" datatype="html">
+        <source>approximate</source>
+        <target>约</target>
+      </trans-unit>
+      <trans-unit id="eebb620332594e54f779d29326b9f9fc47e6bc93" datatype="html">
+        <source>Could not copy. Select the value to copy it yourself.</source>
+        <target>无法复制，请选中后自行复制。</target>
+      </trans-unit>
+      <trans-unit id="universe.protoindex.state-unconfigured" datatype="html">
+        <source>Not configured</source>
+        <target>未配置</target>
+      </trans-unit>
+      <trans-unit id="1edc1fc6cfbbb22353050ad6788508b3ed584f53" datatype="html">
+        <source>Token</source>
+        <target>代币</target>
+      </trans-unit>
+      <trans-unit id="2592abc55895093ab007c1622cc2f826b8028bf1" datatype="html">
+        <source>Etched</source>
+        <target>已蚀刻</target>
+      </trans-unit>
+      <trans-unit id="d8d68f0abe4d2b09c3fcb2deefced35bcdec355f" datatype="html">
+        <source>Upcoming target block slots</source>
+        <target>即将到来的目标区块</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.basis-node" datatype="html">
+        <source>from our node's fee estimator</source>
+        <target>来自我们节点的费率估算</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.basis-mempool" datatype="html">
+        <source>from the current pending set</source>
+        <target>来自当前待确认交易</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.basis-blocks" datatype="html">
+        <source>from recent confirmed blocks</source>
+        <target>来自最近确认的区块</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.basis-floor" datatype="html">
+        <source>the relay floor</source>
+        <target>中继最低费率</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.basis-zip317" datatype="html">
+        <source>the ZIP-317 conventional fee rule</source>
+        <target>ZIP-317 常规费率规则</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.workspace.unlock" datatype="html">
+        <source>Unlock</source>
+        <target>解锁</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

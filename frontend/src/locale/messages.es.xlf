@@ -14786,6 +14786,966 @@
         <source>Created in block</source>
         <target>Creado en el bloque</target>
       </trans-unit>
+      <trans-unit id="universe.portfolio.home.unlock" datatype="html">
+        <source>Unlock</source>
+        <target>Desbloquear</target>
+      </trans-unit>
+      <trans-unit id="universe.outpoint.unconfigured" datatype="html">
+        <source>Not configured</source>
+        <target>Sin configurar</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.shell.lock" datatype="html">
+        <source>Lock</source>
+        <target>Bloquear</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.authority-none" datatype="html">
+        <source>Not configured here</source>
+        <target>No configurado aquí</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.activity-page-failed" datatype="html">
+        <source>The next activity page could not be read. Try again.</source>
+        <target>No se pudo leer la siguiente página de actividad. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.objects-page-failed" datatype="html">
+        <source>The next objects page could not be read. Try again.</source>
+        <target>No se pudo leer la siguiente página de objetos. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.status-live" datatype="html">
+        <source>Readable in this explorer</source>
+        <target>Se puede ver en este explorador</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.status-blocked" datatype="html">
+        <source>Not readable here yet</source>
+        <target>Aún no se puede ver aquí</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.status-disabled" datatype="html">
+        <source>Deliberately turned off</source>
+        <target>Desactivado a propósito</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.status-unknown" datatype="html">
+        <source>Support status unknown</source>
+        <target>Compatibilidad desconocida</target>
+      </trans-unit>
+      <trans-unit id="universe.detail.other-chain" datatype="html">
+        <source>Lives on <x id="chain" equiv-text="chain"/>. This explorer does not serve that chain.</source>
+        <target>Vive en <x id="chain" equiv-text="chain"/>. Este explorador no incluye esa cadena.</target>
+      </trans-unit>
+      <trans-unit id="1e8f31e182a993c9472f6f24cdbabbbd84f9a070" datatype="html">
+        <source>Chain</source>
+        <target>Cadena</target>
+      </trans-unit>
+      <trans-unit id="31666662b7bff1dd199884aad3f418197d8f0b3c" datatype="html">
+        <source>Load more</source>
+        <target>Cargar más</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.reports.asset" datatype="html">
+        <source>Asset</source>
+        <target>Activo</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.ephemeral.asset" datatype="html">
+        <source>Asset</source>
+        <target>Activo</target>
+      </trans-unit>
+      <trans-unit id="160f1ffbd26df073d0fbd02cf8ce0d8cea7603b0" datatype="html">
+        <source>Fee</source>
+        <target>Comisión</target>
+      </trans-unit>
+      <trans-unit id="130fd872c78271a8f86b1ab16a76e823969c47d9" datatype="html">
+        <source>Namespace</source>
+        <target>Espacio de nombres</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.share.asset" datatype="html">
+        <source>Asset</source>
+        <target>Activo</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.empty-proven" datatype="html">
+        <source>No supported assets detected on this transaction</source>
+        <target>No se detectaron activos compatibles en esta transacción</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.empty-outputs-proven" datatype="html">
+        <source>No supported assets on the outputs of this transaction</source>
+        <target>No hay activos compatibles en las salidas de esta transacción</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.coinbase" datatype="html">
+        <source>Coinbase transaction: no inputs to spend</source>
+        <target>Transacción coinbase: sin entradas que gastar</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.inputs-clean" datatype="html">
+        <source>No supported assets on the inputs</source>
+        <target>No hay activos compatibles en las entradas</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.summary-coinbase" datatype="html">
+        <source>This is the coinbase transaction that pays the miner. It has no inputs to spend.</source>
+        <target>Esta es la transacción coinbase que paga al minero. No tiene entradas que gastar.</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.summary-none" datatype="html">
+        <source>No supported protocol asset is involved in this transaction.</source>
+        <target>Esta transacción no incluye ningún activo de protocolo compatible.</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.summary-pending" datatype="html">
+        <source>It is still waiting in the mempool, so this can change if it is replaced.</source>
+        <target>Sigue esperando en la mempool, así que puede cambiar si se reemplaza.</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.summary-replaced" datatype="html">
+        <source>It was replaced by another transaction and will not confirm as it stands.</source>
+        <target>Otra transacción la reemplazó y no se confirmará tal como está.</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.summary-orphaned" datatype="html">
+        <source>The block that contained it is no longer part of the chain.</source>
+        <target>El bloque que la contenía ya no forma parte de la cadena.</target>
+      </trans-unit>
+      <trans-unit id="universe.rarity.reason-mythic" datatype="html">
+        <source>The first satoshi of the genesis block</source>
+        <target>El primer satoshi del bloque génesis</target>
+      </trans-unit>
+      <trans-unit id="universe.rarity.reason-legendary" datatype="html">
+        <source>The first satoshi of a cycle, at block <x id="height" equiv-text="height"/></source>
+        <target>El primer satoshi de un ciclo, en el bloque <x id="height" equiv-text="height"/></target>
+      </trans-unit>
+      <trans-unit id="universe.rarity.reason-epic" datatype="html">
+        <source>The first satoshi of a halving epoch, at block <x id="height" equiv-text="height"/></source>
+        <target>El primer satoshi de una época de halving, en el bloque <x id="height" equiv-text="height"/></target>
+      </trans-unit>
+      <trans-unit id="universe.rarity.reason-rare" datatype="html">
+        <source>The first satoshi of a difficulty period, at block <x id="height" equiv-text="height"/></source>
+        <target>El primer satoshi de un período de dificultad, en el bloque <x id="height" equiv-text="height"/></target>
+      </trans-unit>
+      <trans-unit id="universe.rarity.reason-uncommon" datatype="html">
+        <source>The first satoshi of block <x id="height" equiv-text="height"/></source>
+        <target>El primer satoshi del bloque <x id="height" equiv-text="height"/></target>
+      </trans-unit>
+      <trans-unit id="universe.action.mint" datatype="html">
+        <source>Mint</source>
+        <target>Acuñar</target>
+      </trans-unit>
+      <trans-unit id="universe.action.etch" datatype="html">
+        <source>Etch</source>
+        <target>Grabar</target>
+      </trans-unit>
+      <trans-unit id="universe.action.deploy" datatype="html">
+        <source>Deploy</source>
+        <target>Desplegar</target>
+      </trans-unit>
+      <trans-unit id="universe.action.inscribe" datatype="html">
+        <source>Inscribe</source>
+        <target>Inscribir</target>
+      </trans-unit>
+      <trans-unit id="universe.action.burn" datatype="html">
+        <source>Burn</source>
+        <target>Quemar</target>
+      </trans-unit>
+      <trans-unit id="universe.action.register" datatype="html">
+        <source>Register</source>
+        <target>Registrar</target>
+      </trans-unit>
+      <trans-unit id="universe.state.invalidated" datatype="html">
+        <source>Invalidated</source>
+        <target>Invalidado</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.smallest-units" datatype="html">
+        <source><x id="quantity" equiv-text="quantity"/> smallest units</source>
+        <target><x id="quantity" equiv-text="quantity"/> unidades mínimas</target>
+      </trans-unit>
+      <trans-unit id="universe.flow.outputs-clean" datatype="html">
+        <source>No supported assets on the outputs</source>
+        <target>No hay activos compatibles en las salidas</target>
+      </trans-unit>
+      <trans-unit id="966828f525b1b2e2e264237a4bd01b5883cbf4c1" datatype="html">
+        <source>Asset flow</source>
+        <target>Movimiento de activos</target>
+      </trans-unit>
+      <trans-unit id="c179b476d46babcd45084c95c87c05be030b6c50" datatype="html">
+        <source>How this was proven</source>
+        <target>Cómo se comprobó</target>
+      </trans-unit>
+      <trans-unit id="6ed2834ab96ff888506c50f16187152f5a57a31f" datatype="html">
+        <source>block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="7a3eb441184cab9a8bb937832c7a819c9ca7bc2f" datatype="html">
+        <source>Protocol actions</source>
+        <target>Acciones de protocolo</target>
+      </trans-unit>
+      <trans-unit id="01271770639fc43af38cf135f46a582f84d0630d" datatype="html">
+        <source>Evidence</source>
+        <target>Pruebas</target>
+      </trans-unit>
+      <trans-unit id="35c205fb38907a12fb8b2623de7ca6062afb5c17" datatype="html">
+        <source> More notable satoshis are present than are listed here. </source>
+        <target> Hay más satoshis destacados de los que se muestran aquí. </target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.overview.asset" datatype="html">
+        <source>Asset</source>
+        <target>Activo</target>
+      </trans-unit>
+      <trans-unit id="da8d3a94a0cc50d294d3e30b7866ee41f45241ef" datatype="html">
+        <source>Transaction output</source>
+        <target>Salida de transacción</target>
+      </trans-unit>
+      <trans-unit id="85efbd7e2192c9ac19b6c74d19bd5b5bdec296ed" datatype="html">
+        <source> What this single output carries right now, and the evidence behind it. </source>
+        <target> Lo que contiene ahora esta salida y las pruebas que lo respaldan. </target>
+      </trans-unit>
+      <trans-unit id="efad5ab00480d5a2ea66c81dfa3520074773d6b1" datatype="html">
+        <source>That is not an output reference</source>
+        <target>Eso no es una referencia de salida</target>
+      </trans-unit>
+      <trans-unit id="9336c05a1f29c9d1f38b06ece92be0b2143f4c61" datatype="html">
+        <source>This output could not be read</source>
+        <target>No se pudo leer esta salida</target>
+      </trans-unit>
+      <trans-unit id="b7888c2a4097fb139c09bd815b49ffb0ce89d5b6" datatype="html">
+        <source> The request was rejected. Check the output reference, then try again. </source>
+        <target> La solicitud fue rechazada. Revisa la referencia de la salida e inténtalo de nuevo. </target>
+      </trans-unit>
+      <trans-unit id="cd5eac2e5d82580fe8a9992b5e56b5bee01ab98c" datatype="html">
+        <source> Open the transaction instead </source>
+        <target> Abrir la transacción </target>
+      </trans-unit>
+      <trans-unit id="3c802a0309ebad7af5d32a94669f08dc179b95fc" datatype="html">
+        <source>Proven as of</source>
+        <target>Comprobado a fecha de</target>
+      </trans-unit>
+      <trans-unit id="4ebd15d1ec5811718c16c63ef7e98adecb095d2b" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="4c3159463834c66f8dd50a45356cf633200f625a" datatype="html">
+        <source>Attached assets</source>
+        <target>Activos incluidos</target>
+      </trans-unit>
+      <trans-unit id="1c4c41135fc6d03dfaa206b38f57aa10cd5607d0" datatype="html">
+        <source> More notable satoshis exist on this output than are listed here. </source>
+        <target> Esta salida tiene más satoshis destacados de los que se muestran aquí. </target>
+      </trans-unit>
+      <trans-unit id="e8d255c514c419b4495f6794c6569b9513b09942" datatype="html">
+        <source> None. This output carries bitcoin only. </source>
+        <target> Ninguno. Esta salida solo contiene bitcoin. </target>
+      </trans-unit>
+      <trans-unit id="f7ce36bd73476b707f0088a53e977a4d527aca67" datatype="html">
+        <source>Bitcoin value</source>
+        <target>Valor en bitcoin</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.items.outputs" datatype="html">
+        <source>outputs</source>
+        <target>salidas</target>
+      </trans-unit>
+      <trans-unit id="3d873a0972c8d5f26509069aeb25d2c15ddfffcf" datatype="html">
+        <source>On outputs</source>
+        <target>En salidas</target>
+      </trans-unit>
+      <trans-unit id="227fc44797f04eac55cef0884d1a6af600b6b47d" datatype="html">
+        <source>Not complete</source>
+        <target>Incompleto</target>
+      </trans-unit>
+      <trans-unit id="2d08f75366c29b9ba15c133121f5fa2976941e0e" datatype="html">
+        <source>No assets yet.</source>
+        <target>Aún no hay activos.</target>
+      </trans-unit>
+      <trans-unit id="5e560a719480f739c8d8eec7404f02030655fc2c" datatype="html">
+        <source>Taking too long. Try again soon.</source>
+        <target>Está tardando demasiado. Inténtalo de nuevo pronto.</target>
+      </trans-unit>
+      <trans-unit id="1f8bd3dab2d127b300b9ecbf0b124b55f8b1f6b2" datatype="html">
+        <source>This address is on a different network.</source>
+        <target>Esta dirección es de otra red.</target>
+      </trans-unit>
+      <trans-unit id="289b1486009452791dc614d47ede9c61b1c2d860" datatype="html">
+        <source>Assets changed. Try again.</source>
+        <target>Los activos cambiaron. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="b30abbc4a1eb529185632410fd0323d0d5ed8c4e" datatype="html">
+        <source>Could not check these assets.</source>
+        <target>No se pudieron comprobar estos activos.</target>
+      </trans-unit>
+      <trans-unit id="319143b6909af23a51e64b9149a8aa6f7cc00fcd" datatype="html">
+        <source>Assets table</source>
+        <target>Tabla de activos</target>
+      </trans-unit>
+      <trans-unit id="2059fad0e4cf2363ceac714cf709f4cbe0f97dde" datatype="html">
+        <source>Coverage by protocol</source>
+        <target>Cobertura por protocolo</target>
+      </trans-unit>
+      <trans-unit id="87db0e34d254b2408f1365a96f14b99f4c48ca54" datatype="html">
+        <source>Coverage</source>
+        <target>Cobertura</target>
+      </trans-unit>
+      <trans-unit id="b0ca11fcc2fede66c2da25688cb512458506c32b" datatype="html">
+        <source>Found</source>
+        <target>Encontrado</target>
+      </trans-unit>
+      <trans-unit id="93bbb7e288ceb3da4f7069fcbf43664930b45c46" datatype="html">
+        <source>Checked to</source>
+        <target>Comprobado hasta</target>
+      </trans-unit>
+      <trans-unit id="18c73a1d78ce441cfa1d6711082627235e651299" datatype="html">
+        <source>Stop loading</source>
+        <target>Detener la carga</target>
+      </trans-unit>
+      <trans-unit id="a7a820662707ae3766bcabc95dc968ede5710d9a" datatype="html">
+        <source>Classifications</source>
+        <target>Clasificaciones</target>
+      </trans-unit>
+      <trans-unit id="d37eba04a7fcace3c091a63cce49526f74b51671" datatype="html">
+        <source>In</source>
+        <target>Entrada</target>
+      </trans-unit>
+      <trans-unit id="6ae4213a1a2f5c1f1300041b6a704f08146e4513" datatype="html">
+        <source>Out</source>
+        <target>Salida</target>
+      </trans-unit>
+      <trans-unit id="081724ddfe8b7a6462740f2aa1b0ec4a584b6fee" datatype="html">
+        <source>To fee</source>
+        <target>A comisión</target>
+      </trans-unit>
+      <trans-unit id="43319b96a2f17ea24c755f2b4d85a9fcf4c56d05" datatype="html">
+        <source>Overall</source>
+        <target>En total</target>
+      </trans-unit>
+      <trans-unit id="b7da3e3505cc80f9bf3cffc8444c53e8a9ec70a5" datatype="html">
+        <source>Available</source>
+        <target>Disponible</target>
+      </trans-unit>
+      <trans-unit id="af38dcfdd4f5951173d77bfb1917ff9567e27f47" datatype="html">
+        <source>Reserved</source>
+        <target>Reservado</target>
+      </trans-unit>
+      <trans-unit id="bf84432f130bc92c2d3e95dc4fcdd84084f53b38" datatype="html">
+        <source>Where it is (<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>)</source>
+        <target>Dónde está (<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>)</target>
+      </trans-unit>
+      <trans-unit id="5b397322d16bd36d0b74f08f5b392b7b8a0ad057" datatype="html">
+        <source>Show more assets (<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> more)</source>
+        <target>Mostrar más activos (faltan <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>)</target>
+      </trans-unit>
+      <trans-unit id="c35ef6caf43ef7d53795e7ef0515a6fb7f50dacd" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="82c69b17993d5de6f5b90feb2239dc026001864c" datatype="html">
+        <source>Verification details</source>
+        <target>Detalles de la verificación</target>
+      </trans-unit>
+      <trans-unit id="bdffff505b0be15ac1d901469c8b509307a74ac7" datatype="html">
+        <source>block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="8e6e71dabf484571ed9fe71edfc673847dd516d6" datatype="html">
+        <source>Seen but not applied</source>
+        <target>Visto pero no aplicado</target>
+      </trans-unit>
+      <trans-unit id="d8c779b3befeb10ced25b1005a96f1f8fddea1c4" datatype="html">
+        <source>Block effect</source>
+        <target>Efecto en el bloque</target>
+      </trans-unit>
+      <trans-unit id="1190cd975ead83f91016191c3d9f9285704cf6e6" datatype="html">
+        <source>from <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>de <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="03850826da35f621d1a1fd0c0408a98f53f525a2" datatype="html">
+        <source>to <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>a <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="1556bf2cc240081bf81e01e9f27d85027cec68e2" datatype="html">
+        <source>Show more events (<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> more)</source>
+        <target>Mostrar más eventos (faltan <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>)</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.cov.not-indexed" datatype="html">
+        <source>Not indexed yet</source>
+        <target>Aún sin indexar</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.deploy" datatype="html">
+        <source>Deploy</source>
+        <target>Desplegar</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.mint" datatype="html">
+        <source>Mint</source>
+        <target>Acuñar</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.inscribe-transfer" datatype="html">
+        <source>Inscribe transfer</source>
+        <target>Inscribir transferencia</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.burn" datatype="html">
+        <source>Burn</source>
+        <target>Quemar</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.register" datatype="html">
+        <source>Register</source>
+        <target>Registrar</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.claim" datatype="html">
+        <source>Claim</source>
+        <target>Reclamar</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.lock" datatype="html">
+        <source>Lock</source>
+        <target>Bloquear</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.unlock" datatype="html">
+        <source>Unlock</source>
+        <target>Desbloquear</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.refund" datatype="html">
+        <source>Refund</source>
+        <target>Reembolso</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.fee" datatype="html">
+        <source>Fee</source>
+        <target>Comisión</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.op.invalid" datatype="html">
+        <source>Invalid operation</source>
+        <target>Operación no válida</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.side.input" datatype="html">
+        <source>Input</source>
+        <target>Entrada</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.side.fee" datatype="html">
+        <source>Fee</source>
+        <target>Comisión</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.smallest-units" datatype="html">
+        <source><x id="quantity" equiv-text="quantity"/> smallest units</source>
+        <target><x id="quantity" equiv-text="quantity"/> unidades mínimas</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.sat-title" datatype="html">
+        <source>Sat <x id="number" equiv-text="number"/></source>
+        <target>Sat <x id="number" equiv-text="number"/></target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.event.applied" datatype="html">
+        <source>Applied</source>
+        <target>Aplicado</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.found" datatype="html">
+        <source><x id="count" equiv-text="count"/> found</source>
+        <target><x id="count" equiv-text="count"/> encontrados</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.found-at-least" datatype="html">
+        <source><x id="count" equiv-text="count"/> found so far</source>
+        <target><x id="count" equiv-text="count"/> encontrados hasta ahora</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.none-proven" datatype="html">
+        <source>None, proven by the source</source>
+        <target>Ninguno, comprobado por la fuente</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.unknown" datatype="html">
+        <source>Unknown, not proven empty</source>
+        <target>Desconocido, no se comprobó que esté vacío</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.count.asset" datatype="html">
+        <source>1 asset</source>
+        <target>1 activo</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.count.assets" datatype="html">
+        <source><x id="count" equiv-text="count"/> assets</source>
+        <target><x id="count" equiv-text="count"/> activos</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.count.event" datatype="html">
+        <source>1 event</source>
+        <target>1 evento</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.count.events" datatype="html">
+        <source><x id="count" equiv-text="count"/> events</source>
+        <target><x id="count" equiv-text="count"/> eventos</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.coverage.all" datatype="html">
+        <source>All <x id="count" equiv-text="count"/> protocols checked</source>
+        <target>Los <x id="count" equiv-text="count"/> protocolos comprobados</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.coverage.some" datatype="html">
+        <source><x id="proven" equiv-text="proven"/> of <x id="total" equiv-text="total"/> protocols checked</source>
+        <target><x id="proven" equiv-text="proven"/> de <x id="total" equiv-text="total"/> protocolos comprobados</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.fungible" datatype="html">
+        <source>Token</source>
+        <target>Token</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.name" datatype="html">
+        <source>Name</source>
+        <target>Nombre</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.namespace" datatype="html">
+        <source>Namespace</source>
+        <target>Espacio de nombres</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.district" datatype="html">
+        <source>District</source>
+        <target>Distrito</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.parcel" datatype="html">
+        <source>Parcel</source>
+        <target>Parcela</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.colored-sats" datatype="html">
+        <source>Colored sats</source>
+        <target>Sats coloreados</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.kind.event" datatype="html">
+        <source>Protocol event</source>
+        <target>Evento de protocolo</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.headline.none" datatype="html">
+        <source>No assets</source>
+        <target>Sin activos</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.headline.none-unproven" datatype="html">
+        <source>No assets found yet</source>
+        <target>Aún no se encontraron activos</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.headline.one" datatype="html">
+        <source>1 asset found</source>
+        <target>1 activo encontrado</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.headline.one-partial" datatype="html">
+        <source>1 asset found so far</source>
+        <target>1 activo encontrado hasta ahora</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.headline.complete" datatype="html">
+        <source><x id="count" equiv-text="count"/> assets found</source>
+        <target><x id="count" equiv-text="count"/> activos encontrados</target>
+      </trans-unit>
+      <trans-unit id="universe.inventory.headline.partial" datatype="html">
+        <source><x id="count" equiv-text="count"/> assets found so far</source>
+        <target><x id="count" equiv-text="count"/> activos encontrados hasta ahora</target>
+      </trans-unit>
+      <trans-unit id="c17f1f32da4ce81fc53478a2c40c55698618ca7a" datatype="html">
+        <source>smallest units</source>
+        <target>unidades mínimas</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.inscribe" datatype="html">
+        <source>Inscribed</source>
+        <target>Inscrito</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.deploy" datatype="html">
+        <source>Deployed</source>
+        <target>Desplegado</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.etch" datatype="html">
+        <source>Etched</source>
+        <target>Grabado</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.mint" datatype="html">
+        <source>Minted</source>
+        <target>Acuñado</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.transfer" datatype="html">
+        <source>Transferred</source>
+        <target>Transferido</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.register" datatype="html">
+        <source>Registered</source>
+        <target>Registrado</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.update" datatype="html">
+        <source>Updated</source>
+        <target>Actualizado</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.at-output" datatype="html">
+        <source>On output</source>
+        <target>En la salida</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.op.shielded" datatype="html">
+        <source>Moved into shielded</source>
+        <target>Pasado a protegido</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.kind.fungible" datatype="html">
+        <source>Fungible token</source>
+        <target>Token fungible</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.kind.name" datatype="html">
+        <source>Name</source>
+        <target>Nombre</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.kind.data" datatype="html">
+        <source>Data</source>
+        <target>Datos</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.kind.event" datatype="html">
+        <source>Protocol event</source>
+        <target>Evento de protocolo</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.cov.read" datatype="html">
+        <source>Verified</source>
+        <target>Verificado</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.cov.pending" datatype="html">
+        <source>Not indexed yet</source>
+        <target>Aún sin indexar</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.cov.unconfigured" datatype="html">
+        <source>Not configured</source>
+        <target>Sin configurar</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.cov.not-readable" datatype="html">
+        <source>Not readable by block yet</source>
+        <target>Aún no se puede ver por bloque</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.no-asset" datatype="html">
+        <source>Unnamed</source>
+        <target>Sin nombre</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.ev.verified" datatype="html">
+        <source>Verified</source>
+        <target>Verificado</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filter.all" datatype="html">
+        <source>All activity</source>
+        <target>Toda la actividad</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filter.transfers" datatype="html">
+        <source>Transfers</source>
+        <target>Transferencias</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filter.creations" datatype="html">
+        <source>Mints and creations</source>
+        <target>Acuñaciones y creaciones</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filter.burns" datatype="html">
+        <source>Burns</source>
+        <target>Quemas</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filter.positions" datatype="html">
+        <source>Assets on outputs</source>
+        <target>Activos en salidas</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filter.other" datatype="html">
+        <source>Other protocol operations</source>
+        <target>Otras operaciones de protocolo</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.filtered-empty" datatype="html">
+        <source>No records match these filters.</source>
+        <target>Nada coincide con estos filtros.</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.legend" datatype="html">
+        <source>Held on this output. Not a transfer or a mint.</source>
+        <target>Está en esta salida. No es una transferencia ni una acuñación.</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.off-main-chain" datatype="html">
+        <source>This block is no longer on the main chain. Its asset activity is shown for reference only and is not current.</source>
+        <target>Este bloque ya no está en la cadena principal. Su actividad se muestra solo como referencia y no es actual.</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.empty-proven" datatype="html">
+        <source>No assets in this block.</source>
+        <target>No hay activos en este bloque.</target>
+      </trans-unit>
+      <trans-unit id="universe.block-assets.empty-unproven" datatype="html">
+        <source>No assets found. Some protocols could not be checked.</source>
+        <target>No se encontraron activos. Algunos protocolos no se pudieron comprobar.</target>
+      </trans-unit>
+      <trans-unit id="f53ab04e9d8449445abf482bf44b521e2e695c3c" datatype="html">
+        <source>Indexing</source>
+        <target>Indexando</target>
+      </trans-unit>
+      <trans-unit id="d7a1dba1854c27a3403bd9e7c4e44b4e5cf97211" datatype="html">
+        <source>Transfers</source>
+        <target>Transferencias</target>
+      </trans-unit>
+      <trans-unit id="37a16843d60bbf3ffb5e064b7b85e1540b302aed" datatype="html">
+        <source>Mints</source>
+        <target>Acuñaciones</target>
+      </trans-unit>
+      <trans-unit id="c8ee804623012b6a8f6c1fa2ca13d856967729ab" datatype="html">
+        <source>Burns</source>
+        <target>Quemas</target>
+      </trans-unit>
+      <trans-unit id="26d3ae8251fd314843966083775836cd0ca18e48" datatype="html">
+        <source>Filter block asset activity</source>
+        <target>Filtrar la actividad de activos del bloque</target>
+      </trans-unit>
+      <trans-unit id="41efd4644a63c45aaca94db21dcd130b389411d2" datatype="html">
+        <source>Any protocol</source>
+        <target>Cualquier protocolo</target>
+      </trans-unit>
+      <trans-unit id="cee936ea2199a1cbc1f366ee378f34ca403c53a7" datatype="html">
+        <source>Name or ticker</source>
+        <target>Nombre o símbolo</target>
+      </trans-unit>
+      <trans-unit id="891c9d8f4d04bcd2df9cc214f3af1e904a3d473d" datatype="html">
+        <source> Showing <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> records </source>
+        <target> Mostrando <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> registros </target>
+      </trans-unit>
+      <trans-unit id="6409ffc5024592798a9d65610ef6c1a561557ef4" datatype="html">
+        <source>Asset</source>
+        <target>Activo</target>
+      </trans-unit>
+      <trans-unit id="d3bcb39a442a52dd1ab7cf0727885450b1b72028" datatype="html">
+        <source>What</source>
+        <target>Qué</target>
+      </trans-unit>
+      <trans-unit id="b5e3d98ce5cd62a38fbf888853be6dbce18896e3" datatype="html">
+        <source>Private payments stay private, so they are not listed.</source>
+        <target>Los pagos privados siguen siendo privados, por eso no aparecen aquí.</target>
+      </trans-unit>
+      <trans-unit id="dcb7efa0b71226173ee6bd663e7530d7b1276cf9" datatype="html">
+        <source>Channel board</source>
+        <target>Panel de canales</target>
+      </trans-unit>
+      <trans-unit id="a94e0010370e40f9e509dab41da6af45ecb73569" datatype="html">
+        <source>Live universe</source>
+        <target>Universo en vivo</target>
+      </trans-unit>
+      <trans-unit id="71a9183a6414ee1e40724bedb6976144bb87178d" datatype="html">
+        <source>Stream details</source>
+        <target>Detalles de la transmisión</target>
+      </trans-unit>
+      <trans-unit id="0cc554f4d7bb6a87515d2d95438e183b50702071" datatype="html">
+        <source>Channel</source>
+        <target>Canal</target>
+      </trans-unit>
+      <trans-unit id="2e67d973d7bcce905555e6f827e8ebf56518fd8e" datatype="html">
+        <source>Completeness</source>
+        <target>Integridad</target>
+      </trans-unit>
+      <trans-unit id="4f2f0b97734f9f3c1c90b4ee9f048e51640cb8ac" datatype="html">
+        <source>Announcements</source>
+        <target>Anuncios</target>
+      </trans-unit>
+      <trans-unit id="17a2e4a41292ee6a4286cbe64b1ee50d0d6d7d7a" datatype="html">
+        <source>Each channel, how much it delivered, and how long ago its last word arrived</source>
+        <target>Cada canal, cuánto entregó y hace cuánto llegó su último mensaje</target>
+      </trans-unit>
+      <trans-unit id="de5f9a20f76d0de8ff4ce342c970688bff24d6d2" datatype="html">
+        <source>Received here</source>
+        <target>Recibido aquí</target>
+      </trans-unit>
+      <trans-unit id="a06644965216feb86192752db99bf4d748dbde12" datatype="html">
+        <source>Last sequence</source>
+        <target>Última secuencia</target>
+      </trans-unit>
+      <trans-unit id="f867facd1c776bfaa6e0d3deeb94842ea6663306" datatype="html">
+        <source>Last arrival</source>
+        <target>Última llegada</target>
+      </trans-unit>
+      <trans-unit id="3e15ba9df249acd2f15a14a175b21d7b1af98c74" datatype="html">
+        <source>Reported gaps</source>
+        <target>Huecos notificados</target>
+      </trans-unit>
+      <trans-unit id="45ffa27a54dbf14d70fa9c23f071f567eeb8ad86" datatype="html">
+        <source>The arrivals the view is showing</source>
+        <target>Las llegadas que muestra esta vista</target>
+      </trans-unit>
+      <trans-unit id="a3ebd773207f77f032c55f971f30910d3e428da6" datatype="html">
+        <source>Sequence</source>
+        <target>Secuencia</target>
+      </trans-unit>
+      <trans-unit id="85974982499c47c5987a107ade277da581e75cf2" datatype="html">
+        <source>Move through what this view has received</source>
+        <target>Recorre lo que esta vista ha recibido</target>
+      </trans-unit>
+      <trans-unit id="universe.rarity.common" datatype="html">
+        <source>Common</source>
+        <target>Común</target>
+      </trans-unit>
+      <trans-unit id="universe.sat.reason-mythic" datatype="html">
+        <source>The first satoshi of the genesis block. There is exactly one.</source>
+        <target>El primer satoshi del bloque génesis. Solo hay uno.</target>
+      </trans-unit>
+      <trans-unit id="universe.sat.reason-legendary" datatype="html">
+        <source>The first satoshi of a cycle, which happens every six halvings.</source>
+        <target>El primer satoshi de un ciclo, que ocurre cada seis halvings.</target>
+      </trans-unit>
+      <trans-unit id="universe.sat.reason-epic" datatype="html">
+        <source>The first satoshi of a halving epoch.</source>
+        <target>El primer satoshi de una época de halving.</target>
+      </trans-unit>
+      <trans-unit id="universe.sat.reason-rare" datatype="html">
+        <source>The first satoshi of a difficulty adjustment period.</source>
+        <target>El primer satoshi de un período de ajuste de dificultad.</target>
+      </trans-unit>
+      <trans-unit id="universe.sat.reason-uncommon" datatype="html">
+        <source>The first satoshi of a block.</source>
+        <target>El primer satoshi de un bloque.</target>
+      </trans-unit>
+      <trans-unit id="universe.sat.reason-common" datatype="html">
+        <source>Not the first satoshi of any block, period, epoch, or cycle. Most satoshis are common.</source>
+        <target>No es el primero de ningún bloque, período, época o ciclo. La mayoría de los satoshis son comunes.</target>
+      </trans-unit>
+      <trans-unit id="8f57a6db712c0f30834d93be93ecd8cb690e45f9" datatype="html">
+        <source>Satoshi</source>
+        <target>Satoshi</target>
+      </trans-unit>
+      <trans-unit id="b5796ce6055403778e2d5906f0c41fe12fe739f3" datatype="html">
+        <source>That is not a satoshi number</source>
+        <target>Eso no es un número de satoshi</target>
+      </trans-unit>
+      <trans-unit id="23f32a382a1c656f7a294d14253cbcf78b6ada5c" datatype="html">
+        <source> A satoshi is addressed by its ordinal number, counted from the first satoshi ever mined. </source>
+        <target> Un satoshi se identifica por su número ordinal, contado desde el primero que se minó. </target>
+      </trans-unit>
+      <trans-unit id="0efd79e23762c2478f2ac145acb7bd5166305ee4" datatype="html">
+        <source>No such satoshi</source>
+        <target>Ese satoshi no existe</target>
+      </trans-unit>
+      <trans-unit id="b89b937d8525c4d75b72454965afeb311bb49034" datatype="html">
+        <source>Could not load this sat</source>
+        <target>No se pudo cargar este sat</target>
+      </trans-unit>
+      <trans-unit id="9c07c875877b975e0a2e9a7beca24598a3e977f1" datatype="html">
+        <source>Ordinal number</source>
+        <target>Número ordinal</target>
+      </trans-unit>
+      <trans-unit id="904ab03a8941fc04f4354a32aaf7809e8a70e6d1" datatype="html">
+        <source>Where it sits now</source>
+        <target>Dónde está ahora</target>
+      </trans-unit>
+      <trans-unit id="080df412edee594f747ebde6ab41c69388170764" datatype="html">
+        <source>Decimal position</source>
+        <target>Posición decimal</target>
+      </trans-unit>
+      <trans-unit id="a2d71311a4dd5507364291ec1d2c64cf16c68225" datatype="html">
+        <source>Degree</source>
+        <target>Grado</target>
+      </trans-unit>
+      <trans-unit id="6d3ae1bfbb13c2c2babfc1095ac7fbce478e2068" datatype="html">
+        <source>Percentile of supply</source>
+        <target>Percentil del suministro</target>
+      </trans-unit>
+      <trans-unit id="b812279a85edd76434340af46ecf86546eaf30c2" datatype="html">
+        <source>Mined in block</source>
+        <target>Minado en el bloque</target>
+      </trans-unit>
+      <trans-unit id="f7f444d38825e3fc3ddb6112334d231a5235d4f8" datatype="html">
+        <source>Mined at</source>
+        <target>Minado el</target>
+      </trans-unit>
+      <trans-unit id="8fbe185dd6b827bc6ce86a0c71a278143b9ffa6a" datatype="html">
+        <source>Cycle</source>
+        <target>Ciclo</target>
+      </trans-unit>
+      <trans-unit id="ede99f84fc1c9444397b109e4c87b77a3b050e86" datatype="html">
+        <source>Epoch</source>
+        <target>Época</target>
+      </trans-unit>
+      <trans-unit id="e7b3b7844a7bbd7b92ec3c5bf53afdcf8a9deddf" datatype="html">
+        <source>Difficulty period</source>
+        <target>Período de dificultad</target>
+      </trans-unit>
+      <trans-unit id="580813b52d6330c551db7f5ab783bfcf540121de" datatype="html">
+        <source>Inscriptions on this satoshi</source>
+        <target>Inscripciones en este satoshi</target>
+      </trans-unit>
+      <trans-unit id="universe.health.overall-reasons" datatype="html">
+        <source>Overall</source>
+        <target>General</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.holdings.col-asset" datatype="html">
+        <source>Asset</source>
+        <target>Activo</target>
+      </trans-unit>
+      <trans-unit id="5221160d60bda96954f834952d7e40cabe3d52c0" datatype="html">
+        <source>Checking</source>
+        <target>Comprobando</target>
+      </trans-unit>
+      <trans-unit id="a1c8f613458b8d9e26900696ebacdf58cea66dd2" datatype="html">
+        <source>This transaction was not found.</source>
+        <target>No se encontró esta transacción.</target>
+      </trans-unit>
+      <trans-unit id="d351f3ec936e4e30a9a18c27494faeae6f3fe7e2" datatype="html">
+        <source>We could not load the assets.</source>
+        <target>No pudimos cargar los activos.</target>
+      </trans-unit>
+      <trans-unit id="71c355c28431d7d6a5ab9bc97469bb60f459e7eb" datatype="html">
+        <source>Identity</source>
+        <target>Identidad</target>
+      </trans-unit>
+      <trans-unit id="a8a4b4abe40500cdfb02e9736062a0b1f24de473" datatype="html">
+        <source>Asset id</source>
+        <target>ID del activo</target>
+      </trans-unit>
+      <trans-unit id="1979da7460819153e11d2078244645d94291b69c" datatype="html">
+        <source>Copy</source>
+        <target>Copiar</target>
+      </trans-unit>
+      <trans-unit id="624bd72d76e19dd259ed4dea54a1ef7610a7f2cf" datatype="html">
+        <source>Exact inputs</source>
+        <target>Entradas exactas</target>
+      </trans-unit>
+      <trans-unit id="baffbd71f308df72da67a50a07f26086ee8b13cd" datatype="html">
+        <source>Exact outputs</source>
+        <target>Salidas exactas</target>
+      </trans-unit>
+      <trans-unit id="1bc04a4410837caf1ee2fdfedbe5e3bac2c4aef0" datatype="html">
+        <source>Outputs counted</source>
+        <target>Salidas contadas</target>
+      </trans-unit>
+      <trans-unit id="ef90545bc832876c0d7f9a10363c75137472bbb5" datatype="html">
+        <source>Copied</source>
+        <target>Copiado</target>
+      </trans-unit>
+      <trans-unit id="de0e23cd8a89e81778ecf0d476efc5fc4cdb6ac7" datatype="html">
+        <source>Could not copy. Select the value to copy it yourself.</source>
+        <target>No se pudo copiar. Selecciona el valor para copiarlo tú.</target>
+      </trans-unit>
+      <trans-unit id="e81e72b32927697a75a60fbb89e1967f1e4d017b" datatype="html">
+        <source>Ruleset</source>
+        <target>Reglas</target>
+      </trans-unit>
+      <trans-unit id="50ea3c19b81a2835e2c2d3ea6c49798222c00a57" datatype="html">
+        <source>Not published, so amounts are shown in the smallest units</source>
+        <target>No publicado, así que las cantidades se muestran en unidades mínimas</target>
+      </trans-unit>
+      <trans-unit id="e6279757ba61c97b23a3926351650deda60b9b86" datatype="html">
+        <source>Protocol effects</source>
+        <target>Efectos de protocolo</target>
+      </trans-unit>
+      <trans-unit id="676d1eb315c4eb840085e877d5dee72d2593d333" datatype="html">
+        <source>Read at block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</source>
+        <target>Leído en el bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</target>
+      </trans-unit>
+      <trans-unit id="7c87e7a5717d99b1128604fb6b6b6a87bbdb3657" datatype="html">
+        <source>Not published</source>
+        <target>No publicado</target>
+      </trans-unit>
+      <trans-unit id="6134da51c251ac21cfc34e0aa40f731827369900" datatype="html">
+        <source>approximate</source>
+        <target>aproximado</target>
+      </trans-unit>
+      <trans-unit id="eebb620332594e54f779d29326b9f9fc47e6bc93" datatype="html">
+        <source>Could not copy. Select the value to copy it yourself.</source>
+        <target>No se pudo copiar. Selecciona el valor para copiarlo tú.</target>
+      </trans-unit>
+      <trans-unit id="universe.protoindex.state-unconfigured" datatype="html">
+        <source>Not configured</source>
+        <target>Sin configurar</target>
+      </trans-unit>
+      <trans-unit id="1edc1fc6cfbbb22353050ad6788508b3ed584f53" datatype="html">
+        <source>Token</source>
+        <target>Token</target>
+      </trans-unit>
+      <trans-unit id="2592abc55895093ab007c1622cc2f826b8028bf1" datatype="html">
+        <source>Etched</source>
+        <target>Grabado</target>
+      </trans-unit>
+      <trans-unit id="d8d68f0abe4d2b09c3fcb2deefced35bcdec355f" datatype="html">
+        <source>Upcoming target block slots</source>
+        <target>Próximos bloques objetivo</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.basis-node" datatype="html">
+        <source>from our node's fee estimator</source>
+        <target>del estimador de comisiones de nuestro nodo</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.basis-mempool" datatype="html">
+        <source>from the current pending set</source>
+        <target>de las transacciones pendientes ahora</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.basis-blocks" datatype="html">
+        <source>from recent confirmed blocks</source>
+        <target>de los últimos bloques confirmados</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.basis-floor" datatype="html">
+        <source>the relay floor</source>
+        <target>el mínimo para retransmitir</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.basis-zip317" datatype="html">
+        <source>the ZIP-317 conventional fee rule</source>
+        <target>la regla de comisión convencional ZIP-317</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.workspace.unlock" datatype="html">
+        <source>Unlock</source>
+        <target>Desbloquear</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
