@@ -99,6 +99,12 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
     details.rules ul { color: var(--u-text-secondary); font-size: var(--u-text-sm); margin: 0.75rem 0 0; padding-left: 1.1rem; }
     details.rules li + li { margin-top: 0.35rem; }
 
+    /* Every app in sight, none hidden past the edge, all wide enough for a thumb. */
+    @media (pointer: coarse), (max-width: 991.98px) {
+      .tabs { border-radius: 25px; flex-wrap: wrap; overflow: visible; }
+      .tabs button { min-width: 44px; }
+      .tabs button, .copy, .links a, details.rules summary { min-height: 44px; }
+    }
     @media (max-width: 991.98px) { .agents-hero { grid-template-columns: 1fr; gap: var(--u-space-4); } }
     @media (max-width: 575.98px) {
       .flow { grid-template-columns: 1fr; justify-items: center; padding: var(--u-space-4) var(--u-space-3); }

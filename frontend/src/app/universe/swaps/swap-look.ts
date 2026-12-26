@@ -11,7 +11,7 @@ export const LIQUID: Kind = { name: 'Liquid', logo: '/resources/liquid-bitcoin.p
 
 export interface Service { name: string; logo: string; does: string; url: string; /** Dark marks need a white tile. */ tile?: boolean; }
 export const BOLTZ: Service = { name: 'Boltz', logo: B + 'boltz.png', does: 'Bitcoin, Lightning and Liquid', url: 'https://boltz.exchange/' };
-export const LOOP: Service = { name: 'Lightning Loop', logo: B + 'lightninglabs.png', does: 'For your own Lightning node', url: 'https://lightning.engineering/loop/', tile: true };
+export const LOOP: Service = { name: 'Lightning Loop', logo: B + 'lightninglabs-mark.png', does: 'For your own Lightning node', url: 'https://lightning.engineering/loop/', tile: true };
 
 /** The heading and tabs of every swap page. */
 @Component({
@@ -48,7 +48,6 @@ export class SwapHeadComponent {
     span { flex: 1; min-width: 0; }
     .mark { border-radius: 14px; flex: none; height: 56px; overflow: hidden; width: 56px; }
     .tile { background: #fff; }
-    .tile img { transform: scale(1.7); }
     img { display: block; object-fit: contain; }
     b { display: block; font-size: 1.15rem; }
     svg { fill: none; flex: none; height: 24px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 24px; }

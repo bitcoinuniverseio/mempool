@@ -38,6 +38,8 @@
     width: 100%;
     font-family: monospace;
     font-size: 0.85rem;
+    // Below 16px an iPhone zooms the page in and leaves it there.
+    @media (pointer: coarse), (max-width: 991.98px) { font-size: var(--u-text-field); }
     // A raw transaction is one long line, and wrapping it is the only way to
     // see all of it without a horizontal scroll inside the field.
     word-break: break-all;

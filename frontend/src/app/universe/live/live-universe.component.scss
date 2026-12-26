@@ -264,6 +264,9 @@ a.figure {
 .technical {
   margin-top: var(--u-space-5);
 
+  // Phones and tablets only: a desktop browser searches folded text and opens it.
+  @media (max-width: 991.98px) { &:not([open]) > :not(summary) { display: none; } }
+
   summary {
     align-items: center;
     color: var(--u-text-secondary);
