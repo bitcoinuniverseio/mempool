@@ -600,6 +600,16 @@ test('localized frontend routes redirect bare locale prefixes and resolve locali
   assert.equal(localeRedirectFor('/zh'), '/zh/');
   assert.equal(localeRedirectFor('/es/'), null);
   assert.equal(localeRedirectFor('/tx/abc'), null);
+  assert.equal(localeRedirectFor('/es/tx/abc'), null);
+
+  // A language this build does not carry keeps the page and drops the prefix.
+  assert.equal(localeRedirectFor('/ja/tx/abc'), '/tx/abc');
+  assert.equal(localeRedirectFor('/en-US/protocols'), '/protocols');
+  assert.equal(localeRedirectFor('/de'), '/');
+  assert.equal(localeRedirectFor('/de/'), '/');
+  assert.equal(localeRedirectFor('/de//example.com/x'), '/example.com/x');
+  assert.equal(localeRedirectFor('/de/\\\\example.com'), '/example.com');
+  assert.equal(localeRedirectFor('/deposit'), null);
 
   const root = mkdtempSync(join(tmpdir(), 'universe-gw-locale-'));
   try {

@@ -356,9 +356,17 @@ const LOCALE_PREFIXES = ['es', 'pt', 'zh'];
 const LOCALE_BARE_PATH = new RegExp(`^/(${LOCALE_PREFIXES.join('|')})$`);
 const LOCALE_SEGMENT_PATH = new RegExp(`^/(${LOCALE_PREFIXES.join('|')})(?:/|$)`);
 
+/** Languages people link to that this build does not carry. None is the name of a page. */
+const OTHER_LANGUAGE_PATH =
+  /^\/(?:ar|bqi|ca|cs|da|de|en|en-US|fa|fi|fr|he|hi|hr|hu|it|ja|ka|ko|lt|mk|nb|ne|nl|pl|ro|ru|sl|sr|sv|th|tr|uk|vi)(?:\/+(.*))?$/;
+
+/** A link in a language we do not carry opens the same page in English. */
 export function localeRedirectFor(pathname) {
   const match = pathname.match(LOCALE_BARE_PATH);
-  return match ? `/${match[1]}/` : null;
+  if (match) return `/${match[1]}/`;
+  // Exactly one leading slash: two would name another site.
+  const other = pathname.match(OTHER_LANGUAGE_PATH);
+  return other ? `/${(other[1] ?? '').replace(/^[/\\]+/, '')}` : null;
 }
 
 export function spaFallbackFor(pathname, root = ROOT) {
@@ -1961,7 +1969,7 @@ const server = http.createServer((request, response) => {
   const localeRedirect = localeRedirectFor(pathname);
   if (localeRedirect) {
     const parsed = new URL(request.url, 'http://gateway.invalid');
-    response.writeHead(301, withSecurityHeaders({
+    response.writeHead(LOCALE_BARE_PATH.test(pathname) ? 301 : 302, withSecurityHeaders({
       location: `${localeRedirect}${parsed.search}`,
       'cache-control': 'public, max-age=300',
     }, false));
