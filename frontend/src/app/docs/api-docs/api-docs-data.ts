@@ -5898,33 +5898,36 @@ export const restApiDocsData = [
         codeSampleMainnet: {
           esModule: [],
           commonJS: [],
-          curl: [`slushpool`],
+          curl: [`braiinspool`],
           response: `{
   "pool": {
-    "id": 43,
-    "name": "SlushPool",
-    "link": "https://slushpool.com/",
+    "id": 44,
+    "name": "Braiins Pool",
+    "link": "https://braiins.com/pool",
     "addresses": [
-      "1CK6KHY6MHgYvmRQ4PAafKYDrg1ejbH1cE",
-      "1AqTMY7kmHZxBuLUR5wJjPFUvqGs23sesr"
+      "1AqTMY7kmHZxBuLUR5wJjPFUvqGs23sesr",
+      "1CK6KHY6MHgYvmRQ4PAafKYDrg1ejbH1cE"
     ],
     "regexes": [
       "/slush/"
     ],
-    "slug": "slushpool"
+    "slug": "braiinspool",
+    "unique_id": 43
   },
   "blockCount": {
-    "all": 679,
-    "24h": 8,
-    "1w": 56
+    "all": 3535,
+    "24h": 0,
+    "1w": 18
   },
   "blockShare": {
-    "all": 0.06015770355275981,
-    "24h": 0.05333333333333334,
-    "1w": 0.055666003976143144
+    "all": 0.02467507084921333,
+    "24h": 0,
+    "1w": 0.020224719101123594
   },
-  "estimatedHashrate": 12448077385930390000,
-  "reportedHashrate": null
+  "estimatedHashrate": 0,
+  "reportedHashrate": null,
+  "avgBlockHealth": null,
+  "totalReward": 4780319828200
 }`
         },
         codeSampleTestnet: {
@@ -8445,7 +8448,7 @@ export const restApiDocsData = [
     description: {
       default: 'Returns the ancestors and the best descendant fees for a transaction.'
     },
-    urlString: '/v1/cpfp',
+    urlString: '/v1/cpfp/:txid',
     showConditions: bitcoinNetworks.concat(liquidNetworks),
     showJsExamples: showJsExamplesDefault,
     codeExample: {
@@ -8455,7 +8458,7 @@ export const restApiDocsData = [
           commonJS: `
         const { %{0}: { fees } } = mempoolJS();
 
-        const txid = 'txid';
+        const txid = '%{1}';
         const feesCPFP = await fees.getCPFP({ txid });
 
         document.getElementById("result").textContent = JSON.stringify(feesCPFP, undefined, 2);
@@ -8463,16 +8466,18 @@ export const restApiDocsData = [
           esModule: `
   const { %{0}: { fees } } = mempoolJS();
 
-  const txid = 'txid';
+  const txid = '%{1}';
   const feesCPFP = await fees.getCPFP({ txid });
   console.log(feesCPFP);
           `,
         },
         codeSampleMainnet: {
-          esModule: ['txid'],
-          commonJS: ['txid'],
-          curl: ['txid'],
-          response: ``
+          esModule: ['15e10745f15593a899cef391191bdd3d7c12412cc4696b7bcb669d0feadc8521'],
+          commonJS: ['15e10745f15593a899cef391191bdd3d7c12412cc4696b7bcb669d0feadc8521'],
+          curl: ['15e10745f15593a899cef391191bdd3d7c12412cc4696b7bcb669d0feadc8521'],
+          response: `{
+  "ancestors": []
+}`
         },
         codeSampleTestnet: {
           esModule: ['txid'],
