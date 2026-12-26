@@ -278,6 +278,21 @@ describe('actual native signal shutdown source', () => {
     jest.useRealTimers();
   });
 
+  it('saves the mempool also when the history refuses, and only then holds for diagnosis', /** @asyncUnsafe Jest owns the test. */ async () => {
+    jest.useFakeTimers();
+    const { server, events, errors, modules } = sourceServer(Promise.resolve(), Promise.resolve());
+    (modules['./api/intelligence/time-machine/time-machine.service'] as any).timeMachineService.closeHistory = async () => { throw new Error('history-disk-full'); };
+    const saveCache = jest.fn(async () => { events.push('mempool-saved'); });
+    (modules['./api/disk-cache'] as any).default.$saveCacheToDisk = saveCache;
+    server.forceExit('SIGTERM');
+    for (let i = 0; i < 128; i++) await Promise.resolve();
+    expect(saveCache).toHaveBeenCalledTimes(1);
+    expect(events).toEqual(['indexer-stopped', 'mempool-saved']);
+    expect(errors).toEqual([expect.stringContaining('history-disk-full')]);
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
   it('arms the off-thread backstop after the deadline and reports every step to it', /** @asyncUnsafe Jest owns the test. */ async () => {
     jest.useFakeTimers();
     let completeMining!: () => void;
