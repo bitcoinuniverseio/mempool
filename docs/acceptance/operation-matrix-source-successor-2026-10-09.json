@@ -11,7 +11,7 @@
     "reconciliationArtifact": "docs/acceptance/explorer-health-reconciliation-2026-09-21.json",
     "reconciliationSha256": "b2b6e2925ee230e4d68b14d9968b8024648da947da5434921beb2daf9704b59b",
     "healthRows": 40,
-    "protocolOperationBindings": 124,
+    "protocolOperationBindings": 113,
     "historicalProtocolOperationBindings": 119,
     "protocolOperationIds": [
       "PRO-01.registry",
@@ -96,22 +96,11 @@
       "PRO-25.activity",
       "PRO-26.registry",
       "PRO-26.objects",
-      "PRO-27.registry",
-      "PRO-27.objects",
       "PRO-28.registry",
       "PRO-28.objects",
-      "PRO-29.registry",
-      "PRO-29.objects",
       "PRO-30.registry",
       "PRO-30.activity",
       "PRO-31.registry",
-      "PRO-32.registry",
-      "PRO-32.status",
-      "PRO-32.transitions",
-      "PRO-32.transition",
-      "PRO-32.items",
-      "PRO-32.item",
-      "PRO-32.item-history",
       "PRO-33.registry",
       "PRO-33.chain-list",
       "PRO-33.chain-detail",
@@ -1758,23 +1747,12 @@
       "PRO-25/activity",
       "PRO-26/registry",
       "PRO-26/objects",
-      "PRO-27/registry",
-      "PRO-27/objects",
       "PRO-28/registry",
       "PRO-28/objects",
-      "PRO-29/registry",
-      "PRO-29/objects",
       "PRO-30/registry",
       "PRO-30/activity",
       "PRO-31/registry",
       "PRO-31/objects",
-      "PRO-32/registry",
-      "PRO-32/status",
-      "PRO-32/transitions",
-      "PRO-32/transition",
-      "PRO-32/items",
-      "PRO-32/item",
-      "PRO-32/item-history",
       "PRO-33/registry",
       "PRO-33/chain-list",
       "PRO-33/chain-detail",
@@ -1940,9 +1918,9 @@
     },
     {
       "path": "backend/src/api/data-studio/data-studio.routes.ts",
-      "sha256": "b92f40c9fc9985c64d283ea451a9a32822b9f37e7596c7818e44a8c7709cd5a9",
+      "sha256": "2ac6da80306c701bc6d31f5d36876c51dd35e2ed174ba9b94bac2f0288cc5462",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8117
+      "bytes": 8754
     },
     {
       "path": "backend/src/api/explorer/channels.routes.ts",
@@ -2450,7 +2428,7 @@
     },
     {
       "path": "docs/acceptance/protocol-authority-transitions-2026-10-03.json",
-      "sha256": "9a3d486f5804be0bf40728ca4c5a196ad778ff86ff164221856d51f240e76b1a",
+      "sha256": "e2a9426dbff9b414c345bf69a7c46a4da303f74d238db61ae5bb0ac07a7ea224",
       "sha256Encoding": "raw-bytes",
       "bytes": 1514
     },
@@ -2510,9 +2488,9 @@
     },
     {
       "path": "docs/protocols/PROTOCOL-COVERAGE.json",
-      "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+      "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
       "sha256Encoding": "raw-bytes",
-      "bytes": 76333
+      "bytes": 70248
     },
     {
       "path": "frontend/src/app/components/address-group/address-group.component.ts",
@@ -4268,9 +4246,9 @@
     },
     {
       "path": "frontend/src/app/universe/universe-api.service.ts",
-      "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+      "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 70261
+      "bytes": 70341
     },
     {
       "path": "frontend/src/app/universe/utxo-set/utxo-set.component.ts",
@@ -4316,9 +4294,9 @@
     },
     {
       "path": "scripts/universe/acceptance-matrix.mjs",
-      "sha256": "e03c1b8cc2288c4e6ee31619b70ed9ec1fbf1b1b60bd1073ddde90f0fa8a92fb",
+      "sha256": "e1d0c756236b2246e3628d6fdc068bae7de3597feaea8167eceb14255e0d633a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 62085
+      "bytes": 62982
     }
   ],
   "sourceCandidates": {
@@ -45221,7 +45199,7 @@
         },
         {
           "artifact": "docs/acceptance/protocol-authority-transitions-2026-10-03.json",
-          "sha256": "9a3d486f5804be0bf40728ca4c5a196ad778ff86ff164221856d51f240e76b1a",
+          "sha256": "e2a9426dbff9b414c345bf69a7c46a4da303f74d238db61ae5bb0ac07a7ea224",
           "sha256Encoding": "raw-bytes",
           "protocol": "op_names"
         }
@@ -45251,7 +45229,7 @@
         "fromAuthority": "index-op20",
         "toAuthority": "index-op20-op-names",
         "sourceRepository": "bitcoinuniverseio/backend-apis",
-        "registrySourceRevision": "8c5577e705687782c188d5f63389352983a3f4f6",
+        "registrySourceRevision": "e5c1e6926c3e64a21df729359723e254ebe36d86",
         "producerRepository": "bitcoinuniverseio/index-op20",
         "producerSourceRevision": "7c0305a38deb968460a668484b2febf57e099add",
         "producerPath": "/token-explorer/op-names",
@@ -45940,7 +45918,7 @@
         },
         {
           "artifact": "docs/acceptance/protocol-authority-transitions-2026-10-03.json",
-          "sha256": "9a3d486f5804be0bf40728ca4c5a196ad778ff86ff164221856d51f240e76b1a",
+          "sha256": "e2a9426dbff9b414c345bf69a7c46a4da303f74d238db61ae5bb0ac07a7ea224",
           "sha256Encoding": "raw-bytes",
           "protocol": "ordex"
         }
@@ -45970,7 +45948,7 @@
         "fromAuthority": "index-ordinals",
         "toAuthority": "ordex-journal",
         "sourceRepository": "bitcoinuniverseio/backend-apis",
-        "registrySourceRevision": "8c5577e705687782c188d5f63389352983a3f4f6",
+        "registrySourceRevision": "e5c1e6926c3e64a21df729359723e254ebe36d86",
         "producerRepository": "bitcoinuniverseio/backend-apis",
         "producerSourceRevision": "2eee22639c8ab5fa3ce1eb660094e99a9ce60361",
         "producerPath": "/api/ordex/orders",
@@ -104305,7 +104283,7 @@
         },
         {
           "artifact": "backend/src/api/data-studio/data-studio.routes.ts",
-          "sha256": "b92f40c9fc9985c64d283ea451a9a32822b9f37e7596c7818e44a8c7709cd5a9",
+          "sha256": "2ac6da80306c701bc6d31f5d36876c51dd35e2ed174ba9b94bac2f0288cc5462",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -104367,7 +104345,7 @@
         },
         {
           "artifact": "backend/src/api/data-studio/data-studio.routes.ts",
-          "sha256": "b92f40c9fc9985c64d283ea451a9a32822b9f37e7596c7818e44a8c7709cd5a9",
+          "sha256": "2ac6da80306c701bc6d31f5d36876c51dd35e2ed174ba9b94bac2f0288cc5462",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -104429,7 +104407,7 @@
         },
         {
           "artifact": "backend/src/api/data-studio/data-studio.routes.ts",
-          "sha256": "b92f40c9fc9985c64d283ea451a9a32822b9f37e7596c7818e44a8c7709cd5a9",
+          "sha256": "2ac6da80306c701bc6d31f5d36876c51dd35e2ed174ba9b94bac2f0288cc5462",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -127851,7 +127829,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -127931,7 +127909,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -127990,7 +127968,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128048,7 +128026,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128108,7 +128086,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128167,7 +128145,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128226,7 +128204,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128285,7 +128263,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128353,7 +128331,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128456,7 +128434,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128545,7 +128523,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128636,7 +128614,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128730,7 +128708,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128823,7 +128801,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128918,7 +128896,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129011,7 +128989,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129102,7 +129080,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129192,7 +129170,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129287,7 +129265,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129380,7 +129358,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129475,7 +129453,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129886,27 +129864,11 @@
           "reason": "exact handoff protocol operation"
         },
         {
-          "id": "PRO-27/registry",
-          "reason": "exact handoff protocol operation"
-        },
-        {
-          "id": "PRO-27/objects",
-          "reason": "exact handoff protocol operation"
-        },
-        {
           "id": "PRO-28/registry",
           "reason": "exact handoff protocol operation"
         },
         {
           "id": "PRO-28/objects",
-          "reason": "exact handoff protocol operation"
-        },
-        {
-          "id": "PRO-29/registry",
-          "reason": "exact handoff protocol operation"
-        },
-        {
-          "id": "PRO-29/objects",
           "reason": "exact handoff protocol operation"
         },
         {
@@ -129919,34 +129881,6 @@
         },
         {
           "id": "PRO-31/registry",
-          "reason": "exact handoff protocol operation"
-        },
-        {
-          "id": "PRO-32/registry",
-          "reason": "exact handoff protocol operation"
-        },
-        {
-          "id": "PRO-32/status",
-          "reason": "exact handoff protocol operation"
-        },
-        {
-          "id": "PRO-32/transitions",
-          "reason": "exact handoff protocol operation"
-        },
-        {
-          "id": "PRO-32/transition",
-          "reason": "exact handoff protocol operation"
-        },
-        {
-          "id": "PRO-32/items",
-          "reason": "exact handoff protocol operation"
-        },
-        {
-          "id": "PRO-32/item",
-          "reason": "exact handoff protocol operation"
-        },
-        {
-          "id": "PRO-32/item-history",
           "reason": "exact handoff protocol operation"
         },
         {
@@ -130202,7 +130136,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130258,7 +130192,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130314,7 +130248,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130370,7 +130304,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130426,7 +130360,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130482,7 +130416,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130538,7 +130472,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130594,7 +130528,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130650,7 +130584,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130715,7 +130649,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -130800,7 +130734,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -130876,7 +130810,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130932,7 +130866,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130997,7 +130931,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "1ed373deaa1fbfc96c14b20b843f5a24e0872fd1e6679815ee99f2c81f44197a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -131393,27 +131327,11 @@
           "reason": "protocol operation failure, pagination and batch variants remain separately required"
         },
         {
-          "id": "PRO-27/registry",
-          "reason": "protocol operation failure, pagination and batch variants remain separately required"
-        },
-        {
-          "id": "PRO-27/objects",
-          "reason": "protocol operation failure, pagination and batch variants remain separately required"
-        },
-        {
           "id": "PRO-28/registry",
           "reason": "protocol operation failure, pagination and batch variants remain separately required"
         },
         {
           "id": "PRO-28/objects",
-          "reason": "protocol operation failure, pagination and batch variants remain separately required"
-        },
-        {
-          "id": "PRO-29/registry",
-          "reason": "protocol operation failure, pagination and batch variants remain separately required"
-        },
-        {
-          "id": "PRO-29/objects",
           "reason": "protocol operation failure, pagination and batch variants remain separately required"
         },
         {
@@ -131426,34 +131344,6 @@
         },
         {
           "id": "PRO-31/registry",
-          "reason": "protocol operation failure, pagination and batch variants remain separately required"
-        },
-        {
-          "id": "PRO-32/registry",
-          "reason": "protocol operation failure, pagination and batch variants remain separately required"
-        },
-        {
-          "id": "PRO-32/status",
-          "reason": "protocol operation failure, pagination and batch variants remain separately required"
-        },
-        {
-          "id": "PRO-32/transitions",
-          "reason": "protocol operation failure, pagination and batch variants remain separately required"
-        },
-        {
-          "id": "PRO-32/transition",
-          "reason": "protocol operation failure, pagination and batch variants remain separately required"
-        },
-        {
-          "id": "PRO-32/items",
-          "reason": "protocol operation failure, pagination and batch variants remain separately required"
-        },
-        {
-          "id": "PRO-32/item",
-          "reason": "protocol operation failure, pagination and batch variants remain separately required"
-        },
-        {
-          "id": "PRO-32/item-history",
           "reason": "protocol operation failure, pagination and batch variants remain separately required"
         },
         {
@@ -134988,7 +134878,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/0/readOperationDescriptors/0"
         },
@@ -135093,7 +134983,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/0/readOperationDescriptors/1"
         },
@@ -135198,7 +135088,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/0/readOperationDescriptors/2"
         },
@@ -135303,7 +135193,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/0/readOperationDescriptors/3"
         },
@@ -135408,7 +135298,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/0/readOperationDescriptors/4"
         },
@@ -135509,7 +135399,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/0/readOperationDescriptors/5"
         },
@@ -135614,7 +135504,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/0/readOperationDescriptors/6"
         },
@@ -135715,7 +135605,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/0/readOperationDescriptors/7"
         },
@@ -135817,7 +135707,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/1/readOperationDescriptors/0"
         },
@@ -135922,7 +135812,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/1/readOperationDescriptors/1"
         },
@@ -136027,7 +135917,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/1/readOperationDescriptors/2"
         },
@@ -136132,7 +136022,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/1/readOperationDescriptors/3"
         },
@@ -136237,7 +136127,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/1/readOperationDescriptors/4"
         },
@@ -136338,7 +136228,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/1/readOperationDescriptors/5"
         },
@@ -136443,7 +136333,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/1/readOperationDescriptors/6"
         },
@@ -136545,7 +136435,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/2/readOperationDescriptors/0"
         },
@@ -136646,7 +136536,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/2/readOperationDescriptors/1"
         },
@@ -136748,7 +136638,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/3/readOperationDescriptors/0"
         },
@@ -136849,7 +136739,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/3/readOperationDescriptors/1"
         },
@@ -136951,7 +136841,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/4/readOperationDescriptors/0"
         },
@@ -137052,7 +136942,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/4/readOperationDescriptors/1"
         },
@@ -137154,7 +137044,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/5/readOperationDescriptors/0"
         },
@@ -137259,7 +137149,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/5/readOperationDescriptors/1"
         },
@@ -137364,7 +137254,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/5/readOperationDescriptors/2"
         },
@@ -137469,7 +137359,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/5/readOperationDescriptors/3"
         },
@@ -137574,7 +137464,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/5/readOperationDescriptors/4"
         },
@@ -137675,7 +137565,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/5/readOperationDescriptors/5"
         },
@@ -137780,7 +137670,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/5/readOperationDescriptors/6"
         },
@@ -137882,7 +137772,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/6/readOperationDescriptors/0"
         },
@@ -137983,7 +137873,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/6/readOperationDescriptors/1"
         },
@@ -138085,7 +137975,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/7/readOperationDescriptors/0"
         },
@@ -138186,7 +138076,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/7/readOperationDescriptors/1"
         },
@@ -138288,7 +138178,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/8/readOperationDescriptors/0"
         },
@@ -138389,7 +138279,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/8/readOperationDescriptors/1"
         },
@@ -138491,7 +138381,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/9/readOperationDescriptors/0"
         },
@@ -138592,7 +138482,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/9/readOperationDescriptors/1"
         },
@@ -138694,7 +138584,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/10/readOperationDescriptors/0"
         },
@@ -138795,7 +138685,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/10/readOperationDescriptors/1"
         },
@@ -138897,7 +138787,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/11/readOperationDescriptors/0"
         },
@@ -138998,7 +138888,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/11/readOperationDescriptors/1"
         },
@@ -139103,7 +138993,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/11/readOperationDescriptors/2"
         },
@@ -139208,7 +139098,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/11/readOperationDescriptors/3"
         },
@@ -139313,7 +139203,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/11/readOperationDescriptors/4"
         },
@@ -139418,7 +139308,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/11/readOperationDescriptors/5"
         },
@@ -139519,7 +139409,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/11/readOperationDescriptors/6"
         },
@@ -139621,7 +139511,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/12/readOperationDescriptors/0"
         },
@@ -139722,7 +139612,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/12/readOperationDescriptors/1"
         },
@@ -139827,7 +139717,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/12/readOperationDescriptors/2"
         },
@@ -139932,7 +139822,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/12/readOperationDescriptors/3"
         },
@@ -140037,7 +139927,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/12/readOperationDescriptors/4"
         },
@@ -140142,7 +140032,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/12/readOperationDescriptors/5"
         },
@@ -140243,7 +140133,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/12/readOperationDescriptors/6"
         },
@@ -140345,7 +140235,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/13/readOperationDescriptors/0"
         },
@@ -140450,7 +140340,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/13/readOperationDescriptors/1"
         },
@@ -140555,7 +140445,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/13/readOperationDescriptors/2"
         },
@@ -140660,7 +140550,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/13/readOperationDescriptors/3"
         },
@@ -140765,7 +140655,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/13/readOperationDescriptors/4"
         },
@@ -140866,7 +140756,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/13/readOperationDescriptors/5"
         },
@@ -140968,7 +140858,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/14/readOperationDescriptors/0"
         },
@@ -141069,7 +140959,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/14/readOperationDescriptors/1"
         },
@@ -141171,7 +141061,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/15/readOperationDescriptors/0"
         },
@@ -141272,7 +141162,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/15/readOperationDescriptors/1"
         },
@@ -141374,13 +141264,13 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/16/readOperationDescriptors/0"
         },
         {
           "artifact": "docs/acceptance/protocol-authority-transitions-2026-10-03.json",
-          "sha256": "9a3d486f5804be0bf40728ca4c5a196ad778ff86ff164221856d51f240e76b1a",
+          "sha256": "e2a9426dbff9b414c345bf69a7c46a4da303f74d238db61ae5bb0ac07a7ea224",
           "sha256Encoding": "raw-bytes",
           "protocol": "op_names"
         },
@@ -141415,7 +141305,7 @@
         "fromAuthority": "index-op20",
         "toAuthority": "index-op20-op-names",
         "sourceRepository": "bitcoinuniverseio/backend-apis",
-        "registrySourceRevision": "8c5577e705687782c188d5f63389352983a3f4f6",
+        "registrySourceRevision": "e5c1e6926c3e64a21df729359723e254ebe36d86",
         "producerRepository": "bitcoinuniverseio/index-op20",
         "producerSourceRevision": "7c0305a38deb968460a668484b2febf57e099add",
         "producerPath": "/token-explorer/op-names",
@@ -141494,13 +141384,13 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/16/readOperationDescriptors/1"
         },
         {
           "artifact": "docs/acceptance/protocol-authority-transitions-2026-10-03.json",
-          "sha256": "9a3d486f5804be0bf40728ca4c5a196ad778ff86ff164221856d51f240e76b1a",
+          "sha256": "e2a9426dbff9b414c345bf69a7c46a4da303f74d238db61ae5bb0ac07a7ea224",
           "sha256Encoding": "raw-bytes",
           "protocol": "op_names"
         },
@@ -141535,7 +141425,7 @@
         "fromAuthority": "index-op20",
         "toAuthority": "index-op20-op-names",
         "sourceRepository": "bitcoinuniverseio/backend-apis",
-        "registrySourceRevision": "8c5577e705687782c188d5f63389352983a3f4f6",
+        "registrySourceRevision": "e5c1e6926c3e64a21df729359723e254ebe36d86",
         "producerRepository": "bitcoinuniverseio/index-op20",
         "producerSourceRevision": "7c0305a38deb968460a668484b2febf57e099add",
         "producerPath": "/token-explorer/op-names",
@@ -141615,7 +141505,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/17/readOperationDescriptors/0"
         },
@@ -141716,7 +141606,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/17/readOperationDescriptors/1"
         },
@@ -141818,7 +141708,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/18/readOperationDescriptors/0"
         },
@@ -141919,7 +141809,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/18/readOperationDescriptors/1"
         },
@@ -142021,7 +141911,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/19/readOperationDescriptors/0"
         },
@@ -142122,7 +142012,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/19/readOperationDescriptors/1"
         },
@@ -142224,7 +142114,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/20/readOperationDescriptors/0"
         },
@@ -142325,7 +142215,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/20/readOperationDescriptors/1"
         },
@@ -142427,7 +142317,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/21/readOperationDescriptors/0"
         },
@@ -142528,7 +142418,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/21/readOperationDescriptors/1"
         },
@@ -142630,7 +142520,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/22/readOperationDescriptors/0"
         },
@@ -142731,7 +142621,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/22/readOperationDescriptors/1"
         },
@@ -142833,7 +142723,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/23/readOperationDescriptors/0"
         },
@@ -142934,7 +142824,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/23/readOperationDescriptors/1"
         },
@@ -143036,7 +142926,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/24/readOperationDescriptors/0"
         },
@@ -143137,7 +143027,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/24/readOperationDescriptors/1"
         },
@@ -143239,7 +143129,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/25/readOperationDescriptors/0"
         },
@@ -143340,7 +143230,7 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
           "pointer": "/protocols/25/readOperationDescriptors/1"
         },
@@ -143374,209 +143264,6 @@
         "ledgerId": "PRO-26/objects",
         "priorStatus": "BLOCKED",
         "historicalAuthority": "index-chainbloom",
-        "evidenceLevel": "repository-declared operation; not executed",
-        "originalMissingPrerequisite": "Reachable approved candidate/owned authority, exact descriptor binding and real supported-network reference for data operations.",
-        "steps": [
-          "Resolve the pinned descriptor for this operation only.",
-          "Read through the real application API and authority; compare semantics and context.",
-          "Verify the intended actual UI or API consumer result and repeat after reload/reconnect.",
-          "Exercise the operation-specific pagination, failure and recovery variants separately."
-        ],
-        "expectedFinalOutcome": "Actual advertised operation completes accurately with authoritative, context-bound evidence; registry success cannot certify other operations."
-      },
-      "journeyId": null,
-      "candidateRevisions": {
-        "frontendSource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "gatewaySource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "overlaySource": "8b2aea3afd4b2f26e2ee5f1275171a937515cbc2",
-        "ownedPublicBackend": "4c93322bb",
-        "ownedPublicOverlay": "64f2c2259fd3097d5bdeaaf201269ba12c910849",
-        "note": "The gateway served local candidate frontend/overlay code but proxied base Bitcoin reads to the older owned public backend. Backend metadata repairs not executed in that upstream have no runtime pass here.",
-        "currentRepositoryCandidate": "c65ab3fb00117e8515b22d40d5a3e2aa62d38f6f"
-      },
-      "verificationTime": "2026-09-06T12:52:56.654Z",
-      "repairState": "required data authority absent in candidate scope",
-      "verificationKind": "actual local candidate missing configured dependency",
-      "previousExecutionAssertions": []
-    },
-    {
-      "id": "PRO-27/registry",
-      "kind": "protocol-operation",
-      "status": "PASS LOCAL",
-      "acceptanceScope": "Returned patina identity and exact declared operation descriptors match the candidate manifest in the single global registry response. This is registry-contract publication only; no patina data or network journey accepted.",
-      "role": "public read",
-      "network": "unverified",
-      "requiredServices": [
-        "index-patina"
-      ],
-      "fixtureIdentity": null,
-      "assertions": [
-        "Use a genuinely supported network and exact authoritative public/test-owned reference.",
-        "Verify the source-to-consumer result and relevant checkpoint or cursor.",
-        "Reject malformed, unavailable and mismatched evidence distinctly."
-      ],
-      "actual": {
-        "protocol": "patina",
-        "identityRecordSha256": "4707c3ad3e334274f8df8bbda9b2867c95787936f46d814a3e66b17d5eca2938",
-        "declarationOnly": true
-      },
-      "evidence": [
-        {
-          "artifact": "docs/acceptance/health-runtime-2026-09-06/candidate-registry-contract.json",
-          "note": "Exact full-record equality; one global request, not39 independent data journeys.",
-          "sha256": "42f18fae2ae417d8ba0ddd9825372bee9f6dd3c4ada7241bf20f74fcb33982f0",
-          "sha256Encoding": "raw-bytes"
-        }
-      ],
-      "blockers": [],
-      "links": [
-        {
-          "id": "PRO-27",
-          "reason": "exact protocol identity"
-        },
-        {
-          "id": "OV-01",
-          "reason": "exact recorded method and entry"
-        }
-      ],
-      "sources": [
-        {
-          "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/26/readOperationDescriptors/0"
-        },
-        {
-          "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
-          "sha256": "98ed8c95130a94dd30d8d998f4f3a4f84c2b6bfe4aefa084817783600f4805b7",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocolOperationRows/82"
-        },
-        {
-          "artifact": "docs/acceptance/current-execution-evidence.json",
-          "sha256": "5c25b0eee41d2619820d01d8fa482c75f33564b0d1d0a320eeb454d5e80c9040",
-          "sha256Encoding": "raw-bytes",
-          "rowId": "PRO-27/registry"
-        }
-      ],
-      "chain": "bitcoin",
-      "declaredNetworks": [
-        "mainnet"
-      ],
-      "declarationScope": "Registry source declaration; not actual network support or a required mainnet spend",
-      "authority": "index-patina",
-      "method": "GET",
-      "route": "/api/v1/universe/protocols",
-      "operation": "registry",
-      "authorityPath": null,
-      "protocol": "patina",
-      "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted.",
-      "handoffBinding": {
-        "coverageId": "PRO-27.registry",
-        "ledgerId": "PRO-27/registry",
-        "priorStatus": "BLOCKED",
-        "historicalAuthority": "index-patina",
-        "evidenceLevel": "repository-declared operation; not executed",
-        "originalMissingPrerequisite": "Reachable approved candidate/owned authority, exact descriptor binding and real supported-network reference for data operations.",
-        "steps": [
-          "Resolve the pinned descriptor for this operation only.",
-          "Read through the real application API and authority; compare semantics and context.",
-          "Verify the intended actual UI or API consumer result and repeat after reload/reconnect.",
-          "Exercise the operation-specific pagination, failure and recovery variants separately."
-        ],
-        "expectedFinalOutcome": "Actual advertised operation completes accurately with authoritative, context-bound evidence; registry success cannot certify other operations."
-      },
-      "journeyId": null,
-      "candidateRevisions": {
-        "frontendSource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "gatewaySource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "overlaySource": "8b2aea3afd4b2f26e2ee5f1275171a937515cbc2",
-        "ownedPublicBackend": "4c93322bb",
-        "ownedPublicOverlay": "64f2c2259fd3097d5bdeaaf201269ba12c910849",
-        "note": "The gateway served local candidate frontend/overlay code but proxied base Bitcoin reads to the older owned public backend. Backend metadata repairs not executed in that upstream have no runtime pass here.",
-        "currentRepositoryCandidate": "c65ab3fb00117e8515b22d40d5a3e2aa62d38f6f"
-      },
-      "verificationTime": "2026-09-06T12:52:56.654Z",
-      "repairState": "registry contract observed; separate data operations remain blocked",
-      "verificationKind": "actual local candidate registry response equality; identity contract only",
-      "previousExecutionAssertions": []
-    },
-    {
-      "id": "PRO-27/objects",
-      "kind": "protocol-operation",
-      "status": "BLOCKED",
-      "acceptanceScope": "GET /api/v1/universe/protocols/patina/objects remains offered. Its actual candidate configured-source inventory has index-patina unconfigured; this data descriptor was not called and is not accepted.",
-      "role": "public read",
-      "network": "unverified",
-      "requiredServices": [
-        "index-patina"
-      ],
-      "fixtureIdentity": null,
-      "assertions": [
-        "Use a genuinely supported network and exact authoritative public/test-owned reference.",
-        "Verify the source-to-consumer result and relevant checkpoint or cursor.",
-        "Reject malformed, unavailable and mismatched evidence distinctly."
-      ],
-      "actual": {
-        "authorityId": "index-patina",
-        "status": "unconfigured",
-        "checkedAt": "2026-09-06T12:52:56.641Z",
-        "dataRouteCalled": false
-      },
-      "evidence": [
-        {
-          "artifact": "docs/acceptance/health-runtime-2026-09-06/candidate-configured-authorities.json",
-          "note": "Actual inventory observation; no fabricated request to the data route.",
-          "sha256": "f13ddfdd7b26cd457b06b30e2c9c91469572e0466c323fb3bf14470c74325ee8",
-          "sha256Encoding": "raw-bytes"
-        }
-      ],
-      "blockers": [
-        "Configure an approved reachable index-patina authority for bitcoin and an actually supported network; verify /patina/artifacts against a real exact reference and its consumer, including operation-specific failure/recovery variants."
-      ],
-      "links": [
-        {
-          "id": "PRO-27",
-          "reason": "exact protocol identity"
-        }
-      ],
-      "sources": [
-        {
-          "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/26/readOperationDescriptors/1"
-        },
-        {
-          "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
-          "sha256": "98ed8c95130a94dd30d8d998f4f3a4f84c2b6bfe4aefa084817783600f4805b7",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocolOperationRows/83"
-        },
-        {
-          "artifact": "docs/acceptance/current-execution-evidence.json",
-          "sha256": "5c25b0eee41d2619820d01d8fa482c75f33564b0d1d0a320eeb454d5e80c9040",
-          "sha256Encoding": "raw-bytes",
-          "rowId": "PRO-27/objects"
-        }
-      ],
-      "chain": "bitcoin",
-      "declaredNetworks": [
-        "mainnet"
-      ],
-      "declarationScope": "Registry source declaration; not actual network support or a required mainnet spend",
-      "authority": "index-patina",
-      "method": "GET",
-      "route": "/api/v1/universe/protocols/patina/objects",
-      "operation": "objects",
-      "authorityPath": "/patina/artifacts",
-      "protocol": "patina",
-      "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted.",
-      "handoffBinding": {
-        "coverageId": "PRO-27.objects",
-        "ledgerId": "PRO-27/objects",
-        "priorStatus": "BLOCKED",
-        "historicalAuthority": "index-patina",
         "evidenceLevel": "repository-declared operation; not executed",
         "originalMissingPrerequisite": "Reachable approved candidate/owned authority, exact descriptor binding and real supported-network reference for data operations.",
         "steps": [
@@ -143645,9 +143332,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/27/readOperationDescriptors/0"
+          "pointer": "/protocols/26/readOperationDescriptors/0"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -143746,9 +143433,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/27/readOperationDescriptors/1"
+          "pointer": "/protocols/26/readOperationDescriptors/1"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -143780,209 +143467,6 @@
         "ledgerId": "PRO-28/objects",
         "priorStatus": "BLOCKED",
         "historicalAuthority": "index-witness-circles",
-        "evidenceLevel": "repository-declared operation; not executed",
-        "originalMissingPrerequisite": "Reachable approved candidate/owned authority, exact descriptor binding and real supported-network reference for data operations.",
-        "steps": [
-          "Resolve the pinned descriptor for this operation only.",
-          "Read through the real application API and authority; compare semantics and context.",
-          "Verify the intended actual UI or API consumer result and repeat after reload/reconnect.",
-          "Exercise the operation-specific pagination, failure and recovery variants separately."
-        ],
-        "expectedFinalOutcome": "Actual advertised operation completes accurately with authoritative, context-bound evidence; registry success cannot certify other operations."
-      },
-      "journeyId": null,
-      "candidateRevisions": {
-        "frontendSource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "gatewaySource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "overlaySource": "8b2aea3afd4b2f26e2ee5f1275171a937515cbc2",
-        "ownedPublicBackend": "4c93322bb",
-        "ownedPublicOverlay": "64f2c2259fd3097d5bdeaaf201269ba12c910849",
-        "note": "The gateway served local candidate frontend/overlay code but proxied base Bitcoin reads to the older owned public backend. Backend metadata repairs not executed in that upstream have no runtime pass here.",
-        "currentRepositoryCandidate": "c65ab3fb00117e8515b22d40d5a3e2aa62d38f6f"
-      },
-      "verificationTime": "2026-09-06T12:52:56.654Z",
-      "repairState": "required data authority absent in candidate scope",
-      "verificationKind": "actual local candidate missing configured dependency",
-      "previousExecutionAssertions": []
-    },
-    {
-      "id": "PRO-29/registry",
-      "kind": "protocol-operation",
-      "status": "PASS LOCAL",
-      "acceptanceScope": "Returned tandem identity and exact declared operation descriptors match the candidate manifest in the single global registry response. This is registry-contract publication only; no tandem data or network journey accepted.",
-      "role": "public read",
-      "network": "unverified",
-      "requiredServices": [
-        "index-tandem"
-      ],
-      "fixtureIdentity": null,
-      "assertions": [
-        "Use a genuinely supported network and exact authoritative public/test-owned reference.",
-        "Verify the source-to-consumer result and relevant checkpoint or cursor.",
-        "Reject malformed, unavailable and mismatched evidence distinctly."
-      ],
-      "actual": {
-        "protocol": "tandem",
-        "identityRecordSha256": "c115b9dd670f23e09cc9ac5465fb78bdd2cd35a63d802d2dfb4e2149aa90d9f5",
-        "declarationOnly": true
-      },
-      "evidence": [
-        {
-          "artifact": "docs/acceptance/health-runtime-2026-09-06/candidate-registry-contract.json",
-          "note": "Exact full-record equality; one global request, not39 independent data journeys.",
-          "sha256": "42f18fae2ae417d8ba0ddd9825372bee9f6dd3c4ada7241bf20f74fcb33982f0",
-          "sha256Encoding": "raw-bytes"
-        }
-      ],
-      "blockers": [],
-      "links": [
-        {
-          "id": "PRO-29",
-          "reason": "exact protocol identity"
-        },
-        {
-          "id": "OV-01",
-          "reason": "exact recorded method and entry"
-        }
-      ],
-      "sources": [
-        {
-          "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/28/readOperationDescriptors/0"
-        },
-        {
-          "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
-          "sha256": "98ed8c95130a94dd30d8d998f4f3a4f84c2b6bfe4aefa084817783600f4805b7",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocolOperationRows/86"
-        },
-        {
-          "artifact": "docs/acceptance/current-execution-evidence.json",
-          "sha256": "5c25b0eee41d2619820d01d8fa482c75f33564b0d1d0a320eeb454d5e80c9040",
-          "sha256Encoding": "raw-bytes",
-          "rowId": "PRO-29/registry"
-        }
-      ],
-      "chain": "bitcoin",
-      "declaredNetworks": [
-        "mainnet"
-      ],
-      "declarationScope": "Registry source declaration; not actual network support or a required mainnet spend",
-      "authority": "index-tandem",
-      "method": "GET",
-      "route": "/api/v1/universe/protocols",
-      "operation": "registry",
-      "authorityPath": null,
-      "protocol": "tandem",
-      "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted.",
-      "handoffBinding": {
-        "coverageId": "PRO-29.registry",
-        "ledgerId": "PRO-29/registry",
-        "priorStatus": "BLOCKED",
-        "historicalAuthority": "index-tandem",
-        "evidenceLevel": "repository-declared operation; not executed",
-        "originalMissingPrerequisite": "Reachable approved candidate/owned authority, exact descriptor binding and real supported-network reference for data operations.",
-        "steps": [
-          "Resolve the pinned descriptor for this operation only.",
-          "Read through the real application API and authority; compare semantics and context.",
-          "Verify the intended actual UI or API consumer result and repeat after reload/reconnect.",
-          "Exercise the operation-specific pagination, failure and recovery variants separately."
-        ],
-        "expectedFinalOutcome": "Actual advertised operation completes accurately with authoritative, context-bound evidence; registry success cannot certify other operations."
-      },
-      "journeyId": null,
-      "candidateRevisions": {
-        "frontendSource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "gatewaySource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "overlaySource": "8b2aea3afd4b2f26e2ee5f1275171a937515cbc2",
-        "ownedPublicBackend": "4c93322bb",
-        "ownedPublicOverlay": "64f2c2259fd3097d5bdeaaf201269ba12c910849",
-        "note": "The gateway served local candidate frontend/overlay code but proxied base Bitcoin reads to the older owned public backend. Backend metadata repairs not executed in that upstream have no runtime pass here.",
-        "currentRepositoryCandidate": "c65ab3fb00117e8515b22d40d5a3e2aa62d38f6f"
-      },
-      "verificationTime": "2026-09-06T12:52:56.654Z",
-      "repairState": "registry contract observed; separate data operations remain blocked",
-      "verificationKind": "actual local candidate registry response equality; identity contract only",
-      "previousExecutionAssertions": []
-    },
-    {
-      "id": "PRO-29/objects",
-      "kind": "protocol-operation",
-      "status": "BLOCKED",
-      "acceptanceScope": "GET /api/v1/universe/protocols/tandem/objects remains offered. Its actual candidate configured-source inventory has index-tandem unconfigured; this data descriptor was not called and is not accepted.",
-      "role": "public read",
-      "network": "unverified",
-      "requiredServices": [
-        "index-tandem"
-      ],
-      "fixtureIdentity": null,
-      "assertions": [
-        "Use a genuinely supported network and exact authoritative public/test-owned reference.",
-        "Verify the source-to-consumer result and relevant checkpoint or cursor.",
-        "Reject malformed, unavailable and mismatched evidence distinctly."
-      ],
-      "actual": {
-        "authorityId": "index-tandem",
-        "status": "unconfigured",
-        "checkedAt": "2026-09-06T12:52:56.641Z",
-        "dataRouteCalled": false
-      },
-      "evidence": [
-        {
-          "artifact": "docs/acceptance/health-runtime-2026-09-06/candidate-configured-authorities.json",
-          "note": "Actual inventory observation; no fabricated request to the data route.",
-          "sha256": "f13ddfdd7b26cd457b06b30e2c9c91469572e0466c323fb3bf14470c74325ee8",
-          "sha256Encoding": "raw-bytes"
-        }
-      ],
-      "blockers": [
-        "Configure an approved reachable index-tandem authority for bitcoin and an actually supported network; verify /tandem/verified/objects against a real exact reference and its consumer, including operation-specific failure/recovery variants."
-      ],
-      "links": [
-        {
-          "id": "PRO-29",
-          "reason": "exact protocol identity"
-        }
-      ],
-      "sources": [
-        {
-          "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/28/readOperationDescriptors/1"
-        },
-        {
-          "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
-          "sha256": "98ed8c95130a94dd30d8d998f4f3a4f84c2b6bfe4aefa084817783600f4805b7",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocolOperationRows/87"
-        },
-        {
-          "artifact": "docs/acceptance/current-execution-evidence.json",
-          "sha256": "5c25b0eee41d2619820d01d8fa482c75f33564b0d1d0a320eeb454d5e80c9040",
-          "sha256Encoding": "raw-bytes",
-          "rowId": "PRO-29/objects"
-        }
-      ],
-      "chain": "bitcoin",
-      "declaredNetworks": [
-        "mainnet"
-      ],
-      "declarationScope": "Registry source declaration; not actual network support or a required mainnet spend",
-      "authority": "index-tandem",
-      "method": "GET",
-      "route": "/api/v1/universe/protocols/tandem/objects",
-      "operation": "objects",
-      "authorityPath": "/tandem/verified/objects",
-      "protocol": "tandem",
-      "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted.",
-      "handoffBinding": {
-        "coverageId": "PRO-29.objects",
-        "ledgerId": "PRO-29/objects",
-        "priorStatus": "BLOCKED",
-        "historicalAuthority": "index-tandem",
         "evidenceLevel": "repository-declared operation; not executed",
         "originalMissingPrerequisite": "Reachable approved candidate/owned authority, exact descriptor binding and real supported-network reference for data operations.",
         "steps": [
@@ -144051,9 +143535,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/29/readOperationDescriptors/0"
+          "pointer": "/protocols/27/readOperationDescriptors/0"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -144153,9 +143637,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/29/readOperationDescriptors/1"
+          "pointer": "/protocols/27/readOperationDescriptors/1"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -144256,13 +143740,13 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/30/readOperationDescriptors/0"
+          "pointer": "/protocols/28/readOperationDescriptors/0"
         },
         {
           "artifact": "docs/acceptance/protocol-authority-transitions-2026-10-03.json",
-          "sha256": "9a3d486f5804be0bf40728ca4c5a196ad778ff86ff164221856d51f240e76b1a",
+          "sha256": "e2a9426dbff9b414c345bf69a7c46a4da303f74d238db61ae5bb0ac07a7ea224",
           "sha256Encoding": "raw-bytes",
           "protocol": "ordex"
         },
@@ -144297,7 +143781,7 @@
         "fromAuthority": "index-ordinals",
         "toAuthority": "ordex-journal",
         "sourceRepository": "bitcoinuniverseio/backend-apis",
-        "registrySourceRevision": "8c5577e705687782c188d5f63389352983a3f4f6",
+        "registrySourceRevision": "e5c1e6926c3e64a21df729359723e254ebe36d86",
         "producerRepository": "bitcoinuniverseio/backend-apis",
         "producerSourceRevision": "2eee22639c8ab5fa3ce1eb660094e99a9ce60361",
         "producerPath": "/api/ordex/orders",
@@ -144362,13 +143846,13 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/30/readOperationDescriptors/1"
+          "pointer": "/protocols/28/readOperationDescriptors/1"
         },
         {
           "artifact": "docs/acceptance/protocol-authority-transitions-2026-10-03.json",
-          "sha256": "9a3d486f5804be0bf40728ca4c5a196ad778ff86ff164221856d51f240e76b1a",
+          "sha256": "e2a9426dbff9b414c345bf69a7c46a4da303f74d238db61ae5bb0ac07a7ea224",
           "sha256Encoding": "raw-bytes",
           "protocol": "ordex"
         },
@@ -144397,7 +143881,7 @@
         "fromAuthority": "index-ordinals",
         "toAuthority": "ordex-journal",
         "sourceRepository": "bitcoinuniverseio/backend-apis",
-        "registrySourceRevision": "8c5577e705687782c188d5f63389352983a3f4f6",
+        "registrySourceRevision": "e5c1e6926c3e64a21df729359723e254ebe36d86",
         "producerRepository": "bitcoinuniverseio/backend-apis",
         "producerSourceRevision": "2eee22639c8ab5fa3ce1eb660094e99a9ce60361",
         "producerPath": "/api/ordex/orders",
@@ -144419,714 +143903,6 @@
         ],
         "expectedFinalOutcome": "Actual advertised operation completes accurately with authoritative, context-bound evidence; registry success cannot certify other operations."
       }
-    },
-    {
-      "id": "PRO-32/registry",
-      "kind": "protocol-operation",
-      "status": "PASS LOCAL",
-      "acceptanceScope": "Returned anima identity and exact declared operation descriptors match the candidate manifest in the single global registry response. This is registry-contract publication only; no anima data or network journey accepted.",
-      "role": "public read",
-      "network": "unverified",
-      "requiredServices": [
-        "index-anima"
-      ],
-      "fixtureIdentity": null,
-      "assertions": [
-        "Use a genuinely supported network and exact authoritative public/test-owned reference.",
-        "Verify the source-to-consumer result and relevant checkpoint or cursor.",
-        "Reject malformed, unavailable and mismatched evidence distinctly."
-      ],
-      "actual": {
-        "protocol": "anima",
-        "identityRecordSha256": "af7b23ba7a4c793dd3809222a2acbbef39321321fd1f146bb151eb997a404a31",
-        "declarationOnly": true
-      },
-      "evidence": [
-        {
-          "artifact": "docs/acceptance/health-runtime-2026-09-06/candidate-registry-contract.json",
-          "note": "Exact full-record equality; one global request, not39 independent data journeys.",
-          "sha256": "42f18fae2ae417d8ba0ddd9825372bee9f6dd3c4ada7241bf20f74fcb33982f0",
-          "sha256Encoding": "raw-bytes"
-        }
-      ],
-      "blockers": [],
-      "links": [
-        {
-          "id": "PRO-32",
-          "reason": "exact protocol identity"
-        },
-        {
-          "id": "OV-01",
-          "reason": "exact recorded method and entry"
-        }
-      ],
-      "sources": [
-        {
-          "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/31/readOperationDescriptors/0"
-        },
-        {
-          "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
-          "sha256": "98ed8c95130a94dd30d8d998f4f3a4f84c2b6bfe4aefa084817783600f4805b7",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocolOperationRows/91"
-        },
-        {
-          "artifact": "docs/acceptance/current-execution-evidence.json",
-          "sha256": "5c25b0eee41d2619820d01d8fa482c75f33564b0d1d0a320eeb454d5e80c9040",
-          "sha256Encoding": "raw-bytes",
-          "rowId": "PRO-32/registry"
-        }
-      ],
-      "chain": "bitcoin",
-      "declaredNetworks": [
-        "mainnet"
-      ],
-      "declarationScope": "Registry source declaration; not actual network support or a required mainnet spend",
-      "authority": "index-anima",
-      "method": "GET",
-      "route": "/api/v1/universe/protocols",
-      "operation": "registry",
-      "authorityPath": null,
-      "protocol": "anima",
-      "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted.",
-      "handoffBinding": {
-        "coverageId": "PRO-32.registry",
-        "ledgerId": "PRO-32/registry",
-        "priorStatus": "BLOCKED",
-        "historicalAuthority": "index-anima",
-        "evidenceLevel": "repository-declared operation; not executed",
-        "originalMissingPrerequisite": "Reachable approved candidate/owned authority, exact descriptor binding and real supported-network reference for data operations.",
-        "steps": [
-          "Resolve the pinned descriptor for this operation only.",
-          "Read through the real application API and authority; compare semantics and context.",
-          "Verify the intended actual UI or API consumer result and repeat after reload/reconnect.",
-          "Exercise the operation-specific pagination, failure and recovery variants separately."
-        ],
-        "expectedFinalOutcome": "Actual advertised operation completes accurately with authoritative, context-bound evidence; registry success cannot certify other operations."
-      },
-      "journeyId": null,
-      "candidateRevisions": {
-        "frontendSource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "gatewaySource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "overlaySource": "8b2aea3afd4b2f26e2ee5f1275171a937515cbc2",
-        "ownedPublicBackend": "4c93322bb",
-        "ownedPublicOverlay": "64f2c2259fd3097d5bdeaaf201269ba12c910849",
-        "note": "The gateway served local candidate frontend/overlay code but proxied base Bitcoin reads to the older owned public backend. Backend metadata repairs not executed in that upstream have no runtime pass here.",
-        "currentRepositoryCandidate": "c65ab3fb00117e8515b22d40d5a3e2aa62d38f6f"
-      },
-      "verificationTime": "2026-09-06T12:52:56.654Z",
-      "repairState": "registry contract observed; separate data operations remain blocked",
-      "verificationKind": "actual local candidate registry response equality; identity contract only",
-      "previousExecutionAssertions": []
-    },
-    {
-      "id": "PRO-32/status",
-      "kind": "protocol-operation",
-      "status": "BLOCKED",
-      "acceptanceScope": "GET /api/v1/anima/status remains offered. Its actual candidate configured-source inventory has index-anima unconfigured; this data descriptor was not called and is not accepted.",
-      "role": "public read",
-      "network": "unverified",
-      "requiredServices": [
-        "index-anima"
-      ],
-      "fixtureIdentity": null,
-      "assertions": [
-        "Use a genuinely supported network and exact authoritative public/test-owned reference.",
-        "Verify the source-to-consumer result and relevant checkpoint or cursor.",
-        "Reject malformed, unavailable and mismatched evidence distinctly."
-      ],
-      "actual": {
-        "authorityId": "index-anima",
-        "status": "unconfigured",
-        "checkedAt": "2026-09-06T12:52:56.641Z",
-        "dataRouteCalled": false
-      },
-      "evidence": [
-        {
-          "artifact": "docs/acceptance/health-runtime-2026-09-06/candidate-configured-authorities.json",
-          "note": "Actual inventory observation; no fabricated request to the data route.",
-          "sha256": "f13ddfdd7b26cd457b06b30e2c9c91469572e0466c323fb3bf14470c74325ee8",
-          "sha256Encoding": "raw-bytes"
-        }
-      ],
-      "blockers": [
-        "Configure an approved reachable index-anima authority for bitcoin and an actually supported network; verify /anima/status against a real exact reference and its consumer, including operation-specific failure/recovery variants."
-      ],
-      "links": [
-        {
-          "id": "PRO-32",
-          "reason": "exact protocol identity"
-        }
-      ],
-      "sources": [
-        {
-          "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/31/readOperationDescriptors/1"
-        },
-        {
-          "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
-          "sha256": "98ed8c95130a94dd30d8d998f4f3a4f84c2b6bfe4aefa084817783600f4805b7",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocolOperationRows/92"
-        },
-        {
-          "artifact": "docs/acceptance/current-execution-evidence.json",
-          "sha256": "5c25b0eee41d2619820d01d8fa482c75f33564b0d1d0a320eeb454d5e80c9040",
-          "sha256Encoding": "raw-bytes",
-          "rowId": "PRO-32/status"
-        }
-      ],
-      "chain": "bitcoin",
-      "declaredNetworks": [
-        "mainnet"
-      ],
-      "declarationScope": "Registry source declaration; not actual network support or a required mainnet spend",
-      "authority": "index-anima",
-      "method": "GET",
-      "route": "/api/v1/anima/status",
-      "operation": "status",
-      "authorityPath": "/anima/status",
-      "protocol": "anima",
-      "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted.",
-      "handoffBinding": {
-        "coverageId": "PRO-32.status",
-        "ledgerId": "PRO-32/status",
-        "priorStatus": "BLOCKED",
-        "historicalAuthority": "index-anima",
-        "evidenceLevel": "repository-declared operation; not executed",
-        "originalMissingPrerequisite": "Reachable approved candidate/owned authority, exact descriptor binding and real supported-network reference for data operations.",
-        "steps": [
-          "Resolve the pinned descriptor for this operation only.",
-          "Read through the real application API and authority; compare semantics and context.",
-          "Verify the intended actual UI or API consumer result and repeat after reload/reconnect.",
-          "Exercise the operation-specific pagination, failure and recovery variants separately."
-        ],
-        "expectedFinalOutcome": "Actual advertised operation completes accurately with authoritative, context-bound evidence; registry success cannot certify other operations."
-      },
-      "journeyId": null,
-      "candidateRevisions": {
-        "frontendSource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "gatewaySource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "overlaySource": "8b2aea3afd4b2f26e2ee5f1275171a937515cbc2",
-        "ownedPublicBackend": "4c93322bb",
-        "ownedPublicOverlay": "64f2c2259fd3097d5bdeaaf201269ba12c910849",
-        "note": "The gateway served local candidate frontend/overlay code but proxied base Bitcoin reads to the older owned public backend. Backend metadata repairs not executed in that upstream have no runtime pass here.",
-        "currentRepositoryCandidate": "c65ab3fb00117e8515b22d40d5a3e2aa62d38f6f"
-      },
-      "verificationTime": "2026-09-06T12:52:56.654Z",
-      "repairState": "required data authority absent in candidate scope",
-      "verificationKind": "actual local candidate missing configured dependency",
-      "previousExecutionAssertions": []
-    },
-    {
-      "id": "PRO-32/transitions",
-      "kind": "protocol-operation",
-      "status": "BLOCKED",
-      "acceptanceScope": "GET /api/v1/anima/events remains offered. Its actual candidate configured-source inventory has index-anima unconfigured; this data descriptor was not called and is not accepted.",
-      "role": "public read",
-      "network": "unverified",
-      "requiredServices": [
-        "index-anima"
-      ],
-      "fixtureIdentity": null,
-      "assertions": [
-        "Use a genuinely supported network and exact authoritative public/test-owned reference.",
-        "Verify the source-to-consumer result and relevant checkpoint or cursor.",
-        "Reject malformed, unavailable and mismatched evidence distinctly."
-      ],
-      "actual": {
-        "authorityId": "index-anima",
-        "status": "unconfigured",
-        "checkedAt": "2026-09-06T12:52:56.641Z",
-        "dataRouteCalled": false
-      },
-      "evidence": [
-        {
-          "artifact": "docs/acceptance/health-runtime-2026-09-06/candidate-configured-authorities.json",
-          "note": "Actual inventory observation; no fabricated request to the data route.",
-          "sha256": "f13ddfdd7b26cd457b06b30e2c9c91469572e0466c323fb3bf14470c74325ee8",
-          "sha256Encoding": "raw-bytes"
-        }
-      ],
-      "blockers": [
-        "Configure an approved reachable index-anima authority for bitcoin and an actually supported network; verify /anima/events against a real exact reference and its consumer, including operation-specific failure/recovery variants."
-      ],
-      "links": [
-        {
-          "id": "PRO-32",
-          "reason": "exact protocol identity"
-        }
-      ],
-      "sources": [
-        {
-          "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/31/readOperationDescriptors/2"
-        },
-        {
-          "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
-          "sha256": "98ed8c95130a94dd30d8d998f4f3a4f84c2b6bfe4aefa084817783600f4805b7",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocolOperationRows/93"
-        },
-        {
-          "artifact": "docs/acceptance/current-execution-evidence.json",
-          "sha256": "5c25b0eee41d2619820d01d8fa482c75f33564b0d1d0a320eeb454d5e80c9040",
-          "sha256Encoding": "raw-bytes",
-          "rowId": "PRO-32/transitions"
-        }
-      ],
-      "chain": "bitcoin",
-      "declaredNetworks": [
-        "mainnet"
-      ],
-      "declarationScope": "Registry source declaration; not actual network support or a required mainnet spend",
-      "authority": "index-anima",
-      "method": "GET",
-      "route": "/api/v1/anima/events",
-      "operation": "transitions",
-      "authorityPath": "/anima/events",
-      "protocol": "anima",
-      "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted.",
-      "handoffBinding": {
-        "coverageId": "PRO-32.transitions",
-        "ledgerId": "PRO-32/transitions",
-        "priorStatus": "BLOCKED",
-        "historicalAuthority": "index-anima",
-        "evidenceLevel": "repository-declared operation; not executed",
-        "originalMissingPrerequisite": "Reachable approved candidate/owned authority, exact descriptor binding and real supported-network reference for data operations.",
-        "steps": [
-          "Resolve the pinned descriptor for this operation only.",
-          "Read through the real application API and authority; compare semantics and context.",
-          "Verify the intended actual UI or API consumer result and repeat after reload/reconnect.",
-          "Exercise the operation-specific pagination, failure and recovery variants separately."
-        ],
-        "expectedFinalOutcome": "Actual advertised operation completes accurately with authoritative, context-bound evidence; registry success cannot certify other operations."
-      },
-      "journeyId": null,
-      "candidateRevisions": {
-        "frontendSource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "gatewaySource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "overlaySource": "8b2aea3afd4b2f26e2ee5f1275171a937515cbc2",
-        "ownedPublicBackend": "4c93322bb",
-        "ownedPublicOverlay": "64f2c2259fd3097d5bdeaaf201269ba12c910849",
-        "note": "The gateway served local candidate frontend/overlay code but proxied base Bitcoin reads to the older owned public backend. Backend metadata repairs not executed in that upstream have no runtime pass here.",
-        "currentRepositoryCandidate": "c65ab3fb00117e8515b22d40d5a3e2aa62d38f6f"
-      },
-      "verificationTime": "2026-09-06T12:52:56.654Z",
-      "repairState": "required data authority absent in candidate scope",
-      "verificationKind": "actual local candidate missing configured dependency",
-      "previousExecutionAssertions": []
-    },
-    {
-      "id": "PRO-32/transition",
-      "kind": "protocol-operation",
-      "status": "BLOCKED",
-      "acceptanceScope": "GET /api/v1/anima/events/:eventId remains offered. Its actual candidate configured-source inventory has index-anima unconfigured; this data descriptor was not called and is not accepted.",
-      "role": "public read",
-      "network": "unverified",
-      "requiredServices": [
-        "index-anima"
-      ],
-      "fixtureIdentity": null,
-      "assertions": [
-        "Use a genuinely supported network and exact authoritative public/test-owned reference.",
-        "Verify the source-to-consumer result and relevant checkpoint or cursor.",
-        "Reject malformed, unavailable and mismatched evidence distinctly."
-      ],
-      "actual": {
-        "authorityId": "index-anima",
-        "status": "unconfigured",
-        "checkedAt": "2026-09-06T12:52:56.641Z",
-        "dataRouteCalled": false
-      },
-      "evidence": [
-        {
-          "artifact": "docs/acceptance/health-runtime-2026-09-06/candidate-configured-authorities.json",
-          "note": "Actual inventory observation; no fabricated request to the data route.",
-          "sha256": "f13ddfdd7b26cd457b06b30e2c9c91469572e0466c323fb3bf14470c74325ee8",
-          "sha256Encoding": "raw-bytes"
-        }
-      ],
-      "blockers": [
-        "Configure an approved reachable index-anima authority for bitcoin and an actually supported network; verify /anima/events against a real exact reference and its consumer, including operation-specific failure/recovery variants."
-      ],
-      "links": [
-        {
-          "id": "PRO-32",
-          "reason": "exact protocol identity"
-        }
-      ],
-      "sources": [
-        {
-          "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/31/readOperationDescriptors/3"
-        },
-        {
-          "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
-          "sha256": "98ed8c95130a94dd30d8d998f4f3a4f84c2b6bfe4aefa084817783600f4805b7",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocolOperationRows/94"
-        },
-        {
-          "artifact": "docs/acceptance/current-execution-evidence.json",
-          "sha256": "5c25b0eee41d2619820d01d8fa482c75f33564b0d1d0a320eeb454d5e80c9040",
-          "sha256Encoding": "raw-bytes",
-          "rowId": "PRO-32/transition"
-        }
-      ],
-      "chain": "bitcoin",
-      "declaredNetworks": [
-        "mainnet"
-      ],
-      "declarationScope": "Registry source declaration; not actual network support or a required mainnet spend",
-      "authority": "index-anima",
-      "method": "GET",
-      "route": "/api/v1/anima/events/:eventId",
-      "operation": "transition",
-      "authorityPath": "/anima/events",
-      "protocol": "anima",
-      "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted.",
-      "handoffBinding": {
-        "coverageId": "PRO-32.transition",
-        "ledgerId": "PRO-32/transition",
-        "priorStatus": "BLOCKED",
-        "historicalAuthority": "index-anima",
-        "evidenceLevel": "repository-declared operation; not executed",
-        "originalMissingPrerequisite": "Reachable approved candidate/owned authority, exact descriptor binding and real supported-network reference for data operations.",
-        "steps": [
-          "Resolve the pinned descriptor for this operation only.",
-          "Read through the real application API and authority; compare semantics and context.",
-          "Verify the intended actual UI or API consumer result and repeat after reload/reconnect.",
-          "Exercise the operation-specific pagination, failure and recovery variants separately."
-        ],
-        "expectedFinalOutcome": "Actual advertised operation completes accurately with authoritative, context-bound evidence; registry success cannot certify other operations."
-      },
-      "journeyId": null,
-      "candidateRevisions": {
-        "frontendSource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "gatewaySource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "overlaySource": "8b2aea3afd4b2f26e2ee5f1275171a937515cbc2",
-        "ownedPublicBackend": "4c93322bb",
-        "ownedPublicOverlay": "64f2c2259fd3097d5bdeaaf201269ba12c910849",
-        "note": "The gateway served local candidate frontend/overlay code but proxied base Bitcoin reads to the older owned public backend. Backend metadata repairs not executed in that upstream have no runtime pass here.",
-        "currentRepositoryCandidate": "c65ab3fb00117e8515b22d40d5a3e2aa62d38f6f"
-      },
-      "verificationTime": "2026-09-06T12:52:56.654Z",
-      "repairState": "required data authority absent in candidate scope",
-      "verificationKind": "actual local candidate missing configured dependency",
-      "previousExecutionAssertions": []
-    },
-    {
-      "id": "PRO-32/items",
-      "kind": "protocol-operation",
-      "status": "BLOCKED",
-      "acceptanceScope": "GET /api/v1/anima/organisms remains offered. Its actual candidate configured-source inventory has index-anima unconfigured; this data descriptor was not called and is not accepted.",
-      "role": "public read",
-      "network": "unverified",
-      "requiredServices": [
-        "index-anima"
-      ],
-      "fixtureIdentity": null,
-      "assertions": [
-        "Use a genuinely supported network and exact authoritative public/test-owned reference.",
-        "Verify the source-to-consumer result and relevant checkpoint or cursor.",
-        "Reject malformed, unavailable and mismatched evidence distinctly."
-      ],
-      "actual": {
-        "authorityId": "index-anima",
-        "status": "unconfigured",
-        "checkedAt": "2026-09-06T12:52:56.641Z",
-        "dataRouteCalled": false
-      },
-      "evidence": [
-        {
-          "artifact": "docs/acceptance/health-runtime-2026-09-06/candidate-configured-authorities.json",
-          "note": "Actual inventory observation; no fabricated request to the data route.",
-          "sha256": "f13ddfdd7b26cd457b06b30e2c9c91469572e0466c323fb3bf14470c74325ee8",
-          "sha256Encoding": "raw-bytes"
-        }
-      ],
-      "blockers": [
-        "Configure an approved reachable index-anima authority for bitcoin and an actually supported network; verify /anima/organisms against a real exact reference and its consumer, including operation-specific failure/recovery variants."
-      ],
-      "links": [
-        {
-          "id": "PRO-32",
-          "reason": "exact protocol identity"
-        }
-      ],
-      "sources": [
-        {
-          "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/31/readOperationDescriptors/4"
-        },
-        {
-          "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
-          "sha256": "98ed8c95130a94dd30d8d998f4f3a4f84c2b6bfe4aefa084817783600f4805b7",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocolOperationRows/95"
-        },
-        {
-          "artifact": "docs/acceptance/current-execution-evidence.json",
-          "sha256": "5c25b0eee41d2619820d01d8fa482c75f33564b0d1d0a320eeb454d5e80c9040",
-          "sha256Encoding": "raw-bytes",
-          "rowId": "PRO-32/items"
-        }
-      ],
-      "chain": "bitcoin",
-      "declaredNetworks": [
-        "mainnet"
-      ],
-      "declarationScope": "Registry source declaration; not actual network support or a required mainnet spend",
-      "authority": "index-anima",
-      "method": "GET",
-      "route": "/api/v1/anima/organisms",
-      "operation": "items",
-      "authorityPath": "/anima/organisms",
-      "protocol": "anima",
-      "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted.",
-      "handoffBinding": {
-        "coverageId": "PRO-32.items",
-        "ledgerId": "PRO-32/items",
-        "priorStatus": "BLOCKED",
-        "historicalAuthority": "index-anima",
-        "evidenceLevel": "repository-declared operation; not executed",
-        "originalMissingPrerequisite": "Reachable approved candidate/owned authority, exact descriptor binding and real supported-network reference for data operations.",
-        "steps": [
-          "Resolve the pinned descriptor for this operation only.",
-          "Read through the real application API and authority; compare semantics and context.",
-          "Verify the intended actual UI or API consumer result and repeat after reload/reconnect.",
-          "Exercise the operation-specific pagination, failure and recovery variants separately."
-        ],
-        "expectedFinalOutcome": "Actual advertised operation completes accurately with authoritative, context-bound evidence; registry success cannot certify other operations."
-      },
-      "journeyId": null,
-      "candidateRevisions": {
-        "frontendSource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "gatewaySource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "overlaySource": "8b2aea3afd4b2f26e2ee5f1275171a937515cbc2",
-        "ownedPublicBackend": "4c93322bb",
-        "ownedPublicOverlay": "64f2c2259fd3097d5bdeaaf201269ba12c910849",
-        "note": "The gateway served local candidate frontend/overlay code but proxied base Bitcoin reads to the older owned public backend. Backend metadata repairs not executed in that upstream have no runtime pass here.",
-        "currentRepositoryCandidate": "c65ab3fb00117e8515b22d40d5a3e2aa62d38f6f"
-      },
-      "verificationTime": "2026-09-06T12:52:56.654Z",
-      "repairState": "required data authority absent in candidate scope",
-      "verificationKind": "actual local candidate missing configured dependency",
-      "previousExecutionAssertions": []
-    },
-    {
-      "id": "PRO-32/item",
-      "kind": "protocol-operation",
-      "status": "BLOCKED",
-      "acceptanceScope": "GET /api/v1/anima/organisms/:organismId remains offered. Its actual candidate configured-source inventory has index-anima unconfigured; this data descriptor was not called and is not accepted.",
-      "role": "public read",
-      "network": "unverified",
-      "requiredServices": [
-        "index-anima"
-      ],
-      "fixtureIdentity": null,
-      "assertions": [
-        "Use a genuinely supported network and exact authoritative public/test-owned reference.",
-        "Verify the source-to-consumer result and relevant checkpoint or cursor.",
-        "Reject malformed, unavailable and mismatched evidence distinctly."
-      ],
-      "actual": {
-        "authorityId": "index-anima",
-        "status": "unconfigured",
-        "checkedAt": "2026-09-06T12:52:56.641Z",
-        "dataRouteCalled": false
-      },
-      "evidence": [
-        {
-          "artifact": "docs/acceptance/health-runtime-2026-09-06/candidate-configured-authorities.json",
-          "note": "Actual inventory observation; no fabricated request to the data route.",
-          "sha256": "f13ddfdd7b26cd457b06b30e2c9c91469572e0466c323fb3bf14470c74325ee8",
-          "sha256Encoding": "raw-bytes"
-        }
-      ],
-      "blockers": [
-        "Configure an approved reachable index-anima authority for bitcoin and an actually supported network; verify /anima/organism/:organismId against a real exact reference and its consumer, including operation-specific failure/recovery variants."
-      ],
-      "links": [
-        {
-          "id": "PRO-32",
-          "reason": "exact protocol identity"
-        }
-      ],
-      "sources": [
-        {
-          "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/31/readOperationDescriptors/5"
-        },
-        {
-          "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
-          "sha256": "98ed8c95130a94dd30d8d998f4f3a4f84c2b6bfe4aefa084817783600f4805b7",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocolOperationRows/96"
-        },
-        {
-          "artifact": "docs/acceptance/current-execution-evidence.json",
-          "sha256": "5c25b0eee41d2619820d01d8fa482c75f33564b0d1d0a320eeb454d5e80c9040",
-          "sha256Encoding": "raw-bytes",
-          "rowId": "PRO-32/item"
-        }
-      ],
-      "chain": "bitcoin",
-      "declaredNetworks": [
-        "mainnet"
-      ],
-      "declarationScope": "Registry source declaration; not actual network support or a required mainnet spend",
-      "authority": "index-anima",
-      "method": "GET",
-      "route": "/api/v1/anima/organisms/:organismId",
-      "operation": "item",
-      "authorityPath": "/anima/organism/:organismId",
-      "protocol": "anima",
-      "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted.",
-      "handoffBinding": {
-        "coverageId": "PRO-32.item",
-        "ledgerId": "PRO-32/item",
-        "priorStatus": "BLOCKED",
-        "historicalAuthority": "index-anima",
-        "evidenceLevel": "repository-declared operation; not executed",
-        "originalMissingPrerequisite": "Reachable approved candidate/owned authority, exact descriptor binding and real supported-network reference for data operations.",
-        "steps": [
-          "Resolve the pinned descriptor for this operation only.",
-          "Read through the real application API and authority; compare semantics and context.",
-          "Verify the intended actual UI or API consumer result and repeat after reload/reconnect.",
-          "Exercise the operation-specific pagination, failure and recovery variants separately."
-        ],
-        "expectedFinalOutcome": "Actual advertised operation completes accurately with authoritative, context-bound evidence; registry success cannot certify other operations."
-      },
-      "journeyId": null,
-      "candidateRevisions": {
-        "frontendSource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "gatewaySource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "overlaySource": "8b2aea3afd4b2f26e2ee5f1275171a937515cbc2",
-        "ownedPublicBackend": "4c93322bb",
-        "ownedPublicOverlay": "64f2c2259fd3097d5bdeaaf201269ba12c910849",
-        "note": "The gateway served local candidate frontend/overlay code but proxied base Bitcoin reads to the older owned public backend. Backend metadata repairs not executed in that upstream have no runtime pass here.",
-        "currentRepositoryCandidate": "c65ab3fb00117e8515b22d40d5a3e2aa62d38f6f"
-      },
-      "verificationTime": "2026-09-06T12:52:56.654Z",
-      "repairState": "required data authority absent in candidate scope",
-      "verificationKind": "actual local candidate missing configured dependency",
-      "previousExecutionAssertions": []
-    },
-    {
-      "id": "PRO-32/item-history",
-      "kind": "protocol-operation",
-      "status": "BLOCKED",
-      "acceptanceScope": "GET /api/v1/anima/organisms/:organismId/history remains offered. Its actual candidate configured-source inventory has index-anima unconfigured; this data descriptor was not called and is not accepted.",
-      "role": "public read",
-      "network": "unverified",
-      "requiredServices": [
-        "index-anima"
-      ],
-      "fixtureIdentity": null,
-      "assertions": [
-        "Use a genuinely supported network and exact authoritative public/test-owned reference.",
-        "Verify the source-to-consumer result and relevant checkpoint or cursor.",
-        "Reject malformed, unavailable and mismatched evidence distinctly."
-      ],
-      "actual": {
-        "authorityId": "index-anima",
-        "status": "unconfigured",
-        "checkedAt": "2026-09-06T12:52:56.641Z",
-        "dataRouteCalled": false
-      },
-      "evidence": [
-        {
-          "artifact": "docs/acceptance/health-runtime-2026-09-06/candidate-configured-authorities.json",
-          "note": "Actual inventory observation; no fabricated request to the data route.",
-          "sha256": "f13ddfdd7b26cd457b06b30e2c9c91469572e0466c323fb3bf14470c74325ee8",
-          "sha256Encoding": "raw-bytes"
-        }
-      ],
-      "blockers": [
-        "Configure an approved reachable index-anima authority for bitcoin and an actually supported network; verify /anima/lineage/:organismId against a real exact reference and its consumer, including operation-specific failure/recovery variants."
-      ],
-      "links": [
-        {
-          "id": "PRO-32",
-          "reason": "exact protocol identity"
-        }
-      ],
-      "sources": [
-        {
-          "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/31/readOperationDescriptors/6"
-        },
-        {
-          "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
-          "sha256": "98ed8c95130a94dd30d8d998f4f3a4f84c2b6bfe4aefa084817783600f4805b7",
-          "sha256Encoding": "raw-bytes",
-          "pointer": "/protocolOperationRows/97"
-        },
-        {
-          "artifact": "docs/acceptance/current-execution-evidence.json",
-          "sha256": "5c25b0eee41d2619820d01d8fa482c75f33564b0d1d0a320eeb454d5e80c9040",
-          "sha256Encoding": "raw-bytes",
-          "rowId": "PRO-32/item-history"
-        }
-      ],
-      "chain": "bitcoin",
-      "declaredNetworks": [
-        "mainnet"
-      ],
-      "declarationScope": "Registry source declaration; not actual network support or a required mainnet spend",
-      "authority": "index-anima",
-      "method": "GET",
-      "route": "/api/v1/anima/organisms/:organismId/history",
-      "operation": "item-history",
-      "authorityPath": "/anima/lineage/:organismId",
-      "protocol": "anima",
-      "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted.",
-      "handoffBinding": {
-        "coverageId": "PRO-32.item-history",
-        "ledgerId": "PRO-32/item-history",
-        "priorStatus": "BLOCKED",
-        "historicalAuthority": "index-anima",
-        "evidenceLevel": "repository-declared operation; not executed",
-        "originalMissingPrerequisite": "Reachable approved candidate/owned authority, exact descriptor binding and real supported-network reference for data operations.",
-        "steps": [
-          "Resolve the pinned descriptor for this operation only.",
-          "Read through the real application API and authority; compare semantics and context.",
-          "Verify the intended actual UI or API consumer result and repeat after reload/reconnect.",
-          "Exercise the operation-specific pagination, failure and recovery variants separately."
-        ],
-        "expectedFinalOutcome": "Actual advertised operation completes accurately with authoritative, context-bound evidence; registry success cannot certify other operations."
-      },
-      "journeyId": null,
-      "candidateRevisions": {
-        "frontendSource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "gatewaySource": "64d9ebccd6deb1da07c14fbb3fe77596af1f3646",
-        "overlaySource": "8b2aea3afd4b2f26e2ee5f1275171a937515cbc2",
-        "ownedPublicBackend": "4c93322bb",
-        "ownedPublicOverlay": "64f2c2259fd3097d5bdeaaf201269ba12c910849",
-        "note": "The gateway served local candidate frontend/overlay code but proxied base Bitcoin reads to the older owned public backend. Backend metadata repairs not executed in that upstream have no runtime pass here.",
-        "currentRepositoryCandidate": "c65ab3fb00117e8515b22d40d5a3e2aa62d38f6f"
-      },
-      "verificationTime": "2026-09-06T12:52:56.654Z",
-      "repairState": "required data authority absent in candidate scope",
-      "verificationKind": "actual local candidate missing configured dependency",
-      "previousExecutionAssertions": []
     },
     {
       "id": "PRO-33/registry",
@@ -145171,9 +143947,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/32/readOperationDescriptors/0"
+          "pointer": "/protocols/29/readOperationDescriptors/0"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -145272,9 +144048,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/32/readOperationDescriptors/1"
+          "pointer": "/protocols/29/readOperationDescriptors/1"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -145373,9 +144149,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/32/readOperationDescriptors/2"
+          "pointer": "/protocols/29/readOperationDescriptors/2"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -145475,9 +144251,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/33/readOperationDescriptors/0"
+          "pointer": "/protocols/30/readOperationDescriptors/0"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -145576,9 +144352,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/33/readOperationDescriptors/1"
+          "pointer": "/protocols/30/readOperationDescriptors/1"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -145677,9 +144453,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/33/readOperationDescriptors/2"
+          "pointer": "/protocols/30/readOperationDescriptors/2"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -145778,9 +144554,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/33/readOperationDescriptors/3"
+          "pointer": "/protocols/30/readOperationDescriptors/3"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -145880,9 +144656,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/34/readOperationDescriptors/0"
+          "pointer": "/protocols/31/readOperationDescriptors/0"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -145981,9 +144757,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/34/readOperationDescriptors/1"
+          "pointer": "/protocols/31/readOperationDescriptors/1"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -146068,9 +144844,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/34/readOperationDescriptors/2"
+          "pointer": "/protocols/31/readOperationDescriptors/2"
         },
         {
           "artifact": "docs/acceptance/explorer-health-reconciliation-2026-09-21.json",
@@ -146135,9 +144911,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/34/readOperationDescriptors/3"
+          "pointer": "/protocols/31/readOperationDescriptors/3"
         },
         {
           "artifact": "docs/acceptance/explorer-health-reconciliation-2026-09-21.json",
@@ -146202,9 +144978,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/34/readOperationDescriptors/4"
+          "pointer": "/protocols/31/readOperationDescriptors/4"
         },
         {
           "artifact": "docs/acceptance/explorer-health-reconciliation-2026-09-21.json",
@@ -146269,9 +145045,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/34/readOperationDescriptors/5"
+          "pointer": "/protocols/31/readOperationDescriptors/5"
         },
         {
           "artifact": "docs/acceptance/explorer-health-reconciliation-2026-09-21.json",
@@ -146351,9 +145127,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/35/readOperationDescriptors/0"
+          "pointer": "/protocols/32/readOperationDescriptors/0"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -146452,9 +145228,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/35/readOperationDescriptors/1"
+          "pointer": "/protocols/32/readOperationDescriptors/1"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -146553,9 +145329,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/35/readOperationDescriptors/2"
+          "pointer": "/protocols/32/readOperationDescriptors/2"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -146655,9 +145431,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/36/readOperationDescriptors/0"
+          "pointer": "/protocols/33/readOperationDescriptors/0"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -146756,9 +145532,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/36/readOperationDescriptors/1"
+          "pointer": "/protocols/33/readOperationDescriptors/1"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -146857,9 +145633,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/36/readOperationDescriptors/2"
+          "pointer": "/protocols/33/readOperationDescriptors/2"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -146959,9 +145735,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/37/readOperationDescriptors/0"
+          "pointer": "/protocols/34/readOperationDescriptors/0"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -147060,9 +145836,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/37/readOperationDescriptors/1"
+          "pointer": "/protocols/34/readOperationDescriptors/1"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -147161,9 +145937,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/37/readOperationDescriptors/2"
+          "pointer": "/protocols/34/readOperationDescriptors/2"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -147263,9 +146039,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/38/readOperationDescriptors/0"
+          "pointer": "/protocols/35/readOperationDescriptors/0"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -147364,9 +146140,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/38/readOperationDescriptors/1"
+          "pointer": "/protocols/35/readOperationDescriptors/1"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",
@@ -147465,9 +146241,9 @@
       "sources": [
         {
           "artifact": "docs/protocols/PROTOCOL-COVERAGE.json",
-          "sha256": "0cbf284ad0a1c278c4139d3513c5c133960cc6e1f956accfe267e96e77790673",
+          "sha256": "466aa39994adc5257c5cf9c7d750fb8af65a43e99c4310cd46797eb79579ed28",
           "sha256Encoding": "raw-bytes",
-          "pointer": "/protocols/38/readOperationDescriptors/2"
+          "pointer": "/protocols/35/readOperationDescriptors/2"
         },
         {
           "artifact": "docs/acceptance/explorer-health-handoff-2026-09-06.json",

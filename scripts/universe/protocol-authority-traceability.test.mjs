@@ -25,8 +25,8 @@ test("authority traceability retains every manifest protocol and operation witho
   const manifestBytes = readFileSync(manifestPath);
   const document = buildTraceability();
   assert.equal(validateTraceability(document, manifestBytes), true);
-  assert.equal(document.protocols.length, 39);
-  assert.equal(document.summary.operationCount, 124);
+  assert.equal(document.protocols.length, 36);
+  assert.equal(document.summary.operationCount, 113);
   assert.equal(document.summary.qualifiedProtocols, 0);
   assert(document.protocols.every((protocol) => protocol.status === "BLOCKED"));
   assert(
@@ -46,7 +46,7 @@ test("stored authority traceability is current", () => {
 test("forged qualification is rejected even when the source binding remains intact", () => {
   const manifestBytes = readFileSync(manifestPath);
   const forged = structuredClone(buildTraceability());
-  forged.summary.qualifiedProtocols = 39;
+  forged.summary.qualifiedProtocols = 36;
   forged.protocols[0].status = "PASS";
   assert.throws(() => validateTraceability(forged, manifestBytes));
 });
