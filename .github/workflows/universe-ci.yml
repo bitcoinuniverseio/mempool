@@ -1075,7 +1075,10 @@ jobs:
         run: |
           # The focused regression needs the same existing Firefox launch
           # environment as the full third-engine gate below.
-          UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test address-portfolio-target.ci.test.mjs late-collections.ci.test.mjs
+          UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test address-portfolio-target.ci.test.mjs
+          # On its own line: given together, node runs both files, and two Firefoxes,
+          # at once, which stalls on a busy runner.
+          UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test late-collections.ci.test.mjs
           node mobile-check.mjs --base=http://127.0.0.1:$GATEWAY_PORT \
             --browser=firefox --routes=home,tx,address,blocks,docs \
             --out=./artifacts-mobile-firefox
