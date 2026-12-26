@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy, OnInit, Optional } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Subscription, tap } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -7,6 +7,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 import { StateService } from '@app/services/state.service';
 import { WebsocketService } from '@app/services/websocket.service';
 import { CompactFiltersApiService } from './compact-filters.service';
+import { cameWrong, readInParts } from './filter-parts';
+import { LightHeadComponent } from './light-client-look';
 import { scanScript, scanFilterRange } from './local-filter-scan';
 
 const STEP = 32;
@@ -15,11 +17,11 @@ interface Seen { height: number; hash: string | null }
 @Component({
   selector: 'app-light-client-scan',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [LightHeadComponent, RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl private">
-      <div class="top"><h1>Check an address privately</h1><a [routerLink]="'/network/light-client' | relativeUrl">About light wallets</a></div>
+      <app-light-head heading="Check an address privately"></app-light-head>
 
       <form class="card" (ngSubmit)="startScan()">
         <label for="light-client-scan-descriptor">Bitcoin address</label>
@@ -46,7 +48,7 @@ interface Seen { height: number; hash: string | null }
       <section *ngIf="scanning || blocks.length" class="card" aria-live="polite">
         <h2>{{ headline }}</h2>
         <p *ngIf="blocks.length">Blocks {{ blocks[0].height | number }} to {{ blocks[blocks.length - 1].height | number }}, about {{ reach }}.</p>
-        <div class="chain" [class.busy]="scanning" aria-hidden="true"><span *ngFor="let block of drawn" [class.hit]="block.hash"></span></div>
+        <div class="chain" aria-hidden="true"><span *ngFor="let block of drawn" [class.wait]="!block" [class.hit]="block?.hash"></span></div>
         <ul *ngIf="hits.length"><li *ngFor="let hit of hits"><a [routerLink]="['/block/' | relativeUrl, hit.hash]">
           <img src="/resources/universe/chains/bitcoin.svg" alt="" width="40" height="40"><strong>Block {{ hit.height | number }}</strong>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
@@ -60,9 +62,6 @@ interface Seen { height: number; hash: string | null }
   `,
   styles: [`
     .private { max-width: 760px; padding-bottom: 4rem; padding-top: 2rem; }
-    .top { align-items: center; display: flex; flex-wrap: wrap; gap: 0 1.5rem; justify-content: space-between; margin-bottom: 1rem; }
-    .top a { align-items: center; color: inherit; display: inline-flex; min-height: 44px; text-decoration: underline; }
-    h1 { font-weight: 700; margin: 0; }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
     .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: block; margin-bottom: 1rem; padding: 1.25rem; }
@@ -81,13 +80,14 @@ interface Seen { height: number; hash: string | null }
     .btn:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     .chain { display: grid; gap: 6px; grid-template-columns: repeat(16, 1fr); margin: 1rem 0; }
     .chain span { aspect-ratio: 1; background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: 4px; }
+    .chain .wait { background: transparent; border-style: dashed; }
     .chain .hit { background: #f7931a; border-color: #f7931a; box-shadow: 0 0 0 3px var(--u-surface-raised), 0 0 0 5px #f7931a; }
     ul { display: grid; gap: .5rem; list-style: none; margin: 0; padding: 0; }
     li a { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: flex; gap: 1rem; min-height: 64px; padding: .5rem 1rem; text-decoration: none; }
     li a:hover { background: var(--u-brand-subtle); }
     li strong { flex: 1; font-size: 1.125rem; }
     li svg { fill: none; height: 24px; stroke: currentColor; stroke-linecap: round; stroke-width: 2; width: 24px; }
-    @media (prefers-reduced-motion: no-preference) { .busy span { animation: look 1.6s infinite; } .busy span:nth-child(3n) { animation-delay: .3s; } .busy span:nth-child(3n + 1) { animation-delay: .6s; } }
+    @media (prefers-reduced-motion: no-preference) { .wait { animation: look 1.6s infinite; } .wait:nth-child(3n) { animation-delay: .3s; } .wait:nth-child(3n + 1) { animation-delay: .6s; } }
     @keyframes look { 50% { background: var(--u-brand-subtle); border-color: var(--u-brand); } }
   `],
 })
@@ -103,6 +103,7 @@ export class LightClientScanComponent implements OnInit, OnDestroy {
   blocks: Seen[] = [];
   error: string | null = null;
   known = false;
+  left = 0;
   private own = false;
   private request?: Subscription;
   private tip?: Subscription;
@@ -118,7 +119,8 @@ export class LightClientScanComponent implements OnInit, OnDestroy {
   }
 
   get hits(): Seen[] { return this.blocks.filter(block => block.hash).reverse(); }
-  get drawn(): Seen[] { return this.scanning && !this.blocks.length ? Array.from({ length: STEP }, () => ({ height: 0, hash: null })) : this.blocks; }
+  /** Blocks still to come are drawn as waiting. */
+  get drawn(): (Seen | null)[] { return [...Array.from({ length: this.left }, () => null), ...this.blocks]; }
   get headline(): string {
     if (this.scanning) { return 'Looking'; }
     const found = this.hits.length;
@@ -130,7 +132,7 @@ export class LightClientScanComponent implements OnInit, OnDestroy {
   }
   get plainAddress(): string { const text = this.descriptor.trim(); return this.network === 'main' && /^[a-z0-9]{25,90}$/i.test(text) ? text : ''; }
 
-  edited(): void { this.request?.unsubscribe(); this.scanning = false; this.scanResults = null; this.blocks = []; this.error = null; }
+  edited(): void { this.request?.unsubscribe(); this.scanning = false; this.left = 0; this.scanResults = null; this.blocks = []; this.error = null; }
   chose(): void { this.own = true; this.edited(); }
 
   startScan(): void { this.edited(); this.read(this.startHeight, this.endHeight); }
@@ -144,29 +146,32 @@ export class LightClientScanComponent implements OnInit, OnDestroy {
     if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end < start) { this.error = 'Choose which blocks to check.'; return; }
     if (end - start >= STEP) { this.error = `Check at most ${STEP} blocks at a time.`; return; }
     try { script = scanScript(this.descriptor, this.network); } catch (error) { this.error = (error as Error).message; return; }
-    const finish = (ranges: any): void => {
-      try {
-        const found = scanFilterRange(ranges, script, start, end, this.network);
-        this.scanResults = found;
-        const seen = Array.from({ length: end - start + 1 }, (_, i) => ({ height: start + i, hash: found.matches.find(match => match.height === start + i)?.hash ?? null }));
-        this.blocks = [...seen, ...this.blocks];
-      } catch { this.error = 'The block data did not check out, so there is no answer.'; }
-      finally { script.fill(0); this.scanning = false; this.cdr.markForCheck(); }
+    // Throws when the filters do not check out, so nothing unchecked is ever drawn.
+    const look = (ranges: any, from: number, to: number): void => {
+      const found = scanFilterRange(ranges, script, from, to, this.network);
+      this.scanResults = found;
+      const seen = Array.from({ length: to - from + 1 }, (_, i) => ({ height: from + i, hash: found.matches.find(match => match.height === from + i)?.hash ?? null }));
+      this.blocks = [...seen, ...this.blocks];
     };
+    const wrong = 'The block data did not check out, so there is no answer.';
+    const done = (error: string | null = null): void => { script.fill(0); this.scanning = false; this.left = 0; if (error) { this.error = error; } this.cdr.markForCheck(); };
     if (this.offlineRange.trim()) {
       let ranges: any;
       try { if (this.offlineRange.length > 4100000) { throw Error(); } ranges = JSON.parse(this.offlineRange); }
-      catch { script.fill(0); this.error = 'Your filter data is not valid.'; return; }
-      finish(ranges); return;
+      catch { done('Your filter data is not valid.'); return; }
+      try { look(ranges, start, end); done(); } catch { done(wrong); }
+      return;
     }
-    this.scanning = true;
-    this.request = this.api.getRanges$(start, end, this.network).subscribe({
-      next: finish,
-      error: () => { script.fill(0); this.scanning = false; this.error = 'Not available right now. This does not mean there was no activity.'; this.cdr.markForCheck(); },
+    this.scanning = true; this.left = end - start + 1;
+    const before = this.blocks.length;
+    this.request = readInParts((from, to) => this.api.getRanges$(from, to, this.network), start, end).pipe(tap(part => look(part.ranges, part.start, part.end))).subscribe({
+      next: part => { this.left = part.start - start; this.cdr.markForCheck(); },
+      error: error => done(cameWrong(error) ? wrong : this.blocks.length > before ? 'We could not get older blocks right now. There may be activity in them.' : 'Not available right now. This does not mean there was no activity.'),
+      complete: () => done(),
     });
   }
 
   /** Stopping keeps the blocks already checked. */
-  cancelScan(): void { this.request?.unsubscribe(); this.scanning = false; this.cdr.markForCheck(); }
+  cancelScan(): void { this.request?.unsubscribe(); this.scanning = false; this.left = 0; this.cdr.markForCheck(); }
   ngOnDestroy(): void { this.edited(); this.tip?.unsubscribe(); this.descriptor = ''; this.offlineRange = ''; }
 }

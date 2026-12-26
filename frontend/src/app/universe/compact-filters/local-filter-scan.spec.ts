@@ -13,7 +13,7 @@ it('rejects unsupported descriptors and private key material locally',()=>{for(c
 it('keeps backend and frontend codec byte-identical',()=>{expect(readFileSync('src/app/universe/compact-filters/bip158.ts','utf8')).toBe(readFileSync('../backend/src/api/intelligence/compact-filters/bip158.ts','utf8'));});
 
 import { vi } from 'vitest';
-import { Subject } from 'rxjs';
+import { Subject, throwError } from 'rxjs';
 import { LightClientScanComponent } from './light-client-scan.component';
 it('scans official offline filter through the product without an HTTP request and clears stale result on edits',()=>{
  const api={getRanges$:vi.fn()};const page=new LightClientScanComponent({markForCheck:vi.fn()} as any,api as any);const f=record(rows[0]);page.network='test';page.startHeight=page.endHeight=0;page.descriptor='raw(51)';page.offlineRange=JSON.stringify([{network:'test',filters:[f]}]);page.startScan();expect(page.error).toBeNull();expect(page.scanResults.total_scanned).toBe(1);expect(page.scanResults.false_positives).toBe('Unconfirmed');expect(api.getRanges$).not.toHaveBeenCalled();page.edited();expect(page.scanResults).toBeNull();page.ngOnDestroy();
@@ -26,7 +26,7 @@ it('starts at the newest blocks, goes further back and keeps what it saw',()=>{
  const f=record(rows[0]);const api={getRanges$:vi.fn()};const tip=new Subject<number>();const page=new LightClientScanComponent({markForCheck:vi.fn()} as any,api as any,{chainTip$:tip,network:''} as any,{want:vi.fn()} as any);page.ngOnInit();
  tip.next(-1);expect(page.known).toBe(false);tip.next(981507);expect([page.startHeight,page.endHeight]).toEqual([981476,981507]);
  page.blocks=[{height:981476,hash:'ab'.repeat(32)}];tip.next(981508);expect(page.endHeight).toBe(981507);
- const pending=new Subject<any>();api.getRanges$.mockReturnValue(pending);page.descriptor='raw(51)';page.earlier();expect(api.getRanges$).toHaveBeenCalledWith(981444,981475,'main');expect(page.hits.length).toBe(1);
+ const pending=new Subject<any>();api.getRanges$.mockReturnValue(pending);page.descriptor='raw(51)';page.earlier();expect(api.getRanges$).toHaveBeenCalledWith(981472,981475,'main');expect(page.hits.length).toBe(1);
  pending.next([{network:'main',filters:[f]}]);expect(page.error).toContain('no answer');expect(page.hits.length).toBe(1);page.ngOnDestroy();
 });
-it('never turns an outage into no activity',()=>{const pending=new Subject<any>();const page=new LightClientScanComponent({markForCheck:vi.fn()} as any,{getRanges$:()=>pending} as any);page.descriptor='raw(51)';page.startHeight=page.endHeight=0;page.startScan();pending.error({status:503});expect(page.blocks).toEqual([]);expect(page.error).toContain('does not mean');page.ngOnDestroy();});
+it('never turns an outage into no activity',()=>{vi.useFakeTimers();const page=new LightClientScanComponent({markForCheck:vi.fn()} as any,{getRanges$:()=>throwError(()=>({status:503}))} as any);page.descriptor='raw(51)';page.startHeight=page.endHeight=0;page.startScan();vi.advanceTimersByTime(1500);vi.useRealTimers();expect(page.scanning).toBe(false);expect(page.blocks).toEqual([]);expect(page.error).toContain('does not mean');page.ngOnDestroy();});
