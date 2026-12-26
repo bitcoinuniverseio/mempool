@@ -39,6 +39,9 @@ export const pageRoutes = [
   { id: 'absp', path: '/protocols/absp', name: 'ABSP tokens' },
   { id: 'absp-dbtc', path: `/protocols/absp/${DBTC}`, name: 'DBTC' },
   { id: 'absp-receipt', path: `/protocols/absp/tx/${RECEIPT}`, name: 'ABSP receipt' },
+  { id: 'collections', path: '/collections', name: 'Collections' },
+  { id: 'collection', path: '/collection/sample-1', name: 'One collection' },
+  { id: 'tokens', path: '/tokens', name: 'Tokens' },
   { id: 'tool-psbt', path: '/tools/psbt', name: 'Unsigned payment reader' },
   { id: 'tool-package', path: '/tools/package', name: 'Payment package check' },
   { id: 'tool-script', path: '/tools/script', name: 'Script tool' },
@@ -296,3 +299,26 @@ export const pageFixtures = {
   [`/api/v1/tx/${PAYMENT}/rbf`]: { replacements: null, replaces: [] },
   [`/api/v1/mempool/packages/${PAYMENT}`]: { freshness: { withinBudget: true }, cluster: { txids: [PAYMENT] } },
 };
+
+/** A plain picture in one colour, so a sample never borrows somebody's art. */
+const picture = (hue) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path fill="hsl(${hue} 60% 45%)" d="M0 0h8v8H0z"/><circle cx="4" cy="4" r="2" fill="hsl(${hue} 70% 75%)"/></svg>`;
+const art = (i) => `/ordinals/content/${'ab'.repeat(31)}${10 + i}i0`;
+const collections = Array.from({ length: 30 }, (_, i) => ({ slug: `sample-${i}`, name: i === 2 ? 'A sample collection with a very long name' : `Sample collection ${i}`, totalItems: 10000 - i, verified: i < 5, imageUrl: art(i) }));
+
+/** What the collection and token pages read from the marketplace, by path. */
+const market = {
+  '/hub/collection-cache/catalog/ordinals': { data: { collections } },
+  '/hub/satflow/collection-stats/floors': { data: collections.map(({ slug }, i) => ({ slug, floor: i === 3 ? null : 4000000 - i * 90000, listedCount: 40 + i, sevenDayChange: i % 2 ? -4.2 : 12.5, thirtyDayChange: 1 })) },
+  '/hub/collection-cache/collections/sample-1': { data: { slug: 'sample-1', name: 'Sample collection 1', image_url: art(1), total_items: 9999, verified: true, description: 'Made up for the page check.', creator: 'Nobody', inscription_min: 1000, inscription_max: 11000 } },
+  '/hub/collection-cache/collections/sample-1/market-items': { items: Array.from({ length: 12 }, (_, i) => ({ inscriptionId: `${'ab'.repeat(31)}${10 + i}i0`, name: `Sample #${i}`, inscriptionNumber: 1000 + i, price: i < 8 ? 3000000 + i * 1000 : null, universe: { contentType: 'image/svg+xml' } })) },
+  '/hub/runes/market': { data: Array.from({ length: 12 }, (_, i) => ({ runeId: `84000${i}:1`, name: i === 1 ? 'A•VERY•LONG•SAMPLE•RUNE•NAME' : `SAMPLE•RUNE•${i}`, symbol: '◆', floorSats: i ? 12.5 * i : 0.004, volumeSats: 90000000 - i, holders: 12000 - i, trades: 300 - i, changePercent: i % 2 ? -3.1 : 8.4 })) },
+  '/hub/market/prices': { btcUsd: 84000 },
+};
+const marketPages = ['/collections', '/collection/sample-1', '/tokens'];
+
+/** An answer for the three market pages only. Every other page keeps what it had. */
+export function marketSample(page, pathname) {
+  if (!marketPages.includes(page)) { return null; }
+  if (/^\/hub\/ordinals\/content\//.test(pathname)) { return { contentType: 'image/svg+xml', body: picture(Number(pathname.slice(-4, -2)) * 37 % 360) }; }
+  return market[pathname] ? { json: market[pathname] } : { status: 404, json: {} };
+}

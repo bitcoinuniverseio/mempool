@@ -42,7 +42,7 @@ import AxeBuilder from '@axe-core/playwright';
 import * as playwright from 'playwright';
 import { addressFixtures, detailFixtures, fixtures, sampleIds, stateOverrides } from './fixtures.mjs';
 import { chainFixtures, chainSampleIds, chainStateOverrides, chainStateScope } from './chain-fixtures.mjs';
-import { pageRoutes } from './page-fixtures.mjs';
+import { marketSample, pageRoutes } from './page-fixtures.mjs';
 import { assetFixtures, assetSampleIds, savedStorageSeed } from './asset-fixtures.mjs';
 import { contrastProbe } from './contrast-probe.mjs';
 import { progressProbe } from './progress-probe.mjs';
@@ -478,6 +478,13 @@ export async function installFixtures(context, state, routeId = 'unknown', scena
   context._fixtureRouter = router;
   context._unmatchedFixtureErrors = [];
   const down = state === 'chain-down' || (ALL_OVERRIDES[state] ?? {})['**']?.hang;
+
+  // The collection and token pages read the marketplace. It changes by the
+  // minute, so those three pages get fixed samples instead.
+  await context.route(/\/hub(-site|-ext)?\//, (route) => {
+    const sample = marketSample(new URL(route.request().frame().url()).pathname, new URL(route.request().url()).pathname);
+    return sample ? route.fulfill(sample) : route.fallback();
+  });
 
   await context.route('**/api/**', async (route) => {
     const req = route.request();

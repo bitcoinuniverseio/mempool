@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { of, firstValueFrom, filter } from 'rxjs';
+import { UniverseHubService } from './hub/universe-hub.service';
 import { readArkBatchPage } from './ark/ark-native-view';
 import { checkedToken, liveEvidence } from './absp/absp';
 import { checkedOfferPage } from './taproot-assets/bolt12-offer-page';
 import { readGraphPackage, readGraphTransaction } from './provenance-graph/provenance-sources';
 // @ts-ignore plain JavaScript, shared with the page check
-import { pageFixtures, pageRoutes } from '../../../../scripts/universe/visual-qa/page-fixtures.mjs';
+import { marketSample, pageFixtures, pageRoutes } from '../../../../scripts/universe/visual-qa/page-fixtures.mjs';
 
 /** A sample the app itself refuses would make the page check photograph an error and call it good. */
 describe('samples of the page check', () => {
@@ -20,6 +22,16 @@ describe('samples of the page check', () => {
     const payment = idOf('payment-map');
     expect(readGraphTransaction(at(`/api/tx/${payment}`), payment)).toBeTruthy();
     expect(readGraphPackage(at(`/api/v1/mempool/packages/${payment}`), payment)).toEqual([payment]);
+  });
+
+  it('fill the collection and token pages, and only those', async () => {
+    const http: any = { get: (url: string) => of(marketSample('/tokens', new URL(url, 'https://x').pathname).json) }, hub = new UniverseHubService(http);
+    const ranked = await firstValueFrom(hub.ranked$().pipe(filter(rows => !!rows)));
+    expect(ranked).toHaveLength(30); expect(ranked!.filter(row => row.floor?.floor).length).toBe(29);
+    expect((await firstValueFrom(hub.collection$('sample-1')))?.name).toBe('Sample collection 1');
+    expect(await firstValueFrom(hub.items$('sample-1'))).toHaveLength(12);
+    expect(await firstValueFrom(hub.runes$())).toHaveLength(12);
+    expect(marketSample('/', '/hub/runes/market')).toBeNull();
   });
 
   it('say they are samples', () => {
