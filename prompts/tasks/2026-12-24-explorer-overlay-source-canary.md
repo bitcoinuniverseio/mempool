@@ -1582,3 +1582,13 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - **First copy of the saved files stopped by itself at 15:58:14** (10.06%, 4,350 of 32,457 files). Live unchanged. The 15 minutes start again.
 - **Copy changed:** goes on from the stopped part, 50 files a second instead of 150, idle priority, pauses while the 10-second value is 5% or more; limits unchanged (10%, 3 points). Tested on the rig with stop, change of a file, new file and resume: every file equal; then the whole way including the way back.
 - Host 1 at 46 to 52% since 15:40 (Core tidying its coin database). The reading of old blocks therefore stays paused by file until Indexers report calm.
+
+### 26 December, 16:06 to 16:31 UTC: the copy for the second backend, third method
+
+- Second attempt with the gentler copy: started 16:06:33 UTC at 6.87 %, stopped by its own rule at 9.93 % (16:09:17). Block 981702 arrived meanwhile, block 981701 had arrived during the first attempt. Indexers measured block 981703 on its own: about 1 point on the five-minute value. The rest came from the copy on top of the block. Limits unchanged.
+- New method: only the files the start reads (17,098 records named by the current index; 14,887 older records are left out), in batches of 32, idle priority, into memory (`/run`) instead of onto the disks. First run 105.7 s, pressure fell from 6.83 to 5.76 %; second, fresh run 90 s, 6.56 to 7.79 %. Rehearsed before: early stop, repeat, reuse of a stopped copy, whole path and way back.
+- First start of the second backend refused itself: block indexing was set while the database is off. The start check caught it, live was not touched. Setting corrected for the second backend only. The configuration for the switch itself passes the same check with no finding.
+- Second backend with `fe93af4c3` complete at 16:21:05, bridge ready at 16:23:07. The bridge's own comparison differed once (transaction list of block 969052, both 200) and was equal in three repeats; the cause of that one difference was not captured.
+- Comparison over five blocks, 50 questions: 45 equal. In the other five the LIVE version gave no answer within 20 s (transaction lists of whole blocks), the new one took at most 3.3 s. Median 2.26 s live, 0.33 s new, taken three at a time with the live version carrying all public traffic, so the two are not measured under equal load.
+- The coordinator confirmed: no Core merge or deployment from 16:40 UTC until this release is reported finished and verified. Switch not before 16:47 UTC.
+- Known limit: the second backend's copy lives in memory. A power loss of the host during the switch would lose replacements that only the second backend saw. The live folder on the disk is untouched by it.
