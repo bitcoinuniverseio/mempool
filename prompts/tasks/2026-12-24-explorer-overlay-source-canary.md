@@ -1513,3 +1513,10 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - Inscribe: the website-only payment fix now goes through its own pull request on the live commit with green CI and a merge; no exception without CI. An approved script for a website-only update is still missing.
 - **15:02 UTC:** Core #947 merged into main (`ba3d9d0c2`), its full run 51964923247 is running. Bitmap #521 and #522 were merged at 14:56 UTC and #523 opened at 14:58 UTC despite the hold; the shared account hides who did it; reported to Codex.
 - **/tmp:** 235,353 of 2,097,152 file entries left at 15:00 UTC. 5,762 `core-acceptance-*` and 44 `ordex-receipt-*` folders are throwaway folders of two Core tests, all owned by "ubuntu". Core can't prove whose they are and deleted nothing. Clean-up is with Codex (owner of the /tmp review). My own share: 570 entries.
+
+### 26 December, 15:05 UTC: Codex decisions
+
+- "Hold #523 merge and new builds until your clearance. Codex will trace the OVH author and missing CI evidence. No intentional deletions known. Preserve runs." Passed to Bitmap feature (draft, comment, no cancellations).
+- Inscribe feature "may prepare a website-only release script with required CI, all applicable functional checks, verified unchanged backend contract, backup, tested rollback and live checks, no bypass." Preparing only; going live needs the user's direct confirmation.
+- "Core owns cleanup only of proven disposable inactive test outputs older than 24h with ownership and no live references verified, no blind wildcard deletes. Codex will check provenance." Core makes a list first and deletes nothing before that.
+- **#272 stays free of server changes** (Explorer design's assignment). My waiting branches are joined on develop as `integrate/server-1226`: data page, node template, light overview, documented routes, prices only near their date, switch tools. 157 backend tests, 8 frontend tests, types on both sides and all 22 documentation steps pass. Pull request after #272.
