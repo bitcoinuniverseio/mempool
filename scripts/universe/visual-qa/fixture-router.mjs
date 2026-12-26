@@ -25,7 +25,10 @@ export const ALLOWED_STATIC_ASSET_REGEX = /\.(js|mjs|css|woff2?|ttf|png|jpe?g|sv
  * Normalizes an API path for matching.
  */
 export function normalizeApiPath(pathname) {
-  return '/' + pathname.replace(/^\/+/, '').replace(/\/+$/, '');
+  const path = '/' + pathname.replace(/^\/+/, '').replace(/\/+$/, '');
+  // The browser sends 5084000%3A1 for 5084000:1. Read as two different paths,
+  // the token page quietly got the answer of the list above it.
+  try { return decodeURIComponent(path); } catch { return path; }
 }
 
 /**
