@@ -1509,7 +1509,7 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 
 - In seven of eight repositories nothing older than 25 December, about 13:30 UTC, is listed any more; Inscribe has no run on main left, among them two that were to be kept (51501702589, 51311412348). Not deleted by this session. Who or what removed them is open.
 - Logs and artifacts are kept for 1 day, and 1 day is also the maximum allowed (read for inscribe, mempool, backend-apis), so it is set above the repositories. That fits the storage quota that was used up. It does not explain for certain why the runs themselves are gone.
-- Saved with checksums in `S/out/ci-evidence`: details, job list and logs of the release run 51915796768 (all green) and of backend-apis main 51957304496, plus the list of all runs still present at 14:57 UTC. A watch reports further losses.
+- Saved with checksums in `.scratch/out/ci-evidence`: details, job list and logs of the release run 51915796768 (all green) and of backend-apis main 51957304496, plus the list of all runs still present at 14:57 UTC. A watch reports further losses.
 - Inscribe: the website-only payment fix now goes through its own pull request on the live commit with green CI and a merge; no exception without CI. An approved script for a website-only update is still missing.
 - **15:02 UTC:** Core #947 merged into main (`ba3d9d0c2`), its full run 51964923247 is running. Bitmap #521 and #522 were merged at 14:56 UTC and #523 opened at 14:58 UTC despite the hold; the shared account hides who did it; reported to Codex.
 - **/tmp:** 235,353 of 2,097,152 file entries left at 15:00 UTC. 5,762 `core-acceptance-*` and 44 `ordex-receipt-*` folders are throwaway folders of two Core tests, all owned by "ubuntu". Core can't prove whose they are and deleted nothing. Clean-up is with Codex (owner of the /tmp review). My own share: 570 entries.
@@ -1541,7 +1541,7 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 
 - **Cause, very likely:** the organisation keeps artifacts and logs for 1 day (read: `days: 1, maximum_allowed_days: 400`), and whole runs go with them about 24 hours after their last update. Between 14:57 and 15:25 UTC eight more runs disappeared (Inscribe 5, Bitmap 2, Zordinals 1), all created on 25 December between 14:59 and 15:15 UTC. Of eight older or longer runs checked, every one still listed was last updated less than 24 hours ago. So nobody deletes them by hand.
 - Who set the value to 1 day, and when, only the organisation's audit log shows. Changing it is an owner decision.
-- Our release run 51915796768 would disappear on 27 December at about 09:48 UTC; it is saved with checksums in `S/out/ci-evidence`.
+- Our release run 51915796768 would disappear on 27 December at about 09:48 UTC; it is saved with checksums in `.scratch/out/ci-evidence`.
 
 ### 26 December, 15:30 UTC: no timed restart; stand-in built
 
@@ -1572,3 +1572,4 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - "SSH worlds session 42265 limited to two CPUs, no key block or personal device intervention. #526 draft verified. Keep CI retention unchanged, save proofs separately. Codex lowered two background weights. DB waits for Core a92b0f898 live. Cap unchanged. No provider outreach authorized. Check actual StampDex run 51958989960 conclusion before launching next jobs."
 - **StampDEX 51958989960 at 15:47:12 UTC:** still in progress. Five jobs green; a sixth, "Frontend portable Chromium", started only after the last browser part. "Release functional acceptance" on the same commit failed, as expected before. No next job launched.
 - Proofs: `save_proof.sh` stores run, jobs, logs and checksums of a finished run; GitHub's retention stays at one day.
+- **StampDEX 51958989960 ended at 15:47:18 UTC: success, six of six jobs green**, checked job by job; proof saved in `.scratch/out/ci-evidence` with checksums. After that Inscribe #887 got its go (load 37, 107,636 MiB free).
