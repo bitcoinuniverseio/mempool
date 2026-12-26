@@ -288,7 +288,7 @@ export function detectChainAddressHint(rawQuery: string): ChainAddressHint | nul
     return {
       kind: 'zcash-shielded',
       value: query,
-      notice: 'Zcash shielded addresses (zs1/u1/zc) are private and cannot be looked up on-chain. Universe Explorer supports transparent Zcash addresses (t1/t3) only.',
+      notice: 'This Zcash address is private, so nobody can look it up. Addresses that start with t1 or t3 are public.',
     };
   }
   if (ZCASH_TRANSPARENT.test(query)) {

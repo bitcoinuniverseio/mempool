@@ -175,11 +175,11 @@ describe('detectChainAddressHint', () => {
     expect(zec?.route).toEqual(['/zcash/address', 't1Rv4exT7bqhZqi2j7xz8bUHDMxwosrjADU']);
   });
 
-  it('explains transparent-only scope for shielded Zcash prefixes', () => {
+  it('says that a shielded Zcash address is private, and which ones are not', () => {
     const sapling = detectChainAddressHint('zs1' + 'q'.repeat(75));
     expect(sapling?.kind).toBe('zcash-shielded');
     expect(sapling?.route).toBeUndefined();
-    expect(sapling?.notice).toContain('transparent');
+    expect(sapling?.notice).toMatch(/private.*t1 or t3 are public/);
   });
 });
 

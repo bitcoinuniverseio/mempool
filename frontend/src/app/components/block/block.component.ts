@@ -61,6 +61,8 @@ export class BlockComponent implements OnInit, OnDestroy {
   overviewTransitionDirection: string;
   isLoadingOverview = true;
   error: any;
+  /** The number asked for, when Bitcoin has not reached it yet. */
+  toCome: number | null = null;
   blockSubsidy: number;
   fees: number;
   block$: Observable<any>;
@@ -189,6 +191,7 @@ export class BlockComponent implements OnInit, OnDestroy {
         const blockHash: string = params.get('id') || '';
         this.block = undefined;
         this.error = undefined;
+        this.toCome = null;
         this.fees = undefined;
         this.oobFees = 0;
 
@@ -243,6 +246,8 @@ export class BlockComponent implements OnInit, OnDestroy {
                   );
                 }),
                 catchError((err) => {
+                  const asked = parseInt(blockHash, 10), tip = this.stateService.latestBlockHeight;
+                  this.toCome = err?.status === 404 && tip > 0 && asked > tip && Number.isSafeInteger(asked) ? asked : null;
                   this.error = err;
                   this.isLoadingBlock = false;
                   this.isLoadingOverview = false;

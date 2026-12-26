@@ -623,7 +623,7 @@ export class SearchFormComponent implements OnInit {
 
       const chainHint = detectChainAddressHint(searchText);
       if (chainHint?.kind === 'zcash-shielded') {
-        this.searchFeedback$.next(chainHint.notice || 'Shielded Zcash addresses cannot be queried.');
+        this.searchFeedback$.next(chainHint.notice || 'This Zcash address is private.');
         this.isSearching = false;
         return;
       }
@@ -701,14 +701,8 @@ export class SearchFormComponent implements OnInit {
       } else if (this.regexBlockhash.test(searchText)) {
         this.navigate('/block/', searchText);
       } else if (this.regexBlockheight.test(searchText)) {
-        const parsedHeight = parseInt(searchText, 10);
-        const knownTip = this.stateService.latestBlockHeight;
-        if (knownTip < 0 || parsedHeight <= knownTip) {
-          this.navigate('/block/', searchText);
-        } else {
-          this.searchFeedback$.next(`Block height ${searchText} is above the current chain tip (${knownTip.toLocaleString()}).`);
-          this.isSearching = false;
-        }
+        // The block page also says when a block that is not there yet is expected.
+        this.navigate('/block/', searchText);
       } else if (this.regexTransaction.test(searchText)) {
         const matches = this.regexTransaction.exec(searchText);
         if (this.network === 'liquid' || this.network === 'liquidtestnet') {
