@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LEGAL_UPDATED, NOT_OFFERED_KEYS, OUTSIDE_PARTIES, STORED_ITEMS } from './privacy-inventory';
-import { clearStoredData, RECENT_OFF_KEY, remembersRecent, setRemembersRecent } from './browser-data';
+import { clearStoredData, RECENT_ON_KEY, remembersRecent, setRemembersRecent } from './browser-data';
 import { StorageService } from '../../services/storage.service';
 
 const APP = join(process.cwd(), 'src/app'), SERVER = join(process.cwd(), '../backend/src');
@@ -33,10 +33,12 @@ const OWN_OR_UNUSED: Readonly<Record<string, string>> = {
   'api/taproot-assets/taproot-proof.ts': 'own', 'api/zcash-privacy/zcash-owned-reader.ts': 'own', 'replication/replicator.ts': 'own', 'tasks/pools-updater.ts': 'list of mining pools, nothing from visitors',
   'utils/axios-query.ts': 'price sources, switched off',
 };
+/** Our own records keep no visitor addresses: they live longer than the web server's. */
+const LOGS_ADDRESS = /logger\.\w+\([^;]*(?:remoteAddress|x-forwarded-for|req\.ip)/;
 const OPENS = /\bfetch\(|axios\.(?:get|post|put|request|create)|https?\.(?:request|get)\(|new WebSocket\(|(?:net|tls)\.connect\(/;
 
 /** Of both lists and both pages. When it changes, set LEGAL_UPDATED to the day of the change. */
-const FINGERPRINT: Readonly<Record<string, string>> = { '2026-12-26': '7c17a2ff33c9f2bf' };
+const FINGERPRINT: Readonly<Record<string, string>> = { '2026-12-26': '377e6e07aac2a978' };
 
 describe('privacy page and terms', () => {
   it('names every key the browser stores', () => {
@@ -71,6 +73,10 @@ describe('privacy page and terms', () => {
   it('sends nothing from the browser to anybody else', () => {
     const direct = source.filter(({ body }) => /(?:fetch|new WebSocket|new EventSource|sendBeacon|http(?:Client)?\.(?:get|post)(?:<[^(]*>)?)\(\s*['"`](?:https?|wss?):/.test(body)).map(({ path }) => path);
     expect(direct).toEqual([]);
+  });
+
+  it('writes no visitor address to the server records', () => {
+    expect(files(SERVER, path => !path.startsWith('api/admin-adapter/')).filter(path => LOGS_ADDRESS.test(text(SERVER, path)))).toEqual([]);
   });
 
   it('carries the date of its last change', () => {
@@ -112,13 +118,15 @@ describe('what a browser keeps', () => {
   it('removes what earlier versions stored unasked', () => {
     localStorage.setItem('referralCode', 'x'); localStorage.setItem('universe.pwa.visits', '4'); storage(); expect(kept()).toEqual([]);
   });
-  it('stops remembering opened pages, and forgets the ones it had', () => {
-    localStorage.setItem('universe.recent.v2', '[]'); localStorage.setItem('universe.bookmarks.v2', '[]');
-    expect(remembersRecent()).toBe(true); setRemembersRecent(false); expect(remembersRecent()).toBe(false); expect(kept()).toEqual(['universe.bookmarks.v2', RECENT_OFF_KEY]);
-    clearStoredData(); expect(kept()).toEqual([RECENT_OFF_KEY]); setRemembersRecent(true); expect(kept()).toEqual([]);
+  it('remembers opened pages only for somebody who asked, and drops what was kept unasked', () => {
+    localStorage.setItem('universe.recent.v2', '[1]'); localStorage.setItem('universe.command.recent.v1', '[1]'); localStorage.setItem('universe.bookmarks.v2', '[]');
+    expect(remembersRecent()).toBe(false); storage(); expect(kept()).toEqual(['universe.bookmarks.v2']);
+    setRemembersRecent(true); localStorage.setItem('universe.recent.v2', '[1]'); storage();
+    expect(remembersRecent()).toBe(true); expect(kept()).toEqual(['universe.bookmarks.v2', RECENT_ON_KEY, 'universe.recent.v2']);
+    setRemembersRecent(false); expect(kept()).toEqual(['universe.bookmarks.v2']);
   });
   it('deletes every named key and leaves foreign ones alone', () => {
     for (const key of STORED_ITEMS.filter(item => item.place === 'browser').flatMap(item => item.keys)) { localStorage.setItem(key.replace('*', '.v2.x'), '1'); }
-    localStorage.setItem('other-app', '1'); clearStoredData(); expect(kept()).toEqual(['other-app', RECENT_OFF_KEY].sort());
+    localStorage.setItem('other-app', '1'); clearStoredData(); expect(kept()).toEqual(['other-app']);
   });
 });

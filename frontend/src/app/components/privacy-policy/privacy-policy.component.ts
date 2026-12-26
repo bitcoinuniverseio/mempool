@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { SeoService } from '@app/services/seo.service';
 import { PwaService } from '@app/universe/pwa/pwa.service';
 import { UniverseLocalService } from '@app/universe/universe-local.service';
-import { clearStoredData, remembersRecent, setRemembersRecent } from '@app/shared/privacy/browser-data';
+import { clearStoredData, remembersRecent } from '@app/shared/privacy/browser-data';
 import { LEGAL_CONTACT, LEGAL_OPERATOR, LEGAL_UPDATED, OUTSIDE_PARTIES, STORED_ITEMS } from '@app/shared/privacy/privacy-inventory';
 
 @Component({
@@ -29,8 +29,7 @@ export class PrivacyPolicyComponent implements OnInit {
   }
 
   remember(on: boolean): void {
-    setRemembersRecent(on);
-    if (!on) { this.local.clearRecent(); }
+    this.local.rememberRecent(on);
     this.remembers = remembersRecent();
   }
 
@@ -39,6 +38,7 @@ export class PrivacyPolicyComponent implements OnInit {
     this.local.clearRecent();
     this.asking = false;
     this.cleared = true;
+    this.remembers = false;
     this.pwa.clearStoredData().catch(() => { this.cleared = false; });
   }
 }

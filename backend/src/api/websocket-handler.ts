@@ -233,11 +233,10 @@ class WebsocketHandler {
 
     // TODO - Fix indentation after PR is merged
     for (const server of this.webSocketServers) {
-    server.on('connection', (client: WebSocket, req) => {
+    server.on('connection', (client: WebSocket) => {
       this.numConnected++;
-      client['remoteAddress'] = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown';
       client.on('error', (e) => {
-        logger.info(`websocket client error from ${client['remoteAddress']}: ` + (e instanceof Error ? e.message : e));
+        logger.info('websocket client error: ' + (e instanceof Error ? e.message : e));
         client.close();
       });
       client.on('close', () => {
@@ -524,7 +523,7 @@ class WebsocketHandler {
             client.send(this.serializeResponse(response));
           }
         } catch (e) {
-          logger.debug(`Error parsing websocket message from ${client['remoteAddress']}: ` + (e instanceof Error ? e.message : e));
+          logger.debug('Error parsing websocket message: ' + (e instanceof Error ? e.message : e));
           client.close();
         }
       });

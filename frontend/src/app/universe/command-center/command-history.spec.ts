@@ -24,6 +24,9 @@ describe('recent queries', () => {
 
   it('keeps the newest first and collapses repeats', () => {
     const storage = fakeStorage();
+    expect(pushRecent(storage, 'before the choice', 50)).toEqual([]);
+    expect(storage.getItem('universe.command.recent.v1')).toBeNull();
+    storage.setItem('universe.recent.on', '1');
     pushRecent(storage, 'alpha', 100);
     pushRecent(storage, 'beta', 200);
     pushRecent(storage, 'alpha', 300);

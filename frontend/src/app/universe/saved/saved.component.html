@@ -83,6 +83,7 @@
       </li>
     </ul>
 
+    <p><label><input type="checkbox" [checked]="remembers" (change)="remember($any($event.target).checked)"> <ng-container i18n="@@privacy.remember">Remember pages and searches I opened</ng-container></label></p>
     <button type="button" class="secondary" *ngIf="vm.recent.length" (click)="clearRecent()">
       <ng-container i18n="universe.saved.clear-recent">Clear recently viewed</ng-container>
     </button>

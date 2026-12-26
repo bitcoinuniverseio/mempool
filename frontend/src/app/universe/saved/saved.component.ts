@@ -12,6 +12,7 @@ import {
   UniverseEntryKind,
   UniverseLocalService,
 } from '@app/universe/universe-local.service';
+import { remembersRecent } from '@app/shared/privacy/browser-data';
 
 interface SavedViewModel {
   readonly bookmarks: readonly UniverseEntry[];
@@ -57,6 +58,8 @@ export class SavedComponent implements OnInit {
     'sat',
   ];
 
+  remembers = remembersRecent();
+
   constructor(
     private local: UniverseLocalService,
     private seo: SeoService,
@@ -86,6 +89,11 @@ export class SavedComponent implements OnInit {
       entry.chain,
       entry.network,
     );
+  }
+
+  remember(on: boolean): void {
+    this.local.rememberRecent(on);
+    this.remembers = remembersRecent();
   }
 
   clearRecent(): void {

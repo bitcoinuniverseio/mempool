@@ -3,7 +3,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { ExplorerChain, ExplorerNetwork } from '@app/universe/universe.types';
 import { resolveChainNetwork } from '@app/universe/chain-network';
-import { remembersRecent } from '@app/shared/privacy/browser-data';
+import { forgetRecent, remembersRecent, setRemembersRecent } from '@app/shared/privacy/browser-data';
 
 /**
  * Local personalization for the explorer.
@@ -105,7 +105,7 @@ export class UniverseLocalService {
   }
 
   private reloadFromStorage(): void {
-    this.recentSubject.next(this.readEntries(RECENT_KEY, LEGACY_RECENT_KEY, MAXIMUM_RECENT));
+    if (remembersRecent()) {this.recentSubject.next(this.readEntries(RECENT_KEY, LEGACY_RECENT_KEY, MAXIMUM_RECENT));}
     this.bookmarkSubject.next(this.readEntries(BOOKMARK_KEY, LEGACY_BOOKMARK_KEY, MAXIMUM_BOOKMARKS));
     this.preferenceSubject.next(this.readPreferences());
   }
@@ -237,22 +237,31 @@ export class UniverseLocalService {
 
   /** Records a visit. Most recent first, duplicates collapse to one entry. */
   recordVisit(entry: UniverseEntryInput): void {
-    if (!this.available() || !remembersRecent()) {return;}
+    if (!this.available()) {return;}
     const sanitized = this.newEntry(entry);
     if (!sanitized) {return;}
     const id = entryKey(sanitized);
-    const latest = this.readEntries(RECENT_KEY, LEGACY_RECENT_KEY, MAXIMUM_RECENT);
+    // Without a wish to be remembered the list lasts as long as this page stays open.
+    const keep = remembersRecent();
+    const latest = keep ? this.readEntries(RECENT_KEY, LEGACY_RECENT_KEY, MAXIMUM_RECENT) : this.recentSubject.value;
     const next = [
       sanitized,
       ...latest.filter((item) => entryKey(item) !== id),
     ].slice(0, MAXIMUM_RECENT);
     this.recentSubject.next(next);
-    this.write(RECENT_KEY, next);
+    if (keep) {this.write(RECENT_KEY, next);}
+  }
+
+  /** What is on the list already is kept from here on. */
+  rememberRecent(on: boolean): void {
+    if (!this.available()) {return;}
+    setRemembersRecent(on);
+    if (on) {this.write(RECENT_KEY, this.recentSubject.value);} else {this.recentSubject.next([]);}
   }
 
   clearRecent(): void {
     this.recentSubject.next([]);
-    if (this.available()) {this.write(RECENT_KEY, []);}
+    if (this.available()) {forgetRecent();}
   }
 
   isBookmarked(

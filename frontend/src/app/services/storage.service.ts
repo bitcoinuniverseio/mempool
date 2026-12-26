@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
+import { forgetRecent, remembersRecent } from '@app/shared/privacy/browser-data';
 
 /** Ranges the charts start with. */
 const WINDOW_DEFAULTS: Readonly<Record<string, string>> = { graphWindowPreference: '2h', miningWindowPreference: '1w' };
@@ -18,6 +19,8 @@ function defaultFor(key: string): string | undefined {
 
 function removeRetiredKeys(): void {
   try { RETIRED_KEYS.forEach(key => localStorage.removeItem(key)); } catch { /* storage is off, so nothing is kept */ }
+  // Earlier versions remembered opened pages without asking.
+  if (!remembersRecent()) { forgetRecent(); }
 }
 
 @Injectable({

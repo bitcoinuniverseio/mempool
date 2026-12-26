@@ -92,6 +92,7 @@ describe('UniverseLocalService', () => {
 
   it('discards stored junk instead of trusting it', () => {
     installStorage({
+      'universe.recent.on': '1',
       'universe.recent.v1': JSON.stringify([
         { kind: 'transaction' },
         { kind: 'block', value: 'x', path: '/block/x', label: 'x', at: 1 },
@@ -182,11 +183,26 @@ describe('UniverseLocalService', () => {
     const store = installStorage();
     const local = service();
     local.recordVisit(ENTRY);
-    expect([...store.keys()]).toEqual(['universe.recent.v2']);
+    expect(local.recentSnapshot()).toHaveLength(1);
+    expect([...store.keys()]).toEqual([]);
+    local.rememberRecent(true);
+    expect([...store.keys()].sort()).toEqual(['universe.recent.on', 'universe.recent.v2']);
     const written = JSON.parse(store.get('universe.recent.v2'));
     expect(Object.keys(written[0]).sort()).toEqual([
       'at', 'chain', 'kind', 'label', 'network', 'path', 'value',
     ]);
+    local.rememberRecent(false);
+    expect([...store.keys()]).toEqual([]);
+    expect(local.recentSnapshot()).toEqual([]);
+  });
+
+  it('clears the opened pages and stays switched on', () => {
+    const store = installStorage({ 'universe.recent.on': '1', 'universe.command.recent.v1': '[]' });
+    const local = service();
+    local.recordVisit(ENTRY);
+    local.clearRecent();
+    expect([...store.keys()]).toEqual(['universe.recent.on']);
+    expect(local.recentSnapshot()).toEqual([]);
   });
 
   it('stores a selected chain preference without changing a shared URL', () => {
