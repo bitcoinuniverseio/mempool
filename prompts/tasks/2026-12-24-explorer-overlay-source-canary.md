@@ -1276,3 +1276,4 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - Kept: program folder, state folder, settings file, saved unit file in `/var/lib/universe-explorer/rollback-20261226-ux-gw-cand` (root only).
   - Way back: copy the saved unit file to `/run/systemd/system/ux-gw-cand.service`, `systemctl daemon-reload`, `systemctl start ux-gw-cand`. Not tried.
 - **Decided by Codex:** "Do not cancel unrelated runs. Leave 50803982510 running unless Codex verifies a superseding same-PR run. I will check."
+- **Decided by Codex (about 07:00 UTC):** "keep Inscribe 50803982510 running to completion. Only run for #598 final SHA, no same-PR replacement, see qa-0598.md. Coordinate full Explorer run as soon as Firefox fix passes review. Continue watching backend trends and preserve live service."
