@@ -6,11 +6,12 @@ import { of, Subscription } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { SwapsApiService, SwapProvider } from './swaps.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 
 @Component({
   selector: 'app-swaps-providers',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, SharedModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, SharedModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: ['.text-muted { color: var(--u-text-muted) !important; }'],
   template: `
@@ -30,12 +31,9 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </nav>
       </header>
 
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
+      <app-page-state [loading]="loading" [error]="error && 'Not available right now.'"></app-page-state>
 
-      <p *ngIf="error" class="text-muted" role="status">Not available right now.</p><p *ngIf="!loading && !error && providers.length === 0" class="alert alert-secondary">No providers to show yet.</p><div *ngIf="!loading && providers" class="row g-4">
+      <p *ngIf="!loading && !error && providers.length === 0" class="alert alert-secondary">No providers to show yet.</p><div *ngIf="!loading && providers" class="row g-4">
         <div class="col-12 col-md-6" *ngFor="let p of providers">
           <div class="card p-3 bg-body-tertiary border h-100">
             <div class="d-flex justify-content-between align-items-center mb-2">

@@ -4,11 +4,12 @@ import { RouterModule } from '@angular/router';
 import { EMPTY, Subscription } from 'rxjs';
 import { catchError, distinctUntilChanged, startWith, switchMap } from 'rxjs/operators';
 import { SilentPaymentsApiService, SilentPaymentCoverageOverview } from './silent-payments.service';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 
 @Component({
   selector: 'app-silent-payments-coverage',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [PageStateComponent, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -30,14 +31,7 @@ import { SilentPaymentsApiService, SilentPaymentCoverageOverview } from './silen
         </nav>
       </header>
 
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3" role="status">
-        {{ error }}
-      </div>
+      <app-page-state [loading]="loading" [error]="error"></app-page-state>
 
       <div *ngIf="!loading && overview" class="content-body">
         <div class="card p-4 bg-body-tertiary border mb-4">

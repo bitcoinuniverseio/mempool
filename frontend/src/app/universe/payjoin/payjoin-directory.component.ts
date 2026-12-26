@@ -4,11 +4,12 @@ import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { PayjoinApiService, PayjoinDirectory } from './payjoin.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 
 @Component({
   selector: 'app-payjoin-directory',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   /**
    * IMPLEMENTATION-HANDOFF [WP-FE-012] | D-FE-012B / DEF-BI-006 | C-FE-PAYJOIN-DIRECTORY.
@@ -42,14 +43,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </nav>
       </header>
 
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3" role="status">
-        Not available right now.
-      </div>
+      <app-page-state [loading]="loading" [error]="error && 'Not available right now.'"></app-page-state>
 
       <div *ngIf="!loading && directories.length > 0" class="card bg-body-tertiary border">
         <div class="table-responsive" tabindex="0" role="region" aria-label="Payjoin directory, scroll horizontally" i18n-aria-label>

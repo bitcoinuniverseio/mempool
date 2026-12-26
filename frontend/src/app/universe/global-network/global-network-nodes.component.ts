@@ -7,11 +7,12 @@ import { StateService } from '@app/services/state.service';
 import { globalRead$, selectedGlobalNetwork } from './global-network-observations';
 import { GlobalNetworkApiService, GlobalNetworkObservation, GlobalNetworkNodesReport } from './global-network.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 
 @Component({
   selector: 'app-global-network-nodes',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -77,15 +78,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </div>
       </div>
 
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <button type="button" class="btn btn-outline-primary mb-3" (click)="retry()" [disabled]="loading">{{ error ? 'Retry' : 'Refresh' }}</button>
-      <div *ngIf="error" role="alert" class="text-muted my-3">
-        {{ error }}
-      </div>
+      <app-page-state [loading]="loading" [error]="error" (retry)="retry()"></app-page-state>
+      <button *ngIf="!loading && !error" type="button" class="btn btn-outline-primary mb-3" (click)="retry()">Refresh</button>
 
       <div *ngIf="!loading && !error && report && filteredNodes.length === 0" class="alert alert-info my-3">
         No nodes matched your search.
