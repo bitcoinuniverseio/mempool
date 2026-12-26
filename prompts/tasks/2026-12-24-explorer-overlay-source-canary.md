@@ -1239,3 +1239,13 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - Heap warnings (above 80 % of 8.19 GB) since 01:24 UTC: 2, 12, 10, 19, 9 per hour from 01:00 to 05:59, then 9 by 06:19. Highest 83.67 %, in the hour from 04:00. No steady rise since 02:00. None in seven ten-minute samples from 24 December 06:00 to 26 December 00:00.
   - The first memory watcher never reported this: its time "-5 min -10 sec" is not accepted by journalctl, so it always counted 0. Earlier "no heap warning" statements from it do not count. The new one was tested against the live log and reports a restart, 88 %, or three failed readings.
   - The waiting release contains "Answer the node page in time while the node is slow" (`dcc5b57e9`). No change aimed at memory use was found by commit title.
+- **Decided by Codex (about 06:21 UTC, 26 December), word for word:** "Decision: 88% is an alert, never restart on a peak alone. Confirm current heap and trend with fresh samples, GC recovery, cgroup events, disk pressure and persistent endpoint failures. If imminent OOM or sustained outage proven, coordinate with Indexers, preserve RBF and writer progress, confirm safe rollback, no concurrent release, allow ONE graceful same-version backend-only restart. Verify PID, history, tip, fees, node and latency. No other restarts. Keep Firefox sparse case gate and CI sequencing. Admin only after release via existing Universe identity, no access changes."
+  - **Fresh samples, 06:22 to 06:24 UTC: conditions NOT met, no restart.**
+    - Heap: 19 warnings from 05:00 to 06:20, peaks 80.2 to 82.8 %, no rise. The code warns at most about once a minute, so roughly three of four minutes stayed below 80 %: memory is freed again after the peaks.
+    - Process memory over 40 s: 7,614 to 7,656 MB, flat. Service: 8.9 GB now, 9.4 GB at most, no limit set.
+    - Memory events of the service: all 0. Kernel: no out-of-memory entry in 24 hours. Host: 53.9 GB available.
+    - Disk pressure: host 27.9 % (300 s); the backend's own share 0.00 %. So the backend itself does not wait for the disk.
+    - Main thread: 57 to 101 % of a core in each of 20 seconds. The slowness is computing time; memory cleaning is likely but not proven.
+    - Answers: tip 0.5 to 2.1 s; node page 1.3 to 3.4 s, once 13.5 s; fees 503 around 06:23 for block 981650 (known gap), back within about half a minute of the first repeat.
+  - Response times are now recorded once a minute; an alert comes when two of three paths fail four rounds in a row.
+- Zordinals: #616 merged as `a6480ade`, dev deploy passed, long isolated build not started. The CI runners are free.
