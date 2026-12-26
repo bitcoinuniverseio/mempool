@@ -10,7 +10,7 @@ import { join, resolve } from 'path';
  * The route, the Explorer client and the real bridge process, in front of a
  * stand-in node that records every call it is sent.
  */
-jest.mock('../api/bitcoin/bitcoin-client', () => ({ __esModule: true, default: { getMempoolInfo: jest.fn(async () => ({ incrementalrelayfee: 0.00001 })), decodeRawTransaction: jest.fn(), testMempoolAccept: jest.fn() } }));
+jest.mock('../api/bitcoin/bitcoin-client', () => ({ __esModule: true, default: { getMempoolInfo: jest.fn(async () => ({ incrementalrelayfee: 0.00001 })), decodeRawTransaction: jest.fn(), testMempoolAccept: jest.fn(), rpc: { call: jest.fn(async () => 'from the relay') } } }));
 jest.mock('../api/bitcoin/bitcoin-api-factory', () => ({ __esModule: true, default: { $testMempoolAccept: jest.fn() } }));
 jest.mock('../api/mempool', () => ({ __esModule: true, default: { getMempool: () => ({}), getSpendMap: () => new Map() } }));
 jest.mock('../api/mempool-intelligence/mempool-intelligence', () => ({ __esModule: true, default: { getDiagram: () => ({ points: [] }) } }));
@@ -20,6 +20,7 @@ import config from '../config';
 import routes from '../api/mempool-intelligence/mempool-intelligence.routes';
 import { MempoolSourceUnavailable } from '../api/mempool-intelligence/source-unavailable';
 import { simulationNodeFrom } from '../api/mempool-intelligence/simulation-node';
+import { ownedWorkbenchCore } from '../api/intelligence/workbench/workbench-core';
 
 const BRIDGE = resolve(__dirname, '../../../production/indexers-1/simulation_rpc_bridge.py');
 const COOKIE = '__cookie__:node-secret';
@@ -202,6 +203,29 @@ describe('the bridge itself', () => {
     node.status = 0;
     await startBridge();
     expect((await toRoute(['aa'])).status).toBe(200);
+  });
+});
+
+describe('the policy page and PayJoin, which read through the workbench', () => {
+  const relay = (): jest.Mock => ordinaryClient.rpc.call as unknown as jest.Mock;
+  beforeEach(() => { relay().mockClear(); });
+
+  it('ask the bridge whether the node would accept a payment', async () => {
+    await expect(ownedWorkbenchCore.call('testmempoolaccept', [['aa']])).resolves.toEqual([expect.objectContaining({ txid: txid('aa'), 'reject-reason': 'missing-inputs' })]);
+    expect(node.calls.map(call => call.method)).toEqual(['testmempoolaccept']);
+    expect(relay()).not.toHaveBeenCalled();
+  });
+
+  it.each([['getblockhash', [0]], ['sendrawtransaction', ['aa']], ['submitpackage', [['aa']]], ['testmempoolaccept', [['aa'], 0]]])('keep %s on the relay', async (method, params) => {
+    await expect(ownedWorkbenchCore.call(method, params)).resolves.toBe('from the relay');
+    expect(relay()).toHaveBeenCalledWith(method, params);
+    expect(node.calls).toHaveLength(0);
+  });
+
+  it('get a failure, not a quiet second try on the relay, when the node is down', async () => {
+    node.status = 503;
+    await expect(ownedWorkbenchCore.call('testmempoolaccept', [['aa']])).rejects.toBeDefined();
+    expect(relay()).not.toHaveBeenCalled();
   });
 });
 
