@@ -130,6 +130,9 @@ jobs:
       - name: The gateway bridges an upstream restart rather than failing
         run: node --test scripts/universe/gateway-restart.test.mjs
 
+      - name: The address index recovers from a long node outage and never repeats a broadcast
+        run: node --test scripts/universe/electrs-rpc-guard.test.mjs
+
       # The release gates are shell, and a shell script that has never been
       # parsed is a shell script that fails at three in the morning.
       - name: The release script parses
