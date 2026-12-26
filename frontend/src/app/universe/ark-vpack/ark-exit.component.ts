@@ -1,34 +1,27 @@
 import { ArkPackageToolComponent } from './ark-package-tool.component';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { ARK_STYLES, ArkHeadComponent, ArkPictureComponent } from './ark-look';
 
 @Component({
   selector: 'app-ark-exit',
   standalone: true,
-  imports: [ArkPackageToolComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [ArkPackageToolComponent, RelativeUrlPipe, RouterModule, ArkHeadComponent, ArkPictureComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <h1>Plan an Ark exit</h1>
-        <p class="text-muted">Get your coins back on chain without the provider.</p>
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Convert</a>
-          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Backups</a>
-          <a class="nav-link active" [routerLink]="'/ark/exit' | relativeUrl">Exit</a>
-          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit cost</a>
-          <a class="nav-link" [routerLink]="'/ark/providers' | relativeUrl">Providers</a>
-        </nav>
-      </header>
-
-      <div class="card p-4 bg-body-tertiary border">
-        <app-ark-package-tool operation="exit/plan" label="Plan exit"></app-ark-package-tool>
-      </div>
+    <div class="container-xl py-4">
+      <app-ark-head heading="Get my bitcoin out"></app-ark-head>
+      <section class="panel">
+        <app-ark-picture></app-ark-picture>
+        <app-ark-package-tool class="wide" operation="exit/plan" label="Make my plan"></app-ark-package-tool>
+      </section>
+      <p class="other"><a [routerLink]="'/ark/exit/simulate' | relativeUrl">What does leaving cost?</a></p>
     </div>
   `,
+  styles: [ARK_STYLES, `
+    .other { text-align: center; }
+    .other a { align-items: center; display: inline-flex; min-height: 44px; }
+  `],
 })
 export class ArkExitComponent {}

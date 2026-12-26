@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
-import { AbspEvent, AbspReceipt, AbspToken, amount, DBTC, DBTC_LAUNCH, DBTC_LAUNCH_RECEIPT, height, isBookkeeping, isDbtc, movesToken, receiptTitle, referenceOf, short, Trouble, troubleOf, wordFor } from './absp';
+import { AbspEvent, AbspReceipt, AbspToken, amount, DBTC, DBTC_LAUNCH, DBTC_LAUNCH_RECEIPT, height, isBookkeeping, isDbtc, movesToken, receiptTitle, referenceOf, searchedTo, short, Trouble, troubleOf, wordFor } from './absp';
 import { AbspApiService } from './absp-api.service';
 import { AbspGoComponent } from './absp-go.component';
 import { AbspLogoComponent } from './absp-logo.component';
@@ -26,6 +26,8 @@ export class AbspReceiptComponent implements OnInit, OnDestroy {
   loading = false;
   moreFailed = false;
   trouble: Trouble | null = null;
+  /** The last block that was searched for a transaction we did not find. */
+  searched: string | null = null;
   /** The page asks again by itself while a new transaction may still be on its way. */
   checking = false;
   private asked = 0;
@@ -53,7 +55,7 @@ export class AbspReceiptComponent implements OnInit, OnDestroy {
     this.checking = !!this.trouble;
     this.read.add(this.api.receipt$(this.hash).subscribe({
       next: (receipt) => { this.loading = this.checking = false; this.trouble = null; this.receipt = receipt; this.name(receipt.token); this.cd.markForCheck(); },
-      error: (error) => { this.loading = false; this.trouble = troubleOf(error); this.askAgain(); this.cd.markForCheck(); },
+      error: (error) => { this.loading = false; this.trouble = troubleOf(error); this.searched = searchedTo(error); this.askAgain(); this.cd.markForCheck(); },
     }));
     this.cd.markForCheck();
   }

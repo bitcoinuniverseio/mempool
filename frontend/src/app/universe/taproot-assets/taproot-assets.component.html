@@ -1,131 +1,58 @@
-<div class="container-xl product-page">
-  <header class="page-head">
-    <nav class="crumbs">
-      <a [routerLink]="['/' | relativeUrl]">Home</a>
-      <span class="divider">/</span>
-      <span>Taproot Assets</span>
-    </nav>
-    <h1>Taproot Assets</h1>
-    <p class="summary">
-      Tokens on Bitcoin. Check an asset proof.
-    </p>
-  </header>
-
-  <nav class="nav-tabs">
-    <a [routerLink]="['/taproot-assets' | relativeUrl]" class="active">Assets</a>
-    <a [routerLink]="['/lightning/offers' | relativeUrl]">Offers</a>
-  </nav>
+<div class="container-xl page">
+  <app-assets-head [heading]="'Taproot Assets'"></app-assets-head>
 
   <ng-container *ngIf="vm$ | async as vm">
-    <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Loading…</p>
-    </div>
+    <section class="card-box mid" *ngIf="vm.kind !== 'detail'">
+      <app-assets-picture></app-assets-picture>
+      <h2>Tokens made on Bitcoin, sent over Lightning</h2>
+      <div class="go"><a class="btn btn-primary" [routerLink]="'/tokens' | relativeUrl">See tokens on Bitcoin</a><a class="btn btn-outline-primary" [routerLink]="'/lightning/offers' | relativeUrl">Read an offer</a></div>
+    </section>
 
-    <p *ngIf="vm.kind === 'error'" class="text-muted" role="status">Not available right now.</p>
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'The tokens are not loading right now.'" (retry)="retry()"></app-page-state>
 
-    <!-- Detail View -->
-    <ng-container *ngIf="vm.kind === 'detail' && vm.selected">
-      <section class="panel">
-        <h2>{{ vm.selected.name }}</h2>
-        <div class="metrics-grid">
-          <div class="metric-card">
-            <span class="metric-label">Type</span>
-            <span class="metric-value">{{ vm.selected.assetType | uppercase }}</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Amount</span>
-            <span class="metric-value">{{ vm.selected.totalAmountAtomic }}</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Created at</span>
-            <span class="metric-value">{{ vm.selected.genesisHeight === null ? 'not in this proof' : '#' + vm.selected.genesisHeight }}</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Proof</span>
-            <span class="metric-value">Not retrieved</span>
-          </div>
-        </div>
+    <section class="card-box" *ngIf="vm.kind === 'detail' && vm.selected as a">
+      <div class="mid"><h2>{{ a.name }}</h2><p class="price">{{ amount(a) }}</p><p>{{ a.assetType === 'normal' ? 'Can be split, like money' : 'One of a kind' }}</p></div>
+      <details><summary>Details</summary><dl>
+        <dt>Made in block</dt><dd>{{ a.genesisHeight === null ? 'Not known' : (a.genesisHeight | number) }}</dd>
+        <dt>Bitcoin payment</dt><dd><a [routerLink]="['/tx' | relativeUrl, a.anchorTxid]">{{ a.anchorTxid }}</a></dd>
+        <dt>Token ID</dt><dd>{{ a.assetId }}</dd>
+        <ng-container *ngIf="a.groupKey"><dt>Group</dt><dd>{{ a.groupKey }}</dd></ng-container>
+        <dt>First output</dt><dd>{{ a.genesisPoint }}</dd>
+      </dl></details>
+    </section>
 
-        <div style="margin-top: 1rem;">
-          <p><strong>Asset ID:</strong> <span class="mono">{{ vm.selected.assetId }}</span></p>
-          <p *ngIf="vm.selected.groupKey"><strong>Group key:</strong> <span class="mono">{{ vm.selected.groupKey }}</span></p>
-          <p><strong>Anchor transaction:</strong> <span class="mono"><a [routerLink]="['/tx' | relativeUrl, vm.selected.anchorTxid]">{{ vm.selected.anchorTxid }}</a></span></p>
-          <p><strong>First output:</strong> <span class="mono">{{ vm.selected.genesisPoint }}</span></p>
-          <p><strong>Script key:</strong> <span class="mono">{{ vm.selected.scriptKey }}</span></p>
-        </div>
+    <ng-container *ngIf="vm.kind === 'ready'">
+      <section class="card-box" *ngIf="vm.assets">
+        <h2>Tokens</h2>
+        <p *ngIf="!vm.assets.length" class="quiet">None yet.</p>
+        <ul class="cards two"><li *ngFor="let a of vm.assets"><a class="item" [routerLink]="['/taproot-assets/asset' | relativeUrl, a.assetId]"><b>{{ a.name }}</b><span>{{ amount(a) }}</span><span class="quiet">{{ a.assetType === 'normal' ? 'Can be split' : 'One of a kind' }}</span></a></li></ul>
       </section>
-    </ng-container>
-
-    <!-- List View -->
-    <ng-container *ngIf="vm.kind === 'ready' && vm.assets">
-      <section class="panel">
-        <h2>Assets</h2>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Assets, scroll horizontally">
-<table class="data-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Type</th>
-              <th>Amount</th>
-              <th>Created at</th>
-              <th>Anchor</th>
-              <th>Proof</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let a of vm.assets">
-              <td><strong><a [routerLink]="['/taproot-assets/asset' | relativeUrl, a.assetId]">{{ a.name }}</a></strong></td>
-              <td><span class="badge" [ngClass]="a.assetType === 'normal' ? 'badge-info' : 'badge-warning'">{{ a.assetType | uppercase }}</span></td>
-              <td class="mono">{{ a.totalAmountAtomic }}</td>
-              <td>{{ a.genesisHeight === null ? 'not in this proof' : '#' + a.genesisHeight }}</td>
-              <td class="mono"><a [routerLink]="['/tx' | relativeUrl, a.anchorTxid]">{{ a.anchorTxid.slice(0, 16) }}...</a></td>
-              <td><span class="badge badge-secondary">Not checked</span></td>
-            </tr>
-          </tbody>
-        </table>
-</div>
-      </section>
-
-      <section class="panel" *ngIf="vm.groups?.length">
+      <section class="card-box" *ngIf="vm.groups?.length">
         <h2>Groups</h2>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Groups, scroll horizontally">
-<table class="data-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Key</th>
-              <th>Assets</th>
-              <th>Supply</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let g of vm.groups">
-              <td><strong>{{ g.name }}</strong></td>
-              <td class="mono">{{ g.groupKey.slice(0, 16) }}...</td>
-              <td>{{ g.totalAssetsCount }}</td>
-              <td class="mono">{{ g.totalCirculatingSupplyAtomic }}</td>
-            </tr>
-          </tbody>
-        </table>
-</div>
+        <ul class="cards two"><li *ngFor="let g of vm.groups"><b>{{ g.name }}</b><span>{{ g.totalAssetsCount | number }} {{ g.totalAssetsCount === 1 ? 'token' : 'tokens' }}</span></li></ul>
       </section>
     </ng-container>
+
+    <section class="card-box" *ngIf="!vm.off">
+      <form class="ask" (ngSubmit)="verifyProof()">
+        <h2>Is this token real?</h2>
+        <p>Check the proof file you got with it.</p>
+        <label for="taprootProofAsset">Token ID</label>
+        <input id="taprootProofAsset" name="asset" class="form-control" [(ngModel)]="proofAssetId" (ngModelChange)="invalidateProof()" maxlength="64" autocomplete="off" spellcheck="false">
+        <b aria-hidden="true">Proof file</b>
+        <input id="taprootProofFile" type="file" class="visually-hidden" aria-label="Proof file" (change)="readFile($event)">
+        <label class="btn btn-outline-primary pick" for="taprootProofFile">{{ proofData ? 'Choose another file' : 'Choose file' }}</label>
+        <p *ngIf="proofData" class="state good" role="status"><span aria-hidden="true">✓</span> File added</p>
+        <ng-container *ngIf="proofState | async as proof">
+          <button type="submit" class="btn btn-primary" [disabled]="proof.kind === 'loading' || !proofData || !proofAssetId.trim()">{{ proof.kind === 'loading' ? 'Checking…' : 'Check' }}</button>
+          <div *ngIf="proof.kind !== 'idle' && proof.kind !== 'loading'" role="status">
+            <h3 class="state" [class.good]="proof.kind === 'valid'" [class.bad]="proof.kind === 'invalid'">{{ proof.kind === 'valid' ? '✓ The token is real' : proof.kind === 'invalid' ? '✕ The proof is not valid' : 'Not available right now.' }}</h3>
+            <p *ngIf="proof.kind === 'invalid' && proof.message">{{ proof.message }}</p>
+            <details *ngIf="proof.result"><summary>Details</summary><app-fact-list [record]="proof.result"></app-fact-list></details>
+          </div>
+        </ng-container>
+        <p class="quiet">The file is sent to our server to be checked.</p>
+      </form>
+    </section>
   </ng-container>
-  <section class="panel">
-    <h2>Check a proof</h2>
-    <p>Your proof file is sent to our server to check.</p>
-    <label for="taprootProofAsset">Asset ID</label>
-    <input id="taprootProofAsset" class="form-control" [(ngModel)]="proofAssetId" (ngModelChange)="invalidateProof()" maxlength="64" />
-    <label for="taprootProofData">Proof file (base64)</label>
-    <textarea id="taprootProofData" class="form-control" [(ngModel)]="proofData" (ngModelChange)="invalidateProof()" maxlength="1048576" rows="5"></textarea>
-    <ng-container *ngIf="proofState | async as proof">
-      <button class="btn btn-primary mt-3" (click)="verifyProof()" [disabled]="proof.kind === 'loading'">Check proof</button>
-      <p *ngIf="proof.kind === 'loading'" role="status">Loading…</p>
-      <div *ngIf="proof.kind !== 'idle' && proof.kind !== 'loading'" class="mt-3" role="status">
-        <h3 [class.text-success]="proof.kind === 'valid'">{{ proof.kind === 'valid' ? 'Proof is valid' : proof.kind === 'invalid' ? 'Proof is not valid' : 'Not available right now.' }}</h3>
-        <p *ngIf="proof.kind === 'invalid'">{{ proof.message }}</p>
-        <app-fact-list *ngIf="proof.result" [record]="proof.result"></app-fact-list>
-      </div>
-    </ng-container>
-  </section>
 </div>

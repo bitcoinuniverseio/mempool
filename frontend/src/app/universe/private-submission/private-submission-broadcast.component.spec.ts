@@ -3,7 +3,8 @@ const tx = new Transaction();
 tx.addInput(Buffer.alloc(32, 1), 0);
 tx.addOutput(Buffer.from([0x51]), 1000);
 const raw = tx.toHex();
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { settleSending } from '@app/shared/components/send-outcome/unclear-sends';
 import { of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -17,6 +18,8 @@ import {
   statusPresentation,
 } from './private-submission-broadcast.component';
 import { PrivateSubmissionAcceleratorsComponent } from './private-submission-accelerators.component';
+
+beforeEach(() => settleSending('signet', [raw]));
 
 const capabilities: SubmissionCapabilities = {
   public_p2p_enabled: true,
@@ -101,12 +104,80 @@ describe('private broadcast: choices come from reported capabilities', () => {
     c.method = 'public_p2p';
     c.submitPrivate();
     expect(submit).toHaveBeenCalledWith({ raw_tx: raw, method: 'public_p2p' });
-    c.method = 'privatebroadcast_tor';
+  });
+});
+
+describe('private broadcast: one payment leaves once', () => {
+  const ready = (submitPrivate$: () => any) => {
+    const c = component({ getCapabilities$: () => of(capabilities), submitPrivate$ });
+    c.ngOnInit();
+    c.rawTxHex = raw;
+    return c;
+  };
+
+  it('does not send it again over another route while it is on its way', () => {
+    const submit = vi.fn(() => of(record('queued')));
+    const c = ready(submit);
     c.submitPrivate();
-    expect(submit).toHaveBeenLastCalledWith({
-      raw_tx: raw,
-      method: 'privatebroadcast_tor',
-    });
+    c.method = 'public_p2p';
+    c.submitPrivate();
+    c.reset();
+    c.submitPrivate();
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(c.outcome?.kind).toBe('unknown');
+  });
+
+  it.each([
+    ['a lost connection', new HttpErrorResponse({ status: 0 })],
+    ['a gateway timeout', new HttpErrorResponse({ status: 504 })],
+    ['a bare 503', new HttpErrorResponse({ status: 503, error: 'Service Unavailable' })],
+    ['a bare 400', new HttpErrorResponse({ status: 400, error: 'Bad Request' })],
+    ['a bare 404', new HttpErrorResponse({ status: 404 })],
+    ['a fault while storing', new HttpErrorResponse({ status: 500, error: { error: 'x' } })],
+  ])('after %s it says so and never repeats, not even on a fresh page', (_name, error) => {
+    const submit = vi.fn(() => throwError(() => error));
+    const c = ready(submit);
+    c.submitPrivate();
+    expect(c.outcome).toMatchObject({ kind: 'unknown', txids: [tx.getId()] });
+    expect(c.canSubmit).toBe(false);
+    c.submitPrivate();
+    c.reset();
+    c.submitPrivate();
+    const fresh = ready(submit);
+    fresh.submitPrivate();
+    expect(fresh.outcome?.kind).toBe('unknown');
+    expect(submit).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [400, 'invalid-input'],
+    [503, 'unavailable-relay'],
+    [503, 'durable-store-unavailable'],
+  ])('may be tried again after %s %s, which comes before anything is stored', (status, stage) => {
+    const submit = vi.fn(() => throwError(() => new HttpErrorResponse({ status, error: { stage, error: 'x' } })));
+    const c = ready(submit);
+    c.submitPrivate();
+    expect(c.outcome?.kind).toBe('not-sent');
+    c.submitPrivate();
+    expect(submit).toHaveBeenCalledTimes(2);
+  });
+
+  it('may be sent again once it was cancelled in time', () => {
+    const submit = vi.fn(() => of(record('cancelled')));
+    const c = ready(submit);
+    c.submitPrivate();
+    c.submitPrivate();
+    expect(submit).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the receipt when a status check fails', () => {
+    const c = component({ getCapabilities$: () => of(capabilities), submitPrivate$: () => of(record('queued')), getPrivateSubmission$: () => throwError(() => new HttpErrorResponse({ status: 502 })) });
+    c.ngOnInit();
+    c.rawTxHex = raw;
+    c.submitPrivate();
+    c.refreshStatus();
+    expect(c.broadcastReceipt?.status).toBe('queued');
+    expect(c.loadError).toBeTruthy();
   });
 });
 

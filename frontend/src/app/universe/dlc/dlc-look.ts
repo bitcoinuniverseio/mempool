@@ -1,0 +1,144 @@
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+
+const whole = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
+export const count = (n: unknown): string => whole(n) ? n.toLocaleString('en-US') : 'Not known';
+
+/** What kind of answer a question wants. */
+export function kindOf(event: { event_descriptor?: unknown } | null | undefined): string {
+  const type = (event?.event_descriptor as { type?: unknown } | null | undefined)?.type;
+  return type === 'enumerated' ? 'One of a few answers' : type === 'numeric' ? 'A number' : 'Not known';
+}
+export const signedSays = (verified: unknown): string => verified === true ? 'Signature fits' : verified === false ? 'Signature not confirmed' : 'Signature not checked';
+export const healthSays = (health: unknown): string => ({ healthy: 'Answers now', degraded: 'Answers slowly', inactive: 'Does not answer' } as Record<string, string>)[String(health)] ?? 'Not known';
+
+export interface Payout { name: string; first: number; second: number; share: number; }
+/** Who gets what in each result, from the contract itself. A row with a strange amount is left out, not guessed. */
+export function payouts(contract: any): Payout[] {
+  const row = (r: any, name: string): Payout | null => whole(r?.local_payout_sats) && whole(r?.remote_payout_sats)
+    ? { name, first: r.local_payout_sats, second: r.remote_payout_sats, share: r.local_payout_sats + r.remote_payout_sats ? r.local_payout_sats / (r.local_payout_sats + r.remote_payout_sats) * 100 : 0 } : null;
+  const list = Array.isArray(contract?.cets) ? contract.cets : [];
+  return [...list.map((c: any, i: number) => row(c, typeof c?.outcome === 'string' && c.outcome.trim() ? c.outcome.slice(0, 80) : 'Result ' + (i + 1))), row(contract?.refund, 'No answer from the judge')]
+    .filter((r): r is Payout => !!r);
+}
+
+/** The heading and tabs of the contract pages. */
+@Component({
+  selector: 'app-dlc-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <h1>{{ heading }}</h1>
+    <nav class="nav nav-pills" aria-label="Contract pages">
+      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/contracts/dlc' + tab.path | relativeUrl">{{ tab.name }}</a>
+    </nav>
+  `,
+  styles: [`
+    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+    nav { gap: 2px; margin: 16px 0 24px; }
+    .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 12px; }
+  `],
+})
+export class DlcHeadComponent {
+  @Input() heading = '';
+  readonly tabs = [{ name: 'Contracts', path: '' }, { name: 'Check mine', path: '/inspect' }, { name: 'Judges', path: '/oracles' }, { name: 'Questions', path: '/events' }, { name: 'Test', path: '/simulate' }];
+}
+
+type Ending = 'open' | 'up' | 'down' | 'silent';
+/** Two people, one judge, two coins. Pick what happens and watch who is paid. */
+@Component({
+  selector: 'app-dlc-try', standalone: true, imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <span class="u-sample-badge">Example</span>
+    <svg viewBox="0 -34 340 210" aria-hidden="true" [attr.class]="ending">
+      <circle class="judge" cx="170" cy="-12" r="14" /><path class="judge" d="M144 26c0-26 52-26 52 0" /><text x="132" y="8" text-anchor="end">Judge</text><path class="talk" d="M170 38v28" />
+      <path *ngIf="ending === 'up' || ending === 'down'" class="sign" d="M206 0l8 8 15-17" /><path *ngIf="ending === 'silent'" class="mute" d="M208 4h2M219 4h2M230 4h2" />
+      <circle [class.wins]="ending === 'up'" cx="46" cy="84" r="17" /><path [class.wins]="ending === 'up'" d="M14 134c0-38 64-38 64 0" />
+      <circle [class.wins]="ending === 'down'" cx="294" cy="84" r="17" /><path [class.wins]="ending === 'down'" d="M262 134c0-38 64-38 64 0" />
+      <rect x="126" y="98" width="88" height="52" rx="10" /><path d="M148 98v-8a22 16 0 0 1 44 0v8" />
+      <image class="coin one" href="/resources/universe/chains/bitcoin.svg" x="134" y="108" width="32" height="32" /><image class="coin two" href="/resources/universe/chains/bitcoin.svg" x="174" y="108" width="32" height="32" />
+    </svg>
+    <div class="who" aria-hidden="true"><b>You</b><b>{{ ending === 'open' ? 'Locked' : 'Paid out' }}</b><b>Friend</b></div>
+    <p aria-live="polite"><b>{{ says[ending] }}</b></p>
+    <div class="picks" role="group" aria-label="What the judge says"><button *ngFor="let c of choices" type="button" class="btn" [class.btn-primary]="ending === c.id" [class.btn-outline-primary]="ending !== c.id" [attr.aria-pressed]="ending === c.id" (click)="ending = c.id">{{ c.name }}</button></div>
+  `,
+  styles: [`
+    :host { display: grid; gap: 12px; justify-items: center; text-align: center; width: 100%; }
+    svg { color: var(--u-text-secondary); fill: none; max-width: 460px; overflow: visible; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+    .judge { stroke: var(--u-brand); }
+    .talk { stroke-dasharray: 1 8; }
+    text { fill: var(--u-text-primary); font-size: 19px; font-weight: 700; stroke: none; }
+    .sign, .wins { stroke: var(--u-state-proven); stroke-width: 4; }
+    .mute { stroke-width: 6; }
+    .coin { transition: transform 0.6s ease; }
+    .up .one { transform: translate(-122px, 28px); } .up .two { transform: translate(-128px, 28px); }
+    .down .one { transform: translate(126px, 28px); } .down .two { transform: translate(122px, 28px); }
+    .silent .one { transform: translate(-104px, 28px); } .silent .two { transform: translate(104px, 28px); }
+    @media (prefers-reduced-motion: reduce) { .coin { transition: none; } }
+    .who { display: grid; grid-template-columns: 27% 46% 27%; margin-top: -8px; max-width: 460px; width: 100%; }
+    p { font-size: 1.1rem; margin: 0; min-height: 1.6em; }
+    .picks { display: grid; gap: 8px; grid-template-columns: 1fr 1fr 1.5fr; width: 100%; }
+    .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 4px; white-space: nowrap; }
+    .btn + .btn { margin-left: 0; }
+  `],
+})
+export class DlcTryComponent {
+  ending: Ending = 'open';
+  readonly choices: { id: Ending; name: string }[] = [{ id: 'up', name: 'Up' }, { id: 'down', name: 'Down' }, { id: 'silent', name: 'No answer' }];
+  readonly says: Record<Ending, string> = { open: 'You bet the price goes up. Your friend bets down.', up: 'It went up. You get both.', down: 'It went down. Your friend gets both.', silent: 'The judge is silent. You both get your coin back.' };
+}
+
+/** What a list shows while nobody watches the judges. */
+@Component({
+  selector: 'app-dlc-off', standalone: true, imports: [RouterModule, RelativeUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<section class="panel"><div role="status"><h2>We do not watch any judge yet</h2></div><p>You can still check your own contract.</p><a class="btn btn-primary" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check my contract</a></section>`,
+  styles: [`
+    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 32px 16px; text-align: center; }
+    h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
+    p { margin: 0; }
+    .btn { align-items: center; display: inline-flex; min-height: 52px; padding-inline: 24px; }
+  `],
+})
+export class DlcOffComponent {}
+
+export const DLC_STYLES = `
+  h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+  p { margin: 0; }
+  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 24px 16px; text-align: center; }
+  .btn, .btn:hover { text-decoration: none; }
+  .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; }
+  .btn + .btn { margin-left: 0; }
+  .u-sample-badge { align-self: center; }
+  .quiet { color: var(--u-text-secondary); }
+  .good { color: var(--u-state-proven); font-weight: 700; }
+  .bad { color: var(--u-state-unavailable); font-weight: 700; }
+  .field { display: grid; gap: 8px; text-align: left; width: 100%; }
+  .field label { font-size: 1.1rem; font-weight: 700; margin: 0; }
+  .field input, .field select { min-height: 52px; }
+  .wide { width: 100%; }
+  .go { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+  .go .btn { flex: 1 1 9rem; }
+  .big { font-size: clamp(1.7rem, 8vw, 2.6rem); font-weight: 700; line-height: 1.15; }
+  .note { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 16px; width: 100%; }
+  .alarm { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); padding: 14px 16px; width: 100%; }
+  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); list-style: none; margin: 0 0 16px; padding: 0; width: 100%; }
+  .cards > li { align-content: start; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; padding: 16px; position: relative; text-align: left; }
+  .cards > li:hover { border-color: var(--u-brand); }
+  .cards a { align-items: center; color: inherit; display: flex; font-size: 1.1rem; font-weight: 700; gap: 8px; justify-content: space-between; min-height: 44px; text-decoration: none; }
+  .cards a span { min-width: 0; }
+  .cards a::before { border-radius: var(--u-radius-lg); content: ''; inset: 0; position: absolute; }
+  .cards a::after { border: solid var(--u-brand); border-width: 2.5px 2.5px 0 0; content: ''; flex: none; height: 11px; transform: rotate(45deg); width: 11px; }
+  .mid { margin: 16px 0; text-align: center; }
+  details { width: 100%; }
+  summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; justify-content: center; min-height: 44px; }
+  summary { gap: 10px; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { border: solid var(--u-brand); border-width: 0 2.5px 2.5px 0; content: ''; flex: none; height: 9px; margin-top: -5px; transform: rotate(45deg); width: 9px; }
+  details[open] > summary::after { margin-top: 5px; transform: rotate(225deg); }
+  .more { margin: 8px 0 0; text-align: left; }
+  .more dt { color: var(--u-text-secondary); font-weight: 400; }
+  .more dd { margin: 0 0 12px; overflow-wrap: anywhere; }
+`;

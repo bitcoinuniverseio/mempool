@@ -1,3 +1,5 @@
+@use './universe-utilities';
+
 // The project's official mark beside the page title. The master page sets
 // --u-page-brand on <main> for routes about one project (see page-brand.ts),
 // so no page template has to carry its own logo markup.

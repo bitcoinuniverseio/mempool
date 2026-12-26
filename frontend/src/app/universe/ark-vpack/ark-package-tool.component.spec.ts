@@ -10,7 +10,7 @@ import { ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
 import { StateService } from '@app/services/state.service';
-import { Subject, of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { ArkPackageToolComponent } from './ark-package-tool.component';
 describe('Ark package forms', () => {
   beforeAll(() => { Object.defineProperty(ArkPackageToolComponent, 'ctorParameters', { configurable: true, value: () => [{ type: HttpClient }, { type: StateService }, { type: ChangeDetectorRef }] }); TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting()); });
@@ -25,7 +25,7 @@ describe('Ark package forms', () => {
     const { view, posted } = render(of({ vtxo_id: '11'.repeat(32), anchor: { source: { network: 'signet' } }, protocol_verified: null, exit_viable: null, warnings: ['Missing leaf sweep'], verification_scope: 'Actual transaction bytes' }));
     view.componentInstance.operation = 'exit/plan'; view.componentInstance.input = '{"vpack_hex":"56504b"}'; view.componentInstance.run(); view.detectChanges();
     expect(posted().body).toEqual({ vpack_hex: '56504b', network: 'signet', target_feerate_sat_vb: 25 });
-    expect(view.nativeElement.textContent).toContain('Missing leaf sweep'); expect(view.nativeElement.textContent).toContain('Exit viability: Not established');
+    expect(view.nativeElement.textContent).toContain('Missing leaf sweep'); expect(view.nativeElement.textContent).toContain('We cannot promise it works'); expect(view.nativeElement.textContent).toContain('Not known yet');
   });
   it('cancels stale evidence on edits and destroy', () => {
     const response = new Subject<any>(); const { view } = render(response); view.componentInstance.input = '{}'; view.componentInstance.run();
@@ -40,6 +40,13 @@ describe('Ark package forms', () => {
     view.componentInstance.recoveryAddress = 'tb1qchanged';
     response.next({ vtxo_id: '11'.repeat(32), anchor: { source: { network: 'signet' } }, protocol_verified: null, exit_viable: null });
     expect(view.componentInstance.result).toBeNull();
+  });
+  it('starts at the fee of today and says when the planner is not there', () => {
+    const { view } = render(throwError(() => ({ status: 503, error: { code: 'unavailable-reconstructor' } })));
+    const tool = view.componentInstance as any; tool.operation = 'exit/plan'; tool.input = '{}';
+    tool.today(3); expect(tool.feeRate).toBe(3); expect(tool.feeChoices.map((f: any) => f.rate)).toEqual([3, 15, 60]);
+    tool.feeRate = 9; tool.feeChosen = true; tool.today(4); expect(tool.feeRate).toBe(9);
+    tool.run(); expect(tool.error).toContain('We cannot plan this yet'); expect(tool.result).toBeNull();
   });
   it('renders live package forms in planner, simulator and translator surfaces', () => {
     render(of({}));

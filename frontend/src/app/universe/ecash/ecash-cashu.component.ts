@@ -4,99 +4,47 @@ import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { EcashApiService, CashuMint } from './ecash.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { ECASH_STYLES, EcashHeadComponent, EcashOffComponent, MintCanComponent, hostOf } from './ecash-look';
 
 @Component({
   selector: 'app-ecash-cashu',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, EcashHeadComponent, EcashOffComponent, MintCanComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Cashu mints</h1>
-          <span class="badge bg-secondary" *ngIf="mints.length > 0">
-            {{ mints.length }} mints
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Cashu mints and what they support.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/ecash' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/ecash/cashu' | relativeUrl">Cashu</a>
-          <a class="nav-link" [routerLink]="'/ecash/fedimint' | relativeUrl">Fedimint</a>
-          <a class="nav-link" [routerLink]="'/ecash/inspect' | relativeUrl">Check</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3">
-        No mints to show yet.
-      </div>
-
-      <div *ngIf="!loading && mints.length > 0" class="row g-4">
-        <div *ngFor="let m of mints" class="col-12 col-lg-6">
-          <div class="card p-4 h-100 bg-body-tertiary border">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-              <div>
-                <h2 class="h5 m-0">{{ m.name }}</h2>
-                <code class="small text-muted text-break">{{ m.mint_url }}</code>
-              </div>
-              <span class="badge" [ngClass]="m.reachable ? 'bg-success' : 'bg-secondary'">{{ m.reachable ? 'Online' : 'Not reached' }}</span>
-            </div>
-
-            <div class="mb-3">
-              <div class="text-muted small mb-1">Features</div><div *ngIf="m.nuts_supported === null" class="text-muted">Unknown</div>
-              <div class="d-flex flex-wrap gap-1">
-                <span *ngFor="let nut of m.nuts_supported" class="badge bg-secondary">
-                  NUT-{{ nut < 10 ? '0' + nut : nut }}
-                </span>
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <div class="text-muted small mb-1">Keysets</div><div *ngIf="m.keysets === null" class="text-muted">Unknown</div>
-              <div class="d-flex flex-wrap gap-1">
-                <span *ngFor="let k of m.keysets" class="badge" [ngClass]="k.active ? 'bg-primary' : 'bg-body-secondary text-muted'">
-                  {{ k.id }} ({{ k.unit }}) {{ k.active ? 'Active' : 'Retired' }}
-                </span>
-              </div>
-            </div>
-
-            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
-              <span class="small text-muted">Last seen {{ m.last_heartbeat | date:'short' }}</span>
-              <a [routerLink]="['/ecash/cashu' | relativeUrl, m.mint_id]" class="btn btn-sm btn-outline-primary">
-                Open
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-ecash-head heading="Cashu mints"></app-ecash-head>
+      <app-page-state [loading]="loading" [error]="!off && error && 'We could not load this.'"></app-page-state>
+      <app-ecash-off *ngIf="off" says="We do not list any mint yet"></app-ecash-off>
+      <p *ngIf="!loading && !error && !mints.length" class="mid quiet">No mint yet.</p>
+      <ul class="cards">
+        <li *ngFor="let m of mints">
+          <div class="who"><img src="/resources/universe/brands/cashu.png" width="52" height="52" alt=""><span><b>{{ m.name || host(m.mint_url) }}</b><small *ngIf="m.name">{{ host(m.mint_url) }}</small></span></div>
+          <p [class.good]="m.reachable === true" [class.bad]="m.reachable === false">{{ m.reachable === true ? 'Answers now' : m.reachable === false ? 'Not reached' : 'Not checked' }}</p>
+          <app-mint-can [nuts]="m.nuts_supported"></app-mint-can>
+          <p>Counts in: {{ units(m) }}</p>
+          <a class="btn btn-outline-primary" [routerLink]="['/ecash/cashu' | relativeUrl, m.mint_id]">Open<span class="visually-hidden"> {{ m.name || host(m.mint_url) }}</span></a>
+        </li>
+      </ul>
     </div>
   `,
-  styles: [`
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--bs-primary, #f7931a);
-      color: #fff;
-    }
-  `],
+  styles: [ECASH_STYLES],
 })
 export class EcashCashuComponent implements OnInit, OnDestroy {
   mints: CashuMint[] = [];
   loading = true;
   error: string | null = null;
+  /** The server has no source for this, which is not a failed read. */
+  off = false;
+  readonly host = hostOf;
+  /** The currencies it still issues. */
+  units(m: CashuMint): string {
+    if (!Array.isArray(m.keysets)) { return 'Not known'; }
+    const all = [...new Set(m.keysets.filter(k => k.active).map(k => k.unit === 'sat' ? 'bitcoin' : k.unit.toUpperCase()))];
+    return all.length ? all.join(', ') : 'nothing now';
+  }
   private sub = new Subscription();
 
   constructor(
@@ -112,7 +60,7 @@ export class EcashCashuComponent implements OnInit, OnDestroy {
           this.loading = false;
           this.cd.markForCheck();
         },
-        error: err => {
+        error: err => { this.off = sourceOff(err);
           this.error = err?.error?.error || err?.message || 'Failed to load Cashu mints';
           this.loading = false;
           this.cd.markForCheck();

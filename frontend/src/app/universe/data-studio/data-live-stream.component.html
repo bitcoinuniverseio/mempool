@@ -11,7 +11,10 @@
     <div class="state-card loading" role="status" *ngIf="vm.kind === 'loading'">
       <span class="spinner" aria-hidden="true"></span><span>Loading…</span>
     </div>
-    <div class="state-card error" role="alert" *ngIf="vm.kind === 'error'">Live data is not available right now.</div>
+    <div class="state-card error" role="alert" *ngIf="vm.kind === 'error'">
+      <span>Live data is not available right now.</span>
+      <button type="button" class="btn btn-sm btn-primary" (click)="load()">Retry</button>
+    </div>
 
     <section class="panel live" *ngIf="vm.kind === 'ready'">
       <div class="result-head">

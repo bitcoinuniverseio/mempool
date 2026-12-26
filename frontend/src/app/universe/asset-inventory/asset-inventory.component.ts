@@ -2,9 +2,11 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  EventEmitter,
   Input,
   OnChanges,
   OnDestroy,
+  Output,
   SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -19,7 +21,7 @@ import {
   InventoryScopeKind,
 } from './asset-inventory.types';
 import { InventoryViewModel, buildInventoryView } from './asset-inventory.view';
-import { AssetInventoryPresenterComponent, InventoryErrorKind } from './asset-inventory-presenter.component';
+import { AssetInventoryPresenterComponent, InventoryErrorKind, foundNothing } from './asset-inventory-presenter.component';
 
 /** Pages read automatically before the walk pauses for the reader. */
 export const INVENTORY_AUTO_PAGES = 20;
@@ -37,6 +39,23 @@ export interface InventoryLoadState {
   /** A later page failed; what was read so far stays on screen. */
   readonly pageError: InventoryErrorKind | null;
   readonly restarts: number;
+}
+
+/**
+ * What an address read came to, for the page to say once:
+ * `shown` it has something on screen, `none` everything was checked and holds
+ * nothing, `partly` nothing found but not everything answered, `unchecked`
+ * nothing answered.
+ */
+export type InventoryFinding = 'reading' | 'shown' | 'none' | 'partly' | 'unchecked';
+
+export function inventoryFinding(state: InventoryLoadState): InventoryFinding | null {
+  if (state.phase === 'idle') {return null;}
+  if (state.phase === 'loading') {return 'reading';}
+  if (state.phase === 'error') {return 'unchecked';}
+  if (!foundNothing(state)) {return state.loadingMore && !state.model?.sections.length ? 'reading' : 'shown';}
+  if (state.model.complete) {return 'none';}
+  return state.model.coverage.some((row) => row.state === 'complete') ? 'partly' : 'unchecked';
 }
 
 const IDLE: InventoryLoadState = {
@@ -80,7 +99,16 @@ export class AssetInventoryComponent implements OnChanges, OnDestroy {
   /** Transaction confirmation block height when known, so sources behind the block are never shown complete. */
   @Input() blockHeight: number | null = null;
 
-  state: InventoryLoadState = IDLE;
+  /** Sent after the current render, because an answer can arrive during one. */
+  @Output() readonly finding = new EventEmitter<InventoryFinding | null>(true);
+
+  private current: InventoryLoadState = IDLE;
+
+  get state(): InventoryLoadState { return this.current; }
+  set state(next: InventoryLoadState) {
+    this.current = next;
+    this.finding.emit(inventoryFinding(next));
+  }
 
   private token = 0;
   private network: ExplorerNetwork | null = null;

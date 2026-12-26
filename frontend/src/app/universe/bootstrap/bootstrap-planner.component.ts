@@ -23,180 +23,92 @@ const GIB = 1073741824;
   imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Plan a node setup</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Check if the node can start from a snapshot.
-        </p>
+    <div class="container-xl py-4">
+      <h1>Plan a node</h1>
+      <nav class="nav nav-pills" aria-label="Node setup pages">
+        <a *ngFor="let tab of tabs" class="nav-link" [class.active]="tab.path === '/planner'" [attr.aria-current]="tab.path === '/planner' ? 'page' : null" [routerLink]="'/node/bootstrap' + tab.path | relativeUrl">{{ tab.name }}</a>
+      </nav>
 
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/node/bootstrap' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/snapshots' | relativeUrl">Snapshots</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/verify' | relativeUrl">Check</a>
-          <a class="nav-link active" [routerLink]="'/node/bootstrap/planner' | relativeUrl">Plan</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/chainstates' | relativeUrl">Sync</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-5">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Inputs</h2>
-            <p class="small text-muted">
-              Compared with what the node reports.
-            </p>
-
-            <div class="mb-3">
-              <label class="form-label small text-muted" for="bootstrap-planner-height">Height (optional)</label>
-              <input type="number" class="form-control" id="bootstrap-planner-height" [(ngModel)]="targetHeight" (ngModelChange)="clear()" />
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label small text-muted" for="bootstrap-planner-disk">Free disk (GB)</label>
-              <input type="number" class="form-control" id="bootstrap-planner-disk" [(ngModel)]="availableDiskGb" (ngModelChange)="clear()" />
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label small text-muted" for="bootstrap-planner-bandwidth">Download speed (Mbps)</label>
-              <input type="number" class="form-control" id="bootstrap-planner-bandwidth" [(ngModel)]="bandwidthMbps" (ngModelChange)="clear()" />
-            </div>
-
-            <button class="btn btn-primary w-100" (click)="calculatePlan()" [disabled]="calculating">
-              <span *ngIf="calculating" class="spinner-border spinner-border-sm me-1"></span>
-              Make plan
-            </button>
+      <form class="panel" (ngSubmit)="calculatePlan()">
+        <h2>Can our node start from a snapshot?</h2>
+        <button class="btn btn-primary" type="submit" [disabled]="calculating">{{ calculating ? 'Checking…' : 'Check' }}</button>
+        <details><summary>Options</summary>
+          <div class="fields">
+            <label for="bootstrap-planner-bandwidth">Download speed (Mbps)<input type="number" inputmode="decimal" min="0" class="form-control" id="bootstrap-planner-bandwidth" name="bandwidth" placeholder="100" [(ngModel)]="bandwidthMbps" (ngModelChange)="clear()"></label>
+            <label for="bootstrap-planner-disk">Free disk (GB)<input type="number" inputmode="decimal" min="0" class="form-control" id="bootstrap-planner-disk" name="disk" placeholder="Measured for you" [(ngModel)]="availableDiskGb" (ngModelChange)="clear()"></label>
+            <label for="bootstrap-planner-height">Snapshot block<input type="number" inputmode="numeric" min="0" class="form-control" id="bootstrap-planner-height" name="height" placeholder="Newest" [(ngModel)]="targetHeight" (ngModelChange)="clear()"></label>
           </div>
-        </div>
+        </details>
+      </form>
 
-        <div class="col-12 col-lg-7">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Plan</h2>
-
-            <div *ngIf="rejection" class="text-muted" role="status">
-              <div class="fw-bold">{{ rejectionTitle(rejection) }}</div>
-            </div>
-
-            <div *ngIf="!plan && !calculating && !rejection" class="text-center py-5 text-muted">
-              Make a plan to see if the node can use a snapshot.
-            </div>
-
-            <div *ngIf="calculating" class="text-center py-5 text-muted">
-              <div class="spinner-border text-primary mb-2"></div>
-              <div>Loading…</div>
-            </div>
-
-            <div *ngIf="plan">
-              <div class="alert alert-success py-2 px-3">
-                <div class="fw-bold">Works on {{ plan.node_id }} (Bitcoin Core {{ plan.node_version }})</div>
-                <div class="small mt-1">Created {{ plan.created_at }}. Nothing was run.</div>
-              </div>
-
-              <div class="row g-3 mb-3">
-                <div class="col-12 col-md-6">
-                  <div class="p-3 border rounded bg-body h-100">
-                    <div class="text-muted small">Node ({{ plan.measured.node_observed_at }})</div>
-                    <dl class="row mb-0 small mt-1">
-                      <dt class="col-6 text-muted">Phase</dt><dd class="col-6 font-monospace">{{ plan.measured.current_phase }}</dd>
-                      <dt class="col-6 text-muted">Tip height</dt><dd class="col-6 font-monospace">{{ plan.measured.tip_height | number }}</dd>
-                      <dt class="col-6 text-muted">Headers</dt><dd class="col-6 font-monospace">{{ plan.measured.headers | number }}</dd>
-                      <dt class="col-6 text-muted">Blocks on disk</dt><dd class="col-6 font-monospace">{{ gb(plan.measured.blocks_on_disk_bytes) }} GB</dd>
-                      <dt class="col-6 text-muted">loadtxoutset</dt><dd class="col-6 font-monospace">{{ plan.measured.supports_loadtxoutset ? 'Supported' : 'Not available' }}</dd>
-                    </dl>
-                  </div>
-                </div>
-                <div class="col-12 col-md-6">
-                  <div class="p-3 border rounded bg-body h-100">
-                    <div class="text-muted small">Disk ({{ plan.measured.capacity.measured_at }})</div>
-                    <dl class="row mb-0 small mt-1">
-                      <dt class="col-6 text-muted">Free</dt><dd class="col-6 font-monospace">{{ gb(plan.measured.capacity.free_bytes) }} GB</dd>
-                      <dt class="col-6 text-muted">Total</dt><dd class="col-6 font-monospace">{{ plan.measured.capacity.total_bytes === null ? 'not measured' : gb(plan.measured.capacity.total_bytes) + ' GB' }}</dd>
-                      <dt class="col-6 text-muted">You entered</dt>
-                      <dd class="col-6 font-monospace">
-                        {{ plan.caller_declared.available_disk_gb === null ? 'Not entered' : plan.caller_declared.available_disk_gb + ' GB' }}
-                        <span *ngIf="plan.caller_declared.matches_measurement !== null" class="text-muted">({{ plan.caller_declared.matches_measurement ? 'matches' : 'differs' }})</span>
-                      </dd>
-                    </dl>
-                  </div>
-                </div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Space needed</div>
-                <dl class="row mb-0 small mt-1">
-                  <dt class="col-6 text-muted">Snapshot file</dt><dd class="col-6 font-monospace">{{ gb(plan.requirements.snapshot_file_bytes) }} GB</dd>
-                  <dt class="col-6 text-muted">Chainstate (estimate)</dt><dd class="col-6 font-monospace">{{ gb(plan.requirements.chainstate_estimate_bytes) }} GB</dd>
-                  <dt class="col-6 text-muted">Spare room (estimate)</dt><dd class="col-6 font-monospace">{{ gb(plan.requirements.headroom_bytes) }} GB</dd>
-                  <dt class="col-6 text-muted">Required</dt><dd class="col-6 font-monospace fw-bold">{{ gb(plan.requirements.required_bytes) }} GB</dd>
-                  <dt class="col-6 text-muted">Free</dt><dd class="col-6 font-monospace fw-bold">{{ gb(plan.requirements.free_bytes) }} GB</dd>
-                </dl>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Snapshot (checked {{ plan.selected_snapshot.verified_at }})</div>
-                <dl class="row mb-0 small mt-1">
-                  <dt class="col-6 text-muted">Snapshot</dt>
-                  <dd class="col-6 font-monospace">
-                    <a [routerLink]="['/node/bootstrap/snapshot' | relativeUrl, plan.selected_snapshot.height]">#{{ plan.selected_snapshot.height }}</a>
-                    ({{ plan.selected_snapshot.snapshot_id }}, Core {{ plan.selected_snapshot.core_version }})
-                  </dd>
-                  <dt class="col-6 text-muted">Block hash</dt><dd class="col-6 font-monospace text-break">{{ plan.selected_snapshot.block_hash }}</dd>
-                  <dt class="col-6 text-muted">File SHA-256</dt><dd class="col-6 font-monospace text-break">{{ plan.selected_snapshot.sha256 }}</dd>
-                  <dt class="col-6 text-muted">Snapshot hash</dt><dd class="col-6 font-monospace text-break">{{ plan.selected_snapshot.utxo_commitment }}</dd>
-                  <dt class="col-6 text-muted">Size</dt><dd class="col-6 font-monospace">{{ gb(plan.selected_snapshot.size_bytes) }} GB</dd>
-                </dl>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Download time (estimate)</div>
-                <div class="small mt-1" *ngIf="plan.estimates.snapshot_download_hours === null && plan.estimates.ibd_download_hours === null">
-                  Not estimated.
-                </div>
-                <dl class="row mb-0 small mt-1" *ngIf="plan.estimates.snapshot_download_hours !== null || plan.estimates.ibd_download_hours !== null">
-                  <dt class="col-6 text-muted">Snapshot download</dt><dd class="col-6 font-monospace">{{ hours(plan.estimates.snapshot_download_hours) }}</dd>
-                  <dt class="col-6 text-muted">Block download</dt><dd class="col-6 font-monospace">{{ hours(plan.estimates.ibd_download_hours) }}</dd>
-                  
-                </dl>
-                <div class="small text-muted mt-1">Check time is not estimated.</div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Assumptions</div>
-                <ul class="small mb-0 mt-1"><li *ngFor="let a of plan.assumptions">{{ a }}</li></ul>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Expected steps</div>
-                <div class="font-monospace small mt-1">{{ plan.expected_transitions.join(' -> ') }}</div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Steps not run</div>
-                <ul class="small mb-0 mt-1"><li *ngFor="let a of plan.actions_not_executed">{{ a }}</li></ul>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Rollback</div>
-                <ul class="small mb-0 mt-1"><li *ngFor="let r of plan.rollback_instructions">{{ r }}</li></ul>
-              </div>
-
-              
-            </div>
+      <div aria-live="polite">
+        <section *ngIf="rejection" class="panel answer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg>
+          <h2>{{ rejectionTitle(rejection) }}</h2>
+        </section>
+        <section *ngIf="plan" class="panel answer">
+          <svg class="good" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg>
+          <h2>Yes, from block {{ plan.selected_snapshot.height | number }}</h2>
+          <div class="disk">
+            <p><b>{{ whole(plan.requirements.required_bytes) }} GB needed</b><span>{{ whole(plan.requirements.free_bytes) }} GB free</span></p>
+            <div class="bar" role="img" [attr.aria-label]="whole(plan.requirements.required_bytes) + ' of ' + whole(plan.requirements.free_bytes) + ' GB free space needed'"><i [style.width.%]="filled"></i></div>
           </div>
-        </div>
+          <p *ngIf="plan.estimates.snapshot_download_hours !== null" class="time">Download takes about <b>{{ hours(plan.estimates.snapshot_download_hours).replace(' (assumed)', '') }}</b><ng-container *ngIf="plan.caller_declared.bandwidth_mbps"> at {{ plan.caller_declared.bandwidth_mbps }} Mbps</ng-container></p>
+          <p *ngIf="plan.caller_declared.matches_measurement === false">You entered {{ plan.caller_declared.available_disk_gb }} GB. We measured {{ whole(plan.requirements.free_bytes) }} GB.</p>
+          <a class="btn btn-outline-primary" [routerLink]="['/node/bootstrap/snapshot' | relativeUrl, plan.selected_snapshot.height]">See the snapshot</a>
+          <details><summary>For experts</summary>
+            <dl>
+              <dt>Node</dt><dd>Bitcoin Core {{ plan.node_version }}, block {{ plan.measured.tip_height | number }}</dd>
+              <dt>Can load a snapshot</dt><dd>{{ plan.measured.supports_loadtxoutset === null ? 'Unknown' : plan.measured.supports_loadtxoutset ? 'Yes' : 'No' }}</dd>
+              <dt>Snapshot block hash</dt><dd>{{ plan.selected_snapshot.block_hash }}</dd>
+              <dt>File SHA-256</dt><dd>{{ plan.selected_snapshot.sha256 }}</dd>
+              <dt>Coin set hash</dt><dd>{{ plan.selected_snapshot.utxo_commitment }}</dd>
+              <dt *ngIf="plan.assumptions.length">Assumed</dt><dd *ngFor="let line of plan.assumptions">{{ line }}</dd>
+              <dt *ngIf="plan.actions_not_executed.length">Still to do</dt><dd *ngFor="let line of plan.actions_not_executed">{{ line }}</dd>
+              <dt *ngIf="plan.rollback_instructions?.length">To undo</dt><dd *ngFor="let line of plan.rollback_instructions">{{ line }}</dd>
+            </dl>
+          </details>
+          <p class="note">Nothing was changed on the node.</p>
+        </section>
       </div>
     </div>
   `,
   styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--u-brand); color: var(--u-brand-contrast); }
+    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+    h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
+    p { margin: 0; }
+    nav { gap: 2px; margin: 16px 0 24px; }
+    .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 7px; }
+    @media (min-width: 480px) { .nav-link { padding-inline: 14px; } }
+    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; padding: 28px 16px; text-align: center; }
+    .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 48px; min-width: 180px; }
+    details { max-width: 640px; width: 100%; }
+    summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; gap: 8px; justify-content: center; list-style: none; min-height: 44px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { border: solid var(--u-brand); border-width: 0 2.5px 2.5px 0; content: ''; height: 10px; transform: translateY(-3px) rotate(45deg); width: 10px; }
+    details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+    .fields { align-items: end; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); padding-top: 8px; text-align: left; }
+    label { font-weight: 600; margin: 0; }
+    input { margin-top: 6px; min-height: 48px; }
+    .answer svg { fill: none; height: 64px; stroke: var(--u-text-muted); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 64px; }
+    .answer svg.good { stroke: var(--u-state-proven); }
+    .disk { max-width: 480px; width: 100%; }
+    .disk p { display: flex; flex-wrap: wrap; font-size: 1.1rem; justify-content: space-between; }
+    .bar { background: var(--u-surface-inset); border-radius: 999px; height: 16px; margin-top: 8px; overflow: hidden; }
+    .bar i { background: var(--u-brand); border-radius: 999px; display: block; height: 100%; min-width: 8px; }
+    .time { font-size: 1.1rem; }
+    dl { margin: 0; text-align: left; }
+    dt { color: var(--u-text-secondary); font-weight: 400; margin-top: 10px; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    .note { color: var(--u-text-secondary); }
   `],
 })
 export class BootstrapPlannerComponent implements OnInit, OnDestroy {
   private networkSub?: Subscription;
   private request?: Subscription;
+  readonly tabs = [
+    { name: 'Start', path: '' }, { name: 'Snapshots', path: '/snapshots' }, { name: 'Check', path: '/verify' }, { name: 'Plan', path: '/planner' }, { name: 'Progress', path: '/chainstates' },
+  ];
   targetHeight: number | null = null;
   availableDiskGb: number | null = null;
   bandwidthMbps: number | null = null;
@@ -217,23 +129,29 @@ export class BootstrapPlannerComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {this.clear();this.networkSub?.unsubscribe();}
 
   gb(bytes: number): string {return (bytes / GIB).toFixed(2);}
-  hours(value: number | null): string {return value === null ? 'not estimated' : value + ' h (assumed)';}
+  whole(bytes: number): string {return Math.round(bytes / GIB).toLocaleString('en-US');}
+  /** Share of the measured free space this would take. */
+  get filled(): number {const r = this.plan?.requirements;return r?.free_bytes ? Math.min(100, r.required_bytes / r.free_bytes * 100) : 0;}
+  hours(value: number | null): string {
+    if (value === null) { return 'not estimated'; }
+    return value < 1 ? `${Math.max(1, Math.round(value * 60))} min (assumed)` : `${+value.toFixed(1)} h (assumed)`;
+  }
 
   rejectionTitle(rejection: BootstrapPlanRejection): string {
     switch (rejection.stage) {
-      case 'no-compatible-snapshot': return 'No compatible snapshot';
-      case 'snapshot-not-verified': return 'Snapshot not verified over its bytes';
-      case 'insufficient-capacity': return 'Measured free space is insufficient';
-      case 'capacity-not-measured': return 'Disk capacity was not measured';
-      case 'stale-measurement': return 'Node measurement is stale';
-      case 'chainstate-not-eligible': return 'Chainstate is not eligible for a load';
-      case 'node-capability-missing': return 'Node capability missing';
-      case 'unsupported-version': return 'Unsupported Bitcoin Core version';
-      case 'unsupported-network': return 'Unsupported network';
-      case 'node-not-observed': return 'Node not observed';
+      case 'no-compatible-snapshot': return 'No snapshot fits this node yet';
+      case 'snapshot-not-verified': return 'The snapshot is not checked yet';
+      case 'insufficient-capacity': return 'Not enough free space';
+      case 'capacity-not-measured': return 'Free space is not known';
+      case 'stale-measurement': return 'The last reading is too old';
+      case 'chainstate-not-eligible': return 'This node is not at the right stage';
+      case 'node-capability-missing': return 'This node cannot load snapshots';
+      case 'unsupported-version': return 'This node needs a newer Bitcoin Core';
+      case 'unsupported-network': return 'Not possible on this network';
+      case 'node-not-observed': return 'The node did not answer';
       case 'durable-store-unavailable':
-      case 'unavailable-node-source': return 'Planning source unavailable';
-      default: return rejection.httpStatus === 404 ? 'Not found' : rejection.httpStatus && rejection.httpStatus >= 500 ? 'Planner unavailable' : 'Plan rejected';
+      case 'unavailable-node-source': return 'Not available right now';
+      default: return rejection.httpStatus === 404 ? 'Not found' : rejection.httpStatus && rejection.httpStatus >= 500 ? 'Not available right now' : 'This does not work';
     }
   }
 

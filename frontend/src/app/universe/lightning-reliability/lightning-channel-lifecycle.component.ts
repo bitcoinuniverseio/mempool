@@ -4,111 +4,58 @@ import { RouterModule, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { LightningReliabilityApiService, LightningChannelLifecycle } from './lightning-reliability.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, btc } from './lightning-look';
 
 @Component({
   selector: 'app-lightning-channel-lifecycle',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, LightningHeadComponent, LightningOffComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <a [routerLink]="'/lightning/reliability' | relativeUrl" class="btn btn-sm btn-outline-secondary">
-            &larr; Back
-          </a>
-        </div>
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Channel history</h1>
-          <span class="badge" [ngClass]="channel && channel.status === 'active' ? 'bg-success' : 'bg-secondary'" *ngIf="channel">
-            {{ channel.status | titlecase }}
-          </span>
-        </div>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && channel" class="content-body">
-        <!-- Channel Top Summary -->
-        <div class="card p-4 mb-4 bg-body-tertiary border">
-          <div class="row g-3">
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Channel ID</div>
-              <div class="h4 text-primary font-monospace">{{ channel.short_channel_id }}</div>
-            </div>
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Capacity</div>
-              <div class="h4 font-monospace">{{ (channel.capacity_sats / 100000000).toFixed(4) }} BTC ({{ channel.capacity_sats | number }} sats)</div>
-            </div>
+    <div class="container-xl py-4">
+      <app-lightning-head heading="Lightning channel"></app-lightning-head>
+      <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
+      <app-lightning-off *ngIf="off" says="We cannot read this channel yet"></app-lightning-off>
+      <ng-container *ngIf="!loading && channel">
+        <section class="panel">
+          <div class="pair">
+            <span class="end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" /></svg><b>{{ channel.node1_alias || 'Unnamed' }}</b></span>
+            <span class="wire" [class.off]="channel.status !== 'active'"><b>{{ amount(channel.capacity_sats) }}</b></span>
+            <span class="end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" /></svg><b>{{ channel.node2_alias || 'Unnamed' }}</b></span>
           </div>
-        </div>
-
-        <!-- Channel Participants & On-chain Events -->
-        <div class="row g-4 mb-4">
-          <div class="col-12 col-md-6">
-            <div class="card p-4 h-100 bg-body-tertiary border">
-              <h2 class="h5 mb-3">Nodes</h2>
-              <div class="mb-3">
-                <div class="text-muted small">Node 1: {{ channel.node1_alias || 'Unnamed' }}</div>
-                <code class="small text-break">{{ channel.node1_pubkey }}</code>
-              </div>
-              <div>
-                <div class="text-muted small">Node 2: {{ channel.node2_alias || 'Unnamed' }}</div>
-                <code class="small text-break">{{ channel.node2_pubkey }}</code>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-12 col-md-6">
-            <div class="card p-4 h-100 bg-body-tertiary border">
-              <h2 class="h5 mb-3">On-chain</h2>
-              <ul class="list-group list-group-flush bg-transparent">
-                <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
-                  <span class="text-muted">Opened at block</span>
-                  <span class="fw-semibold">{{ channel.opened_height | number }}</span>
-                </li>
-                <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
-                  <span class="text-muted">Funding output</span>
-                  <code class="small text-break">{{ channel.funding_txid }}:{{ channel.funding_vout }}</code>
-                </li>
-                <li class="list-group-item bg-transparent d-flex justify-content-between px-0" *ngIf="channel.closed_height">
-                  <span class="text-muted">Closed at block</span>
-                  <span class="fw-semibold">{{ channel.closed_height | number }}</span>
-                </li>
-                <li class="list-group-item bg-transparent d-flex justify-content-between px-0" *ngIf="channel.closure_type">
-                  <span class="text-muted">How it closed</span>
-                  <span class="badge bg-secondary">{{ channel.closure_type | titlecase }}</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- If closed, link to closure forensics -->
-        <div *ngIf="channel.closure_txid" class="card p-3 bg-body-tertiary border d-flex flex-row justify-content-between align-items-center">
-          <div>
-            <div class="fw-semibold">How this channel closed</div>
-            <div class="small text-muted">See who got paid and when.</div>
-          </div>
-          <a [routerLink]="['/lightning/closure' | relativeUrl, channel.closure_txid]" class="btn btn-primary">
-            View closing
-          </a>
-        </div>
-      </div>
+          <h2 [class.good]="channel.status === 'active'">{{ channel.status === 'active' ? 'Open' : ended }}</h2>
+          <dl class="facts"><div><dt>Opened in block</dt><dd>{{ channel.opened_height | number }}</dd></div><div *ngIf="channel.closed_height"><dt>Closed in block</dt><dd>{{ channel.closed_height | number }}</dd></div></dl>
+          <a class="btn btn-primary" *ngIf="channel.closure_txid" [routerLink]="['/lightning/closure' | relativeUrl, channel.closure_txid]">Who got what?</a>
+          <a class="btn btn-outline-primary" [routerLink]="['/tx' | relativeUrl, channel.funding_txid]">See the opening payment</a>
+          <details><summary>Details</summary><dl class="keys"><dt>Channel</dt><dd>{{ channel.short_channel_id }}</dd><dt>First node</dt><dd><code>{{ channel.node1_pubkey }}</code></dd><dt>Second node</dt><dd><code>{{ channel.node2_pubkey }}</code></dd></dl></details>
+        </section>
+      </ng-container>
     </div>
   `,
+  styles: [LIGHTNING_STYLES, `
+    .pair { align-items: start; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) minmax(90px, 1.2fr) minmax(0, 1fr); width: 100%; }
+    .end { display: grid; gap: 8px; justify-items: center; overflow-wrap: anywhere; }
+    .end svg { background: var(--u-brand-subtle); border-radius: 50%; color: var(--u-brand); fill: currentColor; height: 60px; padding: 15px; width: 60px; }
+    .wire { border-bottom: 5px solid var(--u-brand); height: 33px; margin-inline: -4px; }
+    .wire.off { border-bottom: 5px dashed var(--u-border-strong); }
+    .keys { margin: 8px 0 0; text-align: left; }
+    .keys dt { color: var(--u-text-secondary); font-weight: 400; }
+    .keys dd { margin: 0 0 12px; overflow-wrap: anywhere; }
+  `],
 })
 export class LightningChannelLifecycleComponent implements OnInit, OnDestroy {
   channel: LightningChannelLifecycle | null = null;
   loading = true;
   error: string | null = null;
+  off = false;
+  readonly amount = btc;
+  get ended(): string {
+    const how: Record<string, string> = { cooperative: 'Closed, both sides agreed', unilateral: 'Closed by one side alone', penalty_breach: 'Closed, one side was caught cheating' };
+    return how[this.channel?.closure_type ?? ''] ?? 'Closed';
+  }
   private sub = new Subscription();
 
   constructor(
@@ -129,7 +76,7 @@ export class LightningChannelLifecycleComponent implements OnInit, OnDestroy {
   }
 
   private fetchChannel(shortId: string): void {
-    this.loading = true;
+    this.loading = true; this.channel = null; this.error = null; this.off = false;
     this.sub.add(
       this.api.getChannelLifecycle$(shortId).subscribe({
         next: data => {
@@ -138,7 +85,8 @@ export class LightningChannelLifecycleComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = 'Not available right now.';
+          this.off = sourceOff(err);
+          this.error = loadFailureMessage(classifyLoadFailure(err));
           this.loading = false;
           this.cd.markForCheck();
         },

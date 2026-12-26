@@ -68,7 +68,8 @@ ul {
   &.hour { --dot: var(--u-state-partial); }
   &.later { --dot: var(--u-state-neutral); }
 
-  @media (max-width: 719px) {
+  // Side by side these need more room than a tablet or a turned phone has.
+  @media (max-width: 991.98px) {
     gap: 2px;
     grid-template-columns: 1fr;
     justify-items: start;

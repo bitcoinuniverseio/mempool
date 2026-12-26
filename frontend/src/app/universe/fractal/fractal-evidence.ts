@@ -1,3 +1,4 @@
+import { sourceOff } from '../page-state/source-off';
 import { Cat20Holder, Cat20Page, Cat20Token, Cat20TokenDetail, FractalObservation, FractalSourceProfile } from '../universe.types';
 
 const hash = (v: unknown): boolean => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
@@ -9,7 +10,11 @@ export function requireCatTokenId(id: unknown): void {
 export function requireFractal(condition: unknown, message = 'The Fractal response does not match the configured source contract.'): asserts condition {
   if (!condition) throw new Error(message);
 }
+/** This site was never given a Fractal source. Asking again cannot change that. */
+export class FractalNotSetUp extends Error {}
+export const fractalOff = (error: unknown): boolean => error instanceof FractalNotSetUp || sourceOff(error);
 export function fractalProfile(value: unknown): FractalSourceProfile {
+  if (value === undefined || value === null || value === '') { throw new FractalNotSetUp('An independently measured Fractal testnet source profile is required.'); }
   const p = typeof value === 'string' ? JSON.parse(value) : value as FractalSourceProfile;
   requireFractal(p?.network === 'fractal-testnet' && p.release === '0.4.0' && p.sourceRevision === '8c22167f04250c7dd03afe46af4158bd08001183'
     && hash(p.configurationSha256) && hash(p.binarySha256), 'An independently measured Fractal testnet source profile is required.');

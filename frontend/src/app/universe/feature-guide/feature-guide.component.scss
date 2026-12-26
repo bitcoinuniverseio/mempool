@@ -182,8 +182,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--u-space-4);
+  white-space: nowrap;
   border-radius: 999px;
   border: 1px solid var(--u-border);
   background: var(--u-surface-raised);
@@ -223,7 +224,7 @@
 
   .fg-label { font-size: var(--u-text-xs); }
 
-  .fg-link { flex: 1 1 0; justify-content: center; }
+  .fg-link { flex: 1 1 auto; justify-content: center; }
 }
 
 @keyframes fg-in {

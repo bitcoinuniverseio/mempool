@@ -1,5 +1,6 @@
 import { searchTypingHint } from './search-hint';
 import { LiveSnapshot, liveAnswerFor } from './live-answer';
+import { abspMatch } from '@app/universe/absp/absp-search';
 import { Component, OnInit, ChangeDetectionStrategy, EventEmitter, Output, ViewChild, HostListener, ElementRef, Input } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { EventType, NavigationStart, Router } from '@angular/router';
@@ -431,6 +432,11 @@ export class SearchFormComponent implements OnInit {
     }
     if (this.activeChain === 'bitcoin' || this.searchAllChains) {
       out.push(...this.universeMatches(searchText));
+    } else {
+      const absp = abspMatch(searchText);
+      if (absp) {
+        out.push({ universeRoute: absp.route, kind: absp.kind, kindLabel: identifierKindLabel(absp.kind), label: absp.value, verified: false });
+      }
     }
     for (const intent of matchExplorerIntent(searchText)) {
       out.push({
@@ -608,9 +614,16 @@ export class SearchFormComponent implements OnInit {
         return;
       }
 
+      // DBTC and 0x references mean the same on every chain's page.
+      const absp = abspMatch(searchText);
+      if (absp?.rank === 0) {
+        this.navigateUniverse([...absp.route]);
+        return;
+      }
+
       const chainHint = detectChainAddressHint(searchText);
       if (chainHint?.kind === 'zcash-shielded') {
-        this.searchFeedback$.next(chainHint.notice || 'Shielded Zcash addresses cannot be queried.');
+        this.searchFeedback$.next(chainHint.notice || 'This Zcash address is private.');
         this.isSearching = false;
         return;
       }
@@ -688,14 +701,8 @@ export class SearchFormComponent implements OnInit {
       } else if (this.regexBlockhash.test(searchText)) {
         this.navigate('/block/', searchText);
       } else if (this.regexBlockheight.test(searchText)) {
-        const parsedHeight = parseInt(searchText, 10);
-        const knownTip = this.stateService.latestBlockHeight;
-        if (knownTip < 0 || parsedHeight <= knownTip) {
-          this.navigate('/block/', searchText);
-        } else {
-          this.searchFeedback$.next(`Block height ${searchText} is above the current chain tip (${knownTip.toLocaleString()}).`);
-          this.isSearching = false;
-        }
+        // The block page also says when a block that is not there yet is expected.
+        this.navigate('/block/', searchText);
       } else if (this.regexTransaction.test(searchText)) {
         const matches = this.regexTransaction.exec(searchText);
         if (this.network === 'liquid' || this.network === 'liquidtestnet') {

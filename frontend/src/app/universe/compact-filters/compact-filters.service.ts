@@ -3,36 +3,37 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 
+/** The three shapes below repeat what the server sends. */
 export interface CompactFilterProvider {
   provider_id: string;
-  address: string;
-  port: number;
-  subversion: string;
-  services_bitmask: string;
-  has_compact_filters_service_bit: boolean;
-  actual_filter_serving_verified: boolean;
+  endpoint: string;
+  peer_address: string;
+  supports_compact_filters: boolean;
+  has_conflicting_headers: boolean;
+  tip_height: number;
   filter_tip_height: number;
-  latency_ms: number;
-  is_reachable: boolean;
-  last_probe_at: string;
-}
-
-export interface CompactFilterCheckpoint {
-  checkpoint_interval: number;
-  height: number;
-  block_hash: string;
-  filter_header: string;
+  response_latency_ms: number;
+  software_version: string;
+  last_observed_at: string;
 }
 
 export interface CompactFilterOverview {
   total_providers: number;
-  active_providers: number;
-  verified_serving_providers: number;
-  chain_filter_tip_height: number;
-  basic_filter_type: string;
+  healthy_providers: number;
+  filter_tip_height: number;
   total_checkpoints: number;
-  recent_providers: CompactFilterProvider[];
-  checkpoints_sample: CompactFilterCheckpoint[];
+  providers: CompactFilterProvider[];
+}
+
+export interface CompactFilterVerification {
+  verification_id: string;
+  start_height: number;
+  end_height: number;
+  total_blocks: number;
+  checked_providers: string[];
+  all_agree: boolean;
+  conflicts_found: number;
+  status: 'completed' | 'in_progress' | 'discrepancy_detected';
 }
 
 @Injectable({
@@ -83,8 +84,8 @@ export class CompactFiltersApiService {
     return this.httpClient.get(`${this.apiBaseUrl}/api/v1/intelligence/compact-filters/ranges?start=${start}&end=${end}&network=${encodeURIComponent(network)}`);
   }
 
-  executeVerification$(req: any): Observable<any> {
-    return this.httpClient.post<any>(
+  executeVerification$(req: { start_height: number; end_height: number; providers: string[] }): Observable<CompactFilterVerification> {
+    return this.httpClient.post<CompactFilterVerification>(
       `${this.apiBaseUrl}/api/v1/intelligence/compact-filters/verifications`,
       req
     );

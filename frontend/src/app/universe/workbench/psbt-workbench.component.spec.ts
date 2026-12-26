@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
 import { PsbtWorkbenchComponent } from './psbt-workbench.component';
 import { SeoService } from '@app/services/seo.service';

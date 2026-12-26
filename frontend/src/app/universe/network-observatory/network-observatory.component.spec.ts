@@ -45,6 +45,13 @@ describe('Network observatory on an absent source', () => {
     expect(vm.nodes).toBeUndefined();
   });
 
+  it('keeps the next block when only the node list is missing, as on the live site', () => {
+    const vm = observe({ getObserverNodes$: ownedNodeDown, getPropagationObservation$: ownedNodeDown, getBlockTemplateComparison$: () => of(noTemplates as any) });
+    expect([vm.kind, vm.nodes, vm.propagation, vm.templates?.network]).toEqual(['unavailable', undefined, undefined, 'signet']);
+    const foreign = observe({ getObserverNodes$: ownedNodeDown, getPropagationObservation$: ownedNodeDown, getBlockTemplateComparison$: () => of({ ...noTemplates, network: 'mainnet' } as any) });
+    expect(foreign.templates).toBeUndefined();
+  });
+
   it('renders owned-node-unavailable as an unavailable state with its reason code, and retry re-reads', () => {
     const nodes = vi.fn().mockReturnValueOnce(ownedNodeDown()).mockReturnValue(of({ nodes: [node], total: 1 }));
     const view = build({

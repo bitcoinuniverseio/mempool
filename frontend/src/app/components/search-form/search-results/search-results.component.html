@@ -25,38 +25,38 @@
   </ng-template>
   <ng-template [ngIf]="results.blockHeight">
     <div class="card-title" i18n="search.bitcoin-block-height">{{ networkName }} Block Height</div>
-    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" role="option" class="dropdown-item">
+    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" class="dropdown-item">
       <ng-container *ngTemplateOutlet="goTo; context: { $implicit: results.searchText }"></ng-container>
     </button>
   </ng-template>
   <ng-template [ngIf]="results.dateTime">
     <div class="card-title" i18n="search.bitcoin-block-date">Date</div>
-    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" role="option" class="dropdown-item">
+    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" class="dropdown-item">
       <ng-container *ngTemplateOutlet="goTo; context: { $implicit: results.searchText }"></ng-container>
     </button>
   </ng-template>
   <ng-template [ngIf]="results.unixTimestamp">
     <div class="card-title" i18n="search.bitcoin-block-timestamp">Timestamp</div>
-    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" role="option" class="dropdown-item">
+    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" class="dropdown-item">
       <ng-container *ngTemplateOutlet="goTo; context: { $implicit: results.searchText }"></ng-container>
     </button>
   </ng-template>
   <ng-template [ngIf]="results.txId && !results.liquidAsset.length">
     <div class="card-title" i18n="search.bitcoin-transaction">{{ networkName }} Transaction</div>
-    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" role="option" class="dropdown-item">
+    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" class="dropdown-item">
       <ng-container *ngTemplateOutlet="goTo; context: { $implicit: results.searchText | shortenString : 13 }"></ng-container>
     </button>
   </ng-template>
   <ng-template [ngIf]="results.address && !results.publicKey">
     <div class="card-title" i18n="search.bitcoin-address">{{ networkName }} Address</div>
-    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" role="option" class="dropdown-item">
+    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" class="dropdown-item">
       <ng-container *ngTemplateOutlet="goTo; context: { $implicit: results.searchText | shortenString : isMobile ? 17 : 30 }"></ng-container>
     </button>
     <ng-container *ngTemplateOutlet="addressIndexNotice"></ng-container>
   </ng-template>
   <ng-template [ngIf]="results.blockHash">
     <div class="card-title" i18n="search.bitcoin-block">{{ networkName }} Block</div>
-    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" role="option" class="dropdown-item">
+    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" class="dropdown-item">
       <ng-container *ngTemplateOutlet="goTo; context: { $implicit: results.searchText | shortenString : 13 }"></ng-container>
     </button>
   </ng-template>
@@ -64,7 +64,7 @@
     <div class="card-title" i18n="search.bitcoin-addresses">{{ networkName }} Addresses</div>
     <ng-container *ngTemplateOutlet="addressIndexNotice"></ng-container>
     <ng-template ngFor [ngForOf]="results.addresses" let-address let-i="index">
-      <button (click)="clickItem(results.hashQuickMatch + i)" [class.active]="(results.hashQuickMatch + i) === activeIdx" type="button" role="option" class="dropdown-item">
+      <button (click)="clickItem(results.hashQuickMatch + i)" [class.active]="(results.hashQuickMatch + i) === activeIdx" type="button" class="dropdown-item">
         <span class="kind-ico" aria-hidden="true"><fa-icon [icon]="['fas', 'wallet']" [fixedWidth]="true"></fa-icon></span><span class="label"><ngb-highlight [result]="address | shortenString : isMobile ? 25 : 36" [term]="results.searchText"></ngb-highlight></span>
       </button>
     </ng-template>
@@ -72,7 +72,7 @@
   <ng-template [ngIf]="results.pools.length">
     <div class="card-title" i18n="search.mining-pools">Mining Pools</div>
     <ng-template ngFor [ngForOf]="results.pools" let-pool let-i="index">
-      <button (click)="clickItem(results.hashQuickMatch + results.addresses.length + i)" [class.active]="results.hashQuickMatch + results.addresses.length + i === activeIdx" [class.inactive]="!pool.active" type="button" role="option" class="dropdown-item">
+      <button (click)="clickItem(results.hashQuickMatch + results.addresses.length + i)" [class.active]="results.hashQuickMatch + results.addresses.length + i === activeIdx" [class.inactive]="!pool.active" type="button" class="dropdown-item">
         <img class="pool-logo" [src]="'/resources/mining-pools/' + pool.slug + '.svg'" appImageFallback [alt]="'Logo of ' + pool.name + ' mining pool'">
         <ngb-highlight [result]="pool.name" [term]="results.searchText"></ngb-highlight>
       </button>
@@ -81,7 +81,7 @@
   <ng-template [ngIf]="results.nodes.length">
     <div class="card-title" i18n="search.lightning-nodes">Lightning Nodes</div>
     <ng-template ngFor [ngForOf]="results.nodes" let-node let-i="index">
-      <button (click)="clickItem(results.hashQuickMatch + results.addresses.length + results.pools.length + i)" [class.inactive]="node.status === 0" [class.active]="results.hashQuickMatch + results.addresses.length + results.pools.length + i === activeIdx" [routerLink]="['/lightning/node' | relativeUrl, node.public_key]" type="button" role="option" class="dropdown-item">
+      <button (click)="clickItem(results.hashQuickMatch + results.addresses.length + results.pools.length + i)" [class.inactive]="node.status === 0" [class.active]="results.hashQuickMatch + results.addresses.length + results.pools.length + i === activeIdx" [routerLink]="['/lightning/node' | relativeUrl, node.public_key]" type="button" class="dropdown-item">
         <ngb-highlight [result]="node.alias" [term]="results.searchText"></ngb-highlight> &nbsp;<span class="symbol">{{ node.public_key | shortenString : 10 }}</span>
       </button>
     </ng-template>
@@ -89,7 +89,7 @@
   <ng-template [ngIf]="results.channels.length">
     <div class="card-title" i18n="search.lightning-channels">Lightning Channels</div>
     <ng-template ngFor [ngForOf]="results.channels" let-channel let-i="index">
-      <button (click)="clickItem(results.hashQuickMatch + results.addresses.length + results.pools.length + results.nodes.length + i)" [class.inactive]="channel.status === 2" [class.active]="results.hashQuickMatch + results.addresses.length + results.pools.length + results.nodes.length + i === activeIdx" type="button" role="option" class="dropdown-item">
+      <button (click)="clickItem(results.hashQuickMatch + results.addresses.length + results.pools.length + results.nodes.length + i)" [class.inactive]="channel.status === 2" [class.active]="results.hashQuickMatch + results.addresses.length + results.pools.length + results.nodes.length + i === activeIdx" type="button" class="dropdown-item">
         <ngb-highlight [result]="channel.short_id" [term]="results.searchText"></ngb-highlight> &nbsp;<span class="symbol">{{ channel.id }}</span>
       </button>
     </ng-template>
@@ -97,20 +97,20 @@
   <ng-template [ngIf]="results.otherNetworks.length">
     <div class="card-title danger" i18n="search.other-networks">Other Network Address</div>
     <ng-template ngFor [ngForOf]="results.otherNetworks" let-otherNetwork let-i="index">
-      <button (click)="clickItem(results.hashQuickMatch + results.addresses.length + results.pools.length + results.nodes.length + results.channels.length + i)" [class.active]="(results.hashQuickMatch + results.addresses.length + results.pools.length + results.nodes.length + results.channels.length + i) === activeIdx" [class.inactive]="!otherNetwork.isNetworkAvailable" type="button" role="option" class="dropdown-item">
+      <button (click)="clickItem(results.hashQuickMatch + results.addresses.length + results.pools.length + results.nodes.length + results.channels.length + i)" [class.active]="(results.hashQuickMatch + results.addresses.length + results.pools.length + results.nodes.length + results.channels.length + i) === activeIdx" [class.inactive]="!otherNetwork.isNetworkAvailable" type="button" class="dropdown-item">
         <ng-container *ngTemplateOutlet="goTo; context: { $implicit: otherNetwork.address | shortenString : isMobile ? 12 : 20 }"></ng-container>&nbsp;<b>({{ otherNetwork.network.charAt(0).toUpperCase() + otherNetwork.network.slice(1) }})</b>
       </button>
     </ng-template>
   </ng-template>
   <ng-template [ngIf]="results.address && results.publicKey">
     <div class="card-title" i18n="search.bitcoin-address">{{ networkName }} Address</div>
-    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" role="option" class="dropdown-item">
+    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" class="dropdown-item">
       <ng-container *ngTemplateOutlet="goTo; context: { $implicit: results.searchText | shortenString : isMobile ? 17 : 30 }"></ng-container>
     </button>
   </ng-template>
   <ng-template [ngIf]="results.liquidAsset.length">
     <div class="card-title" i18n="search.liquid-asset">Liquid Asset</div>
-    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" role="option" class="dropdown-item">
+    <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" class="dropdown-item">
       <ng-container *ngTemplateOutlet="goTo; context: { $implicit: results.searchText | shortenString : 11 }"></ng-container>&nbsp;<b>({{ results.liquidAsset[1] }})</b>
     </button>
   </ng-template>
@@ -118,7 +118,7 @@
     <div class="card-title" *ngIf="results.universeVerified" i18n="search.universe-protocol">Matches</div>
     <div class="card-title" *ngIf="!results.universeVerified" i18n="search.universe-quick-nav">Go to</div>
     <ng-template ngFor [ngForOf]="results.universe" let-candidate let-i="index">
-      <button (click)="clickItem(universeOffset + i)" [class.active]="(universeOffset + i) === activeIdx" type="button" role="option" class="dropdown-item">
+      <button (click)="clickItem(universeOffset + i)" [class.active]="(universeOffset + i) === activeIdx" type="button" class="dropdown-item">
         <span class="kind-ico" aria-hidden="true" *ngIf="!protocolLogo(candidate)"><fa-icon [icon]="kindIcon(candidate)" [fixedWidth]="true"></fa-icon></span><span class="kind-ico kind-logo" aria-hidden="true" *ngIf="protocolLogo(candidate) as logo"><img [src]="logo.src" [ngClass]="'u-logo-tile-' + logo.tile" alt="" loading="lazy" width="30" height="30"></span><span class="label"><ngb-highlight [result]="candidate.label" [term]="results.searchText"></ngb-highlight></span><span class="universe-kind">{{ candidate.kindLabel }}</span>
       </button>
     </ng-template>
@@ -126,7 +126,7 @@
   <ng-template [ngIf]="results.universeRecent?.length">
     <div class="card-title" i18n="search.universe-recent">Recent</div>
     <ng-template ngFor [ngForOf]="results.universeRecent" let-candidate let-i="index">
-      <button (click)="clickItem(universeRecentOffset + i)" [class.active]="(universeRecentOffset + i) === activeIdx" type="button" role="option" class="dropdown-item">
+      <button (click)="clickItem(universeRecentOffset + i)" [class.active]="(universeRecentOffset + i) === activeIdx" type="button" class="dropdown-item">
         <span class="kind-ico" aria-hidden="true" *ngIf="!protocolLogo(candidate)"><fa-icon [icon]="kindIcon(candidate)" [fixedWidth]="true"></fa-icon></span><span class="kind-ico kind-logo" aria-hidden="true" *ngIf="protocolLogo(candidate) as logo"><img [src]="logo.src" [ngClass]="'u-logo-tile-' + logo.tile" alt="" loading="lazy" width="30" height="30"></span><span class="label">{{ candidate.label }}</span><span class="universe-kind">{{ candidate.kindLabel }}</span>
       </button>
     </ng-template>
@@ -134,18 +134,14 @@
   <ng-template [ngIf]="results.universeExamples?.length && !results.searchText">
     <div class="card-title" i18n="search.universe-examples">Popular</div>
     <ng-template ngFor [ngForOf]="results.universeExamples" let-candidate let-i="index">
-      <button (click)="clickItem(universeExamplesOffset + i)" [class.active]="(universeExamplesOffset + i) === activeIdx" type="button" role="option" class="dropdown-item">
+      <button (click)="clickItem(universeExamplesOffset + i)" [class.active]="(universeExamplesOffset + i) === activeIdx" type="button" class="dropdown-item">
         <span class="kind-ico" aria-hidden="true" *ngIf="!protocolLogo(candidate)"><fa-icon [icon]="kindIcon(candidate)" [fixedWidth]="true"></fa-icon></span><span class="kind-ico kind-logo" aria-hidden="true" *ngIf="protocolLogo(candidate) as logo"><img [src]="logo.src" [ngClass]="'u-logo-tile-' + logo.tile" alt="" loading="lazy" width="30" height="30"></span><span class="label">{{ candidate.label }}</span><span class="universe-kind">{{ candidate.kindLabel }}</span>
       </button>
     </ng-template>
   </ng-template>
-  <div class="card-title danger" role="status" style="white-space: normal;" *ngIf="results.feedbackMessage">
-    {{ results.feedbackMessage }}
-  </div>
+  <div class="search-hint said" role="status" *ngIf="results.feedbackMessage">{{ results.feedbackMessage }}</div>
   <div class="search-hint" role="status" *ngIf="results.universeHint">{{ results.universeHint }}</div>
-  <div class="card-title" style="white-space: normal;" *ngIf="results.universeNotice">
-    Zcash privacy: {{ results.universeNotice }}
-  </div>
+  <div class="search-hint said" *ngIf="results.universeNotice && results.universeNotice !== results.feedbackMessage">{{ results.universeNotice }}</div>
 </div>
 
 <ng-template #goTo let-x i18n="search.go-to">Go to "{{ x }}"</ng-template>

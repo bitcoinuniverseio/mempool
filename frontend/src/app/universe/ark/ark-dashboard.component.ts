@@ -9,6 +9,9 @@ import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { formatAtomicAmount } from '@app/universe/universe-evidence';
+import { ArkHeadComponent, ArkPictureComponent } from '@app/universe/ark-vpack/ark-look';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
 import { ArkNativeProofComponent } from './ark-native-proof.component';
 import { ArkBatchPage, ArkBatchWindow, arkWindow, readArkBatch, readArkBatchPage, readArkSource, sameArkSource } from './ark-native-view';
 
@@ -24,21 +27,23 @@ interface ArkViewModel {
   readonly batches?: ArkBatch[];
   readonly virtualTxs?: ArkVirtualTx[];
   readonly message?: string;
+  /** Nobody watches Ark for us yet, which is not a failed read. */
+  readonly off?: boolean;
   readonly operatorFailure?: string;
   readonly batchFailure?: string;
   readonly batchPage?: ArkBatchPage['page'];
 }
 
-type ArkSourceResult<T> = {readonly rows: T[]} | {readonly failure: string};
+type ArkSourceResult<T> = {readonly rows: T[]} | {readonly failure: string; readonly off?: boolean};
 const sourceFailure = (error: unknown): string =>
   (error as {error?: {error?: string}})?.error?.error || loadFailureMessage(classifyLoadFailure(error));
 
 @Component({
   selector: 'app-ark-dashboard',
   templateUrl: './ark-dashboard.component.html',
-  styleUrls: ['../product-page.scss'],
+  styleUrls: ['../product-page.scss', './ark-dashboard.component.scss'],
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, FormsModule, RouterModule, ArkNativeProofComponent],
+  imports: [RelativeUrlPipe, CommonModule, FormsModule, RouterModule, ArkNativeProofComponent, ArkHeadComponent, ArkPictureComponent, PageStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArkDashboardComponent implements OnInit, OnDestroy {
@@ -76,11 +81,11 @@ export class ArkDashboardComponent implements OnInit, OnDestroy {
           }
           return {rows: data.operators} as ArkSourceResult<ArkOperator>;
         }),
-        catchError(error => of<ArkSourceResult<ArkOperator>>({failure: sourceFailure(error)})),
+        catchError(error => of<ArkSourceResult<ArkOperator>>({failure: sourceFailure(error), off: sourceOff(error)})),
       ),
       this.api.getArkBatches$(window).pipe(
         timeout(20000), map(data => ({data:readArkBatchPage(data, selected, window)})),
-        catchError(error => of({failure:sourceFailure(error)})),
+        catchError(error => of({failure:sourceFailure(error), off:sourceOff(error)})),
       ),
     ]).pipe(
       map(([opsData, batchesData]): ArkViewModel => {
@@ -92,7 +97,7 @@ export class ArkDashboardComponent implements OnInit, OnDestroy {
           sameArkSource(operator.source, batches[0].source!))) {
           return {kind:'ready', operators, batchFailure:'Ark round window source differs from the observed operator.'};
         }
-        if (!operators?.length && !batches?.length && (operatorFailure || batchFailure)) return {kind: 'error', message: operatorFailure || batchFailure};
+        if (!operators?.length && !batches?.length && (operatorFailure || batchFailure)) return {kind: 'error', message: operatorFailure || batchFailure, off: [opsData, batchesData].every(part => 'off' in part && part.off)};
         return {kind: 'ready', operators, batches, operatorFailure, batchFailure, batchPage:'data' in batchesData ? batchesData.data.page : undefined};
       }),
       catchError(error => of<ArkViewModel>({kind: 'error', message: sourceFailure(error)})),
@@ -100,6 +105,8 @@ export class ArkDashboardComponent implements OnInit, OnDestroy {
     );
     }), tap(value => {this.loading = value.kind === 'loading';}), takeUntil(this.destroyed));
   }
+  /** A picked day and time as the seconds the source asks for. */
+  seconds(picked: string): string { const at = Date.parse(picked); return Number.isFinite(at) && at >= 0 ? String(Math.floor(at / 1000)) : ''; }
   loadWindow(): void {
     if (this.closed || this.loading) {return;}
     try {this.window = arkWindow(this.afterSeconds, this.beforeSeconds, this.windowLimit); this.windowError = ''; this.refresh.next();}

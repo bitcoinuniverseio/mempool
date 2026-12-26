@@ -38,6 +38,8 @@
     width: 100%;
     font-family: monospace;
     font-size: 0.85rem;
+    // Below 16px an iPhone zooms the page in and leaves it there.
+    @media (pointer: coarse), (max-width: 991.98px) { font-size: var(--u-text-field); }
     // A raw transaction is one long line, and wrapping it is the only way to
     // see all of it without a horizontal scroll inside the field.
     word-break: break-all;
@@ -51,7 +53,6 @@
 
 .field-help {
   margin: 0.5rem 0 0;
-  font-size: 0.85rem;
   color: var(--u-text-muted);
   max-width: 68ch;
 }
@@ -78,19 +79,7 @@
   border-left-color: var(--universe-state-partial-border);
 }
 
-// The wording states the outcome. The border repeats it for anyone scanning,
-// and neither is the only signal.
-.headline {
-  @include u.universe-surface;
 
-  padding: 0.85rem 1.1rem;
-  margin-bottom: 1.5rem;
-  max-width: 72ch;
-  font-size: 1.02rem;
-  border-left: 4px solid var(--universe-state-partial-border);
-
-  &[data-positive='true'] { border-left-color: var(--universe-state-proven-border); }
-}
 
 section {
   margin-bottom: 1.75rem;
@@ -101,21 +90,6 @@ section {
   }
 }
 
-.facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 0.75rem 1.25rem;
-  margin-bottom: 0.85rem;
-
-  dt {
-    font-size: 0.8rem;
-    color: var(--u-text-muted);
-    font-weight: 400;
-    margin-bottom: 0.15rem;
-  }
-
-  dd { margin-bottom: 0; }
-}
 
 .note,
 .unit {
@@ -146,7 +120,7 @@ section {
     font-variant-numeric: tabular-nums;
   }
 
-  code { font-size: 0.8rem; }
+  code { font-size: 0.875rem; overflow-wrap: normal; white-space: nowrap; word-break: normal; }
 
   // A refused transaction says so in its own cell. The tint is the second
   // signal, not the only one.
@@ -160,16 +134,6 @@ section {
   font-style: italic;
 }
 
-.boundary {
-  @include u.universe-surface;
-
-  padding: 1rem 1.25rem;
-  max-width: 72ch;
-
-  ul { margin-bottom: 0; }
-
-  li { margin-bottom: 0.35rem; }
-}
 
 .sr-only {
   position: absolute;
@@ -182,3 +146,48 @@ section {
   white-space: nowrap;
   border: 0;
 }
+
+.actions .btn { border-radius: 999px; min-height: 2.75rem; }
+.actions .btn:not(.btn-primary) { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); color: inherit; }
+svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+
+.answer {
+  @include u.universe-surface;
+
+  padding: 1.5rem 1.25rem;
+  scroll-margin-top: 6rem;
+  text-align: center;
+
+  h2 { font-size: clamp(1.5rem, 5vw, 2.25rem); font-weight: 700; margin: 0.75rem 0 0.25rem; outline: none; }
+  > p { font-size: 1.15rem; margin: 0; }
+}
+
+.face {
+  height: 72px;
+  width: 72px;
+
+  circle { fill: var(--u-state-neutral); }
+  path { stroke: var(--u-surface-raised); stroke-width: 4; }
+}
+[data-tone='yes'] .face circle { fill: var(--u-state-proven); }
+[data-tone='no'] .face circle { fill: var(--u-state-unavailable); }
+
+.line { margin: 1.5rem 0 0; }
+.line figcaption { display: flex; flex-direction: column; margin-top: 0.75rem; }
+.line figcaption span { color: var(--u-text-muted); }
+.blocks { align-items: center; display: flex; gap: 8px; justify-content: center; }
+.blocks svg { height: 28px; width: 28px; }
+.block { align-items: center; background: var(--u-surface-inset); border: 2px solid var(--u-border-strong); border-radius: var(--u-radius-sm); display: inline-flex; height: 44px; justify-content: center; width: 36px; }
+.block.next { background: var(--u-brand-subtle); border-color: var(--u-brand); color: var(--u-brand); width: 44px; }
+.you { align-items: center; background: var(--u-brand); border-radius: 999px; color: var(--u-brand-contrast); display: inline-flex; height: 44px; justify-content: center; width: 44px; }
+
+.facts { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: center; margin: 1.25rem 0 0; }
+.facts dt { color: var(--u-text-muted); font-weight: 400; }
+.facts dd { font-size: 1.15rem; font-variant-numeric: tabular-nums; font-weight: 600; margin: 0; }
+.all .facts { justify-content: flex-start; margin: 0 0 1rem; }
+
+.all > summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; min-height: 2.75rem; }
+.all > summary::before { content: '+'; display: inline-block; font-size: 1.5rem; width: 1.5rem; }
+.all[open] > summary::before { content: '-'; }
+.all h3 { font-size: 1.1rem; }
+.go { align-items: center; border-radius: 999px; display: inline-flex; margin-top: 1.25rem; min-height: 2.75rem; }

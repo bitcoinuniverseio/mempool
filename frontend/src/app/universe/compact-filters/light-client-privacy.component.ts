@@ -1,93 +1,48 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { LIGHT_STYLES, LightHeadComponent } from './light-client-look';
 
 @Component({
   selector: 'app-light-client-privacy',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RouterModule, RelativeUrlPipe, LightHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Light wallet privacy</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Ways a light wallet can hide what it is looking for.
-        </p>
-
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle" aria-label="Light wallet pages">
-          <a class="nav-link" [routerLink]="'/network/light-client' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/providers' | relativeUrl">Servers</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/filters' | relativeUrl">Filters</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/verify' | relativeUrl">Headers</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/scan' | relativeUrl">Scan</a>
-          <a class="nav-link active" [routerLink]="'/network/light-client/privacy' | relativeUrl">Privacy</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">How to stay private</h2>
-            <dl class="mb-0">
-              <dt>Use Tor</dt>
-              <dd class="text-muted">Hides your IP address.</dd>
-              <dt>Ask for extra blocks</dt>
-              <dd class="text-muted">Hides which ones matter to you.</dd>
-              <dt>Use several servers</dt>
-              <dd class="text-muted mb-0">No single one sees everything.</dd>
-            </dl>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Old vs new light wallets</h2>
-            <div class="table-responsive" tabindex="0" role="region" aria-label="Old vs new light wallets, scroll sideways" i18n-aria-label>
-              <table class="table table-sm table-bordered">
-                <thead class="table-light">
-                  <tr>
-                    <th>Feature</th>
-                    <th>Old (Bloom)</th>
-                    <th>New (block filters)</th>
-                  </tr>
-                </thead>
-                <tbody class="small">
-                  <tr>
-                    <td>Who builds the filter</td>
-                    <td class="text-danger">Wallet sends it to the server</td>
-                    <td class="text-success">Server builds the same one for all</td>
-                  </tr>
-                  <tr>
-                    <td>Leaks your addresses</td>
-                    <td class="text-danger">Yes, often</td>
-                    <td class="text-success">No, but which blocks you fetch is visible</td>
-                  </tr>
-                  <tr>
-                    <td>Bandwidth</td>
-                    <td>Minimal</td>
-                    <td>About 4 KB per block</td>
-                  </tr>
-                  <tr>
-                    <td>Load on servers</td>
-                    <td class="text-danger">Heavy</td>
-                    <td class="text-success">Light</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+    <div class="container-xl py-4">
+      <app-light-head heading="Who can see my payments?"></app-light-head>
+      <div class="ways">
+        <section class="panel">
+          <h2>Most light wallets</h2>
+          <svg class="picture" viewBox="0 0 320 130" aria-hidden="true"><rect x="16" y="12" width="60" height="106" rx="12" /><path d="M38 106h16" /><rect class="mine" x="34" y="48" width="24" height="24" rx="5" /><path class="leak" d="M94 60h100M184 50l10 10-10 10" /><rect class="mine" x="126" y="28" width="20" height="20" rx="4" /><rect x="212" y="20" width="92" height="80" rx="10" /><path d="M226 60s12-18 32-18 32 18 32 18-12 18-32 18-32-18-32-18z" /><circle class="mine" cx="258" cy="60" r="7" /></svg>
+          <p class="bad">× The server learns your addresses</p>
+        </section>
+        <section class="panel">
+          <h2>With filters</h2>
+          <svg class="picture" viewBox="0 0 320 130" aria-hidden="true"><rect x="16" y="12" width="60" height="106" rx="12" /><path d="M38 106h16" /><rect class="mine" x="34" y="48" width="24" height="24" rx="5" /><path class="wire" d="M194 60H94M104 50 94 60l10 10" /><path class="funnel" d="M126 18h40l-14 17v13h-12V35z" /><rect x="212" y="20" width="92" height="80" rx="10" /><path d="M226 56s12 14 32 14 32-14 32-14M238 66l-5 8M258 70v9M278 66l5 8" /></svg>
+          <p class="good">✓ Your phone looks by itself</p>
+        </section>
       </div>
+      <section class="panel">
+        <h2>Hide even more</h2>
+        <ul>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z" /><path d="m9 12 2 2 4-4" /></svg><span><b>Use Tor</b>Hides where you are</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2" /><rect x="3" y="14" width="18" height="6" rx="2" /><path d="M7 7h3M7 17h3" /></svg><span><b>Use several servers</b>None sees everything</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" /><rect x="13" y="3" width="8" height="8" rx="2" /><rect x="3" y="13" width="8" height="8" rx="2" /><path d="M17 13v8M13 17h8" /></svg><span><b>Get extra blocks</b>Hides which ones are yours</span></li>
+        </ul>
+        <a class="btn btn-primary" [routerLink]="'/network/light-client/scan' | relativeUrl">Check an address privately</a>
+      </section>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: var(--u-brand-contrast); }
+  styles: [LIGHT_STYLES, `
+    .ways { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin: 0 auto 16px; max-width: 720px; }
+    .ways .panel { margin: 0; width: 100%; }
+    .picture { max-width: 340px; }
+    .leak { stroke: var(--u-state-unavailable); }
+    ul { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; width: 100%; }
+    li { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: flex; gap: 16px; min-height: 68px; padding: 12px 16px; text-align: left; }
+    li svg { color: var(--u-brand); flex: none; height: 34px; stroke-width: 2; width: 34px; }
+    li b { display: block; font-size: 1.1rem; }
   `],
 })
-export class LightClientPrivacyComponent {
-}
+export class LightClientPrivacyComponent {}

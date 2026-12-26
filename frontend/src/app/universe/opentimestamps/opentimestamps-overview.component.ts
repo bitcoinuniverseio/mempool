@@ -5,6 +5,8 @@ import { RouterModule } from '@angular/router';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { OpenTimestampsApiService, TimestampsOverview } from './opentimestamps.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { StampedBlock, StampedBlocksComponent, TIMESTAMP_STYLES, TimestampHeadComponent, stampedBlocks } from './timestamp-look';
 
 /**
  * The timestamps overview. Every figure is this deployment's own record: the
@@ -14,100 +16,47 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 @Component({
   selector: 'app-opentimestamps-overview',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, RelativeUrlPipe, PageStateComponent, TimestampHeadComponent, StampedBlocksComponent],
   template: `
     <div class="container-xl py-4">
-      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 pb-2 border-bottom">
-        <div>
-          <h1 class="h2 mb-1">OpenTimestamps</h1>
-          <p class="text-muted mb-0">Prove a file existed at a point in time.</p>
-        </div>
-        <div class="d-flex gap-2">
-          <a [routerLink]="'/tools/timestamp/stamp' | relativeUrl" class="btn btn-primary btn-sm">Stamp a file</a>
-          <a [routerLink]="'/tools/timestamp/verify' | relativeUrl" class="btn btn-outline-primary btn-sm">Check a proof</a>
-        </div>
-      </div>
-
-      <nav class="nav nav-tabs mb-4" aria-label="Timestamp pages">
-        <a class="nav-link active" [routerLink]="'/tools/timestamp' | relativeUrl" aria-current="page">Overview</a>
-        <a class="nav-link" [routerLink]="'/tools/timestamp/stamp' | relativeUrl">Stamp</a>
-        <a class="nav-link" [routerLink]="'/tools/timestamp/verify' | relativeUrl">Check</a>
-        <a class="nav-link" [routerLink]="'/intelligence/timestamps/calendars' | relativeUrl">Calendars</a>
-        <a class="nav-link" [routerLink]="'/intelligence/timestamps/batches' | relativeUrl">Anchors</a>
-      </nav>
-
-      <p class="text-muted" role="alert" *ngIf="loadError">{{ loadError }}</p>
-      <p class="text-muted" *ngIf="loading" role="status">Loading…</p>
-
-      <ng-container *ngIf="overview">
-        <p class="text-muted small" role="note" *ngIf="overview.storage === 'memory'">Records here are lost on restart.</p>
-        <p class="text-muted small" role="status" *ngIf="!overview.calendars_configured">Stamping is not available right now. Checking still works.</p>
-
-        <div class="row g-3 mb-4">
-          <div class="col-6 col-md-3">
-            <div class="card p-3 h-100">
-              <div class="text-muted small">Stamped</div>
-              <div class="display-6 fw-bold my-1">{{ overview.total_proofs_tracked | number }}</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="card p-3 h-100">
-              <div class="text-muted small">Confirmed</div>
-              <div class="display-6 fw-bold my-1">{{ overview.bitcoin_confirmed_proofs === null ? 'Unknown' : (overview.bitcoin_confirmed_proofs | number) }}</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="card p-3 h-100">
-              <div class="text-muted small">Waiting</div>
-              <div class="display-6 fw-bold my-1">{{ overview.pending_calendar_attestations | number }}</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="card p-3 h-100">
-              <div class="text-muted small">Latest block</div>
-              <div class="display-6 fw-bold my-1">{{ overview.latest_anchored_block_height ?? 'None yet' }}</div>
-              <div class="small text-muted">{{ overview.active_calendar_servers }} calendar{{ overview.active_calendar_servers === 1 ? '' : 's' }} online</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card mb-4">
-          <div class="card-header d-flex justify-content-between align-items-center">
-            <h2 class="h5 mb-0">Recent anchors</h2>
-            <a [routerLink]="'/intelligence/timestamps/batches' | relativeUrl" class="small">All anchors</a>
-          </div>
-          <p class="text-muted p-3 mb-0" *ngIf="!overview.recent_anchors?.length">No anchors yet.</p>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Recent anchors, scroll horizontally" i18n-aria-label *ngIf="overview.recent_anchors?.length">
-            <table class="table table-hover mb-0">
-              <thead>
-                <tr>
-                  <th>Calendar</th>
-                  <th>Block</th>
-                  <th>Proofs</th>
-                  <th>Merkle root</th>
-                  <th>Anchored</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let anchor of overview.recent_anchors">
-                  <td>{{ anchor.calendar_id }}</td>
-                  <td class="fw-bold">{{ anchor.block_height }}</td>
-                  <td>{{ anchor.leaf_count | number }}</td>
-                  <td class="font-monospace text-muted" [title]="anchor.merkle_root">{{ anchor.merkle_root | slice:0:16 }}&hellip;</td>
-                  <td class="small">{{ anchor.anchored_at | date:'short' }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </ng-container>
+      <app-timestamp-head heading="Prove when you had it"></app-timestamp-head>
+      <section class="panel">
+        <svg viewBox="0 0 340 120" aria-hidden="true">
+          <path d="M22 18h34l18 18v62H22z M56 18v18h18" /><path class="soft" d="M34 54h28 M34 68h28 M34 82h16" />
+          <path class="go" d="M92 60h26 M110 52l9 8-9 8" />
+          <path class="stamp" d="M160 62c0-12-8-14-8-26a18 18 0 0 1 36 0c0 12-8 14-8 26 M140 62h60v16h-60z M144 92h52" />
+          <path class="go" d="M218 60h26 M236 52l9 8-9 8" />
+          <rect x="262" y="24" width="60" height="72" rx="10" /><path class="soft" d="M262 44h60 M278 16v14 M306 16v14" /><image href="/resources/universe/chains/bitcoin.svg" x="277" y="53" width="30" height="30" />
+        </svg>
+        <div class="names" aria-hidden="true"><b>Your file</b><b>Stamp</b><b>Its date</b></div>
+        <div class="choose"><a class="btn btn-primary" [routerLink]="'/tools/timestamp/stamp' | relativeUrl">Stamp a file</a><a class="btn btn-outline-primary" [routerLink]="'/tools/timestamp/verify' | relativeUrl">Check a stamp</a></div>
+        <p class="quiet">A photo, a contract, an idea. It stays with you.</p>
+      </section>
+      <app-page-state [loading]="loading" [error]="loadError"></app-page-state>
+      <section *ngIf="overview as o" class="now">
+        <p class="big">{{ o.bitcoin_confirmed_proofs === null ? 'Unknown' : (o.bitcoin_confirmed_proofs | number) }}</p>
+        <p>{{ o.bitcoin_confirmed_proofs === 1 ? 'stamp' : 'stamps' }} made here and now in Bitcoin</p>
+        <p *ngIf="o.pending_calendar_attestations" class="quiet">{{ o.pending_calendar_attestations | number }} waiting for a block</p>
+        <p *ngIf="o.storage === 'memory'" class="quiet">Records here are lost on restart.</p>
+        <app-stamped-blocks *ngIf="blocks.length" [blocks]="blocks.slice(0, 3)"></app-stamped-blocks>
+        <a *ngIf="blocks.length > 3" class="btn btn-outline-primary" [routerLink]="'/intelligence/timestamps/batches' | relativeUrl">See all blocks</a>
+      </section>
     </div>
   `,
-  styles: [`
-    .metric-proven { color: var(--u-state-proven); }
+  styles: [TIMESTAMP_STYLES, `
+    svg { color: var(--u-text-secondary); fill: none; max-width: 480px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+    .stamp { stroke: var(--u-brand); stroke-width: 3.5; }
+    .go { stroke: var(--u-brand); }
+    .soft { opacity: 0.6; }
+    .names { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); margin-top: -8px; max-width: 480px; width: 100%; }
+    .choose { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+    .choose .btn { flex: 1 1 11rem; }
+    .now { display: grid; gap: 8px; justify-items: center; margin-top: 24px; text-align: center; }
+    app-stamped-blocks { display: block; margin-top: 12px; max-width: 420px; text-align: left; width: 100%; }
   `],
 })
 export class OpenTimestampsOverviewComponent implements OnInit, OnDestroy {
+  public blocks: StampedBlock[] = [];
   private subscription?: Subscription;
   public ngOnDestroy(): void { this.subscription?.unsubscribe(); }
   public overview: TimestampsOverview | null = null;
@@ -121,7 +70,7 @@ export class OpenTimestampsOverviewComponent implements OnInit, OnDestroy {
       this.loading = state.loading;
       this.loadError = state.error ? loadFailureMessage(classifyLoadFailure(state.error)) : null;
       this.overview = state.value;
-
+      this.blocks = stampedBlocks(state.value?.recent_anchors);
     });
   }
 }

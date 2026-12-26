@@ -9,7 +9,7 @@
     <ol class="ab-steps">@for (step of steps; track step.logIndex) {
       <li>
         <div class="ab-step"><span>{{ word(step.kind) }}</span>@if (step.kind !== 'approval' && step.kind !== 'pair_swap' && units(step.amountAtomic); as sum) { <strong [title]="units(step.amountAtomic, 78)">{{ sum }} {{ token.symbol }}</strong> } @else if (moves(step.kind)) { <small>Amount not known</small> }</div>
-        @if ((step.from && step.to) || moves(step.kind)) {
+        @if (step.kind !== 'pair_swap' && ((step.from && step.to) || moves(step.kind))) {
           <div class="ab-path"><span><small>From</small><span class="ab-mono" [title]="step.from ?? ''">{{ step.from ? short(step.from) : 'Not known' }}</span></span><svg viewBox="0 0 40 24" aria-hidden="true" focusable="false"><path d="M3 12h33M28 5l8 7-8 7" /></svg><span><small>To</small><span class="ab-mono" [title]="step.to ?? ''">{{ step.kind === 'burn_to_dead' ? 'Nobody. Gone for good.' : step.to ? short(step.to) : 'Not known' }}</span></span></div>
         }
       </li>
@@ -19,7 +19,7 @@
       @if (moreFailed) { <p class="ab-note" role="alert">The rest is not available right now.</p> }
       <button type="button" class="ab-button ab-more" [disabled]="loading" (click)="more()">{{ loading ? 'Loading…' : 'Show the rest' }}</button>
     }
-    <p class="ab-note quiet">{{ launch ? 'From the launch record.' : 'Recorded in a block. We can’t say yet if it is final.' }}</p>
+    <p class="ab-note quiet">{{ launch ? 'From the launch record.' : receipt.finality === 'finalized' ? 'Final. It can’t be undone.' : 'Recorded in a block. We can’t say yet if it is final.' }}</p>
   } @else {
     <h1>Receipt</h1>
     <app-absp-go />
@@ -28,7 +28,7 @@
       @else {
         @switch (trouble) {
           @case ('mistyped') { <p role="alert">Check the transaction. Something in it is mistyped.</p> }
-          @case ('no-events') { <p role="alert">We have no DBTC record of this transaction. {{ checking ? 'If it is new, this can take a minute. We keep checking.' : 'It may be about another token.' }}</p> }
+          @case ('no-events') { <p role="alert">We have no DBTC record of this transaction{{ searched ? ' up to block ' + height(searched) : '' }}. {{ checking ? 'If it is new, this can take a minute. We keep checking.' : 'It may be about another token.' }}</p> }
           @case ('waiting') { <p role="alert">Only DBTC’s launch receipt is ready so far. This says nothing about your transaction.</p><a class="ab-button" routerLink="/protocols/absp/dbtc">See DBTC</a> }
           @default { <p role="alert">We can’t look this one up right now. That does not mean it failed.{{ checking ? ' We keep checking.' : '' }}</p> }
         }

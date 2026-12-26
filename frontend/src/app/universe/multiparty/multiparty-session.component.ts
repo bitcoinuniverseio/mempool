@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { SHARED_WALLET_STYLES } from './shared-wallet-look';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
@@ -9,35 +10,23 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="mb-2">
-          <a [routerLink]="'/tools/multiparty/musig2' | relativeUrl" class="btn btn-sm btn-outline-secondary">
-            &larr; Back to MuSig2 Coordinator
-          </a>
-        </div>
-        <h1 class="m-0">Signing session</h1>
-        <p class="text-muted font-monospace mt-2" *ngIf="sessionId">Session: {{ sessionId }}</p>
-      </header>
-
-      <div class="alert alert-warning" role="alert">
-        Not available right now. We cannot tell if this session exists.
-      </div>
-      <div class="card p-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Progress</h2>
-        <dl class="row mb-0">
-          <dt class="col-sm-5 text-muted">Nonce exchange</dt>
-          <dd class="col-sm-7">Unknown</dd>
-          <dt class="col-sm-5 text-muted">Partial signatures</dt>
-          <dd class="col-sm-7">Unknown</dd>
-          <dt class="col-sm-5 text-muted">Final signature</dt>
-          <dd class="col-sm-7">Not verified</dd>
-          <dt class="col-sm-5 text-muted">Details</dt>
-          <dd class="col-sm-7">Unknown</dd>
-        </dl>
-      </div>
+    <div class="container-xl py-4">
+      <h1>Signing session</h1>
+      <section class="panel">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" /><path d="M18 19a6 6 0 1 1 9 5q-3 2-3 5M24 35v.500" /></svg>
+        <div role="alert"><h2>We cannot tell if this session exists.</h2></div>
+        <p>Not verified</p>
+        <a class="btn btn-primary" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">Check a signature yourself</a>
+        <details *ngIf="sessionId"><summary>Session ID</summary><p>{{ sessionId }}</p></details>
+      </section>
     </div>
   `,
+  styles: [SHARED_WALLET_STYLES, `
+    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin-bottom: 20px; }
+    .panel { align-items: center; margin: 0 auto; max-width: 720px; }
+    svg { color: var(--u-text-muted); fill: none; height: 88px; stroke: currentColor; stroke-linecap: round; stroke-width: 3; width: 88px; }
+    details p { overflow-wrap: anywhere; }
+  `],
 })
 export class MultipartySessionComponent implements OnInit {
   sessionId = '';

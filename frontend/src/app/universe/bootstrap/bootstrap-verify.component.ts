@@ -2,9 +2,10 @@ import { Subscription, timer } from 'rxjs';
 import { exhaustMap, take } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { SNAPSHOT_STYLES, CHECK_NAMES, SnapshotHeadComponent, SnapshotOffComponent } from './snapshot-look';
 import {
   BootstrapApiService,
   BootstrapVerificationRequest,
@@ -14,7 +15,6 @@ import {
   NodeBootstrapCheckName,
   NodeBootstrapVerification,
 } from './bootstrap.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 /** How the request or the readback of a run failed, with the backend's typed reason. */
 export interface BootstrapVerifyFailure {
@@ -34,140 +34,43 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
 @Component({
   selector: 'app-bootstrap-verify',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, FormsModule, SnapshotHeadComponent, SnapshotOffComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Check a snapshot</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Compare a snapshot file with what Bitcoin Core expects.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/node/bootstrap' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/snapshots' | relativeUrl">Snapshots</a>
-          <a class="nav-link active" [routerLink]="'/node/bootstrap/verify' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/planner' | relativeUrl">Plan</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/chainstates' | relativeUrl">Sync</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-5">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Check</h2>
-
-            <div class="mb-3">
-              <label class="form-label small text-muted" for="bootstrap-verify-height">Snapshot height</label>
-              <input type="number" class="form-control" id="bootstrap-verify-height" [(ngModel)]="snapshotHeight" (ngModelChange)="clear()" />
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label small text-muted" for="bootstrap-verify-checksum">File SHA-256 (optional)</label>
-              <input type="text" class="form-control font-monospace small" id="bootstrap-verify-checksum" [(ngModel)]="computedSha256" (ngModelChange)="clear()" />
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label small text-muted" for="bootstrap-verify-utxo-hash">Snapshot hash (optional)</label>
-              <input type="text" class="form-control font-monospace small" id="bootstrap-verify-utxo-hash" [(ngModel)]="computedUtxoHash" (ngModelChange)="clear()" />
-            </div>
-
-            <button class="btn btn-primary w-100" (click)="verifyChecksum()" [disabled]="verifying || polling">
-              <span *ngIf="verifying || polling" class="spinner-border spinner-border-sm me-1"></span>
-              {{ polling ? 'Checking…' : 'Check' }}
-            </button>
-            <button *ngIf="polling" class="btn btn-outline-secondary w-100 mt-2" (click)="clear()">Stop waiting</button>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-7">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Result</h2>
-
-            <div *ngIf="failure" class="text-muted" role="status">
-              <div class="fw-bold">{{ failureTitle(failure) }}</div>
-            </div>
-
-            <div *ngIf="!report && !verifying && !failure" class="text-center py-5 text-muted">
-              Enter a snapshot height to start.
-            </div>
-
-            <div *ngIf="verifying" class="text-center py-5 text-muted">
-              <div class="spinner-border text-primary mb-2"></div>
-              <div>Loading…</div>
-            </div>
-
-            <div *ngIf="report">
-              <div class="alert" [ngClass]="stateClass(report.state)">
-                <div class="fw-bold">{{ stateTitle(report.state) }}</div>
-                <div class="small mt-1">{{ report.details }}</div>
-                <div class="small text-muted mt-1">
-                  Run {{ report.verification_id }} for snapshot {{ report.snapshot_id }} on {{ report.network }}; requested {{ report.requested_at }}<span *ngIf="report.finished_at">, finished {{ report.finished_at }}</span>.
-                </div>
-                <div class="small mt-1" *ngIf="polling">Checking again every {{ pollSeconds }} s.</div>
-                <div class="small mt-1" *ngIf="pollExhausted">Stopped checking. It may still be running. Try again later.</div>
-              </div>
-
-              <div class="table-responsive mb-3" tabindex="0" role="region" aria-label="Verification checks, scroll horizontally" i18n-aria-label>
-                <table class="table table-sm align-middle mb-0">
-                  <thead><tr><th>Check</th><th>Result</th><th>Expected</th><th>Observed</th><th>Reason</th></tr></thead>
-                  <tbody>
-                    <tr *ngFor="let c of checks(report)">
-                      <td class="font-monospace small">{{ c.name }}</td>
-                      <td><span class="badge" [ngClass]="checkClass(c.check.status)">{{ c.check.status }}</span></td>
-                      <td class="font-monospace small text-break">{{ c.check.expected ?? '' }}</td>
-                      <td class="font-monospace small text-break">{{ c.check.observed ?? '' }}</td>
-                      <td class="small">{{ c.check.reason || '' }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Your inputs</div>
-                <dl class="row mb-0 small mt-1">
-                  <dt class="col-4 text-muted">Height</dt><dd class="col-8 font-monospace">{{ report.caller_inputs.height ?? 'Not given' }}</dd>
-                  <dt class="col-4 text-muted">SHA-256</dt><dd class="col-8 font-monospace text-break">{{ report.caller_inputs.sha256 ?? 'Not given' }}</dd>
-                  <dt class="col-4 text-muted">Snapshot hash</dt><dd class="col-8 font-monospace text-break">{{ report.caller_inputs.utxo_hash ?? 'Not given' }}</dd>
-                  <dt class="col-4 text-muted">Matches</dt><dd class="col-8">{{ report.caller_inputs.matched === null ? 'Not compared yet' : report.caller_inputs.matched ? 'Yes' : 'No' }}</dd>
-                </dl>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3" *ngIf="report.evidence">
-                <div class="text-muted small">Evidence</div>
-                <dl class="row mb-0 small mt-1">
-                  <dt class="col-4 text-muted">Source</dt><dd class="col-8 font-monospace text-break">{{ report.evidence.source_kind ?? 'unknown' }} {{ report.evidence.source_ref ?? '' }}</dd>
-                  <dt class="col-4 text-muted">Bytes read</dt><dd class="col-8 font-monospace">{{ report.evidence.bytes_read | number }}</dd>
-                  <dt class="col-4 text-muted">Header format</dt><dd class="col-8 font-monospace">{{ report.evidence.header_format ?? 'not read' }}<span *ngIf="report.evidence.snapshot_version !== null"> (version {{ report.evidence.snapshot_version }})</span></dd>
-                  <dt class="col-4 text-muted">Core node</dt><dd class="col-8 font-monospace">{{ report.evidence.core_node_id ?? 'not consulted' }}</dd>
-                  <dt class="col-4 text-muted">Core block at height</dt><dd class="col-8 font-monospace text-break">{{ report.evidence.core_block_hash_at_height ?? 'not consulted' }}</dd>
-                  <dt class="col-4 text-muted">Pinned commitment</dt><dd class="col-8">{{ report.evidence.pinned_commitment_source ?? 'none pinned' }}</dd>
-                </dl>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3" *ngIf="report.checkpoints?.length">
-                <div class="text-muted small">Checkpoints</div>
-                <ul class="small mb-0 mt-1 font-monospace">
-                  <li *ngFor="let cp of report.checkpoints">{{ cp.at }} {{ cp.stage }}<span *ngIf="cp.detail">: {{ cp.detail }}</span></li>
-                </ul>
-              </div>
-
-              
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-snapshot-head heading="Is my snapshot right?"></app-snapshot-head>
+      <section class="panel">
+        <div class="field"><label for="bootstrap-verify-height">Taken at which block?</label><input type="number" inputmode="numeric" class="form-control" id="bootstrap-verify-height" placeholder="840000" [(ngModel)]="snapshotHeight" (ngModelChange)="clear()"></div>
+        <details><summary>I know its fingerprints</summary>
+          <div class="field"><label for="bootstrap-verify-checksum">File fingerprint (SHA-256)</label><input type="text" class="form-control" id="bootstrap-verify-checksum" [(ngModel)]="computedSha256" (ngModelChange)="clear()" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="bootstrap-verify-utxo-hash">Snapshot fingerprint</label><input type="text" class="form-control" id="bootstrap-verify-utxo-hash" [(ngModel)]="computedUtxoHash" (ngModelChange)="clear()" autocomplete="off" spellcheck="false"></div>
+        </details>
+        <button type="button" class="btn btn-primary wide" (click)="verifyChecksum()" [disabled]="verifying || polling || snapshotHeight === null">{{ verifying || polling ? 'Checking…' : 'Check' }}</button>
+        <button *ngIf="polling" type="button" class="btn btn-outline-primary wide" (click)="clear()">Stop waiting</button>
+        <p *ngIf="failure" role="alert"><b>{{ failureTitle(failure) }}</b></p>
+      </section>
+      <app-snapshot-off *ngIf="off"></app-snapshot-off>
+      <section *ngIf="report as r" class="panel" aria-live="polite">
+        <h2 [class.good]="r.state === 'valid'" [class.bad]="r.state === 'invalid'">{{ stateTitle(r.state) }}</h2>
+        <p *ngIf="polling" class="quiet">This can take some minutes.</p>
+        <p *ngIf="pollExhausted">We stopped waiting. It may still be running.</p>
+        <p *ngIf="r.caller_inputs.matched === false" class="bad">Your fingerprints are different from ours.</p>
+        <p *ngIf="r.caller_inputs.matched === true" class="good">Your fingerprints are the same as ours.</p>
+        <ul class="list"><li *ngFor="let c of checks(r)" [class.good]="c.check.status === 'valid'" [class.bad]="c.check.status === 'invalid'"><span aria-hidden="true">{{ c.check.status === 'valid' ? '✓' : c.check.status === 'invalid' ? '×' : c.check.status === 'pending' ? '…' : '?' }}</span><span>{{ names[c.name] }}<span class="visually-hidden">: {{ c.check.status === 'valid' ? 'right' : c.check.status === 'invalid' ? 'wrong' : c.check.status === 'pending' ? 'being checked' : 'not checked' }}</span></span></li></ul>
+        <details><summary>Details</summary><dl class="more"><dt>Report</dt><dd>{{ r.details }}</dd><ng-container *ngFor="let c of checks(r)"><ng-container *ngIf="c.check.reason || c.check.expected || c.check.observed"><dt>{{ names[c.name] }}</dt><dd><div *ngIf="c.check.expected">Expected {{ c.check.expected }}</div><div *ngIf="c.check.observed">Found {{ c.check.observed }}</div><div *ngIf="c.check.reason">{{ c.check.reason }}</div></dd></ng-container></ng-container><ng-container *ngIf="r.evidence"><dt>Read</dt><dd>{{ r.evidence.bytes_read | number }} bytes from {{ r.evidence.source_ref ?? 'an unknown place' }}</dd></ng-container><dt>Check number</dt><dd>{{ r.verification_id }}</dd></dl></details>
+      </section>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--u-brand); color: var(--u-brand-contrast); }
+  styles: [SNAPSHOT_STYLES, `
+    details .field { margin-bottom: 16px; }
+    .list { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; text-align: left; width: 100%; }
+    .list li { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: grid; gap: 12px; grid-template-columns: 24px 1fr; min-height: 48px; padding: 8px 14px; }
   `],
 })
 export class BootstrapVerifyComponent implements OnInit, OnDestroy {
+  readonly names = CHECK_NAMES;
+  /** The server has no source for this, which is not a failed read. */
+  off = false;
   private networkSub?: Subscription;
   private request?: Subscription;
   private poll?: Subscription;
@@ -180,8 +83,6 @@ export class BootstrapVerifyComponent implements OnInit, OnDestroy {
   polling = false;
   polls = 0;
   pollExhausted = false;
-  readonly maxPolls = BOOTSTRAP_VERIFY_MAX_POLLS;
-  readonly pollSeconds = BOOTSTRAP_VERIFY_POLL_MS / 1000;
   report: NodeBootstrapVerification | null = null;
   failure: BootstrapVerifyFailure | null = null;
 
@@ -193,34 +94,27 @@ export class BootstrapVerifyComponent implements OnInit, OnDestroy {
   ngOnInit(): void {this.networkSub=this.bootstrapApi.networkChanged$.subscribe(() => this.clear());}
   clear(): void {
     this.request?.unsubscribe();this.poll?.unsubscribe();this.poll=undefined;
-    this.report=null;this.verifying=false;this.polling=false;this.polls=0;this.pollExhausted=false;this.failure=null;this.cdr.markForCheck();
+    this.report=null;this.verifying=false;this.polling=false;this.polls=0;this.pollExhausted=false;this.failure=null;this.off=false;this.cdr.markForCheck();
   }
   ngOnDestroy(): void {this.clear();this.networkSub?.unsubscribe();}
 
   checks(report: NodeBootstrapVerification): { name: NodeBootstrapCheckName; check: NodeBootstrapCheck }[] {
     return BOOTSTRAP_VERIFICATION_CHECKS.map((name) => ({ name, check: report.checks?.[name] ?? { status: 'not-evaluated', reason: 'The run did not report this check.' } }));
   }
-  stateClass(state: NodeBootstrapVerification['state']): string {
-    return state === 'valid' ? 'alert-success' : state === 'invalid' ? 'alert-danger' : state === 'unavailable' ? 'alert-secondary' : 'alert-info';
-  }
   stateTitle(state: NodeBootstrapVerification['state']): string {
     switch (state) {
-      case 'valid': return 'Every check over the bytes passed';
-      case 'invalid': return 'Verification failed: do not load this snapshot';
-      case 'unavailable': return 'The run could not reach an outcome';
-      case 'verifying': return 'Verifying the snapshot bytes';
-      default: return 'Verification pending';
+      case 'valid': return 'Yes, this snapshot is right';
+      case 'invalid': return 'No. Do not use this snapshot.';
+      case 'unavailable': return 'We could not finish the check';
+      default: return 'Checking the whole file';
     }
-  }
-  checkClass(status: NodeBootstrapCheck['status']): string {
-    return status === 'valid' ? 'bg-success' : status === 'invalid' ? 'bg-danger' : status === 'pending' ? 'bg-info text-dark' : 'bg-secondary';
   }
   failureTitle(failure: BootstrapVerifyFailure): string {
     switch (failure.kind) {
-      case 'not-found': return failure.stage === 'snapshot-not-in-catalogue' ? 'No catalogue snapshot at that height' : 'Verification run not found';
-      case 'unavailable': return 'Verification source unavailable';
-      case 'rejected': return 'Request rejected';
-      default: return 'Request failed';
+      case 'not-found': return failure.stage === 'snapshot-not-in-catalogue' ? 'We have no snapshot at that block.' : 'We lost this check. Start it again.';
+      case 'unavailable': return this.off ? 'We cannot check snapshots yet.' : 'Not available right now.';
+      case 'rejected': return failure.httpStatus === null ? failure.message : 'We could not use what you typed. Check it.';
+      default: return 'That did not work. Try again.';
     }
   }
 
@@ -228,14 +122,14 @@ export class BootstrapVerifyComponent implements OnInit, OnDestroy {
     this.clear();
     const height = this.snapshotHeight;
     if (typeof height !== 'number' || !Number.isSafeInteger(height) || height < 0) {
-      this.failure = { kind: 'rejected', stage: null, httpStatus: null, message: 'A nonnegative catalogue snapshot height is required.' };
+      this.failure = { kind: 'rejected', stage: null, httpStatus: null, message: 'Type a block number.' };
       this.cdr.markForCheck();
       return;
     }
     const sha256 = this.computedSha256.trim();
     const utxoHash = this.computedUtxoHash.trim();
     if ((sha256 && !HEX64.test(sha256)) || (utxoHash && !HEX64.test(utxoHash))) {
-      this.failure = { kind: 'rejected', stage: null, httpStatus: null, message: 'Checksums, when given, are 64 hexadecimal characters.' };
+      this.failure = { kind: 'rejected', stage: null, httpStatus: null, message: 'A fingerprint has 64 characters: 0 to 9 and a to f.' };
       this.cdr.markForCheck();
       return;
     }
@@ -265,6 +159,7 @@ export class BootstrapVerifyComponent implements OnInit, OnDestroy {
         error: (err) => {
           this.verifying = false;
           this.report = null;
+          this.off = sourceOff(err);
           this.failure = this.classify(err);
           this.cdr.markForCheck();
         },

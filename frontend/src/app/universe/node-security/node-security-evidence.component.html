@@ -1,173 +1,65 @@
 <div class="container-xl py-4">
-  <h1>{{ title }}</h1>
-  <nav aria-label="Node security" class="nav nav-pills gap-2 mb-3">
-    <a
-      *ngFor="let link of links"
-      class="nav-link"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      [routerLink]="
-        '/node/security' + (link[0] ? '/' + link[0] : '') | relativeUrl
-      "
-      >{{ link[1] }}</a
-    >
-  </nav>
-  <p *ngIf="vm.loading" role="status">Loading…</p>
-  <p *ngIf="vm.error" role="status" class="text-muted">
-    {{ vm.error }}
-  </p>
+  <app-node-safe-head [heading]="$any(view === 'advisory' && vm.data?.title) || title"></app-node-safe-head>
+
+  <ul *ngIf="view === 'overview'" class="cards steps">
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h16l9 9v29H12z M28 5v9h9" /><path class="ok" d="M18 29l5 5 9-10" /></svg><a class="go" [routerLink]="'/node/security/artifacts' | relativeUrl"><span>Is my download real?</span></a><span>Check it before you open it.</span></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7L43 40H5z M24 19v10 M24 34v1" /></svg><a class="go" [routerLink]="'/node/security/advisories' | relativeUrl"><span>Is there a known problem?</span></a><span>See what was fixed, and when.</span></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 21h30v21H9z M15 21v-6a9 9 0 0 1 18 0v6 M24 29v6" /></svg><a class="go" [routerLink]="'/node/security/configuration' | relativeUrl"><span>Can strangers get in?</span></a><span>Three things to keep closed.</span></li>
+  </ul>
+
+  <app-page-state *ngIf="view !== 'overview' || !vm.off" [loading]="!!vm.loading" [error]="!vm.off && vm.error"></app-page-state>
+  <app-node-safe-off *ngIf="vm.off && view !== 'overview'" [view]="view"></app-node-safe-off>
+
   <ng-container *ngIf="vm.data as data">
     <section *ngIf="view === 'overview'">
-      <h2>Summary</h2>
-      <dl>
-        <dt>Nodes</dt>
-        <dd>{{ data.total_fleet_nodes_monitored }}</dd>
-        <dt>Healthy</dt>
-        <dd>{{ data.healthy_nodes_count }}</dd>
-        <dt>Open advisories</dt>
-        <dd>{{ data.exposed_advisories_count }}</dd>
-        <dt>Out of support</dt>
-        <dd>{{ data.eol_nodes_count }}</dd>
-      </dl>
-      <h3>Advisories</h3>
-      <p *ngFor="let a of data.active_advisories">
-        <a
-          [routerLink]="[
-            '/node/security/advisory' | relativeUrl,
-            a.advisory_id,
-          ]"
-          >{{ a.title }}</a
-        >
-        · {{ a.severity }} · {{ a.attack_preconditions }}
-      </p>
-      <h3>Nodes</h3>
-      <p *ngFor="let n of data.fleet_summary">
-        <a [routerLink]="['/node/security/node' | relativeUrl, n.node_id]">{{
-          n.node_id
-        }}</a>
-        · {{ n.software }} {{ n.version }} · {{ display(n.exposure_status) }} ·
-        {{ n.last_verified_utc }}
-      </p>
-      <h3>Latest releases</h3>
-      <p *ngFor="let r of data.latest_software_releases">
-        {{ r.project }} {{ r.version }} · {{ r.eol_status }} · signature:
-        {{
-          r.signature_verified === true
-            ? "Verified"
-            : r.signature_verified === false
-              ? "Not verified"
-              : "Unknown"
-        }}.
-      </p>
+      <h2 class="mid">Our own nodes</h2>
+      <p class="mid big">{{ data.healthy_nodes_count | number }} of {{ data.total_fleet_nodes_monitored | number }} are fine</p>
+      <p *ngIf="data.eol_nodes_count" class="mid bad">{{ data.eol_nodes_count | number }} run a version without updates</p>
+      <p class="mid"><a class="btn btn-outline-primary" [routerLink]="'/node/security/fleet' | relativeUrl">See our nodes</a></p>
+      <h2 *ngIf="data.active_advisories.length" class="mid">Known problems</h2>
+      <ng-container *ngTemplateOutlet="problems; context: { $implicit: data.active_advisories }"></ng-container>
     </section>
-    <div class="table-responsive" *ngIf="view === 'fleet'">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Node</th>
-            <th>Software</th>
-            <th>Network</th>
-            <th>Exposure</th>
-            <th>RPC access</th>
-            <th>Last verified</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let n of data">
-            <td>
-              <a
-                [routerLink]="['/node/security/node' | relativeUrl, n.node_id]"
-                >{{ n.node_id }}</a
-              >
-            </td>
-            <td>{{ n.software }} {{ n.version }}</td>
-            <td>{{ n.network }}</td>
-            <td>{{ display(n.exposure_status) }}</td>
-            <td>{{ display(n.rpc_exposure_boundary) }}</td>
-            <td>{{ display(n.last_verified_utc) }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p *ngIf="data.length === 0">No nodes yet.</p>
-    </div>
-    <div class="table-responsive" *ngIf="view === 'advisories'">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Advisory</th>
-            <th>Project</th>
-            <th>Severity</th>
-            <th>Affected versions</th>
-            <th>Fixed versions</th>
-            <th>Signature</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let a of data">
-            <td>
-              <a
-                [routerLink]="[
-                  '/node/security/advisory' | relativeUrl,
-                  a.advisory_id,
-                ]"
-                >{{ a.title }}</a
-              >
-            </td>
-            <td>{{ a.project }}</td>
-            <td>{{ display(a.severity) }}</td>
-            <td>{{ display(a.affected_versions) }}</td>
-            <td>{{ display(a.fixed_versions) }}</td>
-            <td>{{ display(a.signature_status) }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p *ngIf="data.length === 0">No advisories.</p>
-    </div>
-    <section *ngIf="view === 'releases'">
-      <article *ngFor="let r of data" class="card p-3 mb-3">
-        <h3>{{ r.project }} {{ r.version }}</h3>
-        <p>
-          Released {{ r.release_date_utc }} · support:
-          {{ display(r.eol_status) }}
-        </p>
-        <p>
-          Release signature:
-          {{
-            r.signature_verified === true
-              ? "Verified"
-              : r.signature_verified === false
-                ? "Not verified"
-                : "Unknown"
-          }}
-        </p>
-        <p>Reproducible build: not checked.</p>
-        <p class="text-break">
-          SHA-256: {{ display(r.official_tarball_sha256) }}
-        </p>
-        <a [href]="r.release_notes_url" rel="noopener noreferrer"
-          >Release notes</a
-        >
-      </article>
-      <p *ngIf="data.length === 0">No releases yet.</p>
+
+    <ng-container *ngIf="view === 'advisories'">
+      <ng-container *ngTemplateOutlet="problems; context: { $implicit: data }"></ng-container>
+      <p *ngIf="!data.length" class="mid" role="status">No known problem on our list.</p>
+    </ng-container>
+
+    <ng-container *ngIf="view === 'fleet'">
+      <ul class="cards">
+        <li *ngFor="let n of data"><a class="go" [routerLink]="['/node/security/node' | relativeUrl, n.node_id]"><span>{{ n.node_id }}</span></a><span>{{ n.software }} {{ n.version }}</span><span [class.good]="n.exposure_status === 'not_affected' || n.exposure_status === 'fixed'" [class.bad]="n.exposure_status === 'affected'">{{ exposureSays(n.exposure_status) }}</span></li>
+      </ul>
+      <p *ngIf="!data.length" class="mid" role="status">No nodes yet.</p>
+    </ng-container>
+
+    <ng-container *ngIf="view === 'releases'">
+      <ul class="cards">
+        <li *ngFor="let r of data"><h2>{{ r.project }} {{ r.version }}</h2><span [class.good]="r.eol_status === 'supported'" [class.bad]="r.eol_status === 'end_of_life'">{{ supportSays(r.eol_status) }}</span><span class="quiet">{{ r.release_date_utc | date: "d MMM y" }}</span><span>{{ r.signature_verified === true ? "Signature confirmed" : r.signature_verified === false ? "Signature not confirmed" : "Signature not checked" }}. We did not rebuild it.</span>
+          <a *ngIf="webLink(r.release_notes_url) as url" class="btn btn-outline-primary" [href]="url" target="_blank" rel="noopener noreferrer">What is new<span class="visually-hidden"> in {{ r.version }} (opens a new tab)</span></a>
+          <details><summary>Fingerprint</summary><p class="quiet">{{ r.official_tarball_sha256 || "Not known" }}</p></details></li>
+      </ul>
+      <p *ngIf="!data.length" class="mid" role="status">No versions yet.</p>
+      <p class="mid"><a class="btn btn-outline-primary" [routerLink]="'/node/security/upgrade' | relativeUrl">Plan an upgrade</a></p>
+    </ng-container>
+
+    <section *ngIf="view === 'advisory'" class="panel">
+      <p class="big" [class.bad]="data.severity === 'high' || data.severity === 'critical'">{{ seriousSays(data.severity) }}</p>
+      <div class="pair"><div class="note"><p class="quiet">Has the problem</p><b>{{ data.affected_versions || "Not known" }}</b></div><div class="note"><p class="quiet">Fixed in</p><b class="good">{{ data.fixed_versions || "Not known" }}</b></div></div>
+      <dl class="more"><dt>What can happen</dt><dd>{{ data.impact_summary || "Not known" }}</dd><dt>What to do</dt><dd>{{ data.mitigation || "Not known" }}</dd><dt>Only if</dt><dd>{{ data.attack_preconditions || "Not known" }}</dd></dl>
+      <a *ngIf="webLink(data.source_url) as url" class="btn btn-primary" [href]="url" target="_blank" rel="noopener noreferrer">Read the full report<span class="visually-hidden"> (opens a new tab)</span></a>
+      <p class="quiet">{{ data.signature_status === "pgp_verified" ? "The report is signed by the project." : "We did not confirm who signed the report." }}</p>
     </section>
-    <section *ngIf="view === 'node' || view === 'advisory'">
-      <h2>Details</h2>
-      <app-fact-list [record]="data"></app-fact-list>
-      <p *ngIf="view === 'node'">
-        A node record alone does not prove the node is exposed.
-      </p>
-    </section>
-    <section *ngIf="view === 'artifacts'">
-      <h2>Files</h2>
-      <p class="text-muted">As published. Check a file below before you trust it.</p>
-      <app-fact-list *ngFor="let file of $any(data).length ? $any(data) : [data]" [record]="file"></app-fact-list>
+
+    <section *ngIf="view === 'node'" class="panel">
+      <h2>{{ data.node_id }}</h2>
+      <p>{{ data.software }} {{ data.version }}</p>
+      <p class="big" [class.bad]="data.exposure_status === 'affected'">{{ exposureSays(data.exposure_status) }}</p>
+      <p>Takes orders from: <b>{{ ordersFrom(data.rpc_exposure_boundary) }}</b></p>
+      <details><summary>Details</summary><app-fact-list [record]="data"></app-fact-list><app-fact-list *ngIf="exposures?.data" [record]="exposures.data"></app-fact-list></details>
     </section>
   </ng-container>
-  <section *ngIf="view === 'node' && exposures">
-    <h2>Exposure</h2>
-    <p *ngIf="exposures.error" role="alert">{{ exposures.error }}</p>
-    <ng-container *ngIf="exposures.data"
-      ><app-fact-list [record]="exposures.data"></app-fact-list>
-    </ng-container>
-  </section>
 </div>
+
+<ng-template #problems let-list>
+  <ul class="cards"><li *ngFor="let a of list"><a class="go" [routerLink]="['/node/security/advisory' | relativeUrl, a.advisory_id]"><span>{{ a.title }}</span></a><span [class.bad]="a.severity === 'high' || a.severity === 'critical'">{{ seriousSays(a.severity) }}</span><span *ngIf="a.fixed_versions">Fixed in {{ a.fixed_versions }}</span></li></ul>
+</ng-template>

@@ -9,9 +9,30 @@ import { OwnerKeyService } from './owner-key.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { descriptorScripts } from './watchlist-descriptor';
 import { WatchlistLiveService } from './watchlist-live.service';
+import { looksSecretLike } from '@app/universe/command-center/command-candidates';
 
 export const ENTITY_TYPES = ['address', 'txid', 'outpoint', 'descriptor'] as const;
 export const CONDITION_TYPES = ['confirmation', 'value_transfer', 'rbf_replacement', 'feerate_cross', 'reorg_displaced'] as const;
+
+const KIND_NAMES: Record<string, string> = {
+  address: 'Address', txid: 'Payment', outpoint: 'One output of a payment', descriptor: 'Wallet (descriptor)',
+};
+const CONDITIONS: Record<string, { name: string; icon: string }> = {
+  confirmation: { name: 'It is confirmed', icon: 'M4 12.500l5 5L20 6.500' },
+  value_transfer: { name: 'Money moves', icon: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4' },
+  rbf_replacement: { name: 'It is replaced', icon: 'M5 9a7.500 7.500 0 0 1 13.500-1.500M19 4v4h-4M19 15a7.500 7.500 0 0 1-13.500 1.500M5 20v-4h4' },
+  feerate_cross: { name: 'Fees pass a level', icon: 'M4 18a8.500 8.500 0 1 1 16 0M12 17l4-6' },
+  reorg_displaced: { name: 'It is undone', icon: 'M9 5 4 10l5 5M4 10h10a5.500 5.500 0 0 1 0 11h-3' },
+};
+
+/** What the pasted text is. A person can still choose another kind. */
+export function detectKind(text: string): typeof ENTITY_TYPES[number] {
+  const value = text.trim();
+  if (/^[0-9a-f]{64}:\d+$/i.test(value)) { return 'outpoint'; }
+  if (/^[0-9a-f]{64}$/i.test(value)) { return 'txid'; }
+  if (/^[a-z_]+\(/i.test(value)) { return 'descriptor'; }
+  return 'address';
+}
 
 /**
  * Watchlists for the owner whose key this browser holds. Everything shown
@@ -23,161 +44,8 @@ export const CONDITION_TYPES = ['confirmation', 'value_transfer', 'rbf_replaceme
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header">
-        <div class="title-row">
-          <h1>Watchlists</h1>
-        </div>
-        <p class="subtitle">Get alerts when watched addresses move.</p>
-        <details class="small text-muted"><summary>Privacy</summary>Addresses are hashed before they are stored. Names and labels are stored as typed. Hashing is not encryption.</details>
-      </header>
-
-      <div *ngIf="loadError" class="alert alert-danger mb-4">{{ loadError }}</div>
-
-      <div *ngIf="!hasKey" class="text-muted mb-4">
-        You need an API key first. Get one on the
-        <a class="text-decoration-underline" [routerLink]="'/developers' | relativeUrl">Developer page</a>.
-      </div>
-
-      <ng-container *ngIf="hasKey">
-        <p *ngIf="webhookError" role="alert">{{webhookError}}</p>
-        <!-- Create -->
-        <section class="card mb-4">
-          <div class="card-body">
-            <div class="row g-2 align-items-end">
-              <div class="col-md-6">
-                <label class="form-label small text-muted" for="newWatchlistName">New watchlist</label>
-                <input id="newWatchlistName" type="text" class="form-control" [(ngModel)]="newName" placeholder="e.g. Cold storage" />
-              </div>
-              <div class="col-md-3">
-                <button type="button" class="btn btn-primary w-100" [disabled]="!newName.trim() || busy" (click)="create()">Create watchlist</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <div *ngIf="!loading && watchlists.length === 0 && !loadError" class="card mb-4 text-center p-4 bg-dark-subtle">
-          <div class="card-body"><h5>No watchlists</h5><p class="text-muted small mb-0">Create one above, then add addresses and alerts.</p></div>
-        </div>
-
-        <section class="card mb-4" *ngFor="let wl of watchlists">
-          <p class="small p-3 mb-0" *ngIf="wl.privacy_scope">{{ wl.privacy_scope }}</p>
-          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h4 class="mb-0">{{ wl.name }}</h4>
-            <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="busy" (click)="remove(wl.watchlist_id)">Delete</button>
-          </div>
-          <div class="card-body">
-            <h6 class="small text-muted mb-2">Watched items</h6>
-            <div class="row g-2 align-items-end mb-2">
-              <div class="col-md-2">
-                <select class="form-control form-control-sm" [(ngModel)]="entityType[wl.watchlist_id]">
-                  <option *ngFor="let t of entityTypes" [value]="t">{{ t }}</option>
-                </select>
-              </div>
-              <div class="col-md-5"><input type="text" class="form-control form-control-sm font-monospace" [(ngModel)]="entityRaw[wl.watchlist_id]" placeholder="Address or transaction ID" aria-label="Address or transaction ID, hashed before it is stored" /></div>
-              <div class="col-md-3"><input type="text" class="form-control form-control-sm" [(ngModel)]="entityLabel[wl.watchlist_id]" placeholder="Label" aria-label="Label" /></div>
-              <div class="col-md-2"><button type="button" class="btn btn-sm btn-outline-primary w-100" [disabled]="!entityRaw[wl.watchlist_id] || busy" (click)="addEntity(wl.watchlist_id)">Add item</button></div>
-            </div>
-            <div *ngIf="entityType[wl.watchlist_id] === 'descriptor'" class="row mb-2">
-              <label class="col">First child <input type="number" min="0" [(ngModel)]="descriptorStart[wl.watchlist_id]" /></label>
-              <label class="col">Child count (1-1000) <input type="number" min="1" max="1000" [(ngModel)]="descriptorCount[wl.watchlist_id]" /></label>
-              <p>Only this range is watched. Use a public descriptor with a checksum.</p>
-            </div>
-            <div class="table-responsive mb-4" *ngIf="wl.entities.length" tabindex="0" role="region" aria-label="Watched items, scroll horizontally" i18n-aria-label>
-              <table class="table table-sm table-hover mb-0">
-                <thead><tr><th>Label</th><th>Type</th><th>Hash</th><th>Added</th><th></th></tr></thead>
-                <tbody>
-                  <tr *ngFor="let ent of wl.entities">
-                    <td class="fw-bold text-nowrap">{{ ent.label }}</td>
-                    <td><span class="badge badge-secondary">{{ ent.entity_type }}</span></td>
-                    <td class="font-monospace small text-nowrap">{{ ent.blinded_hash }}</td>
-                    <td class="small text-muted text-nowrap">{{ ent.added_at_utc | date:'short' }}</td>
-                    <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" [disabled]="busy" (click)="removeEntity(wl.watchlist_id, ent.entity_id)" aria-label="Remove item">Remove</button></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <h6 class="small text-muted mb-2">Alerts</h6>
-            <div class="row g-2 align-items-end mb-2">
-              <div class="col-md-3">
-                <select class="form-control form-control-sm" [(ngModel)]="ruleCondition[wl.watchlist_id]">
-                  <option *ngFor="let c of conditionTypes" [value]="c">{{ c }}</option>
-                </select>
-              </div>
-              <div class="col-md-3"><input type="number" class="form-control form-control-sm" [(ngModel)]="ruleThreshold[wl.watchlist_id]" [placeholder]="thresholdHint(ruleCondition[wl.watchlist_id])" aria-label="Threshold" /></div>
-              <div class="col-md-2">
-                <select class="form-control form-control-sm" [(ngModel)]="ruleChannel[wl.watchlist_id]" aria-label="Delivery"><option value="in_app">In app</option><option value="webhook" [disabled]="webhooks.length === 0">Webhook</option></select>
-              </div>
-              <div class="col-md-2">
-                <select class="form-control form-control-sm" [(ngModel)]="ruleWebhook[wl.watchlist_id]" [disabled]="ruleChannel[wl.watchlist_id] !== 'webhook'" aria-label="Webhook">
-                  <option *ngFor="let w of webhooks" [value]="w.webhook_id">{{ w.url }}</option>
-                </select>
-              </div>
-              <div class="col-md-2"><button type="button" class="btn btn-sm btn-outline-primary w-100" [disabled]="busy || (ruleChannel[wl.watchlist_id] === 'webhook' && !ruleWebhook[wl.watchlist_id])" (click)="addRule(wl.watchlist_id)">Add alert</button></div>
-            </div>
-            <div class="row g-2">
-              <div *ngFor="let r of wl.rules" class="col-md-6">
-                <div class="p-3 rounded bg-dark-subtle border h-100">
-                  <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
-                    <strong>{{ r.condition_type }}</strong>
-                    <span class="d-flex align-items-center gap-2">
-                      <span class="badge" [ngClass]="r.enabled ? 'badge-success' : 'badge-secondary'">{{ r.enabled ? 'On' : 'Off' }}</span>
-                      <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="busy" (click)="removeRule(wl.watchlist_id, r.rule_id)" aria-label="Remove alert">Remove</button>
-                    </span>
-                  </div>
-                  <div class="small text-muted" *ngIf="r.threshold_value !== undefined && r.threshold_value !== null">Threshold {{ r.threshold_value | number }} {{ r.condition_type === 'feerate_cross' ? 'sat/vB' : 'sats' }}</div>
-                  <div class="small text-muted">{{ r.delivery_channel === 'webhook' ? 'Webhook ' + webhookLabel(r.webhook_id) : 'In app' }}, up to {{ r.rate_limit_per_hour }} per hour</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="card mb-4">
-          <div class="card-header d-flex justify-content-between align-items-center">
-            <h4 class="mb-0">Notifications</h4>
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadNotifications()">Refresh</button>
-          </div>
-          <p role="status">{{ liveStatus }}</p>
-          <p *ngIf="notificationError" role="alert">{{notificationError}}</p><p *ngIf="loadingNotifications">Loading…</p>
-          <div *ngIf="!loadingNotifications && !notificationError && notifications.length === 0" class="p-4 text-center text-muted">No notifications yet.</div>
-          <div class="table-responsive" *ngIf="notifications.length > 0" tabindex="0" role="region" aria-label="Notifications, scroll horizontally" i18n-aria-label>
-            <table class="table table-hover mb-0">
-              <thead><tr><th>Severity</th><th>Title</th><th>Message</th><th>Block</th><th>State</th><th>Time</th><th></th></tr></thead>
-              <tbody>
-                <tr *ngFor="let n of notifications">
-                  <td><span class="badge" [ngClass]="n.severity === 'critical' ? 'badge-danger' : (n.severity === 'warning' ? 'badge-warning' : 'badge-primary')">{{ n.severity | titlecase }}</span></td>
-                  <td class="fw-bold">{{ n.title }}</td>
-                  <td>{{ n.message }}</td>
-                  <td class="font-monospace small">{{ n.block_height ?? 'Unconfirmed' }}</td>
-                  <td><span class="badge badge-secondary">{{ n.state }}</span></td>
-                  <td class="small text-muted text-nowrap">{{ n.created_at_utc | date:'short' }}</td>
-                  <td><button *ngIf="n.state === 'open'" type="button" class="btn btn-sm btn-outline-secondary" [disabled]="busy" (click)="acknowledge(n.notification_id)">Mark read</button></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </ng-container>
-    </div>
-  `,
-  styles: [`
-    .intelligence-page { padding-top: 2rem; padding-bottom: 4rem; }
-    .page-header { margin-bottom: 2rem; }
-    .title-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .badge {
-      display: inline-block; padding: 0.35em 0.65em; font-size: 0.75em;
-      font-weight: 700; line-height: 1; text-align: center; white-space: nowrap;
-      vertical-align: baseline; border-radius: 0.25rem;
-    }
-    .badge-primary { background-color: var(--primary, #0d6efd); color: #fff; }
-    .badge-secondary { background-color: var(--secondary, #6c757d); color: #fff; }
-    .badge-success { background-color: var(--success, #198754); color: #fff; }
-    .badge-warning { background-color: var(--warning, #ffc107); color: #212529; }
-    .badge-danger { background-color: var(--danger, #dc3545); color: #fff; }
-  `],
+  templateUrl: './watchlists.component.html',
+  styleUrls: ['./watchlists.component.scss'],
 })
 export class WatchlistsComponent implements OnInit, OnDestroy {
   watchlists: any[] = [];
@@ -202,7 +70,7 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
 
   private requests=new Map<string,Subscription>();private context=new Subscription();private revision=0;private destroyed=false;
   webhookError:string|null=null;notificationError:string|null=null;loadingNotifications=false;
-  private reset():void {this.descriptorStart={};this.descriptorCount={};this.liveStatus='Live alerts off';this.revision++;for(const s of this.requests.values())s.unsubscribe();this.requests.clear();this.watchlists=[];this.webhooks=[];this.notifications=[];this.entityType={};this.entityRaw={};this.entityLabel={};this.ruleCondition={};this.ruleThreshold={};this.ruleChannel={};this.ruleWebhook={};this.newName='';this.loading=false;this.loadingNotifications=false;this.busy=false;this.loadError=null;this.webhookError=null;this.notificationError=null;}
+  private reset():void {this.confirming=null;this.descriptorStart={};this.descriptorCount={};this.liveStatus='Live alerts off';this.revision++;for(const s of this.requests.values())s.unsubscribe();this.requests.clear();this.watchlists=[];this.webhooks=[];this.notifications=[];this.entityType={};this.entityRaw={};this.entityLabel={};this.ruleCondition={};this.ruleThreshold={};this.ruleChannel={};this.ruleWebhook={};this.newName='';this.loading=false;this.loadingNotifications=false;this.busy=false;this.loadError=null;this.webhookError=null;this.notificationError=null;}
   private track(slot:string,source:Observable<any>,observer:any):void {
     if(this.destroyed||!this.hasKey)return;this.requests.get(slot)?.unsubscribe();const revision=this.revision,key=this.ownerKey.key,network=this.state?.network;
     const current=()=>!this.destroyed&&revision===this.revision&&key===this.ownerKey.key&&network===this.state?.network;
@@ -236,11 +104,25 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
     }));
   }
 
-  thresholdHint(condition: string): string {
-    if (condition === 'feerate_cross') { return 'sat/vB'; }
-    if (condition === 'value_transfer') { return 'min sats (optional)'; }
-    return 'no threshold';
+  /** The list about to be deleted; its hashed addresses cannot be read back. */
+  confirming: string | null = null;
+
+  detect(watchlistId: string, text: string): void { this.entityType[watchlistId] = detectKind(text || ''); }
+
+  /** Another alert starts without the amount typed for the last one. */
+  pick(watchlistId: string): void { this.ruleThreshold[watchlistId] = null; }
+
+  /** Why this text is not sent, or null. */
+  refusal(text: string | undefined): string | null {
+    const value = (text || '').trim();
+    if (looksSecretLike(value)) { return 'This looks like a private key or seed phrase. It was not sent.'; }
+    if (/^[a-z]pub[1-9A-HJ-NP-Za-km-z]{50,}$/.test(value)) { return 'To watch a wallet, paste its full descriptor.'; }
+    return null;
   }
+  kindName(kind: string): string { return KIND_NAMES[kind] ?? kind; }
+  conditionName(condition: string): string { return CONDITIONS[condition]?.name ?? condition; }
+  conditionIcon(condition: string): string { return CONDITIONS[condition]?.icon ?? CONDITIONS.confirmation.icon; }
+  needsAmount(condition: string): boolean { return condition === 'value_transfer' || condition === 'feerate_cross'; }
 
   webhookLabel(webhookId: string | null): string {
     const hook = this.webhooks.find(w => w.webhook_id === webhookId);
@@ -348,6 +230,7 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
   addEntity(watchlistId: string): void {
     const raw = (this.entityRaw[watchlistId] || '').trim();
     if (!raw) { return; }
+    if (this.refusal(raw)) { return; }
     const type = this.entityType[watchlistId] || 'address';
     let scripts;
     try {

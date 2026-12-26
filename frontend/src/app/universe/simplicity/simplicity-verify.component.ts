@@ -3,115 +3,60 @@ import { FORMAL_PROOF_SAMPLE } from './formal-proof-sample';
 import { LEAN_PROOF_SAMPLE } from './lean-proof-sample';
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SimplicityApiService } from './simplicity.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { SimplicityHeadComponent, SIMPLICITY_STYLES } from './simplicity-look';
 
 const SAMPLE_MANIFESTS = [JSON.stringify(FORMAL_PROOF_SAMPLE, null, 2), JSON.stringify(LEAN_PROOF_SAMPLE, null, 2)];
 
 @Component({
   selector: 'app-simplicity-verify',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, FormsModule, SimplicityHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Verify a Simplicity proof</h1>
+    <div class="container-xl page">
+      <app-simplicity-head heading="Check a proof"></app-simplicity-head>
+
+      <section class="panel">
+        <svg class="paper" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 14l2 2 4-5" /></svg>
+        <h2>{{ isSample ? 'Proof that 42 equals 42' : 'Your proof' }}</h2>
+        <span class="u-sample-badge" *ngIf="isSample">Sample data</span>
+        <div class="go">
+          <button type="button" class="btn btn-primary" (click)="verifyProof()" [disabled]="verifying">{{ verifying ? 'Checking…' : 'Check it' }}</button>
+          <label class="btn btn-outline-secondary file">Open a file<input class="visually-hidden" type="file" accept=".json,application/json" (change)="openFile($event)"></label>
         </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Check a proof about a Simplicity program.
-        </p>
+        <p>Sent to our server. Leave out secrets.</p>
+        <details>
+          <summary>Paste or edit</summary>
+          <label for="simplicity-verify-manifest">Proof (JSON)</label>
+          <textarea id="simplicity-verify-manifest" class="code" rows="10" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="manifestInput" (ngModelChange)="edited()"></textarea>
+          <div class="go more"><button type="button" class="btn btn-outline-secondary" (click)="loadSample()">Program example</button><button type="button" class="btn btn-outline-secondary" (click)="loadLeanSample()">Lean example</button></div>
+        </details>
+      </section>
 
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/liquid/simplicity' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/liquid/simplicity/contracts' | relativeUrl">Programs</a>
-          <a class="nav-link" [routerLink]="'/tools/simplicity' | relativeUrl">Compiler</a>
-          <a class="nav-link active" [routerLink]="'/tools/simplicity/verify' | relativeUrl">Verify</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Proof <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-            <p class="small text-muted mb-3">
-              Sent to our server to check. Do not include secrets.
-            </p>
-
-            <div class="mb-3">
-              <label class="visually-hidden" for="simplicity-verify-manifest">Proof</label>
-              <textarea
-                id="simplicity-verify-manifest"
-                class="form-control font-monospace small"
-                rows="14"
-                [(ngModel)]="manifestInput" (ngModelChange)="edited()"
-              ></textarea>
-            </div>
-
-            <div class="d-flex gap-2">
-              <button class="btn btn-primary" (click)="verifyProof()" [disabled]="verifying">
-                <span *ngIf="verifying" class="spinner-border spinner-border-sm me-1"></span>
-                Check proof
-              </button>
-              <button class="btn btn-outline-secondary" (click)="loadSample()">
-                Load sample
-              </button>
-              <button class="btn btn-outline-secondary" (click)="loadLeanSample()">Load Lean sample</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-
-            <div *ngIf="!result && !verifying" class="text-center py-5 text-muted">
-              Paste a proof and press Check.
-            </div>
-
-            <div *ngIf="verifying" class="text-center py-5 text-muted">
-              <div class="spinner-border text-primary mb-2"></div>
-              <div>Loading…</div>
-            </div>
-
-            <div *ngIf="result">
-              <div class="alert" [ngClass]="result.verified ? 'alert-success' : 'alert-danger'">
-                <div class="fw-bold">{{ result.verified ? 'Proof checks out' : 'Proof does not check out' }}</div>
-                <div class="small mt-1" *ngIf="result.verified">Status: {{ result.proof_state }}</div>
-                <div class="small mt-1" *ngIf="!result.verified">{{ result.message || 'Not checked.' }}</div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Program ID (CMR)</div>
-                <div class="font-monospace small text-break mt-1">{{ result.program_cmr }}</div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Claim</div>
-                <div class="small font-monospace text-break mt-1">{{ result.statement }}</div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Proof system</div>
-                <div class="badge bg-secondary">{{ result.proof_system }}</div>
-              </div>
-
-              <div *ngIf="result.kernel_revision" class="p-3 border rounded mb-3"><div>Kernel: {{ result.kernel_revision }}</div><div class="text-muted small">Checked Lean artifact SHA256</div><div class="font-monospace small text-break">{{ result.kernel_artifact_hash }}</div></div>
-              <div class="alert alert-info py-2 px-3 small m-0">
-                This covers only the claim shown. It does not prove the funds are safe.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <section class="panel" *ngIf="result" role="status">
+        <ng-container *ngIf="answer === 'yes'"><div class="verdict good"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg></div><h2>The proof holds</h2><p>It covers only this claim, not the safety of any coins.</p></ng-container>
+        <ng-container *ngIf="answer === 'no'"><div class="verdict bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m8.500 8.500 7 7M15.500 8.500l-7 7" /></svg></div><h2>This proof was not accepted</h2></ng-container>
+        <ng-container *ngIf="answer === 'unknown'"><div class="verdict quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg></div><h2>We could not check it</h2><p>That says nothing about the proof.</p></ng-container>
+        <details *ngIf="result.message || result.program_cmr || result.statement">
+          <summary>Details</summary>
+          <dl>
+            <ng-container *ngIf="result.message"><dt>Answer</dt><dd>{{ result.message }}</dd></ng-container>
+            <ng-container *ngIf="result.statement"><dt>Claim</dt><dd>{{ result.statement }}</dd></ng-container>
+            <ng-container *ngIf="result.program_cmr"><dt>Program fingerprint (CMR)</dt><dd>{{ result.program_cmr }}</dd></ng-container>
+            <ng-container *ngIf="result.proof_system"><dt>Kind of proof</dt><dd>{{ result.proof_system }}</dd></ng-container>
+            <ng-container *ngIf="result.kernel_revision"><dt>Checked with</dt><dd>{{ result.kernel_revision }}</dd><dt>Lean file (SHA-256)</dt><dd>{{ result.kernel_artifact_hash }}</dd></ng-container>
+          </dl>
+        </details>
+      </section>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+  styles: [SIMPLICITY_STYLES, `
+    .paper { fill: none; height: 88px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.4; width: 88px; }
+    .file { margin: 0; position: relative; width: auto; }
+    .file:focus-within { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+    .more { margin-top: 12px; }
   `],
 })
 export class SimplicityVerifyComponent implements OnDestroy {
@@ -123,6 +68,20 @@ export class SimplicityVerifyComponent implements OnDestroy {
   constructor(private simplicityApi: SimplicityApiService, private cdr: ChangeDetectorRef) { this.loadSample(); }
   /** True while the editor still holds one of the bundled examples, so its results read as sample output. */
   get isSample(): boolean { return SAMPLE_MANIFESTS.includes(this.manifestInput); }
+  /** Only a checker that ran and refused is a "no". No checker, no kernel or no answer is not a verdict. */
+  get answer(): 'yes' | 'no' | 'unknown' {
+    if (this.result?.verified === true) { return 'yes'; }
+    return this.result?.verified === false && this.result.proof_state === 'proof_failed' && !this.result.unanswered ? 'no' : 'unknown';
+  }
+  async openFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement, file = input.files?.[0];
+    input.value = '';
+    if (!file) { return; }
+    this.edited(); const generation = this.generation;
+    const text = file.size > 40000 ? '' : await file.text().catch(() => '');
+    if (generation !== this.generation) { return; }
+    this.manifestInput = text; this.verifyProof(); this.cdr.markForCheck();
+  }
   edited(): void { this.generation++; this.request?.unsubscribe(); this.request = null; this.verifying = false; this.result = null; }
   loadSample(): void { this.edited(); this.manifestInput = JSON.stringify(FORMAL_PROOF_SAMPLE, null, 2); }
   loadLeanSample(): void { this.edited(); this.manifestInput = JSON.stringify(LEAN_PROOF_SAMPLE, null, 2); }
@@ -130,10 +89,10 @@ export class SimplicityVerifyComponent implements OnDestroy {
     this.edited(); const generation = this.generation; this.verifying = true;
     let pkg: unknown;
     try { if (this.manifestInput.length > 40000) throw new Error(); pkg = JSON.parse(this.manifestInput); }
-    catch { this.verifying = false; this.result = { verified: false, proof_state: 'proof_failed', message: 'Could not read this JSON.' }; return; }
+    catch { this.verifying = false; this.result = { verified: false, proof_state: 'proof_failed', unanswered: true, message: 'Could not read this JSON.' }; return; }
     this.request = this.simplicityApi.verifyFormalProof$(pkg).subscribe({
       next: (res) => { if (generation !== this.generation) return; this.result = res; this.verifying = false; this.cdr.markForCheck(); },
-      error: (err) => { if (generation !== this.generation) return; this.verifying = false; this.result = { verified: false, proof_state: err.error?.stage || 'proof_failed', message: err.error?.error || 'Not available right now.' }; this.cdr.markForCheck(); },
+      error: (err) => { if (generation !== this.generation) return; this.verifying = false; this.result = { verified: false, proof_state: err.error?.stage || 'proof_failed', unanswered: true, message: err.error?.error || 'Not available right now.' }; this.cdr.markForCheck(); },
     });
   }
   ngOnDestroy(): void { this.edited(); }

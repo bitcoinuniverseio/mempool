@@ -1,138 +1,97 @@
 <div class="container-xl py-4">
-  <h1>{{ title }}</h1>
-  <nav class="nav nav-pills gap-2 mb-4" aria-label="Submission pages">
-    <a *ngFor="let link of links" class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="link[0] | relativeUrl">{{
-      link[1]
-    }}</a>
-  </nav>
-  <p *ngIf="vm.loading" role="status">Loading…</p>
-  <p *ngIf="vm.error" role="status" class="text-muted">Not available right now.</p>
+  <app-submission-head [heading]="title"></app-submission-head>
+  <section *ngIf="view === 'overview'" class="panel">
+    <div class="say" aria-live="polite">
+      <svg class="picture line" viewBox="0 0 340 100" role="img" [attr.aria-label]="diagnosis ? place : 'Payments wait in line for the next block.'">
+        <g *ngFor="let n of [0, 1, 2, 3]" [class.here]="diagnosis && spot === n"><rect [attr.x]="8 + n * 84" y="26" width="72" height="66" rx="10" /><path *ngIf="!(diagnosis && spot === n)" [attr.d]="'M' + (24 + n * 84) + ' 46h40M' + (24 + n * 84) + ' 59h40M' + (24 + n * 84) + ' 72h24'" /><path *ngIf="diagnosis && spot === n" class="pin" [attr.d]="'M' + (44 + n * 84) + ' 74c-10-12-15-18-15-26a15 15 0 0 1 30 0c0 8-5 14-15 26z'" /></g>
+        <text class="next" x="44" y="16">Next</text>
+      </svg>
+      <h2 *ngIf="diagnosing">Checking…</h2>
+      <ng-container *ngIf="diagnosis as d">
+        <h2 [class.good]="spot === 0">{{ place }}</h2>
+        <p>It pays <b>{{ paying }}</b> sat/vB.</p>
+        <p *ngIf="spot !== 0 && d.rbf_eligible === true"><b>To speed it up:</b> raise the fee in your wallet.</p>
+        <p *ngIf="spot !== 0 && d.rbf_eligible !== true && d.cpfp_eligible === true"><b>To speed it up:</b> spend the change, or let the receiver spend it, with a higher fee.</p>
+        <a class="btn btn-primary" [routerLink]="['/tx' | relativeUrl, d.txid]">Open payment</a>
+      </ng-container>
+      <ng-container *ngIf="diagnosisError">
+        <h2>{{ diagnosisStage === 'transaction-not-in-mempool' ? 'It is not waiting here' : asked ? 'Could not check it right now' : 'That is not a payment ID' }}</h2>
+        <p *ngIf="diagnosisStage === 'transaction-not-in-mempool'">It may already be in a block.</p>
+        <a *ngIf="asked" class="btn btn-outline-primary" [routerLink]="['/tx' | relativeUrl, asked]">Look it up</a>
+      </ng-container>
+    </div>
+    <form (ngSubmit)="diagnose()">
+      <label for="submission-diagnosis">Payment ID</label>
+      <textarea id="submission-diagnosis" class="form-control" name="raw" rows="3" placeholder="Paste it here" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="raw" (ngModelChange)="clear()" maxlength="8000000"></textarea>
+      <button class="btn" [class.btn-primary]="!diagnosis" [class.btn-outline-secondary]="diagnosis" [disabled]="diagnosing || !raw.trim()">Check</button>
+    </form>
+  </section>
+  <p *ngIf="vm.loading && view !== 'overview'" class="mid" role="status">{{ slow ? 'Still loading. This can take a minute.' : 'Loading…' }}</p>
+  <div *ngIf="vm.error && view !== 'overview'" class="panel">
+    <p role="status">{{ errorKind(vm) === 'not-observed' ? 'We have no record of this one.' : 'Not available right now.' }}</p>
+    <button type="button" class="btn btn-primary" (click)="load()">Retry</button>
+  </div>
   <section *ngIf="vm.data as data">
     <ng-container *ngIf="view === 'overview'">
-      <h2>Private relay</h2>
-      <p>
-        <span class="badge" [ngClass]="data.relay.configured ? 'bg-success' : 'bg-warning text-dark'">{{ data.relay.configured ? 'Set up' : 'Not set up' }}</span>
-      </p>
-      <table class="table table-sm" *ngIf="data.relay.endpoints?.length">
-        <thead><tr><th>Relay</th><th>Network</th><th>Host</th><th>Reachable</th></tr></thead>
-        <tbody>
-          <tr *ngFor="let e of data.relay.endpoints">
-            <td class="font-monospace">{{ e.id }}</td>
-            <td>{{ e.transport }}</td>
-            <td class="font-monospace">{{ e.submit_host }}</td>
-            <td>{{ e.proxy_reachable === null ? 'not probed yet' : e.proxy_reachable ? 'Yes' : 'No' }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p *ngIf="data.relay.rejected_endpoints?.length" class="small">
-        Skipped relays:
-        <span *ngFor="let r of data.relay.rejected_endpoints">{{ r.id }}; </span>
-      </p>
-      <h2>Queue</h2>
-      <app-fact-list [record]="data.queue"></app-fact-list>
-      <h2>Relay status</h2>
-      <dl class="row">
-        <dt class="col-sm-3">Running</dt><dd class="col-sm-9">{{ data.worker.running ? 'Yes' : 'No' }}</dd>
-        <dt class="col-sm-3">Last check</dt><dd class="col-sm-9 font-monospace">{{ data.worker.last_tick_at ?? 'Never' }}</dd>
-        <dt class="col-sm-3">Last error</dt><dd class="col-sm-9">{{ data.worker.last_error ? 'Yes' : 'None' }}</dd>
-        <dt class="col-sm-3">Last relay</dt>
-        <dd class="col-sm-9 font-monospace">
-          <span *ngIf="data.worker.last_relay">{{ data.worker.last_relay.at }} {{ data.worker.last_relay.endpoint_id }} ({{ data.worker.last_relay.transport }}): {{ data.worker.last_relay.outcome }}</span>
-          <span *ngIf="!data.worker.last_relay">None</span>
-        </dd>
+      <div class="panel">
+        <h2>Hide where a payment comes from</h2>
+        <p>{{ data.relay.configured ? 'Send it through a hidden path.' : 'Not open yet. You can send it the normal way.' }}</p>
+        <a class="btn btn-outline-primary" [routerLink]="(data.relay.configured ? '/mempool/private-broadcast' : '/tx/push') | relativeUrl">{{ data.relay.configured ? 'Send privately' : 'Send a payment' }}</a>
+        <details *ngIf="data.relay.configured"><summary>Details</summary>
+          <dl><ng-container *ngFor="let e of data.relay.endpoints"><dt>{{ e.transport }}</dt><dd>{{ e.submit_host }}, {{ e.proxy_reachable === null ? 'not probed yet' : e.proxy_reachable ? 'reached' : 'not reached' }}</dd></ng-container></dl>
+          <app-fact-list [record]="data.queue"></app-fact-list>
+          <dl><dt>Running</dt><dd>{{ data.worker.running ? 'Yes' : 'No' }}</dd><dt>Last check</dt><dd>{{ (data.worker.last_tick_at | date: 'medium') ?? 'Never' }}</dd></dl>
+        </details>
+      </div>
+    </ng-container>
+    <section *ngIf="view === 'provider'" class="panel">
+      <h2>{{ data.name }}</h2>
+      <p>As reported by the provider. We have not checked it.</p>
+      <dl>
+        <dt>Lowest fee</dt><dd>{{ data.minimum_fee_sats | number }} sats</dd>
+        <dt>Biggest payment</dt><dd>{{ data.maximum_tx_vsize | number }} vB</dd>
+        <dt>Pay with</dt><dd>{{ data.payment_methods?.join(', ') || 'Not said' }}</dd>
+        <dt>Miners it names</dt><dd>{{ data.partner_mining_claims?.length ? data.partner_mining_claims.join(', ') : 'None' }}</dd>
+        <dt>Networks</dt><dd>{{ data.supported_networks?.join(', ') }}</dd>
       </dl>
-    </ng-container>
-    <ng-container *ngIf="view === 'tx' || view === 'provider'">
-      <h2>Details</h2>
-      <p *ngIf="view === 'tx'">
-        <strong>{{ display(data.evidence_state) }}</strong>: {{ orderingLabel(data.evidence_state) }}
-        <span *ngIf="data.template_coverage === 'no-template-observed'"> No template for this block.</span>
-        <span *ngIf="data.sensor_observer_id"> Observer: {{ data.sensor_observer_id }}.</span>
-      </p>
-      <app-fact-list [record]="data"></app-fact-list>
-    </ng-container>
+      <a class="btn btn-primary" [routerLink]="'/mempool/receipts' | relativeUrl">Check a receipt</a>
+      <details><summary>Details</summary><app-fact-list [record]="data"></app-fact-list></details>
+    </section>
+    <section *ngIf="view === 'tx'" class="panel">
+      <img src="/resources/universe/chains/bitcoin.svg" width="64" height="64" alt="">
+      <h2>{{ orderingLabel(data.evidence_state) }}</h2>
+      <ul class="places">
+        <li *ngIf="isPlace(data.template_position) && data.template_position !== data.block_position"><strong>{{ data.template_position + 1 | number }}</strong><span>Place we expected</span></li>
+        <li *ngIf="isPlace(data.block_position)"><strong>{{ data.block_position + 1 | number }}</strong><span>Place in the block</span></li>
+        <li *ngIf="data.fee_sats_vb != null"><strong>{{ data.fee_sats_vb | number: '1.0-1' }}</strong><span>sat/vB paid</span></li>
+      </ul>
+      <div class="go">
+        <a class="btn btn-primary" [routerLink]="['/tx' | relativeUrl, data.txid]">Open the payment</a>
+        <a class="btn btn-outline-primary" *ngIf="data.block_hash" [routerLink]="['/intelligence/ordering/block' | relativeUrl, data.block_hash]">Block {{ data.block_height | number }}</a>
+      </div>
+      <details><summary>Details</summary><p>Seen from our own node only.</p><app-fact-list [record]="data"></app-fact-list></details>
+    </section>
     <ng-container *ngIf="view === 'block'">
-      <h2>Block {{ data.height }}</h2>
-      <p>
-        Mined {{ data.mined_timestamp_utc }} on {{ data.network }}. Template coverage: <strong>{{ data.template_coverage }}</strong><span *ngIf="data.templates_compared?.length"> ({{ data.templates_compared.join(', ') }})</span>. Observer: {{ data.sensor?.observer_id ?? 'unknown' }} ({{ data.sensor?.observers ?? 1 }} observer).
-        <span *ngIf="data.truncated"> List shortened.</span>
-      </p>
-      <p *ngIf="data.transactions.length === 0">No transactions recorded.</p>
-      <article *ngFor="let row of data.transactions" class="card p-3 mb-3">
-        <a [routerLink]="['/intelligence/ordering/tx' | relativeUrl, row.txid]">{{ row.txid }}</a>
-        <p>
-          Position {{ display(row.block_position) }} · <strong>{{ display(row.evidence_state) }}</strong>: {{ orderingLabel(row.evidence_state) }} · Confidence: {{ display(row.confidence_rating) }}
-        </p>
-      </article>
-      <p class="small">{{ data.scope }}</p>
+      <section class="panel">
+        <img src="/resources/universe/chains/bitcoin.svg" width="64" height="64" alt="">
+        <h2>Block {{ data.height | number }}</h2>
+        <p>{{ data.mined_timestamp_utc | date: 'd MMMM y, HH:mm' }}, {{ data.transactions.length | number }}{{ data.truncated ? '+' : '' }} {{ data.transactions.length === 1 ? 'payment' : 'payments' }}</p>
+        <a class="btn btn-outline-primary" [routerLink]="['/block' | relativeUrl, data.block_hash]">Open the block</a>
+        <details><summary>Details</summary><dl>
+          <dt>Our preview</dt><dd>{{ data.template_coverage === 'no-template-observed' ? 'None for this block' : data.templates_compared?.length ? data.templates_compared.join(', ') : 'Recorded' }}</dd>
+          <dt>Seen from</dt><dd>{{ data.sensor?.observer_id ?? 'Not known' }}</dd>
+          <dt>Nodes watching</dt><dd>{{ data.sensor?.observers ?? 1 }}</dd>
+        </dl><p>{{ data.scope }}</p></details>
+      </section>
+      <app-ordering-findings *ngIf="block" [data]="block" [single]="true"></app-ordering-findings>
     </ng-container>
     <ng-container *ngIf="view === 'ordering'">
       <p *ngIf="data.state === 'no-blocks-observed'" role="status">
         No blocks recorded yet.
       </p>
       <ng-container *ngIf="data.state === 'observed'">
-        <p>
-          {{ data.retention.retained_blocks }} of the last {{ data.retention.blocks }} blocks retained on {{ data.network }}.
-        </p>
-        <table class="table table-sm" *ngIf="data.coverage?.length">
-          <thead><tr><th>Block</th><th>Height</th><th>Template coverage</th><th>Transactions</th><th>Findings</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let c of data.coverage">
-              <td class="font-monospace"><a [routerLink]="['/intelligence/ordering/block' | relativeUrl, c.block_hash]">{{ c.block_hash.slice(0, 16) }}…</a></td>
-              <td>{{ c.height }}</td>
-              <td>{{ c.template_coverage }}</td>
-              <td>{{ c.transactions }}</td>
-              <td>{{ c.findings }}</td>
-            </tr>
-          </tbody>
-        </table>
-        <article *ngFor="let row of data.findings" class="card p-3 mb-3">
-          <a
-            [routerLink]="['/intelligence/ordering/tx' | relativeUrl, row.txid]"
-            >{{ row.txid }}</a
-          >
-          <p>
-            Evidence: <strong>{{ display(row.evidence_state) }}</strong> ({{ orderingLabel(row.evidence_state) }}) · Confidence:
-            {{ display(row.confidence_rating) }}
-          </p>
-          <p>
-            Observed block position: {{ display(row.block_position) }} · Fee:
-            {{ display(row.fee_sats_vb) }} sat/vB
-            <span *ngIf="row.template_coverage"> · Template coverage: {{ row.template_coverage }}</span>
-          </p>
-          <details><summary>Details</summary><app-fact-list [record]="row"></app-fact-list></details>
-        </article>
-        <p *ngIf="data.findings.length === 0">
-          Nothing unusual found.
-        </p>
+        <app-ordering-findings [data]="data"></app-ordering-findings>
       </ng-container>
-      <p class="small">{{ data.scope }}</p>
     </ng-container>
-    <p *ngIf="view === 'provider'" class="small text-muted">
-      As reported by the provider.
-    </p>
-  </section>
-  <section *ngIf="view === 'overview'">
-    <h2>Check a transaction</h2>
-    <p class="small text-muted">See how it sits in our mempool.</p>
-    <form (ngSubmit)="diagnose()">
-      <label for="submission-diagnosis">Transaction ID or raw hex</label
-      ><textarea
-        id="submission-diagnosis"
-        class="form-control"
-        name="raw"
-        [(ngModel)]="raw"
-        (ngModelChange)="clear()"
-        maxlength="8000000"
-      ></textarea
-      ><button class="btn btn-primary mt-2" [disabled]="diagnosing">
-        {{ diagnosing ? "Checking…" : "Check" }}
-      </button>
-    </form>
-    <div *ngIf="diagnosisError" role="status" class="text-muted">
-      <strong *ngIf="diagnosisStage === 'transaction-not-in-mempool'">Not in this node's mempool.</strong>
-      <span *ngIf="diagnosisStage !== 'transaction-not-in-mempool'">Could not check this transaction.</span>
-    </div>
-    <app-fact-list *ngIf="diagnosis" [record]="diagnosis"></app-fact-list>
   </section>
 </div>

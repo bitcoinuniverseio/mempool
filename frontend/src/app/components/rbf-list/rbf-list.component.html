@@ -1,45 +1,44 @@
 @if (rbfTrees$ | async; as trees) {
-<div class="container-xl" style="min-height: 335px">
-  <h1 class="float-left" i18n="page.rbf-replacements">Replaced payments</h1>
-  <div *ngIf="isLoading" class="spinner-border ml-3" role="status"></div>
-
-  <div class="mode-toggle float-right">
-    <div class="btn-group" role="group" aria-label="Replacement history filter">
-      <button type="button" class="btn btn-primary btn-sm" [class.active]="!fullRbf"
+<div class="container-xl rbf-page">
+  <header class="head">
+    <h1 i18n="page.rbf-replacements">Replaced payments</h1>
+    <div *ngIf="isLoading" class="spinner-border" role="status"><span class="visually-hidden" i18n="shared.loading">Loading…</span></div>
+    <div class="mode-toggle" role="group" aria-label="Replacement history filter">
+      <button type="button" [class.active]="!fullRbf"
         [attr.aria-pressed]="!fullRbf" fragment="" [routerLink]="[]" i18n="all">All</button>
-      <button type="button" class="btn btn-primary btn-sm" [class.active]="fullRbf"
-        [attr.aria-pressed]="fullRbf" fragment="fullrbf" [routerLink]="[]" i18n="transaction.full-rbf">Any fee bump</button>
+      <button type="button" [class.active]="fullRbf"
+        [attr.aria-pressed]="fullRbf" fragment="fullrbf" [routerLink]="[]" i18n="transaction.full-rbf.filter">Without notice</button>
     </div>
-  </div>
+  </header>
 
-  <div class="clearfix"></div>
-  <p class="text-muted">Earlier replacement history may be incomplete.</p>
   @if (loadError) {
-    <div role="alert" class="mb-3">
+    <div role="alert" class="notice">
       <p>{{ loadError }}</p>
       <button type="button" class="btn btn-primary" [disabled]="isLoading" (click)="retryLoad()">Retry</button>
     </div>
   }
 
-  <div class="rbf-trees" [ngStyle]="{ 'min-height': '295px', 'opacity': isLoading ? '0.75' : '1' }">
-      <div *ngFor="let tree of trees" class="tree">
-        <p class="info">
-          <span class="type">
-            <span *ngIf="tree.mined" class="badge badge-success" i18n="transaction.rbf.mined">Mined</span>
-            <span *ngIf="tree.fullRbf" class="badge badge-info" i18n="transaction.full-rbf">Full RBF</span>
+  <div class="rbf-trees" [class.stale]="isLoading">
+      <article *ngFor="let tree of trees" class="tree" [class.mined]="tree.mined">
+        <header class="info">
+          <span class="lift" *ngIf="feeChange(tree) as change">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h4v-5h5v-5h5V4h4" /></svg>
+            <b>{{ change }}</b> <span class="what" i18n="rbf.fee-change">fee rate</span>
           </span>
-          <app-time kind="since" [time]="tree.time" [showTooltip]="true"></app-time>
-        </p>
-        <div class="timeline-wrapper" [class.mined]="tree.mined">
-          <app-rbf-timeline [replacements]="tree"></app-rbf-timeline>
-        </div>
-      </div>
+          <span class="tags">
+            <span *ngIf="tree.mined" class="badge badge-success" i18n="transaction.rbf.mined">Mined</span>
+            <span *ngIf="tree.fullRbf" class="badge badge-info" i18n="transaction.full-rbf.tag">Without notice</span>
+          </span>
+          <app-time class="when" kind="since" [time]="tree.time" [showTooltip]="true"></app-time>
+        </header>
+        <app-rbf-timeline [replacements]="tree"></app-rbf-timeline>
+      </article>
 
       <div class="no-replacements" *ngIf="!isLoading && !loadError && !trees?.length">
         <p i18n="rbf.no-retained-replacements">No replacements are available in this view.</p>
       </div>
   </div>
-  
-</div>
 
+  <p class="footnote" *ngIf="trees?.length">Earlier replacement history may be incomplete.</p>
+</div>
 }

@@ -5,90 +5,51 @@ import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { CompactFiltersApiService, CompactFilterProvider } from './compact-filters.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { LightHeadComponent, LightOffComponent, serverGood, serverSays } from './light-client-look';
 
 @Component({
   selector: 'app-light-client-providers',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [LightHeadComponent, LightOffComponent, PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Filter servers</h1>
-          <span class="badge bg-secondary" *ngIf="providers.length > 0">
-            {{ providers.length }} servers
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Nodes that serve block filters.
-        </p>
-
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle" aria-label="Light wallet pages">
-          <a class="nav-link" [routerLink]="'/network/light-client' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/network/light-client/providers' | relativeUrl">Servers</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/filters' | relativeUrl">Filters</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/verify' | relativeUrl">Headers</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/scan' | relativeUrl">Scan</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/privacy' | relativeUrl">Privacy</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && providers.length > 0" class="card p-4 bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Servers, scroll sideways">
-          <table class="table table-hover align-middle">
-            <thead>
-              <tr>
-                <th>Address</th>
-                <th>Software</th>
-                <th>Services</th>
-                <th>Checked</th>
-                <th>Latest block</th>
-                <th>Latency</th>
-                <th><span class="visually-hidden">Details</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let p of providers">
-                <td class="font-monospace fw-bold">{{ p.address }}:{{ p.port }}</td>
-                <td class="font-monospace small">{{ p.subversion }}</td>
-                <td><span class="badge bg-secondary font-monospace">{{ p.services_bitmask }}</span></td>
-                <td>
-                  <span class="badge" [ngClass]="p.actual_filter_serving_verified ? 'bg-success' : 'bg-warning text-dark'">
-                    {{ p.actual_filter_serving_verified ? 'Yes' : 'No' }}
-                  </span>
-                </td>
-                <td class="font-monospace">#{{ p.filter_tip_height }}</td>
-                <td>{{ p.latency_ms }} ms</td>
-                <td>
-                  <a [routerLink]="['/network/light-client/provider' | relativeUrl, p.provider_id]" class="btn btn-sm btn-outline-primary">
-                    View
-                  </a>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-light-head heading="Filter servers"></app-light-head>
+      <app-page-state [loading]="loading" [error]="!off && error" (retry)="load()"></app-page-state>
+      <app-light-off *ngIf="off"></app-light-off>
+      <ng-container *ngIf="!loading && !error">
+        <p *ngIf="!providers.length">No servers yet.</p>
+          <ul>
+          <li *ngFor="let p of providers"><a [routerLink]="['/network/light-client/provider' | relativeUrl, p.provider_id]">
+            <svg viewBox="0 0 24 24" aria-hidden="true" [class.good]="good(p)" [class.wrong]="p.has_conflicting_headers"><circle cx="12" cy="12" r="10" /><path [attr.d]="good(p) ? 'm7.500 12.500 3 3 6-7' : p.has_conflicting_headers ? 'm9 9 6 6M15 9l-6 6' : 'M8 12h8'" /></svg>
+            <span><b>{{ p.peer_address }}</b>{{ says(p) }}<ng-container *ngIf="p.response_latency_ms > 0"> · {{ p.response_latency_ms | number }} ms</ng-container></span>
+          </a></li>
+        </ul>
+      </ng-container>
     </div>
   `,
   styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: var(--u-brand-contrast); }
+    p { font-size: 1.1rem; padding: 32px 0; text-align: center; }
+    svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
+    ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); list-style: none; margin: 0; padding: 0; }
+    li a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 14px; min-height: 76px; padding: 14px 16px; text-decoration: none; }
+    li a:hover { border-color: var(--u-brand); }
+    li span { min-width: 0; }
+    li b { display: block; font-size: 1.1rem; overflow-wrap: anywhere; }
+    li svg { flex: none; height: 40px; stroke: var(--u-text-muted); stroke-width: 2; width: 40px; }
+    li svg.wrong { stroke: var(--u-state-unavailable); }
+    li svg.good { stroke: var(--u-state-proven); }
   `],
 })
 export class LightClientProvidersComponent implements OnInit, OnDestroy {
   loading = true;
   error: string | null = null;
+  /** Nobody watches filter servers for us yet, which is not a failed read. */
+  off = false;
+  readonly good = serverGood;
+  readonly says = serverSays;
   providers: CompactFilterProvider[] = [];
   private sub?: Subscription;
 
@@ -97,14 +58,20 @@ export class LightClientProvidersComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
-  ngOnInit(): void {
+  ngOnInit(): void { this.load(); }
+  load(): void {
+    this.sub?.unsubscribe();
+    this.loading = true;
+    this.error = null;
+    this.off = false;
     this.sub = this.cfApi.getProviders$().subscribe({
       next: (data) => {
-        this.providers = data;
+        this.providers = data ?? [];
         this.loading = false;
         this.cdr.markForCheck();
       },
       error: (err) => {
+        this.off = sourceOff(err);
         this.error = loadFailureMessage(classifyLoadFailure(err));
         this.loading = false;
         this.cdr.markForCheck();

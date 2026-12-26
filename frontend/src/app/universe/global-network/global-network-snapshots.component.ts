@@ -6,119 +6,45 @@ import { GlobalNetworkApiService, GlobalNetworkSnapshot, GlobalNetworkSnapshotsR
 import { StateService } from '@app/services/state.service';
 import { globalRead$ } from './global-network-observations';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { GLOBAL_STYLES, GlobalHeadComponent, softwareOf } from './global-look';
 
 @Component({
   selector: 'app-global-network-snapshots',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, GlobalHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Peer history</h1>
-          <span class="badge bg-secondary" *ngIf="snapshots.length > 0">
-            {{ snapshots.length }} saved
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Past snapshots of our node's peers.
-        </p>
-
-        <!-- Sub-navigation tabs -->
-        <nav aria-label="Peer navigation" class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/network/global' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/network/global/nodes' | relativeUrl">Peers</a>
-          <a class="nav-link active" aria-current="page" [routerLink]="'/network/global/snapshots' | relativeUrl">History</a>
-          <a class="nav-link" [routerLink]="'/network/global/seeds' | relativeUrl">Discovery</a>
-          <a class="nav-link" [routerLink]="'/network/global/self-check' | relativeUrl">Check</a>
-        </nav>
-      </header>
-
-      <p *ngIf="report" role="status" class="text-muted">{{ report.configured_network | titlecase }} &bull; {{ snapshots.length }} saved observations</p>
-      <details *ngIf="report" class="mb-3">
-        <summary>Source details</summary>
-        <p class="small text-muted">Configured network {{ report.configured_network }}. {{ report.scope }}.
-          This configured selection does not attest an independently observed node identity.</p>
-      </details>
-      <p *ngIf="!loading && report && !snapshots.length">No snapshots yet.</p>
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <button type="button" class="btn btn-outline-primary mb-3" (click)="retry()" [disabled]="loading">{{ error ? 'Retry' : 'Refresh' }}</button>
-      <div *ngIf="error" role="alert" class="text-muted my-3">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && snapshots.length > 0" class="d-flex flex-column gap-4">
-        <div *ngFor="let s of snapshots" class="card p-4 bg-body-tertiary border">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-2">
-            <div>
-              <div class="h5 m-0 text-primary">{{ s.snapshot_id }}</div>
-              <div class="small text-muted">{{ s.network }} &bull; {{ s.scope }}<br>Block {{ s.block_height | number }} &bull; {{ s.timestamp_utc }}</div>
-            </div>
-            <div class="d-flex gap-2">
-              <span class="badge bg-success">{{ s.v2_percentage === null ? 'Unknown' : s.v2_percentage + '%' }} encrypted</span>
-              <span class="badge bg-info">{{ s.total_nodes | number }} peers</span>
-            </div>
-          </div>
-
-          <div class="row g-4">
-            <!-- Top ASNs -->
-            <div class="col-12 col-md-4">
-              <h2 class="h6 mb-2">Hosting networks</h2>
-              <ul class="list-group list-group-sm">
-                <li *ngIf="!s.top_asns.length" class="list-group-item bg-transparent text-muted px-2">Not reported</li>
-                <li *ngFor="let asn of s.top_asns" class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-2">
-                  <span class="small">{{ asn.org }} (AS{{ asn.asn }})</span>
-                  <span class="badge bg-secondary rounded-pill">{{ asn.count | number }}</span>
-                </li>
-              </ul>
-            </div>
-
-            <!-- Top Clients -->
-            <div class="col-12 col-md-4">
-              <h2 class="h6 mb-2">Top software</h2>
-              <ul class="list-group list-group-sm">
-                <li *ngIf="!s.top_clients.length" class="list-group-item bg-transparent text-muted px-2">Not reported</li>
-                <li *ngFor="let c of s.top_clients" class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-2">
-                  <code class="small">{{ c.client }}</code>
-                  <span class="badge bg-secondary rounded-pill">{{ c.count | number }}</span>
-                </li>
-              </ul>
-            </div>
-
-            <!-- Geographic Spread -->
-            <div class="col-12 col-md-4">
-              <h2 class="h6 mb-2">Top countries</h2>
-              <ul class="list-group list-group-sm">
-                <li *ngIf="!s.geo_distribution.length" class="list-group-item bg-transparent text-muted px-2">No location data</li>
-                <li *ngFor="let g of s.geo_distribution" class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-2">
-                  <span class="small">Country {{ g.country }}</span>
-                  <span class="badge bg-secondary rounded-pill">{{ g.count | number }}</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-global-head heading="How many nodes ours talked to"></app-global-head>
+      <app-page-state [loading]="loading" [error]="error" (retry)="retry()"></app-page-state>
+      <section *ngIf="!loading && report && !snapshots.length" class="panel"><div role="status"><h2>Nothing saved yet</h2></div><a class="btn btn-primary" [routerLink]="'/network/global/self-check' | relativeUrl">Check my node</a></section>
+      <ol *ngIf="!loading && snapshots.length">
+        <li *ngFor="let s of snapshots.slice(0, shown)">
+          <details><summary><span>{{ s.timestamp_utc | date:'d MMM, HH:mm' }}</span><b>{{ s.total_nodes | number }}</b><span class="bar" aria-hidden="true"><i [style.width.%]="most ? s.total_nodes / most * 100 : 0"></i></span></summary>
+            <dl class="more"><dt>Encrypted</dt><dd>{{ s.v2_percentage === null ? 'Not known' : s.v2_percentage + '%' }}</dd><dt>Block</dt><dd>{{ s.block_height | number }}</dd>
+              <ng-container *ngIf="s.top_clients.length"><dt>Programs</dt><dd *ngFor="let c of s.top_clients">{{ software(c.client).name }}: {{ c.count | number }}</dd></ng-container>
+              <ng-container *ngIf="s.geo_distribution.length"><dt>Countries</dt><dd *ngFor="let g of s.geo_distribution">{{ g.country }}: {{ g.count | number }}</dd></ng-container>
+              <ng-container *ngIf="s.top_asns.length"><dt>Internet providers</dt><dd *ngFor="let a of s.top_asns">{{ a.org }}: {{ a.count | number }}</dd></ng-container>
+              <dt>Network</dt><dd>{{ s.network }}</dd><dt>Seen by</dt><dd>{{ s.scope }}</dd></dl></details>
+        </li>
+      </ol>
+      <p *ngIf="!loading && snapshots.length > shown" class="mid"><button type="button" class="btn btn-outline-primary" (click)="shown = shown + 12">Show more</button></p>
     </div>
   `,
-  styles: [`
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--u-brand);
-      color: var(--u-brand-contrast);
-    }
+  styles: [GLOBAL_STYLES, `
+    ol { list-style: none; margin: 0 auto; max-width: 720px; padding: 0; }
+    li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin-bottom: 8px; }
+    summary { display: grid; gap: 8px 12px; grid-template-columns: 1fr auto; min-height: 64px; padding: 12px 16px; }
+    .bar { background: var(--u-surface-inset); border-radius: 6px; grid-column: 1 / -1; height: 14px; overflow: hidden; }
+    .bar i { background: var(--u-brand); border-radius: 6px; display: block; height: 100%; }
+    .more { padding: 0 16px; }
   `],
 })
 export class GlobalNetworkSnapshotsComponent implements OnInit, OnDestroy {
+  readonly software = softwareOf;
+  shown = 12;
+  get most(): number { return Math.max(0, ...this.snapshots.map(s => s.total_nodes)); }
   snapshots: GlobalNetworkSnapshot[] = [];
   report: GlobalNetworkSnapshotsReport | null = null;
   loading = true;

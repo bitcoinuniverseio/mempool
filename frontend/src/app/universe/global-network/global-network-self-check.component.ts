@@ -1,150 +1,49 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { GlobalNetworkApiService, GlobalNetworkSelfCheckResult } from './global-network.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { StateService } from '@app/services/state.service';
 import { defer, finalize, Subject, Subscription, takeUntil, timeout } from 'rxjs';
+import { GLOBAL_STYLES, GlobalHeadComponent, ReachPictureComponent, splitAddress, usualPort } from './global-look';
 
 @Component({
   selector: 'app-global-network-self-check',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, FormsModule, GlobalHeadComponent, ReachPictureComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Connection check</h1>
+    <div class="container-xl py-4">
+      <app-global-head heading="Can others reach my node?"></app-global-head>
+      <section class="panel">
+        <app-reach-picture [open]="result ? result.reachable : null"></app-reach-picture>
+        <div class="answer" aria-live="polite">
+          <ng-container *ngIf="result as r">
+            <h2 [class.good]="r.reachable" [class.bad]="!r.reachable">{{ resultLabel }}</h2>
+            <p *ngIf="r.reachable">Something answers at {{ r.endpoint_address }} in {{ r.latency_ms | number:'1.0-0' }} ms. We did not check that it is Bitcoin.</p>
+            <ol *ngIf="!r.reachable"><li>Is your node running?</li><li>Does your router send port {{ r.port }} to it?</li><li>Is this your internet address, not your home one?</li></ol>
+          </ng-container>
         </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          See if your node can be reached.
-        </p>
-
-        <!-- Sub-navigation tabs -->
-        <nav aria-label="Peer navigation" class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/network/global' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/network/global/nodes' | relativeUrl">Peers</a>
-          <a class="nav-link" [routerLink]="'/network/global/snapshots' | relativeUrl">History</a>
-          <a class="nav-link" [routerLink]="'/network/global/seeds' | relativeUrl">Discovery</a>
-          <a class="nav-link active" aria-current="page" [routerLink]="'/network/global/self-check' | relativeUrl">Check</a>
-        </nav>
-      </header>
-
-      <!-- Probe Submission Form -->
-      <div class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Enter your node's address</h2>
+        <p *ngIf="errorMessage" role="alert"><b>{{ errorMessage }}</b></p>
         <form (ngSubmit)="runSelfCheck()" #checkForm="ngForm">
-          <div class="row g-3">
-            <div class="col-12 col-md-8">
-              <label for="endpointInput" class="form-label small text-muted">IP address or domain</label>
-              <input
-                id="endpointInput"
-                type="text"
-                class="form-control font-monospace"
-                placeholder="Your node's public IP or domain"
-                [(ngModel)]="endpointAddress"
-                (ngModelChange)="clearResult()"
-                name="endpointAddress"
-                required
-                [disabled]="probing"
-              />
-            </div>
-            <div class="col-12 col-md-4">
-              <label for="portInput" class="form-label small text-muted">Port</label>
-              <input
-                id="portInput"
-                type="number"
-                class="form-control font-monospace"
-                placeholder="8333"
-                [(ngModel)]="port"
-                (ngModelChange)="clearResult()"
-                name="port"
-                min="1"
-                max="65535"
-                required
-                [disabled]="probing"
-              />
-            </div>
-          </div>
-
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
-            <span class="text-muted small">
-              Private and local addresses cannot be checked.
-            </span>
-            <button
-              type="submit"
-              class="btn btn-primary px-4"
-              [disabled]="probing || checkForm.invalid"
-            >
-              <span *ngIf="probing" class="spinner-border spinner-border-sm me-1" role="status"></span>
-              {{ probing ? 'Checking…' : 'Check connection' }}
-            </button>
-          </div>
+          <div class="wide"><label for="endpointInput">Internet address</label><input id="endpointInput" type="text" class="form-control" placeholder="203.0.113.10" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="endpointAddress" (ngModelChange)="clearResult()" name="endpointAddress" required [disabled]="probing"></div>
+          <div><label for="portInput">Port</label><input id="portInput" type="number" inputmode="numeric" class="form-control" [(ngModel)]="port" (ngModelChange)="clearResult()" name="port" min="1" max="65535" required [disabled]="probing"></div>
+          <button type="submit" class="btn btn-primary" [disabled]="probing || checkForm.invalid">{{ probing ? 'Checking…' : result || errorMessage ? 'Check again' : 'Check' }}</button>
         </form>
-      </div>
-
-      <!-- Error State -->
-      <div *ngIf="errorMessage" class="text-muted mb-4" role="alert">
-        {{ errorMessage }}
-      </div>
-
-      <!-- Diagnostic Results Card -->
-      <div *ngIf="result" class="card p-4 bg-body-tertiary border">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-2">
-          <h2 class="h5 m-0" [class.text-success]="result.reachable" [class.text-danger]="!result.reachable">{{ resultLabel }}</h2>
-          <span class="text-muted small">Check ID: <code>{{ result.check_id }}</code></span>
-        </div>
-
-        <div class="row g-3">
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Address</div>
-              <div class="fw-bold font-monospace">{{ result.endpoint_address }}:{{ result.port }}</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Checked from</div>
-              <div class="fw-bold">{{ result.probed_from_region }}</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Encryption</div>
-              <div class="fw-bold" [ngClass]="result.bip324_handshake ? 'text-success' : 'text-muted'">
-                {{ result.bip324_handshake === null ? 'Not checked' : (result.bip324_handshake ? 'Encrypted' : 'Not encrypted') }}
-              </div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Response time</div>
-              <div class="fw-bold text-primary">{{ result.latency_ms !== null ? result.latency_ms + ' ms' : 'Unreachable' }}</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-3 p-3 border rounded bg-body" *ngIf="result.user_agent">
-          <div class="d-flex justify-content-between align-items-center">
-            <span class="text-muted small">Software</span>
-            <code>{{ result.user_agent }}</code>
-          </div>
-        </div>
-      </div>
+        <details *ngIf="result as r"><summary>Details</summary><dl class="more"><dt>Address</dt><dd>{{ r.resolved_address }}, port {{ r.port }}</dd><dt>Checked from</dt><dd>{{ r.probed_from_region }}</dd><dt>Checked at</dt><dd>{{ r.probed_at | date:'medium' }}</dd><dt>Encryption</dt><dd>Not checked</dd></dl></details>
+      </section>
     </div>
   `,
-  styles: [`
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--u-brand);
-      color: var(--u-brand-contrast);
-    }
+  styles: [GLOBAL_STYLES, `
+    form { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) 7rem; text-align: left; width: 100%; }
+    label { font-weight: 600; margin: 0 0 6px; }
+    input { min-height: 52px; }
+    form .btn { grid-column: 1 / -1; }
+    form > div { align-content: end; display: grid; }
+    .answer { display: grid; gap: 12px; }
+    .answer:empty { display: none; }
+    .answer p { overflow-wrap: anywhere; }
+    @media (max-width: 479px) { .wide { grid-column: 1 / -1; } }
+    ol { display: grid; gap: 8px; margin: 0; padding-left: 24px; text-align: left; }
   `],
 })
 export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
@@ -163,13 +62,14 @@ export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
     private api: GlobalNetworkApiService,
     private cd: ChangeDetectorRef,
     private state: StateService
-  ) { this.network = state.network; }
+  ) { this.network = state.network; this.port = usualPort(state.network); }
 
-  get resultLabel(): string { return this.result?.reachable ? 'TCP endpoint reachable' : 'Endpoint not reachable'; }
+  get resultLabel(): string { return this.result?.reachable ? 'Yes, others can reach it' : 'No, we could not reach it'; }
 
   ngOnInit(): void {
     this.subscriptions.add(this.state.networkChanged$.subscribe(network => {
       if (network !== this.network) { this.clearResult(); }
+      if (this.port === usualPort(this.network)) { this.port = usualPort(network); }
       this.network = network;
     }));
   }
@@ -195,11 +95,11 @@ export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
 
   runSelfCheck(): void {
     if (this.destroyed || this.probing) { return; }
-    const endpoint = this.endpointAddress.trim();
-    const port = this.port;
+    const { host: endpoint, port } = splitAddress(this.endpointAddress, this.port);
     if (!endpoint || endpoint.length > 255 || !Number.isInteger(port) || port < 1 || port > 65535) {
       this.errorMessage = 'Enter an address and a port from 1 to 65535.'; return;
     }
+    this.endpointAddress = endpoint; this.port = port;
     const revision = this.revision;
     this.probing = true;
     this.errorMessage = null;
@@ -218,7 +118,7 @@ export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
       },
       error: err => {
         if (this.destroyed || revision !== this.revision) { return; }
-        this.errorMessage = 'Could not check this node right now.';
+        this.errorMessage = err?.status === 400 ? 'Use your internet address. Home addresses like 192.168.1.5 do not work here.' : 'Could not check this node right now.';
         this.probing = false;
         this.cd.markForCheck();
       },

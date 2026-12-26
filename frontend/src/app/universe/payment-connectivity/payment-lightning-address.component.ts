@@ -1,77 +1,69 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { FormsModule } from '@angular/forms';
+import * as QRCode from 'qrcode';
+import { CONNECT_STYLES, ConnectHeadComponent } from './connect-look';
+
+/** An address such as you@wallet.com, or null. Small letters, digits, dots, dashes, plus signs and underscores, as wallets agreed. */
+export function lightningAddress(typed: string): { name: string; host: string } | null {
+  const match = /^([a-z0-9._+-]{1,64})@((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,})$/.exec(typed.trim().toLowerCase().replace(/^lightning:/, ''));
+  return match && { name: match[1], host: match[2] };
+}
 
 @Component({
   selector: 'app-payment-lightning-address',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [CommonModule, FormsModule, ConnectHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Lightning Address</h1>
-          
+    <div class="container-xl py-4">
+      <app-connect-head heading="Get paid with your address"></app-connect-head>
+      <section class="panel">
+        <div class="code" [class.empty]="!address"><canvas #code [hidden]="!address" role="img" [attr.aria-label]="address ? 'QR code to pay ' + whole : null"></canvas><img *ngIf="!address" src="/resources/universe/brands/lightning.png" alt="" width="96" height="96"></div>
+        <h2 *ngIf="address" aria-live="polite">{{ whole }}</h2>
+        <div class="field">
+          <label for="lightning-address">Your Lightning address</label>
+          <input id="lightning-address" name="address" class="form-control" type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="you@wallet.com" [ngModel]="typed" (ngModelChange)="type($event)" [attr.aria-invalid]="typed.trim().length > 3 && !address ? true : null">
         </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Email-style addresses that receive Lightning payments.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/payments' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">Wallets</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">Check link</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">Standards</a>
-          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL</a>
-          <a class="nav-link active" [routerLink]="'/payments/lightning-address' | relativeUrl">Address</a>
-          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">Zaps</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">How it works</h2>
-            <div class="d-flex flex-column gap-3">
-              <div class="p-3 border rounded bg-body">
-                <div class="fw-bold">1. Read the address</div>
-                <p class="small text-muted mb-0 mt-1 font-monospace">alice@stacker.news &rarr; name: alice, domain: stacker.news</p>
-              </div>
-
-              <div class="p-3 border rounded bg-body">
-                <div class="fw-bold">2. Ask the server</div>
-                <p class="small text-muted mb-0 mt-1 font-monospace">GET https://stacker.news/.well-known/lnurlp/alice</p>
-              </div>
-
-              <div class="p-3 border rounded bg-body">
-                <div class="fw-bold">3. Get an invoice</div>
-                <p class="small text-muted mb-0 mt-1">Your wallet asks for an invoice for the amount.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Safety</h2>
-            <ul class="list-group list-group-flush small text-muted">
-              <li class="list-group-item bg-transparent px-0 py-2">
-                &bull; Only secure (HTTPS) addresses are used.
-              </li>
-              <li class="list-group-item bg-transparent px-0 py-2">
-                &bull; Private and local network addresses are blocked.
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
+        <div class="go" *ngIf="address"><button type="button" class="btn btn-primary" (click)="save()">Save picture</button><button type="button" class="btn btn-outline-primary" (click)="copy()">{{ copied ? 'Copied' : 'Copy address' }}</button></div>
+        <p *ngIf="address">Anyone can scan it with a Lightning wallet. We did not check that the address exists.</p>
+      </section>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+  styles: [CONNECT_STYLES, `
+    .code { align-items: center; background: #fff; border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; height: 272px; justify-content: center; max-width: 100%; padding: 16px; width: 272px; }
+    .code.empty { background: var(--u-surface-inset); border-style: dashed; border-width: 2px; }
+    .code img { border-radius: 24px; }
+    h2 { overflow-wrap: anywhere; }
+    .field { display: grid; gap: 12px; text-align: left; width: 100%; }
+    .go { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+    .go .btn { flex: 1 1 10rem; }
   `],
 })
-export class PaymentLightningAddressComponent {}
+export class PaymentLightningAddressComponent {
+  @ViewChild('code') code?: ElementRef<HTMLCanvasElement>;
+  typed = '';
+  copied = false;
+  address: { name: string; host: string } | null = null;
+  constructor(private cdr: ChangeDetectorRef) {}
+  get whole(): string { return this.address ? this.address.name + '@' + this.address.host : ''; }
+
+  type(value: string): void {
+    this.typed = value; this.copied = false; this.address = lightningAddress(value);
+    if (!this.address) { return; }
+    if (this.code) { QRCode.toCanvas(this.code.nativeElement, 'lightning:' + this.whole, { width: 240, margin: 0, errorCorrectionLevel: 'M' }, () => this.cdr.markForCheck()); }
+  }
+  async copy(): Promise<void> {
+    try { await navigator.clipboard.writeText(this.whole); this.copied = true; } catch { this.copied = false; }
+    this.cdr.markForCheck();
+  }
+  save(): void {
+    const from = this.code?.nativeElement;
+    if (!from) { return; }
+    // A white edge, so the code still scans on a dark page or a poster.
+    const canvas = document.createElement('canvas'), edge = 32, context = canvas.getContext('2d');
+    canvas.width = canvas.height = from.width + edge * 2;
+    context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); context.drawImage(from, edge, edge);
+    const link = document.createElement('a'); link.href = canvas.toDataURL('image/png'); link.download = this.whole + '.png'; link.click();
+  }
+}

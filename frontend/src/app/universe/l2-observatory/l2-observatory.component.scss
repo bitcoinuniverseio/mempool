@@ -1,51 +1,31 @@
-@media (max-width: 575.98px) {
-  .l2-data-table {
-    margin-top: 0;
-
-    thead {
-      display: none;
-    }
-
-    tbody,
-    tr,
-    td {
-      display: block;
-    }
-
-    tr {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.7rem 1rem;
-      padding: 1rem 0;
-      border-bottom: 1px solid var(--u-divider);
-
-      &:last-child {
-        border-bottom: 0;
-      }
-    }
-
-    td {
-      min-width: 0;
-      padding: 0;
-      border: 0;
-      overflow-wrap: anywhere;
-
-      &::before {
-        content: attr(data-label);
-        display: block;
-        margin-bottom: 0.2rem;
-        color: var(--u-text-muted);
-        font-family: inherit;
-        font-size: 0.72rem;
-        font-weight: 500;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-      }
-    }
-
-    .l2-primary,
-    .l2-wide {
-      grid-column: 1 / -1;
-    }
-  }
-}
+.page { padding-block: 2rem 4rem; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0 0 24px; }
+.card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin: 0 auto 16px; max-width: 760px; padding: 24px 16px; }
+.mid { align-items: center; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+.card-box > h2 { text-align: center; }
+p { margin: 0; overflow-wrap: anywhere; }
+.quiet, .facts span { color: var(--u-text-secondary); }
+.big { font-size: clamp(1.6rem, 7vw, 2.4rem); font-weight: 700; margin: 12px 0; }
+.top { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; }
+.state.good { color: var(--u-state-proven); }
+.state.wait { color: var(--u-state-pending); }
+.state.bad { color: var(--u-state-unavailable); }
+.art { color: var(--u-text-secondary); fill: none; max-width: 440px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+.hot { stroke: var(--u-brand); stroke-width: 4; }
+.lock, .copy { fill: var(--u-brand-subtle); stroke: var(--u-brand); }
+.asks { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); list-style: none; margin: 16px 0 0; padding: 0; }
+.asks li { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: flex; gap: 12px; padding: 14px; }
+.asks svg { color: var(--u-brand); fill: none; flex: none; height: 40px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 40px; }
+.bar { background: var(--u-surface-inset); border-radius: 999px; display: block; height: 14px; overflow: hidden; }
+.bar i { background: var(--u-brand); display: block; height: 100%; min-width: 3px; }
+.facts, .cards { display: grid; gap: 12px; list-style: none; margin: 16px 0 0; padding: 0; }
+.facts li, .cards li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: grid; gap: 4px; overflow-wrap: anywhere; padding: 14px; }
+.btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; }
+.btn, .btn:hover { text-decoration: none; }
+.go, .pair { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 16px; }
+.go .btn, .pair .btn { flex: 1 1 130px; max-width: 300px; }
+summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; justify-content: center; margin-top: 12px; min-height: 44px; }
+dt { color: var(--u-text-secondary); font-weight: 400; }
+dd { margin: 0 0 12px; overflow-wrap: anywhere; }
+@media (min-width: 640px) { .facts { grid-template-columns: 1fr 1fr; } }

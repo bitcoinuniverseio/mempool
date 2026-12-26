@@ -5,7 +5,24 @@ import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state'
 import { Observable, Subscription } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { StateService } from '@app/services/state.service';
+import { RouterModule } from '@angular/router';
+import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { IntelligenceApiService } from './intelligence-api.service';
+import { RuleTreeComponent } from './rule-tree.component';
+import { holdsSecret, lockName, Pasted, Rule, rulesOf, whatIs } from './script-words';
+
+const EXAMPLES = [
+  { id: 'transaction', name: 'The first Bitcoin payment', icon: 'M4 12h13M12 6l6 6-6 6M21 5v14' },
+  { id: 'miniscript', name: 'A key with a backup', icon: 'M10 7a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0Zm0 0h11v3M17 7v3M10 17a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0Zm0 0h11v3M17 17v3' },
+  { id: 'taproot', name: 'Three ways to spend', icon: 'M12 21V11M12 11 5 4M12 11V3M12 11l7-7' },
+  { id: 'descriptor', name: 'A wallet', icon: 'M4 7h15v13H4zM4 7l11-4v4M15 12h4v3h-4z' },
+  { id: 'psbt', name: 'A payment to sign', icon: 'M5 3h9l5 5v13H5zM14 3v5h5M8 17c2-4 3-4 3-1s2 1 4 0' },
+  { id: 'script', name: 'A lock on coins', icon: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4M12 15v2' },
+  { id: 'simulate', name: '2 + 3 = 5, in script', icon: 'M4 8h6M7 5v6M14 6h6M14 10h6M4 18h6M15 15l4 6M19 15l-4 6' },
+];
+const FIELDS: Record<string, 'scriptInput' | 'simulateScriptInput' | 'descriptorInput' | 'taprootDescriptorInput' | 'psbtInput' | 'policyInput' | 'transactionInput'> = {
+  script: 'scriptInput', simulate: 'simulateScriptInput', descriptor: 'descriptorInput', taproot: 'taprootDescriptorInput', psbt: 'psbtInput', miniscript: 'policyInput', transaction: 'transactionInput',
+};
 
 const SAMPLE_SCRIPT = '0014751e76e8199196d454941c45d1b3a323f1433bd6';
 const SAMPLE_DESCRIPTOR = 'wpkh(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)';
@@ -19,346 +36,216 @@ const SAMPLE_TAPROOT = 'tr(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f
 @Component({
   selector: 'app-script-workbench',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe, RuleTreeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header">
-        <div class="title-row">
-          <h1>Script tools</h1>
-        </div>
-      </header>
+    <div class="container-xl page">
+      <h1>What does this code do?</h1>
 
-      <!-- Tab Navigation -->
-      <ul class="nav nav-tabs workbench-tabs mb-4" role="tablist" data-scroll-region>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" [class.active]="activeTab === 'script'" (click)="selectTab('script')" role="tab" [attr.aria-selected]="activeTab === 'script'">Script</button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" [class.active]="activeTab === 'descriptor'" (click)="selectTab('descriptor')" role="tab" [attr.aria-selected]="activeTab === 'descriptor'">Descriptor</button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" [class.active]="activeTab === 'psbt'" (click)="selectTab('psbt')" role="tab" [attr.aria-selected]="activeTab === 'psbt'">PSBT</button>
-        </li>
-        <li class="nav-item" role="presentation" *ngFor="let tab of extraTabs">
-          <button class="nav-link" [class.active]="activeTab === tab.id" (click)="selectTab(tab.id)" role="tab" [attr.aria-selected]="activeTab === tab.id">{{ tab.label }}</button>
-        </li>
-      </ul>
-
-      <!-- Loading State -->
-      <div *ngIf="loading" class="card p-4 text-center mb-4" role="status">
-        <div class="spinner-border text-primary mx-auto" role="status"></div>
-        <p class="mt-2 text-muted mb-0">{{ loadingLabel }}</p>
-      </div>
-
-      <div *ngIf="loadError" id="workbench-load-error" class="alert alert-danger mb-4" role="alert">
-        {{ loadError }}
-      </div>
-
-      <!-- Script Analyzer Tab -->
-      <div *ngIf="activeTab === 'script'">
-        <section class="card mb-4">
-          <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap: 0.5rem;">
-            <h2 class="h5 mb-0">Script hex <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-            <div class="d-flex" style="gap: 0.5rem;">
-              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleScript()">Try sample</button>
-              <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!scriptInput && !scriptResult && !loadError" (click)="clearCurrentTab()">Clear</button>
-            </div>
+      <section class="panel">
+        <form (ngSubmit)="explain()">
+          <label for="workbench-input">{{ activeTab === 'simulate' ? 'Script to run (hex)' : 'Paste any Bitcoin code' }}</label>
+          <textarea id="workbench-input" class="code" name="code" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" [attr.aria-describedby]="loadError ? 'workbench-load-error' : null" [ngModel]="text" (ngModelChange)="paste($event)"></textarea>
+          <ng-container *ngIf="activeTab === 'simulate'">
+            <label for="execution-witness">Start with (one hex value per line)</label>
+            <textarea id="execution-witness" class="code" name="start" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="witnessInput" (ngModelChange)="invalidateResults()"></textarea>
+          </ng-container>
+          <ng-container *ngIf="activeTab === 'transaction' && text">
+            <label for="transaction-context-index">Which coin it spends (0 is the first)</label>
+            <input id="transaction-context-index" class="code" name="index" type="number" inputmode="numeric" min="0" max="31" [(ngModel)]="transactionIndex" (ngModelChange)="invalidateResults()">
+          </ng-container>
+          <div class="hint" role="status">
+            <ng-container [ngSwitch]="pasted">
+              <span *ngSwitchCase="'secret'" class="bad">This holds a private key or secret words. Never paste it anywhere. We did not send it.</span>
+              <a *ngSwitchCase="'txid'" class="btn btn-primary" [routerLink]="['/tx' | relativeUrl, text.trim()]">This is a payment ID. Open it</a>
+              <a *ngSwitchCase="'address'" class="btn btn-primary" [routerLink]="['/address' | relativeUrl, text.trim()]">This is an address. Open it</a>
+              <span *ngSwitchCase="null">{{ text ? 'We do not know this code.' : '' }}</span>
+              <span *ngSwitchDefault>{{ kindName }} <span *ngIf="isSample" class="u-sample-badge">{{ activeTab === 'transaction' ? 'Real, from 2009' : 'Sample data' }}</span></span>
+            </ng-container>
           </div>
-          <div class="card-body">
-            <div class="mb-3">
-              <label for="script-hex-input" class="visually-hidden">Script hex</label>
-              <input
-                id="script-hex-input"
-                type="text"
-                class="form-control font-monospace"
-                [attr.aria-describedby]="loadError ? 'workbench-load-error' : null"
-                [(ngModel)]="scriptInput" (ngModelChange)="invalidateResults()"
-                placeholder="0014751e76e8199196d454941c45d1b3a323f1433bd6"
-              />
-            </div>
-            <button class="btn btn-primary" [disabled]="loading || !scriptInput.trim()" (click)="analyzeScript()">Analyze script</button>
+          <div class="go">
+            <button type="submit" class="btn btn-primary" *ngIf="pasted !== 'txid' && pasted !== 'address'" [disabled]="loading || !ready">{{ loading ? loadingLabel : activeTab === 'simulate' ? 'Run it' : 'Explain it' }}</button>
+            <button type="button" class="btn btn-outline-secondary" *ngIf="text" (click)="startOver()">Clear</button>
           </div>
-        </section>
-
-        <!-- Initial Empty State -->
-        <div *ngIf="!scriptResult && !loading" class="card p-4 text-center text-muted mb-4">
-          Paste a script or try the sample.
-        </div>
-
-        <section *ngIf="scriptResult && !loading" class="card mb-4">
-          <div class="card-header">
-            <h4 class="h5 mb-0">Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h4>
-          </div>
-          <div class="card-body">
-            <div class="row g-3 mb-3">
-              <div class="col-sm-4 col-12">
-                <div class="text-muted small">Relay</div>
-                <span class="badge" [ngClass]="scriptResult.is_standard ? 'badge-success' : 'badge-warning'">
-                  {{ scriptResult.is_standard === null ? 'Not evaluated' : scriptResult.is_standard ? 'Standard' : 'Non-standard' }}
-                </span>
-              </div>
-              <div class="col-sm-4 col-12">
-                <div class="text-muted small">Type</div>
-                <div class="fw-bold">{{ scriptResult.script_type }}</div>
-              </div>
-              <div class="col-sm-4 col-12">
-                <div class="text-muted small">Opcodes</div>
-                <div class="fw-bold">{{ scriptResult.op_count }}</div>
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <div class="text-muted small mb-1">Readable script</div>
-              <pre class="p-3 bg-dark-subtle rounded font-monospace small overflow-auto text-break">{{ scriptResult.asm }}</pre>
-            </div>
-
-            <p>{{ scriptResult.analysis_scope }}</p>
-            <ul><li *ngFor="let warning of scriptResult.malleability_warnings">{{ warning }}</li></ul>
-          </div>
-        </section>
-      </div>
-
-      <!-- Descriptor Engine Tab -->
-      <div *ngIf="activeTab === 'descriptor'">
-        <section class="card mb-4">
-          <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap: 0.5rem;">
-            <h2 class="h5 mb-0">Output descriptor <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-            <div class="d-flex" style="gap: 0.5rem;">
-              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleDescriptor()">Try sample</button>
-              <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!descriptorInput && !descriptorResult && !loadError" (click)="clearCurrentTab()">Clear</button>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="mb-3">
-              <label for="descriptor-input" class="form-label small text-muted">Descriptor</label>
-              <input
-                id="descriptor-input"
-                type="text"
-                class="form-control font-monospace"
-                [attr.aria-describedby]="loadError ? 'workbench-load-error' : null"
-                [(ngModel)]="descriptorInput" (ngModelChange)="invalidateResults()"
-                placeholder="wpkh([d34db33f/84h/0h/0h]xpub.../0/*)#checksum"
-              />
-            </div>
-            <button class="btn btn-primary" [disabled]="loading || !descriptorInput.trim()" (click)="parseDescriptor()">Parse descriptor</button>
-          </div>
-        </section>
-
-        <!-- Initial Empty State -->
-        <div *ngIf="!descriptorResult && !loading" class="card p-4 text-center text-muted mb-4">
-          Paste a descriptor or try the sample.
-        </div>
-
-        <section *ngIf="descriptorResult && !loading" class="card mb-4">
-          <div class="card-header">
-            <h4 class="h5 mb-0">Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h4>
-          </div>
-          <div class="card-body">
-            <div class="row g-3 mb-3">
-              <div class="col-sm-4 col-12">
-                <div class="text-muted small">Validity</div>
-                <span class="badge" [ngClass]="descriptorResult.is_valid ? 'badge-success' : 'badge-danger'">
-                  {{ descriptorResult.is_valid ? 'Valid' : 'Not valid' }}
-                </span>
-              </div>
-              <div class="col-sm-4 col-12">
-                <div class="text-muted small">Type</div>
-                <div class="fw-bold">{{ descriptorResult.script_type }}</div>
-              </div>
-              <div class="col-sm-4 col-12">
-                <div class="text-muted small">Checksum</div>
-                <div class="font-monospace small text-break">{{ descriptorResult.checksum }}</div>
-              </div>
-            </div>
-            <p *ngIf="descriptorResult.derivation_note">{{ descriptorResult.derivation_note }}</p>
-            <ul class="text-break"><li *ngFor="let sample of descriptorResult.derived_samples">
-              Index {{ sample.index }}<span *ngIf="sample.branch !== undefined">, branch {{ sample.branch }}</span>:
-              <a [href]="addressHref(sample.address)" class="font-monospace">{{ sample.address }}</a>
-              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-2" (click)="copyText(sample.address)">Copy</button>
-              <br>Script: <code>{{ sample.script_pub_key }}</code>
-            </li></ul>
-          </div>
-        </section>
-      </div>
-
-      <!-- PSBT Tab -->
-      <div *ngIf="activeTab === 'psbt'">
-        <section class="card mb-4">
-          <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap: 0.5rem;">
-            <h2 class="h5 mb-0">PSBT (hex or base64) <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-            <div class="d-flex" style="gap: 0.5rem;">
-              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSamplePsbt()">Try sample</button>
-              <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!psbtInput && !psbtResult && !loadError" (click)="clearCurrentTab()">Clear</button>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="mb-3">
-              <label for="psbt-input" class="form-label small text-muted">PSBT Payload</label>
-              <textarea
-                id="psbt-input"
-                class="form-control font-monospace"
-                rows="4"
-                [attr.aria-describedby]="loadError ? 'workbench-load-error' : null"
-                [(ngModel)]="psbtInput" (ngModelChange)="invalidateResults()"
-                placeholder="Paste PSBT hex or base64..."
-              ></textarea>
-            </div>
-            <button class="btn btn-primary" [disabled]="loading || !psbtInput.trim()" (click)="inspectPsbt()">Inspect</button>
-          </div>
-        </section>
-
-        <!-- Initial Empty State -->
-        <div *ngIf="!psbtResult && !loading" class="card p-4 text-center text-muted mb-4">
-          Paste a PSBT or try the sample.
-        </div>
-
-        <section *ngIf="psbtResult && !loading" class="card mb-4">
-          <div class="card-header">
-            <h4 class="h5 mb-0">PSBT Inspection Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h4>
-          </div>
-          <div class="card-body">
-            <div class="row g-3">
-              <div class="col-sm-3 col-6">
-                <div class="text-muted small">Inputs</div>
-                <div class="h5 mb-0">{{ psbtResult.input_count }}</div>
-              </div>
-              <div class="col-sm-3 col-6">
-                <div class="text-muted small">Outputs</div>
-                <div class="h5 mb-0">{{ psbtResult.output_count }}</div>
-              </div>
-              <div class="col-sm-3 col-6">
-                <div class="text-muted small">Fee (sats)</div>
-                <div class="h5 mb-0">{{ psbtResult.total_fee_sats === null ? 'Unknown' : (psbtResult.total_fee_sats | number) }}</div>
-              </div>
-              <div class="col-sm-3 col-6">
-                <div class="text-muted small">Status</div>
-                <span class="badge" [ngClass]="psbtResult.is_complete ? 'badge-success' : 'badge-warning'">
-                  {{ psbtResult.is_complete ? 'Final scripts present' : 'Final scripts incomplete' }}
-                </span>
-              </div>
-            </div>
-            <p class="mt-3">{{ psbtResult.completion_scope }}</p>
-            <p>Chain validation: Not evaluated</p>
-            <ul><li *ngFor="let warning of psbtResult.warnings">{{ warning }}</li></ul>
-          </div>
-        </section>
-      </div>
-      <section *ngIf="activeTab === 'transaction'" class="card p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 0.5rem;">
-          <h2 class="h5 mb-0">Check a transaction input <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-          <div class="d-flex" style="gap: 0.5rem;">
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleTransaction()">Try sample</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!transactionInput && !transactionResult && !loadError" (click)="clearCurrentTab()">Clear</button>
-          </div>
-        </div>
-        <label for="transaction-context-hex">Signed transaction hex</label>
-        <textarea id="transaction-context-hex" class="form-control font-monospace" rows="5" [attr.aria-describedby]="loadError ? 'workbench-load-error' : null" [(ngModel)]="transactionInput" (ngModelChange)="invalidateResults()"></textarea>
-        <label for="transaction-context-index" class="mt-3">Input index (zero-based)</label>
-        <input id="transaction-context-index" type="number" min="0" max="31" class="form-control" [(ngModel)]="transactionIndex" (ngModelChange)="invalidateResults()">
-        <button class="btn btn-primary mt-3" [disabled]="loading || !transactionInput.trim()" (click)="verifyTransaction()">Check input</button>
-        <p class="mt-3 small text-muted">Runs one input against its previous output. It does not sign, broadcast, or establish present spendability.</p>
-        <div *ngIf="transactionResult"><h3 class="h6">{{transactionResult.results[0].script_valid ? 'Selected input script passed' : 'Selected input script failed'}}</h3><p>{{transactionResult.scope}}</p><p *ngIf="transactionResult.results[0].error" role="alert">{{transactionResult.results[0].error}}</p><pre>{{transactionResult | json}}</pre></div>
+        </form>
       </section>
-      <section *ngIf="activeTab === 'simulate'" class="card p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 0.5rem;">
-          <h2 class="h5 mb-0">Stack trace <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-          <div class="d-flex" style="gap: 0.5rem;">
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleSimulation()">Try sample</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!simulateScriptInput && !witnessInput && !simulationResult && !loadError" (click)="clearCurrentTab()">Clear</button>
-          </div>
-        </div>
-        <label for="execution-script">Script hex</label>
-        <input id="execution-script" class="form-control font-monospace" [attr.aria-describedby]="loadError ? 'workbench-load-error' : null" [(ngModel)]="simulateScriptInput" (ngModelChange)="invalidateResults()">
-        <label for="execution-witness" class="mt-3">Initial stack items (one hexadecimal item per line)</label>
-        <textarea id="execution-witness" class="form-control font-monospace" [(ngModel)]="witnessInput" (ngModelChange)="invalidateResults()"></textarea>
-        <button class="btn btn-primary mt-3" [disabled]="loading || !simulateScriptInput.trim()" (click)="simulate()">Run</button>
-        <p class="mt-3">Standalone legacy stack tracing. Signatures, timelocks and wrapped output programs require transaction context and are rejected by this form.</p>
-        <div *ngIf="simulationResult" class="mt-3">
-          <p>{{ simulationResult.scope }}</p>
-          <p>{{ !simulationResult.completed ? 'Trace stopped at its resource limit' : simulationResult.script_succeeded ? 'Standalone script returned true' : 'Standalone script failed' }}</p>
-          <p *ngIf="simulationResult.error" class="text-danger">{{ simulationResult.error }}</p>
-        </div>
-        <ol *ngIf="simulationResult"><li *ngFor="let step of simulationResult.steps"><code>{{ step.opcode }}</code>: [{{ step.stack_before.join(', ') }}] → [{{ step.stack_after.join(', ') }}] <span>{{ step.description }}</span></li></ol>
+
+      <section class="examples" *ngIf="!hasResult && !loading && !text" aria-labelledby="workbench-examples">
+        <h2 id="workbench-examples">Or see one</h2>
+        <ul><li *ngFor="let e of examples"><button type="button" (click)="show(e.id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="e.icon" /></svg><span>{{ e.name }}</span></button></li></ul>
       </section>
-      <section *ngIf="activeTab === 'miniscript'" class="card p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 0.5rem;">
-          <h2 class="h5 mb-0">Miniscript policy <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-          <div class="d-flex" style="gap: 0.5rem;">
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleMiniscript()">Try sample</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!policyInput && !compileResult && !loadError" (click)="clearCurrentTab()">Clear</button>
-          </div>
-        </div>
-        <label for="miniscript-policy">Policy using public keys</label>
-        <textarea id="miniscript-policy" class="form-control font-monospace" [attr.aria-describedby]="loadError ? 'workbench-load-error' : null" [(ngModel)]="policyInput" (ngModelChange)="invalidateResults()"></textarea>
-        <button class="btn btn-primary mt-3" [disabled]="loading || !policyInput.trim()" (click)="compile()">Compile</button>
-        <div *ngIf="compileResult" class="text-break mt-3">
-          <p>Miniscript: <code>{{ compileResult.miniscript }}</code> <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-1" (click)="copyText(compileResult.miniscript)">Copy</button></p>
-          <p>Descriptor: <code>{{ compileResult.descriptor }}</code> <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-1" (click)="copyText(compileResult.descriptor)">Copy</button></p>
-          <p>Script hex: <code>{{ compileResult.script_hex }}</code> <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-1" (click)="copyText(compileResult.script_hex)">Copy</button></p>
-          <p>Maximum witness size: {{ compileResult.max_witness_size }} bytes</p>
-          <p>Worst-case satisfaction weight: {{ compileResult.worst_case_satisfaction_weight }} WU</p>
-          <p>{{ compileResult.scope }}</p>
-        </div>
+
+      <section class="panel" *ngIf="loadError" id="workbench-load-error" role="alert">
+        <div class="verdict quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 7v6M12 16.500v.01" /></svg></div>
+        <h2>{{ loadError }}</h2>
+        <button type="button" class="btn btn-outline-primary" *ngIf="ready" (click)="explain()">Try again</button>
       </section>
-      <section *ngIf="activeTab === 'taproot'" class="card p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 0.5rem;">
-          <h2 class="h5 mb-0">Taproot tree <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-          <div class="d-flex" style="gap: 0.5rem;">
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleTaproot()">Try sample</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!taprootDescriptorInput && !descriptorResult && !loadError" (click)="clearCurrentTab()">Clear</button>
-          </div>
-        </div>
-        <label for="taproot-descriptor">Public tr(...) descriptor</label>
-        <textarea id="taproot-descriptor" class="form-control font-monospace" [attr.aria-describedby]="loadError ? 'workbench-load-error' : null" [(ngModel)]="taprootDescriptorInput" (ngModelChange)="invalidateResults()"></textarea>
-        <button class="btn btn-primary mt-3" [disabled]="loading || !taprootDescriptorInput.trim()" (click)="parseTaprootDescriptor()">Inspect</button>
-        <p class="mt-3">Derived addresses come from Bitcoin Core. Tree commitments are computed independently and compared with the derived output.</p>
-        <div *ngIf="descriptorResult" class="text-break"><p>{{ descriptorResult.script_type }} · {{ descriptorResult.is_valid ? 'Valid descriptor' : 'Invalid' }}</p>
-          <p *ngFor="let sample of descriptorResult.derived_samples">
-            <a [href]="addressHref(sample.address)" class="font-monospace">{{ sample.address }}</a>
-            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-2" (click)="copyText(sample.address)">Copy</button>
-            <br><code>{{ sample.script_pub_key }}</code>
-          </p>
-          <p *ngIf="descriptorResult.taproot_tree_note">{{ descriptorResult.taproot_tree_note }}</p>
-          <section *ngFor="let tree of descriptorResult.taproot_trees" class="border rounded p-3 mt-3">
-            <h3 class="h6">Branch {{ tree.branch }}, derivation index {{ tree.index }}</h3>
-            <p>Internal key: <code>{{ tree.internal_key }}</code></p>
-            <p>Output key: <code>{{ tree.output_key }}</code></p>
-            <p>Merkle root: <code>{{ tree.merkle_root || 'Key path only; no script tree' }}</code></p>
-            <ol><li *ngFor="let leaf of tree.leaves" class="mb-3">
-              <p>Leaf depth {{ leaf.depth }} · {{ leaf.commitment_verified ? 'Control-block commitment verified' : 'Not verified' }}</p>
-              <p>Miniscript: <code>{{ leaf.miniscript }}</code></p>
-              <p>Leaf hash: <code>{{ leaf.leaf_hash }}</code></p>
-              <details><summary>Script and control block</summary><p><code>{{ leaf.script_hex }}</code></p><p><code>{{ leaf.control_block }}</code></p></details>
-            </li></ol>
-            <p>{{ tree.scope }}</p>
-          </section>
-        </div>
+
+      <section class="panel" *ngIf="activeTab === 'script' && scriptResult as r" role="status">
+        <h2>{{ lock(r.script_type) }}</h2>
+        <ol class="ops" aria-label="The script, step by step"><li *ngFor="let op of words(r.asm)" [class.op]="op.op" [attr.title]="op.full">{{ op.text }}</li></ol>
+        <button type="button" class="btn btn-outline-primary" (click)="runThis()">Run it step by step</button>
+        <details>
+          <summary>Details</summary>
+          <dl>
+            <dt>Type</dt><dd>{{ r.script_type }}</dd>
+            <dt>Commands counted</dt><dd>{{ r.op_count }}</dd>
+            <dt>Will nodes pass it on?</dt><dd>{{ r.is_standard === null ? 'Not evaluated' : r.is_standard ? 'Yes' : 'Not by default' }}</dd>
+            <dt>Full script</dt><dd>{{ r.asm }}</dd>
+            <dt>What was checked</dt><dd>{{ r.analysis_scope }}</dd>
+            <ng-container *ngFor="let warning of r.malleability_warnings"><dt>Note</dt><dd>{{ warning }}</dd></ng-container>
+          </dl>
+        </details>
+      </section>
+
+      <section class="panel" *ngIf="activeTab === 'transaction' && transactionResult as r" role="status">
+        <ng-container *ngIf="r.results[0].script_valid"><div class="verdict good"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg></div><h2>The signature fits</h2></ng-container>
+        <ng-container *ngIf="!r.results[0].script_valid"><div class="verdict bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m8.500 8.500 7 7M15.500 8.500l-7 7" /></svg></div><h2>The signature does not fit</h2></ng-container>
+        <p class="amount" *ngIf="r.previous_outputs?.[transactionIndex]?.amount_sats as sats"><img src="/resources/universe/chains/bitcoin.svg" width="36" height="36" alt="">{{ sats / 100000000 | number: '1.0-8' }} BTC</p>
+        <p>This does not mean the coin can still be spent.</p>
+        <a class="btn btn-outline-primary" *ngIf="r.txid" [routerLink]="['/tx' | relativeUrl, r.txid]">Open the payment</a>
+        <details>
+          <summary>Details</summary>
+          <dl>
+            <ng-container *ngIf="r.results[0].error"><dt>Reason</dt><dd>{{ r.results[0].error }}</dd></ng-container>
+            <ng-container *ngIf="r.txid"><dt>Payment ID</dt><dd>{{ r.txid }}</dd></ng-container>
+            <dt>What was checked</dt><dd>{{ r.scope }}</dd>
+            <ng-container *ngIf="r.engine"><dt>Checked with</dt><dd>{{ r.engine }}</dd></ng-container>
+          </dl>
+        </details>
+      </section>
+
+      <section class="panel" *ngIf="activeTab === 'simulate' && simulationResult as r" role="status">
+        <ng-container *ngIf="r.completed && r.script_succeeded"><div class="verdict good"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg></div><h2>It ends in yes</h2></ng-container>
+        <ng-container *ngIf="r.completed && !r.script_succeeded"><div class="verdict bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m8.500 8.500 7 7M15.500 8.500l-7 7" /></svg></div><h2>It ends in no</h2></ng-container>
+        <ng-container *ngIf="!r.completed"><div class="verdict quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 7v6M12 16.500v.01" /></svg></div><h2>Too long to finish</h2></ng-container>
+        <p *ngIf="r.error">{{ r.error }}</p>
+        <ol class="steps" *ngIf="r.steps?.length">
+          <li><span>Start</span><span class="stack"><b *ngFor="let item of r.steps[0].stack_before" [attr.title]="item">{{ short(item) }}</b><i *ngIf="!r.steps[0].stack_before.length">Empty</i></span></li>
+          <li *ngFor="let step of r.steps"><span>{{ opName(step.opcode) }}</span><span class="stack"><b *ngFor="let item of step.stack_after" [attr.title]="item">{{ short(item) }}</b><i *ngIf="!step.stack_after.length">Empty</i></span></li>
+        </ol>
+        <details><summary>Details</summary><dl><dt>What was checked</dt><dd>{{ r.scope }}</dd><ng-container *ngIf="r.engine"><dt>Run with</dt><dd>{{ r.engine }}</dd></ng-container></dl></details>
+      </section>
+
+      <section class="panel" *ngIf="activeTab === 'psbt' && psbtResult as r" role="status">
+        <h2>{{ r.is_complete ? 'Signed, not checked with the network' : 'Still needs signing' }}</h2>
+        <ul class="facts">
+          <li><strong>{{ r.input_count }}</strong><span>{{ r.input_count === 1 ? 'Coin in' : 'Coins in' }}</span></li>
+          <li><strong>{{ r.output_count }}</strong><span>{{ r.output_count === 1 ? 'Payment out' : 'Payments out' }}</span></li>
+          <li><strong>{{ r.total_fee_sats === null ? 'Unknown' : (r.total_fee_sats | number) + ' sats' }}</strong><span>Fee</span></li>
+        </ul>
+        <a class="btn btn-outline-primary" [routerLink]="'/tools/psbt' | relativeUrl">Check a payment before you sign</a>
+        <details>
+          <summary>Details</summary>
+          <dl>
+            <dt>Signing</dt><dd>{{ r.completion_scope }}</dd>
+            <dt>Checked with the network</dt><dd>Not evaluated</dd>
+            <ng-container *ngFor="let warning of r.warnings"><dt>Note</dt><dd>{{ warning }}</dd></ng-container>
+          </dl>
+        </details>
+      </section>
+
+      <section class="panel" *ngIf="activeTab === 'miniscript' && compileResult as r" role="status">
+        <h2>Who can spend</h2>
+        <app-rule-tree *ngIf="picture as tree" [rule]="tree"></app-rule-tree>
+        <button type="button" class="btn btn-outline-primary" (click)="copyText(r.descriptor)">{{ copied === r.descriptor ? 'Copied' : 'Copy for a wallet' }}</button>
+        <details>
+          <summary>Details</summary>
+          <dl>
+            <dt>Descriptor</dt><dd>{{ r.descriptor }}</dd>
+            <dt>Miniscript</dt><dd>{{ r.miniscript }}</dd>
+            <dt>Script</dt><dd>{{ r.script_hex }}</dd>
+            <dt>Largest unlock</dt><dd>{{ r.max_witness_size }} bytes, {{ r.worst_case_satisfaction_weight }} weight units</dd>
+            <dt>What was checked</dt><dd>{{ r.scope }}</dd>
+          </dl>
+        </details>
+      </section>
+
+      <section class="panel" *ngIf="(activeTab === 'descriptor' || activeTab === 'taproot') && descriptorResult as r" role="status">
+        <ng-container *ngIf="!r.is_valid"><div class="verdict bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m8.500 8.500 7 7M15.500 8.500l-7 7" /></svg></div><h2>Not a valid wallet code</h2></ng-container>
+        <ng-container *ngIf="r.is_valid">
+          <h2>{{ lock(r.script_type) }}</h2>
+          <app-rule-tree *ngIf="picture as tree" [rule]="tree"></app-rule-tree>
+          <ul class="addresses" *ngIf="r.derived_samples?.length">
+            <li *ngFor="let sample of r.derived_samples"><a [href]="addressHref(sample.address)">{{ sample.address }}</a><button type="button" class="btn btn-outline-secondary" (click)="copyText(sample.address)" [attr.aria-label]="'Copy ' + sample.address">{{ copied === sample.address ? 'Copied' : 'Copy' }}</button></li>
+          </ul>
+        </ng-container>
+        <details>
+          <summary>Details</summary>
+          <dl>
+            <dt>Type</dt><dd>{{ r.script_type }}</dd>
+            <ng-container *ngIf="r.checksum"><dt>Checksum</dt><dd>{{ r.checksum }}</dd></ng-container>
+            <ng-container *ngIf="r.derivation_note"><dt>Note</dt><dd>{{ r.derivation_note }}</dd></ng-container>
+            <ng-container *ngFor="let sample of r.derived_samples"><dt>Script {{ sample.index }}<span *ngIf="sample.branch !== undefined">, branch {{ sample.branch }}</span></dt><dd>{{ sample.script_pub_key }}</dd></ng-container>
+            <ng-container *ngIf="r.taproot_tree_note"><dt>Note</dt><dd>{{ r.taproot_tree_note }}</dd></ng-container>
+            <ng-container *ngFor="let tree of r.taproot_trees">
+              <dt>Branch {{ tree.branch }}, index {{ tree.index }}</dt><dd>{{ tree.scope }}</dd>
+              <dt>Inner key</dt><dd>{{ tree.internal_key }}</dd>
+              <dt>Outer key</dt><dd>{{ tree.output_key }}</dd>
+              <dt>Tree root</dt><dd>{{ tree.merkle_root || 'Key only, no tree' }}</dd>
+              <ng-container *ngFor="let leaf of tree.leaves; index as i">
+                <dt>Path {{ i + 1 }}, depth {{ leaf.depth }}: {{ leaf.commitment_verified ? 'verified' : 'not verified' }}</dt>
+                <dd><div>{{ leaf.miniscript }}</div><div>Leaf hash {{ leaf.leaf_hash }}</div><div>Script {{ leaf.script_hex }}</div><div>Control block {{ leaf.control_block }}</div></dd>
+              </ng-container>
+            </ng-container>
+          </dl>
+        </details>
       </section>
     </div>
   `,
   styles: [`
-    .intelligence-page { padding-top: 2rem; padding-bottom: 4rem; }
-    .page-header { margin-bottom: 2rem; }
-    .title-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .badge {
-      display: inline-block; padding: 0.35em 0.65em; font-size: 0.75em;
-      font-weight: 700; line-height: 1; text-align: center; white-space: nowrap;
-      vertical-align: baseline; border-radius: 0.25rem;
-    }
-    .badge-primary { background-color: var(--bs-primary, #0d6efd); color: #fff; }
-    .badge-success { background-color: var(--bs-success, #198754); color: #fff; }
-    .badge-warning { background-color: var(--bs-warning, #ffc107); color: #000; }
-    .badge-danger { background-color: var(--bs-danger, #dc3545); color: #fff; }
-    .bg-dark-subtle { background-color: var(--bs-dark-bg-subtle, rgba(255,255,255,0.05)); }
-    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .workbench-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
-    .workbench-tabs .nav-link { white-space: nowrap; }
+    .page { padding-bottom: 4rem; padding-top: 1.5rem; }
+    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0 auto 20px; max-width: 720px; }
+    h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+    p { margin: 0; overflow-wrap: anywhere; }
+    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 24px 16px; text-align: center; }
+    form { display: grid; gap: 12px; text-align: left; width: 100%; }
+    label { font-weight: 700; margin: 0 0 -6px; }
+    .code { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); font-family: var(--u-font-mono, monospace); font-size: 1rem; line-height: 1.5; min-height: 48px; overflow-wrap: anywhere; padding: 12px; width: 100%; }
+    .code:focus-visible, summary:focus-visible, .examples button:focus-visible, .addresses a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+    .hint { font-weight: 600; text-align: center; }
+    .go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; white-space: normal; }
+    .btn + .btn { margin-left: 0; }
+    .examples { margin: 24px auto 0; max-width: 720px; }
+    .examples ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); list-style: none; margin: 12px 0 0; padding: 0; }
+    .examples button { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; font-weight: 600; gap: 8px; height: 100%; justify-content: center; min-height: 120px; padding: 12px; text-align: center; width: 100%; }
+    .examples button:hover { border-color: var(--u-brand); }
+    .examples svg { fill: none; height: 44px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; width: 44px; }
+    .verdict { height: 72px; width: 72px; }
+    .verdict svg { fill: none; height: 100%; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 100%; }
+    .good { color: var(--u-state-proven); }
+    .bad { color: var(--u-state-unavailable); }
+    .quiet { color: var(--u-text-secondary); }
+    .amount { align-items: center; display: flex; font-size: 1.5rem; font-weight: 700; gap: 10px; }
+    .ops, .stack { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; list-style: none; margin: 0; max-width: 100%; padding: 0; }
+    .ops li, .stack b { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); font-family: var(--u-font-mono, monospace); font-weight: 600; min-height: 40px; padding: 8px 12px; }
+    .ops .op { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+    .steps { display: grid; gap: 8px; list-style: none; margin: 0; max-width: 480px; padding: 0; width: 100%; }
+    .steps li { align-items: center; border-bottom: 1px solid var(--u-border); display: grid; gap: 12px; grid-template-columns: minmax(84px, 1fr) 2fr; padding: 8px 0; text-align: left; }
+    .steps li > span:first-child { font-weight: 700; overflow-wrap: anywhere; }
+    .stack { justify-content: flex-start; }
+    .stack i { color: var(--u-text-secondary); font-style: normal; }
+    .facts { display: flex; flex-wrap: wrap; gap: 12px 40px; justify-content: center; list-style: none; margin: 0; padding: 0; }
+    .facts li { display: grid; }
+    .facts strong { font-size: 1.5rem; }
+    .addresses { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; width: 100%; }
+    .addresses li { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center; }
+    .addresses a { align-items: center; color: inherit; display: inline-flex; font-family: var(--u-font-mono, monospace); min-height: 44px; min-width: 0; overflow-wrap: anywhere; text-decoration: underline; }
+    details { width: 100%; }
+    summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; justify-content: center; min-height: 44px; text-decoration: underline; }
+    dl { margin: 8px 0 0; text-align: left; }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { font-weight: 600; margin: 0 0 12px; overflow-wrap: anywhere; }
   `],
 })
 export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
   activeTab = 'script';
-  readonly extraTabs = [{ id: 'transaction', label: 'Input check' }, { id: 'simulate', label: 'Stack trace' }, { id: 'miniscript', label: 'Miniscript' }, { id: 'taproot', label: 'Taproot tree' }];
+  readonly examples = EXAMPLES;
+  readonly lock = lockName;
+  copied = '';
+  /** The rules in the box, drawn; read once per answer. */
+  picture: Rule | null = null;
   scriptInput = '';
   simulateScriptInput = '';
   descriptorInput = '';
@@ -400,6 +287,8 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
     this.scriptResult = this.descriptorResult = this.psbtResult = this.simulationResult = this.compileResult = this.transactionResult = null;
     this.loading = false;
     this.loadError = null;
+    this.copied = '';
+    this.picture = null;
     this.cdr.markForCheck();
   }
 
@@ -419,6 +308,70 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
 
   selectTab(tab: string): void { this.invalidateResults(); this.activeTab = tab; }
 
+  get text(): string { return this[FIELDS[this.activeTab]]; }
+  get pasted(): Pasted | null { return whatIs(this.text); }
+  get kindName(): string {
+    return { script: 'A script', simulate: 'A script', descriptor: 'A wallet code', taproot: 'A Taproot wallet code', psbt: 'A payment to sign', miniscript: 'Spending rules', transaction: 'A signed payment' }[this.activeTab] ?? '';
+  }
+  get ready(): boolean { const kind = this.pasted; return !!kind && kind in FIELDS && !(this.activeTab === 'simulate' && holdsSecret(this.witnessInput)); }
+  get hasResult(): boolean { return !!(this.scriptResult || this.descriptorResult || this.psbtResult || this.simulationResult || this.compileResult || this.transactionResult); }
+
+  /** The box follows what is in it: the right tool is picked from the shape of the code. */
+  paste(value: string): void {
+    this.invalidateResults();
+    const kind = whatIs(value);
+    if (kind && kind in FIELDS && kind !== this.activeTab && !(this.activeTab === 'simulate' && kind === 'script')) {
+      this[FIELDS[this.activeTab]] = '';
+      this.activeTab = kind;
+      this.transactionIndex = 0;
+    }
+    this[FIELDS[this.activeTab]] = value;
+  }
+
+  explain(): void {
+    if (!this.ready) { return; }
+    switch (this.activeTab) {
+      case 'script': return this.analyzeScript();
+      case 'descriptor': return this.parseDescriptor();
+      case 'taproot': return this.parseTaprootDescriptor();
+      case 'psbt': return this.inspectPsbt();
+      case 'miniscript': return this.compile();
+      case 'transaction': return this.verifyTransaction();
+      case 'simulate': return this.simulate();
+    }
+  }
+
+  /** One tap on an example shows its answer. */
+  show(id: string): void {
+    this.selectTab(id);
+    switch (id) {
+      case 'script': this.loadSampleScript(); break;
+      case 'descriptor': this.loadSampleDescriptor(); break;
+      case 'taproot': this.loadSampleTaproot(); break;
+      case 'psbt': this.loadSamplePsbt(); break;
+      case 'miniscript': this.loadSampleMiniscript(); break;
+      case 'transaction': this.loadSampleTransaction(); break;
+      case 'simulate': this.loadSampleSimulation(); break;
+    }
+    this.explain();
+  }
+
+  /** Clearing always leads back to the box that takes anything. */
+  startOver(): void { this.clearCurrentTab(); if (this.activeTab === 'simulate') { this.activeTab = 'script'; } }
+
+  runThis(): void {
+    const script = this.scriptInput.trim();
+    this.selectTab('simulate');
+    this.simulateScriptInput = script;
+    this.witnessInput = '';
+  }
+
+  short(value: string): string { return value === '' ? 'empty' : value.length > 14 ? value.slice(0, 6) + '…' + value.slice(-4) : value; }
+  opName(value: string): string { return (value || '').split(' ').slice(1).map(part => this.short(part.replace(/^OP_/, ''))).join(' ') || value; }
+  words(asm: string): { text: string; full: string | null; op: boolean }[] {
+    return (asm || '').split(/\s+/).filter(Boolean).slice(0, 200).map(word => ({ text: this.short(word.replace(/^OP_/, '')), full: word.length > 14 ? word : null, op: word.startsWith('OP_') }));
+  }
+
   loadSampleScript(): void {
     this.invalidateResults();
     this.scriptInput = SAMPLE_SCRIPT;
@@ -433,7 +386,7 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
     this.psbtInput = SAMPLE_PSBT;
   }
   get loadingLabel(): string {
-    return 'Loading…';
+    return 'Looking…';
   }
 
   clearCurrentTab(): void {
@@ -476,7 +429,7 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
   }
   copyText(value: string): void {
     if (value && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(value).catch(() => undefined);
+      navigator.clipboard.writeText(value).then(() => { this.copied = value; this.cdr.markForCheck(); }).catch(() => undefined);
     }
   }
 
@@ -488,6 +441,7 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
       next: result => {
         if (revision !== this.revision) return;
         accept(result);
+        this.picture = rulesOf(this.text);
         this.loading = false;
         this.cdr.markForCheck();
       },

@@ -43,7 +43,7 @@ describe('OpenTimestamps stamp page', () => {
     const networkChanged$ = new ReplaySubject<string>(1);
     networkChanged$.next('signet');
     const state = { network: 'signet', networkChanged$ };
-    const api = { network: 'signet', stampDigest$: vi.fn(() => of(stamped)), upgradeProof$: vi.fn() };
+    const api = { network: 'signet', stampDigest$: vi.fn(() => of(stamped)), upgradeProof$: vi.fn(), getCalendars$: vi.fn(() => of([{}])) };
     TestBed.configureTestingModule({ providers: [provideRouter([]),
       { provide: StateService, useValue: state }, { provide: OpenTimestampsApiService, useValue: api }] });
     const view = TestBed.createComponent(OpenTimestampsStampComponent);
@@ -153,5 +153,14 @@ describe('OpenTimestamps stamp page', () => {
     expect(view.nativeElement.textContent).toContain('answered, not verified');
     expect(view.nativeElement.textContent).not.toContain('Confirmed');
     expect(view.nativeElement.textContent).toContain('did not verify');
+  });
+
+  it('says so before a file is chosen when the server has nothing to stamp with', () => {
+    const { view, component, api } = create();
+    expect(view.nativeElement.querySelector('#ots-file')).not.toBeNull();
+    api.getCalendars$.mockReturnValue(of([]));
+    component.ngOnInit(); view.detectChanges();
+    expect(view.nativeElement.querySelector('#ots-file')).toBeNull();
+    expect(view.nativeElement.textContent).toContain('Not open here yet');
   });
 });

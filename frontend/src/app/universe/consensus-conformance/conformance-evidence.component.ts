@@ -6,181 +6,133 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { ConsensusConformanceApiService } from './consensus-conformance.service';
 @Component({
   selector: 'app-conformance-evidence',
   standalone: true,
-  imports: [FactListComponent, CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
-  template: ` <section class="container-xl py-4">
-    <h1>{{ title }}</h1>
-    <nav class="nav nav-pills gap-2 mb-4" aria-label="Consensus test pages">
-      <a *ngFor="let link of links" class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="link.path | relativeUrl">{{ link.label }}</a>
-    </nav>
-    <p role="status" *ngIf="loading">Loading…</p>
-    <p class="text-muted" role="status" *ngIf="error">{{ error }}</p>
-    <ng-container *ngIf="value">
-      <ng-container *ngIf="mode === 'overview' || mode === 'differential' || mode === 'corpora'">
-        <p *ngIf="!configured" class="text-muted" role="status">Not available right now.</p>
-        <ng-container *ngIf="configured">
-          <dl class="facts">
-            <div><dt>Inputs tested</dt><dd>{{ value.total_differential_cases | number }}</dd></div>
-            <div><dt>Nodes tested</dt><dd>{{ value.total_implementations_evaluated | number }}</dd></div>
-            <div><dt>Differences found</dt><dd>{{ value.divergences_classified_count | number }}</dd></div>
-            <div><dt>Proofs</dt><dd>{{ value.machine_proved_formal_theorems_count | number }}</dd></div>
-          </dl>
-          <h2 class="h4">Nodes</h2>
-          <ul>
-            <li *ngFor="let engine of value.implementations">
-              {{ engine.name }} {{ engine.version }}<span *ngIf="engine.health_status">: {{ engine.health_status }}</span>
-              <small class="d-block text-break" *ngIf="engine.build_hash">Build: {{ engine.build_hash }}</small>
-            </li>
+  imports: [FactListComponent, PageStateComponent, CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
+  template: `
+    <div class="container-xl py-4">
+      <h1>{{ title }}</h1>
+      <nav class="nav nav-pills" aria-label="Consensus test pages">
+        <a *ngFor="let link of links" class="nav-link" [class.active]="link.modes.includes(mode)" [attr.aria-current]="link.modes.includes(mode) ? 'page' : null" [routerLink]="link.path | relativeUrl">{{ link.label }}</a>
+      </nav>
+      <app-page-state [loading]="loading" [error]="value ? null : error" (retry)="load()"></app-page-state>
+      <p class="problem" role="alert" *ngIf="value && error">{{ error }}</p>
+
+      <ng-container *ngIf="value">
+        <ng-container *ngIf="results">
+          <section class="hero" [class.good]="agree === true" [class.bad]="agree === false">
+            <svg viewBox="0 0 300 130" aria-hidden="true">
+              <path class="wire" *ngFor="let x of spots" [attr.d]="'M150 34v28H' + x + 'v16'" />
+              <rect class="block" x="130" y="4" width="40" height="34" rx="7" /><path class="chain" d="M142 21h16M150 13v16" />
+              <g *ngFor="let x of spots; let last = last" [attr.transform]="'translate(' + (x - 28) + ' 78)'"><rect class="node" width="56" height="42" rx="9" /><path class="answer" [class.yes]="agree === true || (agree === false && !last)" [class.no]="agree === false && last" [attr.d]="agree === null ? 'M20 21h16' : agree === false && last ? 'm21 14 14 14M35 14 21 28' : 'm18 21 7 7 14-15'" /></g>
+            </svg>
+            <h2>{{ agree === null ? 'No results yet' : agree ? 'They all agree' : value.divergences_classified_count === 1 ? '1 different answer' : (value.divergences_classified_count | number) + ' different answers' }}</h2>
+            <p *ngIf="agree !== null">{{ value.total_implementations_evaluated | number }} nodes gave their answer to {{ value.total_differential_cases | number }} tests.</p>
+            <a class="btn btn-primary" *ngIf="agree === false" [routerLink]="'/labs/consensus/cases' | relativeUrl">See the differences</a>
+            <a class="btn btn-primary" *ngIf="agree === null" [routerLink]="'/labs/consensus' | relativeUrl">See proposed upgrades</a>
+          </section>
+          <ng-container *ngIf="value.implementations?.length">
+            <h2>Nodes</h2>
+            <ul class="cards">
+              <li *ngFor="let engine of value.implementations"><img *ngIf="isCore(engine)" src="/resources/universe/brands/bitcoin-core.png" alt="" width="44" height="44"><i *ngIf="!isCore(engine)" aria-hidden="true">{{ engine.name.charAt(0) }}</i><span><b>{{ engine.name }}</b>{{ engine.version }}</span></li>
+            </ul>
+            <details>
+              <summary>Run a test</summary>
+              <form (ngSubmit)="runCampaign()">
+                <label for="conformance-target">What to test</label>
+                <select id="conformance-target" class="form-control" name="target" [(ngModel)]="target" (ngModelChange)="invalidateResult()"><option *ngFor="let t of value.targets" [value]="t.target_id">{{ t.name }}</option></select>
+                <label for="conformance-seed">Starting number</label>
+                <input id="conformance-seed" class="form-control" type="number" min="0" step="1" name="seed" [(ngModel)]="seed" (ngModelChange)="invalidateResult()">
+                <label for="conformance-token">Access token</label>
+                <input id="conformance-token" class="form-control" type="password" autocomplete="off" name="token" [(ngModel)]="token" (ngModelChange)="invalidateResult()">
+                <button id="conformance-run" class="btn btn-primary" [disabled]="busy || !token">{{ busy ? 'Running…' : 'Run test' }}</button>
+              </form>
+            </details>
+          </ng-container>
+        </ng-container>
+
+        <ng-container *ngIf="mode === 'cases'">
+          <p class="empty" *ngIf="!value.cases?.length">No tests yet.</p>
+          <ul class="cards">
+            <li *ngFor="let c of value.cases" class="case"><a [routerLink]="['/labs/consensus/case' | relativeUrl, c.case_id]"><svg viewBox="0 0 24 24" aria-hidden="true" [class.bad]="c.has_difference"><circle cx="12" cy="12" r="10" /><path [attr.d]="c.has_difference ? cross : tick" /></svg><span><b>{{ c.title }}</b>{{ c.has_difference ? 'Different answers' : 'Same answer' }}</span></a></li>
           </ul>
         </ng-container>
-        <details class="operators">
-        <summary>For operators</summary>
-        <p>
-          Status: <strong>{{ value.availability }}</strong>
-        </p>
-        <h2 class="h4">What gets tested</h2>
-        <ul>
-          <li *ngFor="let t of value.targets">
-            <strong>{{ t.name }}</strong
-            >: {{ t.description }}
-          </li>
+
+        <ng-container *ngIf="mode === 'case'">
+          <h2>{{ value.title }}</h2>
+          <ul class="cards">
+            <li *ngFor="let o of value.implementation_outcomes"><svg viewBox="0 0 24 24" aria-hidden="true" [class.bad]="o.status !== 'accepted'"><circle cx="12" cy="12" r="10" /><path [attr.d]="o.status === 'accepted' ? tick : cross" /></svg><span><b>{{ o.implementation_id }}</b>{{ answers[o.status] ?? o.status }}</span></li>
+          </ul>
+          <p class="problem" *ngFor="let e of missed">{{ e.implementation_id }} gave the wrong answer.</p>
+          <details *ngIf="value.input_hex_sample"><summary>What was tested</summary><code>{{ value.input_hex_sample }}</code></details>
+          <details>
+            <summary>Test again</summary>
+            <form (ngSubmit)="replay()">
+              <label for="conformance-token">Access token</label>
+              <input id="conformance-token" class="form-control" type="password" autocomplete="off" name="token" [(ngModel)]="token" (ngModelChange)="invalidateResult()">
+              <button id="conformance-replay" class="btn btn-primary" [disabled]="busy || !token">{{ busy ? 'Running…' : 'Test again' }}</button>
+            </form>
+          </details>
+        </ng-container>
+
+        <ng-container *ngIf="mode === 'formal'">
+          <p class="empty" *ngIf="!value.formal_artifacts?.length">No proofs yet.</p>
+          <article *ngFor="let artifact of value.formal_artifacts"><h2>{{ artifact.title }}</h2><app-fact-list [record]="artifact"></app-fact-list></article>
+        </ng-container>
+
+        <ul class="cards" *ngIf="mode === 'specifications'">
+          <li *ngFor="let rule of rules" class="case"><a [href]="'https://github.com/bitcoin/bips/blob/master/bip-' + rule.file + '.mediawiki'" target="_blank" rel="noopener noreferrer"><i aria-hidden="true">{{ rule.bip }}</i><span><b>{{ rule.name }}</b>BIP {{ rule.bip }}</span></a></li>
         </ul>
-        <form class="card card-body mb-4" (ngSubmit)="runCampaign()">
-          <h2 class="h4">Run a test</h2>
-          <label for="conformance-target">What to test</label
-          ><select
-            id="conformance-target"
-            class="form-control mb-2"
-            name="target"
-            [(ngModel)]="target"
-            (ngModelChange)="invalidateResult()"
-          >
-            <option *ngFor="let t of value.targets" [value]="t.target_id">{{ t.name }}</option></select
-          ><label for="conformance-seed">Seed (whole number)</label
-          ><input
-            id="conformance-seed"
-            class="form-control mb-2"
-            type="number"
-            min="0"
-            step="1"
-            name="seed"
-            [(ngModel)]="seed"
-            (ngModelChange)="invalidateResult()"
-          /><label for="conformance-token">Access token</label
-          ><input
-            id="conformance-token"
-            class="form-control mb-2"
-            type="password"
-            autocomplete="off"
-            name="token"
-            [(ngModel)]="token"
-            (ngModelChange)="invalidateResult()"
-          />
-          <p class="small">The token is never saved.</p>
-          <button id="conformance-run" class="btn btn-primary" [disabled]="busy || !token">
-            {{ busy ? 'Running…' : 'Run test' }}
-          </button>
-        </form>
-        <h2 class="h4">Still to do</h2>
-        <ul>
-          <li *ngFor="let item of value.unsupported_acceptance">{{ item }}</li>
-        </ul>
-        </details>
       </ng-container>
-      <ng-container *ngIf="mode === 'cases'"
-        ><p *ngIf="!value.cases?.length">No cases yet.</p>
-        <ul>
-          <li *ngFor="let c of value.cases">
-            <a [routerLink]="['/labs/consensus/case' | relativeUrl, c.case_id]">{{ c.title }}</a>:
-            {{ c.has_difference ? 'Difference found' : 'No difference' }}; {{ c.target }}
-          </li>
-        </ul></ng-container
-      >
-      <ng-container *ngIf="mode === 'case'"
-        ><h2 class="h4">{{ value.title }}</h2>
-        <p class="text-break text-muted">{{ value.case_id }}</p>
-        <p *ngIf="value.severity">Severity: {{ value.severity }}</p>
-        <label for="conformance-case-hex">Input (hex)</label
-        ><textarea
-          id="conformance-case-hex"
-          class="form-control font-monospace"
-          rows="4"
-          readonly
-          [value]="value.input_hex_sample ?? ''"
-        ></textarea>
-        <h3 class="h5 mt-3">Results by node</h3>
-        <div *ngFor="let o of value.implementation_outcomes" class="card card-body mb-2">
-          <app-fact-list [record]="o"></app-fact-list>
-        </div>
-        <h3 class="h5">Expected results</h3>
-        <p *ngFor="let e of value.expectations">
-          {{ e.implementation_id }} expected {{ e.expected }}, observed {{ e.actual }}:
-          {{ e.passed ? 'matched' : 'FAILED' }}
-        </p>
-        <label for="conformance-token">Access token</label
-        ><input
-          id="conformance-token"
-          class="form-control mb-2"
-          type="password"
-          autocomplete="off"
-          [(ngModel)]="token"
-          (ngModelChange)="invalidateResult()"
-        /><button id="conformance-replay" class="btn btn-primary" (click)="replay()" [disabled]="busy || !token">
-          {{ busy ? 'Replaying…' : 'Replay case' }}
-        </button></ng-container
-      >
-      <ng-container *ngIf="mode === 'formal'"
-        ><p>{{ value.availability }}</p>
-        <p *ngIf="!value.formal_artifacts?.length">
-          No proofs yet.
-        </p>
-        <article *ngFor="let artifact of value.formal_artifacts">
-          <h2 class="h4">{{ artifact.title }}</h2>
-          <p>{{ artifact.scope }}</p>
-          <app-fact-list [record]="artifact"></app-fact-list>
-        </article></ng-container
-      >
-      <ng-container *ngIf="mode === 'specifications'"
-        ><p>Links to the written rules.</p>
-        <ul class="spec-links">
-          <li *ngFor="let bip of [141, 340, 341, 342]">
-            <a [href]="'https://github.com/bitcoin/bips/blob/master/bip-' + bip + '.mediawiki'">BIP {{ bip }}</a>
-          </li>
-        </ul></ng-container
-      >
-    </ng-container>
-    <article class="alert alert-info mt-4" id="conformance-result" *ngIf="result">
-      <h2 class="h4">
-        {{
-          mode === 'case'
-            ? result.reproduced
-              ? 'Same result'
-              : 'Different result'
-            : 'Test ' + result.status
-        }}
-      </h2>
-      <p>{{ result.scope }}</p>
-      <p *ngIf="mode !== 'case'">
-        {{ result.total_inputs_evaluated }} inputs, {{ result.divergences_found }} differences,
-        {{ result.expectation_failures }} failures.
-      </p>
-      <a *ngIf="mode !== 'case'" [routerLink]="'/labs/consensus/cases' | relativeUrl"
-        >View cases</a
-      >
-      <app-fact-list [record]="result"></app-fact-list>
-    </article>
-  </section>`,
+
+      <section class="hero" id="conformance-result" aria-live="polite" *ngIf="result" [class.good]="mode === 'case' ? result.reproduced : result.divergences_found === 0" [class.bad]="mode === 'case' ? !result.reproduced : result.divergences_found > 0">
+        <h2>{{ mode === 'case' ? (result.reproduced ? 'Same result again' : 'A different result this time') : 'Test ' + result.status }}</h2>
+        <p *ngIf="mode !== 'case'">{{ result.total_inputs_evaluated | number }} tested, {{ result.divergences_found | number }} different.</p>
+        <a class="btn btn-primary" *ngIf="mode !== 'case'" [routerLink]="'/labs/consensus/cases' | relativeUrl">See the tests</a>
+      </section>
+    </div>
+  `,
   styles: [`
-    /* Stacked list links sit close together; keep a full touch target each. */
-    .facts { display: grid; gap: var(--u-space-3); grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-    .facts div { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); padding: var(--u-space-4); }
-    .facts dt { color: var(--u-text-muted); font-size: 0.8rem; font-weight: 400; }
-    .facts dd { font-size: 1.4rem; font-weight: 700; margin: 0; }
-    .operators summary { align-items: center; cursor: pointer; display: inline-flex; min-height: var(--u-touch-target); }
-    .spec-links a { align-items: center; display: inline-flex; min-height: var(--u-touch-target); }
+    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+    h2 { font-size: 1.35rem; font-weight: 700; margin: 24px 0 12px; }
+    nav { gap: 4px; margin: 16px 0 24px; }
+    .nav-link { align-items: center; display: inline-flex; min-height: 44px; }
+    .hero { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding: 32px 16px; text-align: center; }
+    .hero h2 { font-size: 1.6rem; margin: 0; }
+    .hero p { font-size: 1.1rem; margin: 0; text-wrap: balance; }
+    .hero > svg { max-width: 420px; width: 100%; }
+    .wire { fill: none; stroke: var(--u-border-strong); stroke-width: 3; }
+    .block { fill: var(--u-brand); }
+    .chain { stroke: var(--u-brand-contrast); stroke-linecap: round; stroke-width: 3; }
+    .node { fill: var(--u-surface-inset); stroke: var(--u-text-muted); stroke-width: 2; }
+    .answer { fill: none; stroke: var(--u-text-muted); stroke-linecap: round; stroke-linejoin: round; stroke-width: 4.5; }
+    .good { border-color: var(--u-state-proven); }
+    .answer.yes { stroke: var(--u-state-proven); }
+    .answer.no { stroke: var(--u-state-unavailable); }
+    .bad { border-color: var(--u-state-unavailable); }
+    .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 48px; }
+    .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); list-style: none; margin: 0 0 16px; padding: 0; }
+    .cards li:not(.case), .cards a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 14px; height: 100%; min-height: 76px; padding: 14px 16px; text-decoration: none; }
+    .cards a:hover { border-color: var(--u-brand); }
+    .cards span { min-width: 0; overflow-wrap: anywhere; }
+    .cards b { display: block; }
+    .cards img { background: #fff; border-radius: 50%; padding: 2px; }
+    .cards i { align-items: center; background: var(--u-brand-subtle); border-radius: 10px; color: var(--u-brand); display: flex; flex: none; font-style: normal; font-weight: 800; height: 44px; justify-content: center; min-width: 44px; padding: 0 6px; }
+    .cards svg { fill: none; flex: none; height: 40px; stroke: var(--u-state-proven); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 40px; }
+    .cards svg.bad { stroke: var(--u-state-unavailable); }
+    .empty { color: var(--u-text-secondary); font-size: 1.2rem; padding: 32px 0; text-align: center; }
+    .problem { border-left: 4px solid var(--u-state-unavailable); padding: 8px 14px; }
+    summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; gap: 8px; list-style: none; min-height: 48px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { border: solid var(--u-brand); border-width: 0 2.5px 2.5px 0; content: ''; height: 10px; transform: translateY(-3px) rotate(45deg); width: 10px; }
+    details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+    form { display: flex; flex-direction: column; gap: 8px; max-width: 480px; }
+    label { font-weight: 600; margin: 8px 0 0; }
+    .form-control { min-height: 44px; }
+    code { display: block; overflow-wrap: anywhere; }
   `],
 })
 export class ConformanceEvidenceComponent implements OnInit, OnDestroy {
@@ -196,37 +148,40 @@ export class ConformanceEvidenceComponent implements OnInit, OnDestroy {
   private request?: Subscription;
   private read?: Subscription;
   private generation = 0;
-  links = [
-    { label: 'Overview', path: '/labs/consensus/conformance' },
-    { label: 'Node diffs', path: '/labs/consensus/differential' },
-    { label: 'Cases', path: '/labs/consensus/cases' },
-    { label: 'Proofs', path: '/labs/consensus/formal' },
-    { label: 'Specs', path: '/labs/consensus/specifications' },
-    { label: 'Inputs', path: '/labs/consensus/corpora' },
+  /** The three result pages show the same thing, so they share one tab. */
+  readonly links = [
+    { label: 'Results', path: '/labs/consensus/conformance', modes: ['overview', 'differential', 'corpora'] },
+    { label: 'Tests', path: '/labs/consensus/cases', modes: ['cases', 'case'] },
+    { label: 'Rules', path: '/labs/consensus/specifications', modes: ['specifications'] },
   ];
-  /** Nothing to count until a node is set up. */
-  get configured(): boolean {
-    return (this.value?.implementations?.length ?? 0) > 0;
+  readonly rules = [
+    { bip: 141, file: '0141', name: 'SegWit' }, { bip: 340, file: '0340', name: 'Schnorr signatures' },
+    { bip: 341, file: '0341', name: 'Taproot' }, { bip: 342, file: '0342', name: 'Taproot scripts' },
+  ];
+  readonly answers: Record<string, string> = { accepted: 'Said yes', rejected: 'Said no', crash: 'Crashed', timeout: 'Took too long', unsupported: 'Cannot test this' };
+  readonly tick = 'm7.500 12.500 3 3 6-7';
+  readonly cross = 'm8.500 8.500 7 7M15.500 8.500l-7 7';
+  get results(): boolean { return this.links[0].modes.includes(this.mode); }
+  /** Whether the nodes agree. Null until something was really tested. */
+  get agree(): boolean | null {
+    const tested = this.value?.total_differential_cases, different = this.value?.divergences_classified_count;
+    return tested > 0 && typeof different === 'number' ? different === 0 : null;
   }
-  get title() {
-    return (
-      {
-        overview: 'Consensus tests',
-        differential: 'Node differences',
-        corpora: 'Test inputs',
-        cases: 'Test cases',
-        case: 'Test case',
-        formal: 'Proofs',
-        specifications: 'Specifications',
-      } as any
-    )[this.mode];
+  /** One node in the picture for each node that was tested. */
+  get spots(): number[] { return this.value?.total_implementations_evaluated === 2 ? [90, 210] : [50, 150, 250]; }
+  get missed(): any[] { return (this.value?.expectations ?? []).filter((e: any) => !e.passed); }
+  isCore(engine: any): boolean { return /bitcoin core/i.test(engine.name); }
+  get title(): string {
+    return { cases: 'Node tests', case: 'Node test', formal: 'Proofs', specifications: 'The written rules' }[this.mode] ?? 'Do Bitcoin nodes agree?';
   }
   constructor(
     @Inject(ActivatedRoute) private route: ActivatedRoute,
     @Inject(ConsensusConformanceApiService) private api: ConsensusConformanceApiService,
     @Inject(ChangeDetectorRef) private cdr: ChangeDetectorRef
   ) {}
-  ngOnInit() {
+  ngOnInit() { this.load(); }
+  load() {
+    this.read?.unsubscribe();
     this.read = this.route.paramMap
       .pipe(
         switchMap((params) => {

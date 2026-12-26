@@ -1,116 +1,40 @@
-<div class="container-xl product-page">
-  <header class="page-head">
-    <nav class="crumbs">
-      <a [routerLink]="['/' | relativeUrl]">Home</a>
-      <span class="divider">/</span>
-      <span>Coin supply</span>
-    </nav>
-    <h1>Coin supply</h1>
-    <p class="summary">
-      Every unspent coin, by size, age and type.
-    </p>
-  </header>
+<div class="container-xl supply">
+  <h1>How many bitcoins exist?</h1>
+  <app-coins-made></app-coins-made>
 
   <ng-container *ngIf="vm$ | async as vm">
-    <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Loading…</p>
-    </div>
-
-    <div *ngIf="vm.kind === 'error'" class="panel">
-      <p class="text-muted mb-0" role="status">Not available right now.</p>
-    </div>
-
     <ng-container *ngIf="vm.kind === 'ready'">
-      <p class="panel text-muted" *ngIf="vm.unavailable?.length" role="status">Some sections are not available right now.</p>
-      <p class="panel" *ngFor="let disclosure of vm.disclosures" role="status">{{ disclosure }}</p>
-      <!-- Protocol Bearing Summary -->
-      <div class="metrics-grid" *ngIf="vm.protocolUtxos">
-        <div class="metric-card">
-          <span class="metric-label">Plain coins</span>
-          <span class="metric-value">{{ vm.protocolUtxos.pureBitcoinCount.toLocaleString() }}</span>
-          <span class="metric-sub">No extra data</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">With Ordinals</span>
-          <span class="metric-value">{{ vm.protocolUtxos.ordinalsBearingCount.toLocaleString() }}</span>
-          <span class="metric-sub">Inscriptions</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">With Runes</span>
-          <span class="metric-value">{{ vm.protocolUtxos.runesBearingCount.toLocaleString() }}</span>
-          <span class="metric-sub">Rune balances</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">With Stamps</span>
-          <span class="metric-value">{{ vm.protocolUtxos.stampsBearingCount.toLocaleString() }}</span>
-          <span class="metric-sub">Stamp data</span>
-        </div>
-      </div>
-
-      <!-- Coinstatsindex Checkpoints -->
-      <section class="panel" *ngIf="vm.checkpoints?.length">
-        <h2>Checkpoints</h2>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Checkpoints, scroll horizontally">
-<table class="data-table">
-          <thead>
-            <tr>
-              <th>Block</th>
-              <th>Fingerprint</th>
-              <th>Coins</th>
-              <th>Value (BTC)</th>
-              <th>Size</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let c of vm.checkpoints">
-              <td>#{{ c.blockHeight }}<br><code class="text-break">{{ c.blockHash }}</code></td>
-              <td class="mono">{{ c.muhashHex.slice(0, 24) }}...</td>
-              <td>{{ c.totalTxOuts.toLocaleString() }}</td>
-              <td class="mono"><strong>{{ checkpointBtc(c.totalAmountSats) }}</strong></td>
-              <td>{{ (Number(c.bogoSize) / 1e9).toFixed(2) }} GB</td>
-            </tr>
-          </tbody>
-        </table>
-</div>
-      </section>
-
-      <!-- Script Type Distribution -->
-      <section class="panel" *ngIf="vm.scriptTypes?.length">
-        <h2>By script</h2>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="By script, scroll horizontally">
-<table class="data-table">
-          <thead>
-            <tr>
-              <th>Script</th>
-              <th>Coins</th>
-              <th>Share</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let s of vm.scriptTypes">
-              <td><strong>{{ s.scriptType | uppercase }}</strong></td>
-              <td>{{ s.count.toLocaleString() }}</td>
-              <td><span class="badge badge-info">{{ s.percentage }}%</span></td>
-            </tr>
-          </tbody>
-        </table>
-</div>
-      </section>
-
-      <section class="panel" *ngIf="vm.valueCohorts?.length"><h2>By value</h2><div class="table-responsive" tabindex="0" role="region" aria-label="By value, scroll horizontally">
-<table class="data-table"><thead><tr><th>Value</th><th>Coins</th><th>Satoshis</th></tr></thead><tbody><tr *ngFor="let c of vm.valueCohorts"><td>{{ c.label }}</td><td>{{ c.txOutCount | number }}</td><td>{{ c.totalAmountSats }}</td></tr></tbody></table>
-</div></section>
-      <!-- Utreexo Accumulator -->
-      <section class="panel" *ngIf="vm.utreexo">
-        <h2>Utreexo (block {{ vm.utreexo.blockHeight }})</h2>
-        <p>Rows: {{ vm.utreexo.forestRows }} | Coins: {{ vm.utreexo.numLeaves.toLocaleString() }}</p>
-        <p><strong>Roots</strong></p>
-        <ul style="list-style: none; padding: 0;">
-          <li *ngFor="let r of vm.utreexo.roots" class="mono" style="margin-bottom: 0.35rem;">
-            {{ r }}
-          </li>
+      <section *ngIf="vm.protocolUtxos as p" class="card-box">
+        <h2>What the coins carry</h2>
+        <ul class="tiles">
+          <li><b>{{ p.pureBitcoinCount | number }}</b>Only bitcoin</li>
+          <li><b>{{ p.ordinalsBearingCount | number }}</b>Inscriptions</li>
+          <li><b>{{ p.runesBearingCount | number }}</b>Runes</li>
+          <li><b>{{ p.stampsBearingCount | number }}</b>Stamps</li>
         </ul>
       </section>
+
+      <section *ngIf="vm.scriptTypes?.length" class="card-box">
+        <h2>Kind of address</h2>
+        <ul class="bars"><li *ngFor="let s of vm.scriptTypes"><span>{{ kind(s.scriptType) }}</span><b>{{ share(s.percentage) }}</b><i aria-hidden="true"><em [style.width]="wide(s.percentage)"></em></i></li></ul>
+        <p class="quiet">Part of all bitcoins in this count, at block {{ vm.countedAt | number }}</p>
+      </section>
+
+      <section *ngIf="vm.valueCohorts?.length" class="card-box">
+        <h2>Size of the coins</h2>
+        <ul class="bars"><li *ngFor="let c of sizes({ value_cohorts: vm.valueCohorts })"><span>{{ c.name }}</span><b>{{ share(c.percent) }}</b><i aria-hidden="true"><em [style.width]="wide(c.percent)"></em></i></li></ul>
+        <p class="quiet">Part of all bitcoins in this count, at block {{ vm.countedAt | number }}</p>
+      </section>
+
+      <section *ngFor="let c of vm.checkpoints; let first = first" class="card-box">
+        <h2 *ngIf="first">Counted by our node</h2>
+        <ul class="tiles"><li><b>{{ checkpointBtc(c.totalAmountSats) }}</b>BTC</li><li><b>{{ c.totalTxOuts | number }}</b>coins</li><li><b>{{ c.blockHeight | number }}</b>block</li></ul>
+        <details><summary>Details</summary><dl><dt>Block hash</dt><dd>{{ c.blockHash }}</dd><dt>Fingerprint of all coins</dt><dd>{{ c.muhashHex }}</dd></dl></details>
+      </section>
+
+      <details *ngIf="vm.utreexo as u" class="card-box"><summary>Proof roots for small nodes</summary><dl><dt>Block</dt><dd>{{ u.blockHeight | number }}</dd><dt>Coins</dt><dd>{{ u.numLeaves | number }}</dd><dt>Roots</dt><dd *ngFor="let r of u.roots">{{ r }}</dd></dl></details>
+      <details *ngIf="vm.disclosures?.length" class="card-box"><summary>About these counts</summary><p *ngFor="let disclosure of vm.disclosures" class="from">{{ disclosure }}</p></details>
     </ng-container>
+    <p *ngIf="vm.kind === 'error' && !bitcoin" class="quiet" role="status">Not available right now.</p>
   </ng-container>
 </div>

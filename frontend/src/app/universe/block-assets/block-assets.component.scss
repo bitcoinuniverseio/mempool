@@ -317,9 +317,25 @@ table {
     white-space: nowrap;
   }
 
+  .asset app-protocol-badge {
+    margin-left: 0.5rem;
+
+    // Under the name on a phone, where the column is too narrow for both.
+    @media (max-width: 575.98px) {
+      display: block;
+      margin: 0.25rem 0 0;
+    }
+  }
+
   .quantity {
     font-family: var(--u-font-data);
     white-space: nowrap;
+  }
+
+  // Amounts end where the payment begins; without this they read as one.
+  th:last-child,
+  td:last-child {
+    padding-left: 1.5rem;
   }
 
   .identifier span,

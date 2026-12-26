@@ -19,6 +19,7 @@ import { AddressCapabilityService, AddressLookupCapability } from '@app/services
 import { AddressFailure, classifyAddressFailure, shouldConsultCapability } from '@app/shared/address-error';
 import { addressReadDeadline, retryOnceIfBusy } from '@app/shared/address-read-deadline';
 import { AddressInsight, addressInsights } from './address-insights';
+import { InventoryFinding } from '@app/universe/asset-inventory/asset-inventory.component';
 import { extractTapLeaves, convertTextToBuffer, PsbtKeyValue } from '@app/shared/transaction-codec.utils';
 
 class AddressStats implements ChainStats {
@@ -129,6 +130,9 @@ export class AddressComponent implements OnInit, OnDestroy {
   address: Address;
   addressString: string = '';
   contextUnavailable = false;
+  /** What the asset inventory came to, and how often the visitor asked again. */
+  assetFinding: InventoryFinding | null = null;
+  assetChecks = 0;
   private addressContextReady = false;
   private trackingAddress = false;
   private lastAcceptedContext: { reference: string; network: string; navigationId?: number; url?: string } | undefined;
@@ -190,6 +194,12 @@ export class AddressComponent implements OnInit, OnDestroy {
   /** Compact activity feed by default; the full inputs and outputs list on request. */
   activityView: 'simple' | 'detailed' = 'simple';
   chainStats: AddressStats;
+  /** The list of payments failed, or came back empty for an address that has some. */
+  get activityMissing(): boolean {
+    return !this.isLoadingTransactions && !this.transactions?.length
+      && (!!this.error || (this.chainStats?.tx_count ?? 0) + (this.mempoolStats?.tx_count ?? 0) > 0);
+  }
+
   /** Plain facts shown under the balance; see address-insights.ts. */
   get insights(): AddressInsight[] {
     const confirmed = this.transactions?.find((t) => t.status?.block_time);
@@ -499,7 +509,7 @@ export class AddressComponent implements OnInit, OnDestroy {
             catchError(error => {
               this.isLoadingAddress = false;
               this.isLoadingTransactions = false;
-              this.utxoSourceState = 'unavailable';
+              // The coins held are their own read, and say for themselves how it went.
               this.setError(error);
               return EMPTY;
             }),

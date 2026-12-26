@@ -1,12 +1,16 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { BehaviorSubject, Observable, of } from 'rxjs';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { StaleTip, BlockExtended } from '@interfaces/node-api.interface';
 import { ApiService } from '@app/services/api.service';
 import { StateService } from '@app/services/state.service';
 import { SeoService } from '@app/services/seo.service';
-import { seoDescriptionNetwork, typicalBlockFee } from '@app/shared/common.utils';
+import { seoDescriptionNetwork } from '@app/shared/common.utils';
 
+/**
+ * Blocks that lost a race, drawn as the fork they were: the shared parent on
+ * the left, the block that stayed above, the one that did not below.
+ */
 @Component({
   selector: 'app-stale-list',
   templateUrl: './stale-list.component.html',
@@ -15,21 +19,10 @@ import { seoDescriptionNetwork, typicalBlockFee } from '@app/shared/common.utils
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StaleList implements OnInit {
-  readonly typicalFee = typicalBlockFee;
   chainTips$: Observable<StaleTip[]>;
-  nextChainTipSubject = new BehaviorSubject(null);
-  urlFragmentSubscription: Subscription;
-  isLoading = true;
-
-  gradientColors = {
-    '': ['var(--mainnet-alt)', 'var(--primary)'],
-    liquid: ['var(--liquid)', 'var(--testnet-alt)'],
-    'liquidtestnet': ['var(--liquidtestnet)', 'var(--liquidtestnet-alt)'],
-    testnet: ['var(--testnet)', 'var(--testnet-alt)'],
-    testnet4: ['var(--testnet)', 'var(--testnet-alt)'],
-    signet: ['var(--signet)', 'var(--signet-alt)'],
-    regtest: ['var(--regtest)', 'var(--regtest-alt)'],
-  };
+  /** The read failed, which is not the same as no orphaned blocks. */
+  unavailable = false;
+  private readonly reload$ = new BehaviorSubject<void>(undefined);
 
   constructor(
     private apiService: ApiService,
@@ -38,63 +31,32 @@ export class StaleList implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.chainTips$ = this.apiService.getStaleTips$().pipe(
-      map((chainTips) => {
-        const filtered = chainTips.filter((chainTip) => chainTip.status !== 'active') as StaleTip[];
-
-        filtered.forEach((chainTip) => {
-          if (chainTip.stale?.extras) {
-            chainTip.stale.extras.minFee = this.getMinBlockFee(chainTip.stale);
-            chainTip.stale.extras.maxFee = this.getMaxBlockFee(chainTip.stale);
-          }
-          if (chainTip.canonical?.extras) {
-            chainTip.canonical.extras.minFee = this.getMinBlockFee(chainTip.canonical);
-            chainTip.canonical.extras.maxFee = this.getMaxBlockFee(chainTip.canonical);
-          }
-        });
-
-        return filtered;
-      }),
-      tap(() => {
-        this.isLoading = false;
-      })
+    this.chainTips$ = this.reload$.pipe(
+      switchMap(() => this.apiService.getStaleTips$().pipe(
+        map((chainTips) => (chainTips ?? []).filter((chainTip) => chainTip.status !== 'active') as StaleTip[]),
+        tap(() => { this.unavailable = false; }),
+        catchError(() => {
+          this.unavailable = true;
+          return of([] as StaleTip[]);
+        }),
+      )),
     );
 
-    this.seoService.setTitle($localize`:@@page.stale-chain-tips:Stale Chain Tips`);
+    this.seoService.setTitle($localize`:@@page.stale-chain-tips:Orphaned blocks`);
     this.seoService.setDescription($localize`:@@meta.description.stale-chain-tips:See the most recent stale chain tips on the Bitcoin${seoDescriptionNetwork(this.stateService.network)} network.`);
   }
 
-  getBlockGradient(block: BlockExtended): string {
-    if (!block || !block.weight) {
-      return 'var(--secondary)';
-    }
-
-    const backgroundHeight = 100 - (block.weight / this.stateService.env.BLOCK_WEIGHT_UNITS) * 100;
-    const network = this.stateService.network || '';
-
-    return `repeating-linear-gradient(
-      var(--secondary),
-      var(--secondary) ${backgroundHeight}%,
-      ${this.gradientColors[network][0]} ${Math.max(backgroundHeight, 0)}%,
-      ${this.gradientColors[network][1]} 100%
-    )`;
+  retry(): void {
+    this.reload$.next();
   }
 
-  getMinBlockFee(block: BlockExtended): number {
-    if (block?.extras?.feeRange) {
-      if (block.extras.medianFee === block.extras.feeRange[3]) {
-        return block.extras.feeRange[1];
-      } else {
-        return block.extras.feeRange[0];
-      }
-    }
-    return 0;
+  /** The miner behind a shared pool when the block names one, else the pool. */
+  minerName(block: BlockExtended): string {
+    const pool = block.extras?.pool;
+    return pool?.minerNames?.[1] || pool?.name || $localize`:@@chain-tips.unknown-miner:Unknown miner`;
   }
 
-  getMaxBlockFee(block: BlockExtended): number {
-    if (block?.extras?.feeRange) {
-      return block.extras.feeRange[block.extras.feeRange.length - 1];
-    }
-    return 0;
+  trackByHash(_index: number, tip: StaleTip): string {
+    return tip.stale?.id ?? String(tip.height);
   }
 }

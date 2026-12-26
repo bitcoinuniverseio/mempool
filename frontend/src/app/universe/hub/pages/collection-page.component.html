@@ -25,13 +25,13 @@
 
       <dl class="stats">
         <div><dt>Items</dt><dd>{{ formatCount(view.detail?.items) }}</dd></div>
-        <div><dt>Floor</dt><dd>{{ view.floor?.floor ? formatBtc(view.floor?.floor) + ' BTC' : '–' }}</dd></div>
+        <div><dt>Floor</dt><dd>{{ view.floor?.floor ? formatBtc(view.floor?.floor) + ' BTC' : 'Not known' }}</dd></div>
         <div><dt>Listed</dt><dd>{{ formatCount(view.floor?.listed) }}</dd></div>
         <div>
           <dt>30 days</dt>
           <dd [class.up]="(view.floor?.change30d ?? 0) > 0" [class.down]="(view.floor?.change30d ?? 0) < 0">
             <ng-container *ngIf="view.floor?.change30d !== null && view.floor?.change30d !== undefined; else dash">{{ (view.floor?.change30d ?? 0) > 0 ? '+' : '' }}{{ view.floor?.change30d | number:'1.0-1' }}%</ng-container>
-            <ng-template #dash>–</ng-template>
+            <ng-template #dash>Not known</ng-template>
           </dd>
         </div>
       </dl>

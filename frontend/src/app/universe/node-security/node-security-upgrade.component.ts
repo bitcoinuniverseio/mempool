@@ -6,87 +6,40 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import {
   NodeSecurityApiService,
   UpgradeWavePlan,
 } from './node-security.service';
-import {
-  NodeSecurityEvidenceComponent,
-  securityError,
-} from './node-security-evidence.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { securityError } from './node-security-evidence.component';
+import { NODE_SAFE_STYLES, NodeSafeHeadComponent } from './node-security-look';
 @Component({
   selector: 'app-node-security-upgrade',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
-  template: ` <div class="container-xl py-4">
-    <h1>Node upgrade check</h1>
-    <a [routerLink]="'/node/security' | relativeUrl">Node security</a>
-    <p>
-      Plan a node upgrade. Nothing is changed on your node.
-    </p>
-    <form (ngSubmit)="generatePlan()">
-      <label for="upgrade-from">Current version</label
-      ><input
-        id="upgrade-from"
-        class="form-control mb-3"
-        name="from"
-        maxlength="128"
-        [(ngModel)]="fromVersion"
-        (ngModelChange)="reset()"
-        required
-      />
-      <label for="upgrade-target">Target version</label
-      ><input
-        id="upgrade-target"
-        class="form-control mb-3"
-        name="target"
-        maxlength="128"
-        [(ngModel)]="targetVersion"
-        (ngModelChange)="reset()"
-        required
-      />
-      <button
-        class="btn btn-primary"
-        [disabled]="generating || !fromVersion.trim() || !targetVersion.trim()"
-      >
-        {{
-          generating ? 'Loading…' : 'Check'
-        }}
-      </button>
-    </form>
-    <p *ngIf="loadError" role="status" class="text-muted mt-3">
-      {{ loadError }}
-    </p>
-    <section *ngIf="plan">
-      <h2>Upgrade plan</h2>
-      <p>
-        {{ plan.target_software }} · {{ plan.from_version }} to
-        {{ plan.target_version }} · {{ plan.nodes_count }} nodes
-      </p>
-      <h3>Versions in between</h3>
-      <p>
-        {{ plan.intermediate_versions_required.join(', ') || 'None' }}
-      </p>
-      <h3>Setting changes</h3>
-      <p *ngFor="let c of plan.configuration_changes_required">
-        {{ c.option }} · {{ c.action }} · {{ c.notes }}
-      </p>
-      <h3>Stages</h3>
-      <ol>
-        <li *ngFor="let s of plan.canary_stages">
-          Stage {{ s.stage_number }}: {{ s.node_ids.join(', ') }} · wait
-          {{ s.verification_wait_minutes }} minutes
-        </li>
-      </ol>
-      <p>Rollback point: {{ plan.rollback_boundary }}</p>
-      <p>Estimated downtime: {{ plan.estimated_downtime_seconds }} seconds</p>
-      <p>This is a plan. Nothing was changed.</p>
-    </section>
-  </div>`,
+  imports: [CommonModule, FormsModule, NodeSafeHeadComponent],
+  template: `
+    <div class="container-xl py-4">
+      <app-node-safe-head heading="Plan an upgrade"></app-node-safe-head>
+      <form class="panel" (ngSubmit)="generatePlan()">
+        <div class="pair"><div class="field"><label for="upgrade-from">You have</label><input id="upgrade-from" class="form-control" name="from" maxlength="128" placeholder="28.0" [(ngModel)]="fromVersion" (ngModelChange)="reset()" autocomplete="off" required></div>
+          <div class="field"><label for="upgrade-target">You want</label><input id="upgrade-target" class="form-control" name="target" maxlength="128" placeholder="29.0" [(ngModel)]="targetVersion" (ngModelChange)="reset()" autocomplete="off" required></div></div>
+        <button class="btn btn-primary wide" [disabled]="generating || !fromVersion.trim() || !targetVersion.trim()">{{ generating ? 'Checking…' : 'Show me the steps' }}</button>
+        <p class="quiet">Nothing changes on your node.</p>
+        <ng-container *ngIf="loadError"><p role="alert"><b>{{ loadError }}</b></p><a *ngIf="off" class="btn btn-outline-primary" href="https://bitcoincore.org/en/releases/" target="_blank" rel="noopener noreferrer">Read the release notes<span class="visually-hidden"> (opens a new tab)</span></a></ng-container>
+      </form>
+      <section *ngIf="plan" class="panel" aria-live="polite">
+        <h2>{{ plan.from_version }} to {{ plan.target_version }}</h2>
+        <p *ngIf="plan.intermediate_versions_required.length">Install these first: <b>{{ plan.intermediate_versions_required.join(', ') }}</b></p>
+        <p>About {{ plan.estimated_downtime_seconds | number }} seconds offline</p>
+        <ul *ngIf="plan.configuration_changes_required.length" class="cards"><li *ngFor="let c of plan.configuration_changes_required"><b>{{ c.option }}</b><span>{{ c.notes }}</span></li></ul>
+        <ol class="cards"><li *ngFor="let s of plan.canary_stages"><b>Step {{ s.stage_number }}</b><span>{{ s.node_ids.join(', ') }}</span><span class="quiet">Then wait {{ s.verification_wait_minutes }} minutes</span></li></ol>
+        <p class="note">To go back: {{ plan.rollback_boundary }}</p>
+      </section>
+    </div>
+  `,
+  styles: [NODE_SAFE_STYLES, `.pair { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }`],
 })
 export class NodeSecurityUpgradeComponent implements OnInit, OnDestroy {
   fromVersion = '';
@@ -94,6 +47,8 @@ export class NodeSecurityUpgradeComponent implements OnInit, OnDestroy {
   generating = false;
   plan: UpgradeWavePlan | null = null;
   loadError: string | null = null;
+  /** The server has no source for this, which is not a failed read. */
+  off = false;
   private request?: Subscription;
   private network?: Subscription;
   constructor(
@@ -107,6 +62,7 @@ export class NodeSecurityUpgradeComponent implements OnInit, OnDestroy {
     this.request?.unsubscribe();
     this.plan = null;
     this.loadError = null;
+    this.off = false;
     this.generating = false;
     this.cdr.markForCheck();
   }
@@ -121,7 +77,7 @@ export class NodeSecurityUpgradeComponent implements OnInit, OnDestroy {
       target_version.length > 128
     ) {
       this.loadError =
-        'Enter both versions (up to 128 characters).';
+        'Fill in both versions.';
       return;
     }
     this.generating = true;
@@ -134,7 +90,8 @@ export class NodeSecurityUpgradeComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
         },
         error: (e) => {
-          this.loadError = securityError(e);
+          this.off = sourceOff(e);
+          this.loadError = this.off ? 'We cannot plan this for you yet.' : securityError(e);
           this.generating = false;
           this.cdr.markForCheck();
         },

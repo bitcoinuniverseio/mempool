@@ -1,5 +1,6 @@
 import { ChainLensComponent } from '@app/universe/chain-dashboard/chain-lens.component';
 import { BlockAssetsComponent } from '@app/universe/block-assets/block-assets.component';
+import { shortAmount } from '@app/universe/multichain-explorer/short-amount';
 import { ChainProtocolGalleryComponent, galleryKind } from '@app/universe/chain-showcase/chain-protocol-gallery.component';
 import { ChainShowcaseService, ShowcaseArt } from '@app/universe/chain-showcase/chain-showcase.service';
 import { SharedModule } from '@app/shared/shared.module';
@@ -79,6 +80,7 @@ import {
   friendlyFee,
   readCandidateBuckets,
 } from '@app/universe/multichain-explorer/candidate-buckets';
+import { observationCurrent, readHealth } from '@app/universe/multichain-explorer/chain-health';
 import { ThemeService } from '@app/services/theme.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
@@ -102,6 +104,7 @@ import {
   tap,
   throttleTime,
   throwError,
+  timeout,
   timer,
   merge,
 } from 'rxjs';
@@ -236,7 +239,7 @@ interface RuneCard {
 
 function compactCount(value: unknown): string {
   const number = Number(value);
-  if (value === null || value === undefined || !Number.isFinite(number)) { return '–'; }
+  if (value === null || value === undefined || !Number.isFinite(number)) { return '?'; }
   return number >= 1e6
     ? new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(number)
     : number.toLocaleString('en-US');
@@ -381,9 +384,9 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
                 tap((payload) => { lastPayload = payload; }),
                 map((payload) => ({ payload, error: null })),
                 catchError((error) =>
-                  of(lastPayload && context.page !== 'mempool'
-                    ? { payload: lastPayload, error: null }
-                    : { payload: null, error: this.errorMessage(error) })
+                  lastPayload && context.page !== 'mempool'
+                    ? of({ payload: lastPayload, error: null })
+                    : this.failure$(error, context.page).pipe(map((text) => ({ payload: null, error: text })))
                 )
               ),
               // The bucket view beside the pending list. Its failure is not
@@ -478,12 +481,15 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
       ...(rulesetAsset ? ['rulesets', 'divergence', 'lens', 'decimals', 'tick', 'tick_key'] : []),
       // How far the index has read is the network status page's subject.
       'schemaVersion', 'checkpoint', 'coverage',
+      // So is how our own services are doing. No reader came for that.
+      'confirmedHistory', 'mempool', 'protocolAuthority', 'dogeTapAuthority',
+      ...(typeof payload?.status === 'object' ? ['status'] : []),
       // The list owns its rows, and its lede states the lens, the ruleset
       // names and the authority's total.
       ...(rulesetList ? ['items', 'rulesets', 'lens', 'total'] : []),
-      // The dune readings own their records; the checkpoint fields beside
-      // them stay, because nothing else on the page states them.
-      ...(duneAsset ? ['dune'] : []),
+      // The dune readings own their records. How far the index has read is
+      // under "Raw data", like on every other asset page.
+      ...(duneAsset ? ['dune', 'blockCountAtomic', 'blockHash', 'inventoryComplete'] : []),
       ...(duneList ? ['dunes', 'totalCountAtomic'] : []),
       // The protocol index owns the manifest rows and every authority record.
       ...(protocolIndex
@@ -662,18 +668,15 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
   /** Short enough for a phone column: 21M rather than 21,000,000. The title holds the exact amount. */
   cellText(figure: RulesetFigure): string {
     const { amount, word } = figure.readings[0];
-    if (!amount) { return word ?? '–'; }
-    const value = Number(amount.display.replace(/,/g, ''));
-    return Number.isFinite(value) && value >= 1e6
-      ? new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value)
-      : amount.display;
+    if (!amount) { return word ?? '?'; }
+    return shortAmount(amount.display);
   }
 
   /** The exact amount, or each indexer's count when they do not match. */
   cellTitle(figure: RulesetFigure | null): string | null {
     if (!figure) { return null; }
     return figure.diverges
-      ? figure.readings.map((r) => `${r.ruleset}: ${r.amount?.exact ?? r.word ?? '–'}`).join(' · ')
+      ? figure.readings.map((r) => `${r.ruleset}: ${r.amount?.exact ?? r.word ?? 'not known'}`).join(' · ')
       : figure.readings[0].amount?.exact ?? null;
   }
 
@@ -1047,7 +1050,35 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
     return reference ? `${subject} ${reference}` : subject;
   }
 
-  private errorMessage(error: unknown): string {
+  /**
+   * What to tell the reader. A block or payment we do not have may simply be
+   * newer than our copy of the chain, so say how far that copy goes before
+   * claiming that something does not exist.
+   */
+  private failure$(error: unknown, page: MultichainPage): Observable<string> {
+    const plain = this.errorMessage(error, page);
+    if ((error as { status?: unknown } | null)?.status !== 404 || !['block', 'transaction', 'outpoint'].includes(page)) {
+      return of(plain);
+    }
+    return this.api.getChainStatus$(this.chain).pipe(
+      timeout(5000),
+      map((status) => {
+        const health = readHealth(status);
+        const node = health?.node;
+        // The index answers these pages, and it can stop while the node keeps up.
+        const index = health?.confirmed;
+        const stops = index?.heightAtomic ?? node?.heightAtomic;
+        const current = !!node && observationCurrent(node) && node.reachability === 'reachable' && node.synced === true
+          && !!index && observationCurrent(index) && !Number(index.lagBlocksAtomic ?? 0);
+        if (!stops || current) { return plain; }
+        const height = Number(stops).toLocaleString();
+        return $localize`:@@universe.chain.error-behind:Not found. Our latest ${this.chainName}:CHAIN: block is ${height}:HEIGHT:.`;
+      }),
+      catchError(() => of(plain))
+    );
+  }
+
+  private errorMessage(error: unknown, page?: MultichainPage): string {
     if (isChainNetworkUnavailable(error)) {
       return $localize`:@@universe.chain.error-network-config:${this.chainName}:CHAIN: is not being read because its network setting is invalid: ${error.reason}:REASON: Nothing from another network is shown. Correct the setting, then reload.`;
     }
@@ -1069,6 +1100,9 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
         return $localize`:@@universe.chain.error-network-unavailable:${this.chainName}:CHAIN: ${network}:NETWORK: is not available here.`;
       }
       return $localize`:@@universe.chain.error-unavailable:Not available right now. Try again soon.`;
+    }
+    if (status === '400' && page?.startsWith('protocol')) {
+      return $localize`:@@universe.chain.error-asset:We could not open this on ${this.chainName}:CHAIN:.`;
     }
     if (status === '400') {
       return $localize`:@@universe.chain.error-malformed:That does not look like a ${this.chainName}:CHAIN: address, block or payment. Check it and try again.`;

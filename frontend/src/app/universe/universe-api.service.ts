@@ -96,7 +96,7 @@ import {
   RpcCatalog,
   RpcResult,
 } from '@app/universe/node-console/node-console.types';
-import { fractalProfile, requireCatTokenId, requireFractal, validateFractalRead } from './fractal/fractal-evidence';
+import { FractalNotSetUp, fractalProfile, requireCatTokenId, requireFractal, validateFractalRead } from './fractal/fractal-evidence';
 import { Cat20Page, Cat20PageRequest, Cat20TokenDetail, FractalTip } from './universe.types';
 import { withoutRemovedProtocols } from './removed-protocols';
 import { OwnerKeyService } from '@app/universe/intelligence-platform/owner-key.service';
@@ -924,7 +924,7 @@ export class UniverseApiService {
    */
   private fractalRead<T>(path: string, schema: string): Observable<T> {
     return defer(() => {
-      requireFractal(this.chainNetwork('fractal') === 'testnet', 'Only the explicitly configured Fractal testnet source is supported.');
+      if (this.chainNetwork('fractal') !== 'testnet') { throw new FractalNotSetUp('Only the explicitly configured Fractal testnet source is supported.'); }
       const profile = fractalProfile(this.stateService.env.FRACTAL_SOURCE_PROFILE);
       return this.httpClient.get<T>(this.apiBaseUrl + '/api/v1/fractal/' + path + (path.includes('?') ? '&' : '?') + 'network=testnet', {headers: {'Cache-Control': 'no-store'}})
         .pipe(timeout(15_000), map(data => validateFractalRead(data, schema, profile)));

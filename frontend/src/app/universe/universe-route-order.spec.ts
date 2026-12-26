@@ -25,8 +25,12 @@ const reservedPaths = [
   'protocols/bitcoin-staking/finality-provider/:providerId', 'protocols/bitcoin-staking/parameters',
   'protocols/bitcoin-staking/evidence', 'protocols/bitcoin-staking/reconciliation',
   'labs/consensus/case/:caseId', 'zcash/privacy', 'zcash/privacy/workspace', 'tx/:txid/bump',
-  ...masterPageRoutes[0].children!.filter(route => route.path?.startsWith('lightning/')).map(route => route.path!),
+  // An address that moved has no component of its own; it is checked below.
+  ...masterPageRoutes[0].children!.filter(route => route.path?.startsWith('lightning/') && !route.redirectTo).map(route => route.path!),
 ];
+
+const lightning = masterPageRoutes[0].children!.filter(route => route.path?.startsWith('lightning/'));
+const movedPaths = lightning.filter(route => typeof route.redirectTo === 'string').map(route => [route.path!, route.redirectTo as string]);
 
 function leaf(router: Router) {
   let route = router.routerState.snapshot.root;
@@ -63,6 +67,21 @@ describe('reserved Universe routes through the Angular router', () => {
     expect(leaf(router).routeConfig?.path).toBe(path);
     expect(leaf(router).params).toEqual(params);
     expect(router.url).toBe(url);
+  }, 30_000);
+
+  it('knows the one lightning address that moved', () => {
+    expect(movedPaths).toEqual([['lightning/rfq', 'lightning/offers']]);
+  });
+
+  it.each(movedPaths)('takes /%s to the page at /%s', async (from, to) => {
+    const target = masterPageRoutes[0].children!.find(route => route.path === to)!;
+    const expected = await target.loadComponent!() as unknown;
+    await resolveComponentResources(() => Promise.resolve(''));
+    TestBed.configureTestingModule({ providers: [provideRouter(masterPageRoutes)] });
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/' + from);
+    expect(leaf(router).component).toBe(expected);
+    expect(router.url).toBe('/' + to);
   }, 30_000);
 
   it.each(['bip-119', 'not-a-known-proposal'])('preserves proposal identity %s for the actual detail handler', async proposalId => {

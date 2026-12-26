@@ -1,73 +1,53 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { MAX_VPACK_BYTES, MAX_VPACK_ENVELOPE_BYTES, openVpack, sealVpack, validateBackupPackage } from './ark-backup-crypto';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { ARK_STYLES, ArkHeadComponent, saveFile } from './ark-look';
 
 @Component({
   selector: 'app-ark-backups',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, FormsModule, ArkHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <h1>Ark backups</h1>
-        <p class="text-muted">Encrypt and restore your Ark files. Nothing leaves this browser.</p>
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Convert</a>
-          <a class="nav-link active" [routerLink]="'/ark/backups' | relativeUrl">Backups</a>
-          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Exit</a>
-          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit cost</a>
-          <a class="nav-link" [routerLink]="'/ark/providers' | relativeUrl">Providers</a>
-        </nav>
-      </header>
-
-      <div class="card p-4 bg-body-tertiary border">
-        <h5 class="mb-3">Lock a backup with a password</h5>
-        <div *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</div>
-        <div *ngIf="status" class="alert alert-success" role="status">{{ status }}</div>
-        <div class="row g-3">
-          <div class="col-md-6">
-            <div class="p-3 border rounded bg-body">
-              <h6>Save a locked backup</h6>
-              <label for="ark-package-file" class="form-label small">Load backup file (up to 1 MB)</label>
-              <input id="ark-package-file" type="file" accept=".json,application/json" class="form-control mb-2" [disabled]="busy" (change)="loadFile($event, 'package')">
-              <label for="ark-package-json" class="form-label small">Backup</label>
-              <textarea id="ark-package-json" class="form-control font-monospace mb-2" rows="8" [(ngModel)]="packageText" (ngModelChange)="resetStatus()" [disabled]="busy" autocomplete="off" spellcheck="false"></textarea>
-              <label for="ark-backup-passphrase" class="form-label small">Password (12+ characters)</label>
-              <input id="ark-backup-passphrase" type="password" class="form-control mb-2" [(ngModel)]="passphrase" (ngModelChange)="resetStatus()" [disabled]="busy" autocomplete="new-password">
-              <label for="ark-backup-confirm" class="form-label small">Confirm password</label>
-              <input id="ark-backup-confirm" type="password" class="form-control mb-3" [(ngModel)]="confirmation" (ngModelChange)="resetStatus()" [disabled]="busy" autocomplete="new-password">
-              <button class="btn btn-outline-primary btn-sm" (click)="exportBackup()" [disabled]="busy || !packageText || !passphrase || !confirmation">Save locked backup</button>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="p-3 border rounded bg-body">
-              <h6>Open a locked backup</h6>
-              <p class="small text-muted mb-3">Load the backup and enter its password above.</p>
-              <label for="ark-envelope-file" class="form-label small">Load encrypted backup</label>
-              <input id="ark-envelope-file" type="file" accept=".json,application/json" class="form-control mb-2" [disabled]="busy" (change)="loadFile($event, 'envelope')">
-              <label for="ark-envelope-json" class="form-label small">Locked backup</label>
-              <textarea id="ark-envelope-json" class="form-control font-monospace mb-3" rows="8" [(ngModel)]="envelopeText" (ngModelChange)="resetStatus()" [disabled]="busy" autocomplete="off" spellcheck="false"></textarea>
-              <button class="btn btn-outline-secondary btn-sm" (click)="importBackup()" [disabled]="busy || !envelopeText || !passphrase">Open backup</button>
-            </div>
-          </div>
-          <div class="col-12 d-flex gap-2 align-items-center">
-            <button class="btn btn-outline-secondary btn-sm" (click)="clearWorkspace()" [disabled]="busy">Clear Workspace</button>
-            <span *ngIf="busy" role="status">{{ busy === 'export' ? 'Encrypting package…' : busy === 'import' ? 'Authenticating backup…' : 'Reading local file…' }}</span>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-ark-head heading="Back up my Ark coins"></app-ark-head>
+      <section class="panel">
+        <div class="modes" role="group" aria-label="What to do"><button type="button" class="btn" [class.btn-primary]="mode === 'lock'" [class.btn-outline-primary]="mode !== 'lock'" [attr.aria-pressed]="mode === 'lock'" [disabled]="!!busy" (click)="choose('lock')">Lock a backup</button><button type="button" class="btn" [class.btn-primary]="mode === 'open'" [class.btn-outline-primary]="mode !== 'open'" [attr.aria-pressed]="mode === 'open'" [disabled]="!!busy" (click)="choose('open')">Open a backup</button></div>
+        <ng-container *ngIf="mode === 'lock'">
+          <div class="field"><b class="name" aria-hidden="true">Backup from your Ark wallet</b><input id="ark-package-file" type="file" accept=".json,application/json" class="visually-hidden" aria-label="Backup from your Ark wallet" [disabled]="!!busy" (change)="loadFile($event, 'package')"><label class="btn btn-outline-primary pick" for="ark-package-file">{{ packageText.trim() ? 'Choose another file' : 'Choose file' }}</label><p *ngIf="packageText.trim()" class="good" role="status">✓ Backup added</p>
+            <details><summary class="left">Paste it instead</summary><textarea id="ark-package-json" aria-label="Backup" class="form-control" rows="5" [(ngModel)]="packageText" (ngModelChange)="resetStatus()" [disabled]="!!busy" autocomplete="off" spellcheck="false"></textarea></details></div>
+        </ng-container>
+        <ng-container *ngIf="mode === 'open'">
+          <div class="field"><b class="name" aria-hidden="true">Your locked backup</b><input id="ark-envelope-file" type="file" accept=".json,application/json" class="visually-hidden" aria-label="Your locked backup" [disabled]="!!busy" (change)="loadFile($event, 'envelope')"><label class="btn btn-outline-primary pick" for="ark-envelope-file">{{ envelopeText.trim() ? 'Choose another file' : 'Choose file' }}</label><p *ngIf="envelopeText.trim()" class="good" role="status">✓ Backup added</p>
+            <details><summary class="left">Paste it instead</summary><textarea id="ark-envelope-json" aria-label="Locked backup" class="form-control" rows="5" [(ngModel)]="envelopeText" (ngModelChange)="resetStatus()" [disabled]="!!busy" autocomplete="off" spellcheck="false"></textarea></details></div>
+        </ng-container>
+        <div class="field"><label for="ark-backup-passphrase">Password</label><input id="ark-backup-passphrase" type="password" class="form-control" [(ngModel)]="passphrase" (ngModelChange)="resetStatus()" [disabled]="!!busy" [attr.autocomplete]="mode === 'lock' ? 'new-password' : 'current-password'" [attr.aria-describedby]="mode === 'lock' ? 'ark-pass-help' : null"><p *ngIf="mode === 'lock'" id="ark-pass-help" class="quiet">At least 12 characters. We cannot recover it.</p></div>
+        <div *ngIf="mode === 'lock'" class="field"><label for="ark-backup-confirm">Same password again</label><input id="ark-backup-confirm" type="password" class="form-control" [(ngModel)]="confirmation" (ngModelChange)="resetStatus()" [disabled]="!!busy" autocomplete="new-password"></div>
+        <button *ngIf="mode === 'lock'" type="button" class="btn btn-primary wide" (click)="exportBackup()" [disabled]="busy || !packageText || !passphrase || !confirmation">{{ busy === 'export' ? 'Locking…' : 'Lock and save' }}</button>
+        <button *ngIf="mode === 'open'" type="button" class="btn btn-primary wide" (click)="importBackup()" [disabled]="busy || !envelopeText || !passphrase">{{ busy === 'import' ? 'Opening…' : 'Open' }}</button>
+        <p *ngIf="error" role="alert"><b>{{ error }}</b></p>
+        <p *ngIf="status" class="good" role="status">✓ {{ status }}</p>
+        <button *ngIf="mode === 'open' && status && packageText" type="button" class="btn btn-outline-primary wide" (click)="saveOpened()">Save the open file</button>
+        <p class="lock quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.500" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Nothing leaves this device.</p>
+      </section>
     </div>
   `,
+  styles: [ARK_STYLES, `
+    .modes { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; width: 100%; }
+    .modes .btn { padding-inline: 8px; }
+    .left { font-weight: 400; justify-content: flex-start; }
+    .lock { align-items: center; display: flex; gap: 8px; }
+    .lock svg { fill: none; flex: none; height: 22px; stroke: currentColor; stroke-width: 1.800; width: 22px; }
+  `],
 })
 export class ArkBackupsComponent implements OnDestroy {
+  mode: 'lock' | 'open' = 'lock';
+  /** Each side starts clean, so a password typed for one is never used for the other. */
+  choose(mode: 'lock' | 'open'): void { if (mode !== this.mode) { this.clearWorkspace(); this.mode = mode; } }
+  saveOpened(): void { saveFile('ark-backup.json', this.packageText); }
   packageText = '';
   envelopeText = '';
   passphrase = '';
@@ -103,7 +83,7 @@ export class ArkBackupsComponent implements OnDestroy {
     const generation = ++this.generation;
     this.busy = 'file';
     try {
-      if (file.size > (kind === 'package' ? MAX_VPACK_BYTES : MAX_VPACK_ENVELOPE_BYTES)) throw new Error('The selected file exceeds the size limit.');
+      if (file.size > (kind === 'package' ? MAX_VPACK_BYTES : MAX_VPACK_ENVELOPE_BYTES)) throw new Error('This file is too big.');
       const text = await file.text();
       if (generation !== this.generation) return;
       if (kind === 'package') {
@@ -111,7 +91,7 @@ export class ArkBackupsComponent implements OnDestroy {
         this.packageText = text;
       } else { this.envelopeText = text; }
     } catch (error) {
-      if (generation === this.generation) this.error = error instanceof Error ? error.message : 'The local file could not be read.';
+      if (generation === this.generation) this.error = error instanceof Error ? error.message : 'Could not read this file.';
     } finally {
       if (generation === this.generation) { this.busy = null; this.cdr.markForCheck(); }
     }
@@ -131,9 +111,9 @@ export class ArkBackupsComponent implements OnDestroy {
       anchor.href = url; anchor.download = 'vpack-encrypted-backup.json';
       document.body.appendChild(anchor);
       try { anchor.click(); } finally { anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 0); }
-      this.status = 'Encrypted backup created. Download requested.';
+      this.status = 'Locked. Check your downloads.';
     } catch (error) {
-      if (generation === this.generation) this.error = error instanceof Error ? error.message : 'The backup could not be encrypted.';
+      if (generation === this.generation) this.error = error instanceof Error ? error.message : 'Could not lock the backup.';
     } finally {
       if (generation === this.generation) { this.passphrase = ''; this.confirmation = ''; this.busy = null; this.cdr.markForCheck(); }
     }
@@ -148,9 +128,9 @@ export class ArkBackupsComponent implements OnDestroy {
       const text = await openVpack(this.envelopeText, this.passphrase, this.state.network);
       if (generation !== this.generation) return;
       this.packageText = text;
-      this.status = 'Authenticated package restored in this workspace.';
+      this.status = 'Opened. Save it to use it.';
     } catch (error) {
-      if (generation === this.generation) this.error = error instanceof Error ? error.message : 'The backup could not be authenticated.';
+      if (generation === this.generation) this.error = error instanceof Error ? error.message : 'Could not open the backup.';
     } finally {
       if (generation === this.generation) { this.passphrase = ''; this.confirmation = ''; this.busy = null; this.cdr.markForCheck(); }
     }

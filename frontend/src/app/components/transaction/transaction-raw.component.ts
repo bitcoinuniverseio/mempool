@@ -8,6 +8,7 @@ import { Filter, toFilters } from '@app/shared/filters.utils';
 import { getTransactionFlags, addInnerScriptsToVin, countSigops, fillUnsignedInput } from '@app/shared/transaction.utils';
 import { decodeRawTransaction } from '@app/shared/transaction-codec.utils';
 import { sendOutcome, SendOutcome } from '@app/shared/components/send-outcome/send-outcome';
+import { isUnclear, markSending, settleSending } from '@app/shared/components/send-outcome/unclear-sends';
 import { catchError, firstValueFrom, Subscription, switchMap, tap, EMPTY, timer } from 'rxjs';
 import { WebsocketService } from '@app/services/websocket.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -305,12 +306,20 @@ export class TransactionRawComponent implements OnInit, OnDestroy {
 
   postTx(): void {
     if (this.destroyed || this.isLoadingBroadcast) return;
+    const network = this.stateService.network, sending = [this.rawHexTransaction];
+    // A payment without a clear answer is looked up, never sent again.
+    if (isUnclear(network, sending)) {
+      this.broadcastOutcome = sendOutcome(undefined, this.transaction?.txid ? [this.transaction.txid] : []);
+      return;
+    }
     this.broadcastSubscription?.unsubscribe();
     this.isLoadingBroadcast = true;
     this.broadcastOutcome = null;
+    markSending(network, sending);
 
     this.broadcastSubscription = this.apiService.postTransaction$(this.rawHexTransaction).pipe(
       tap((txid: string) => {
+        settleSending(network, sending);
         this.isLoadingBroadcast = false;
         this.successBroadcast = true;
         this.transaction.txid = txid;
@@ -323,6 +332,7 @@ export class TransactionRawComponent implements OnInit, OnDestroy {
       catchError((error) => {
         this.isLoadingBroadcast = false;
         this.broadcastOutcome = sendOutcome(error, this.transaction?.txid ? [this.transaction.txid] : []);
+        if (this.broadcastOutcome.kind !== 'unknown') { settleSending(network, sending); }
         return EMPTY;
       })
     ).subscribe();

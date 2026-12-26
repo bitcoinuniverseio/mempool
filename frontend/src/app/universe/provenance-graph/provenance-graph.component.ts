@@ -7,25 +7,25 @@ import { ApiService } from '@app/services/api.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { StateService } from '@app/services/state.service';
 import { readGraphTransaction, readGraphOutspends, readGraphReplacements, readGraphPackage } from './provenance-sources';
+import { PageStateComponent } from '../page-state/page-state.component';
+import { formatAtomicAmount } from '../universe-evidence';
 import { RbfTree } from '@interfaces/node-api.interface';
 import { Observable, combineLatest, forkJoin, of } from 'rxjs';
 import { catchError, distinctUntilChanged, filter, map, shareReplay, startWith, switchMap, take } from 'rxjs/operators';
 import {
-  GraphEdge,
   ProvenanceGraph,
+  graphFlow,
   buildProvenanceGraph,
   graphCsv,
   graphJson,
-  layoutGraph,
 } from './provenance-graph';
 
 /**
  * The provenance of one transaction, drawn and stated.
  *
- * The drawing shows observed transaction input and output connections; it does not infer ownership.
- * The table beside it carries the identical facts for anyone who reads
- * tables, and the exports carry them as data. Every node links to the object
- * it stands for, so the graph is a set of doors rather than a picture.
+ * Cards show where coins came from and went; nothing here infers ownership.
+ * Every card links to the object it stands for, and the exports carry the
+ * same facts as data.
  *
  * Each source fails alone. A transaction whose replacement history or
  * package cannot be read still shows its value flow, with a note saying
@@ -44,7 +44,7 @@ interface SourceState {
 @Component({
   selector: 'app-universe-provenance-graph',
   standalone: true,
-  imports: [CommonModule, AsyncPipe],
+  imports: [CommonModule, AsyncPipe, PageStateComponent],
   templateUrl: './provenance-graph.component.html',
   styleUrls: ['./provenance-graph.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,12 +66,16 @@ export class ProvenanceGraphComponent {
     distinctUntilChanged(([oldId, oldNetwork], [id, network]) => oldId === id && oldNetwork === network),
     switchMap(([txid, network]) => {
       this.selectedNetwork = network;
+      this.all = false;
       return this.load(txid).pipe(startWith({ state: 'loading', txid, graph: null, extras: null } as LoadResult));
     }),
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
-  readonly layout$ = this.result$.pipe(map((result) => result.graph ? layoutGraph(result.graph) : null));
+  readonly flow$ = this.result$.pipe(map((result) => result.graph ? graphFlow(result.graph, result.txid) : null));
+  /** How many coins each side shows at first. */
+  readonly few = 6;
+  all = false;
 
   private load(txid: string): Observable<LoadResult> {
     if (!/^[0-9a-f]{64}$/i.test(txid)) {
@@ -98,7 +102,7 @@ export class ProvenanceGraphComponent {
       });
       const unavailable: string[] = [];
       if (!extras.packageAvailable && transaction.confirmed === false) {
-        unavailable.push('Current package and cluster data was unavailable.');
+        unavailable.push('We could not check which waiting payments belong to it.');
       }
       const stated: ProvenanceGraph = {
         ...graph,
@@ -108,9 +112,12 @@ export class ProvenanceGraphComponent {
     }));
   }
 
-  nodeLabel(state: string, label: string, valueSat: number | null): string {
-    const value = valueSat !== null ? `, ${valueSat} sats` : '';
-    return `${state} ${label}${value}`;
+  btc(sats: number | null): string { return sats === null ? 'Amount not known' : `${formatAtomicAmount(String(sats), 8)} BTC`; }
+  share(sats: number | null, most: number): number { return sats && most ? sats / most * 100 : 0; }
+  /** A plain click stays in the app. Any other click is left to the browser. */
+  follow(event: MouseEvent, path: string | null): void {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) { return; }
+    event.preventDefault(); this.open(path);
   }
 
   networkPath(path: string | null): string | null {
@@ -132,21 +139,6 @@ export class ProvenanceGraphComponent {
     link.download = `provenance-${graph.nodes.find((node) => node.kind === 'transaction')?.path.split('/').pop() ?? 'graph'}.${format}`;
     link.click();
     URL.revokeObjectURL(url);
-  }
-
-  /** Edge arrowheads and strokes by kind, stated in words as well as shape. */
-  edgeClass(kind: GraphEdge['kind']): string {
-    return `edge-${kind}`;
-  }
-
-  edgeWord(kind: GraphEdge['kind']): string {
-    switch (kind) {
-      case 'input': return 'spent by this transaction';
-      case 'output': return 'created this output';
-      case 'spend': return 'was spent by';
-      case 'replacement': return 'was replaced by';
-      case 'package': return 'shares a package with';
-    }
   }
 }
 

@@ -2,62 +2,32 @@ import { FormsModule } from '@angular/forms';
 import { ArkPackageToolComponent } from './ark-package-tool.component';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { ARK_STYLES, ArkFileComponent, ArkHeadComponent } from './ark-look';
 
 @Component({
   selector: 'app-ark-vpack-translate',
   standalone: true,
-  imports: [FormsModule, ArkPackageToolComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [CommonModule, FormsModule, ArkPackageToolComponent, ArkHeadComponent, ArkFileComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <h1>Convert an Ark backup</h1>
-        <p class="text-muted">Convert Bark and Arkade proofs to a shared format.</p>
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check</a>
-          <a class="nav-link active" [routerLink]="'/ark/vpack/translate' | relativeUrl">Convert</a>
-          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Backups</a>
-          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Exit</a>
-          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit cost</a>
-          <a class="nav-link" [routerLink]="'/ark/providers' | relativeUrl">Providers</a>
-        </nav>
-      </header>
-
-      <div class="card p-4 bg-body-tertiary border">
-        <h5 class="mb-3">Convert</h5>
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label small" for="ark-vpack-source-format">From</label>
-            <select class="form-select" id="ark-vpack-source-format" [(ngModel)]="source">
-              <option value="arkade">Arkade Native</option>
-              <option value="bark">Bark Native (ark-lib 0.7.1)</option>
-              <option value="mvv">MVV with preserved native proof</option>
-            </select>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label small" for="ark-vpack-target-format">To</label>
-            <select class="form-select" id="ark-vpack-target-format" [(ngModel)]="target">
-              <option value="mvv">MVV with preserved native proof</option>
-              <option value="arkade">Arkade Native</option>
-              <option value="bark">Bark Native</option>
-            </select>
-          </div>
-          <div class="col-12">
-            <textarea class="form-control font-monospace" rows="6" [(ngModel)]="packageJson" aria-label="Ark backup to convert" i18n-aria-label placeholder='{"vtxoId": "...", "amount": 500000, "aspKey": "..."}'></textarea>
-          </div>
-          <div class="col-12">
-            <app-ark-package-tool operation="dialects/translate" label="Convert" [input]="requestJson" [hideInput]="true"></app-ark-package-tool>
-          </div>
-        </div>
-      </div>
-      <div class="card p-4 bg-body-tertiary border mt-3"><h5>Rebuild a backup</h5><p class="text-muted">Needs complete source data.</p><app-ark-package-tool></app-ark-package-tool></div>
+    <div class="container-xl py-4">
+      <app-ark-head heading="Move a backup to another wallet"></app-ark-head>
+      <section class="panel">
+        <div class="field"><label for="ark-vpack-source-format">My backup is from</label><select class="form-select" id="ark-vpack-source-format" [ngModel]="source" (ngModelChange)="from($event)"><option value="bark">Bark</option><option value="arkade">Arkade</option><option value="mvv">A shared file</option></select></div>
+        <div class="field" *ngIf="source === 'mvv'"><label for="ark-vpack-target-format">I want it for</label><select class="form-select" id="ark-vpack-target-format" [(ngModel)]="target"><option value="arkade">Arkade</option><option value="bark">Bark</option></select></div>
+        <app-ark-file [(text)]="packageJson"></app-ark-file>
+        <app-ark-package-tool class="wide" operation="dialects/translate" [label]="source === 'mvv' ? 'Convert' : 'Make a shared file'" [input]="requestJson" [hideInput]="true"></app-ark-package-tool>
+      </section>
+      <details class="rebuild"><summary>Rebuild a backup from its parts</summary><section class="panel"><app-ark-package-tool class="wide" label="Rebuild"></app-ark-package-tool></section></details>
     </div>
   `,
+  styles: [ARK_STYLES, `
+    .rebuild { display: block; margin: 0 auto; max-width: 720px; }
+  `],
 })
 export class ArkVpackTranslateComponent {
+  /** A wallet file always becomes a shared one first; Bark and Arkade cannot read each other. */
+  from(source: string): void { this.source = source; this.target = source === 'mvv' ? 'arkade' : 'mvv'; }
   source = 'bark'; target = 'mvv'; packageJson = '';
   get requestJson(): string {
     if (!this.packageJson.trim()) return '';

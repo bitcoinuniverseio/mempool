@@ -1,100 +1,35 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { CONNECT_STYLES, ConnectHeadComponent } from './connect-look';
 
 @Component({
   selector: 'app-payment-nwc-compatibility',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, RelativeUrlPipe, ConnectHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Wallet Connect standards</h1>
-          
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          What each message type does.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/payments' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">Wallets</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">Check link</a>
-          <a class="nav-link active" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">Standards</a>
-          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL</a>
-          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Address</a>
-          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">Zaps</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Message types</h2>
-            <div class="table-responsive" tabindex="0">
-              <table class="table table-sm table-bordered mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th>Kind</th>
-                    <th>Name</th>
-                    <th>Goes</th>
-                  </tr>
-                </thead>
-                <tbody class="small font-monospace">
-                  <tr>
-                    <td>13194</td>
-                    <td>Info</td>
-                    <td>Wallet &rarr; app (what it can do)</td>
-                  </tr>
-                  <tr>
-                    <td>23194</td>
-                    <td>Request</td>
-                    <td>App &rarr; wallet (command)</td>
-                  </tr>
-                  <tr>
-                    <td>23195</td>
-                    <td>Response</td>
-                    <td>Wallet &rarr; app (result)</td>
-                  </tr>
-                  <tr>
-                    <td>23196</td>
-                    <td>Notification</td>
-                    <td>Wallet &rarr; app (payment received)</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Encryption</h2>
-            <p class="small text-muted mb-3">
-              The old encryption is weak. Wallets should move to the newer one.
-            </p>
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Commands</div>
-              <div class="d-flex flex-wrap gap-1 mt-1">
-                <span class="badge bg-secondary font-monospace">pay_invoice</span>
-                <span class="badge bg-secondary font-monospace">make_invoice</span>
-                <span class="badge bg-secondary font-monospace">lookup_invoice</span>
-                <span class="badge bg-secondary font-monospace">get_balance</span>
-                <span class="badge bg-secondary font-monospace">get_budget</span>
-                <span class="badge bg-secondary font-monospace">list_transactions</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-connect-head heading="What an app can ask"></app-connect-head>
+      <section class="panel">
+        <h2>It can spend</h2>
+        <ul class="tiles"><li class="spend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" /></svg>Pay a bill</li></ul>
+        <h2>It cannot spend</h2>
+        <ul class="tiles"><li *ngFor="let ask of looks"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ask.icon" /></svg>{{ ask.name }}</li></ul>
+        <p><b>Your wallet decides.</b> Set a limit there before you connect.</p>
+        <a class="btn btn-primary" [routerLink]="'/payments/nwc/inspect' | relativeUrl">Check a connection</a>
+      </section>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
-  `],
+  styles: [CONNECT_STYLES, `.spend { border: 2px solid var(--u-brand); }`],
 })
-export class PaymentNwcCompatibilityComponent {}
+export class PaymentNwcCompatibilityComponent {
+  readonly looks = [
+    { name: 'Make a bill', icon: 'M6 3h9l4 4v14H6zM15 3v4h4M12.500 10v7M9 13.500h7' },
+    { name: 'Bill paid?', icon: 'M6 3h9l4 4v14H6zM15 3v4h4M9 14l2.500 2.500L16 12' },
+    { name: 'Your balance', icon: 'M4 7h15v12H4zM4 7l11-3v3M15 13h4' },
+    { name: 'Your limit', icon: 'M4 16a8 8 0 1 1 16 0M12 16l4-5' },
+    { name: 'Your payments', icon: 'M8 6h12M8 12h12M8 18h12M4 6h.010M4 12h.010M4 18h.010' },
+  ];
+}

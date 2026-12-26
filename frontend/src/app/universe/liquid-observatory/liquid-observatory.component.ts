@@ -7,6 +7,7 @@ import { LiquidNodeView } from './liquid-node-view';
 import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { exactLiquidAmount, liquidPageFence, requireLiquid } from './liquid-evidence';
 import { LiquidAssetPage, LiquidAssetRecord, LiquidFederationEpoch, LiquidNetwork, LiquidObservatoryCoverage, LiquidObservatorySummary, LiquidPegPage, LiquidPegRecord, LiquidPegOutRecord } from './liquid-observatory.types';
 
@@ -17,7 +18,7 @@ export interface LiquidViewModel {
  pegs?: LiquidPegRecord[]; pegOuts?: LiquidPegOutRecord[]; pegPage?: LiquidPegPage; pegOutPage?: LiquidPegPage;
  errors: Record<string,string>; pending: Record<string,boolean>; notice?: string;
 }
-@Component({selector:'app-liquid-observatory',templateUrl:'./liquid-observatory.component.html',styleUrls:['../product-page.scss','./liquid-observatory.component.scss'],standalone:true,imports:[RelativeUrlPipe,CommonModule,RouterModule,FormsModule],changeDetection:ChangeDetectionStrategy.OnPush})
+@Component({selector:'app-liquid-observatory',templateUrl:'./liquid-observatory.component.html',styleUrls:['../product-page.scss','./liquid-observatory.component.scss'],standalone:true,imports:[PageStateComponent,RelativeUrlPipe,CommonModule,RouterModule,FormsModule],changeDetection:ChangeDetectionStrategy.OnPush})
 export class LiquidObservatoryComponent implements OnInit,OnDestroy {
  network: LiquidNetwork='liquidv1';
  private readonly destroyed$=new Subject<void>();

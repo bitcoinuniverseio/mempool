@@ -47,6 +47,7 @@ export class RbfList implements OnInit, OnDestroy {
       switchMap(([fullRbf, network]) => merge(
         this.nextRbfSubject.pipe(switchMap(() => rbfRead$(() => this.apiService.getRbfList$(fullRbf), validRbfList))),
         this.stateService.rbfLatest$.pipe(map(value => ({ status: 'ready', value } as RbfReadState<RbfTree[]>))),
+        // Only the server can take the history away. A lost live connection leaves the loaded list alone.
         this.stateService.rbfHistoryAvailability$.pipe(filter(status => status === 'unavailable'), map(() => ({ status: 'unavailable' } as RbfReadState<RbfTree[]>))),
       ).pipe(
         filter(() => network === this.stateService.network),
@@ -55,7 +56,7 @@ export class RbfList implements OnInit, OnDestroy {
       takeUntil(this.destroyed$),
       tap(state => {
         this.isLoading = state.status === 'loading';
-        this.loadError = state.status === 'unavailable' ? 'Replacement history is unavailable. Retry to load it.' : null;
+        this.loadError = state.status === 'unavailable' ? 'Replaced payments could not be loaded.' : null;
       }),
       map(state => state.status === 'ready' ? state.value : []),
       shareReplay({ bufferSize: 1, refCount: true }),
@@ -63,6 +64,23 @@ export class RbfList implements OnInit, OnDestroy {
 
     this.seoService.setTitle($localize`:@@5e3d5a82750902f159122fcca487b07f1af3141f:RBF Replacements`);
     this.seoService.setDescription($localize`:@@meta.description.rbf-list:See the most recent RBF replacements on the Bitcoin${seoDescriptionNetwork(this.stateService.network)} network, updated in real-time.`);
+  }
+
+  /**
+   * How far the fee rate moved from the first version of a payment to the
+   * latest one, or null when it was never replaced or carries no size.
+   */
+  feeChange(tree: RbfTree): string | null {
+    const firstVersion = (node: RbfTree): RbfTree => node.replaces?.length
+      ? node.replaces.map(firstVersion).reduce((oldest, next) => next.time < oldest.time ? next : oldest)
+      : node;
+    const first = firstVersion(tree);
+    if (first === tree || !(first.tx.fee > 0) || !(first.tx.vsize > 0) || !(tree.tx.vsize > 0)) { return null; }
+    const ratio = (tree.tx.fee / tree.tx.vsize) / (first.tx.fee / first.tx.vsize);
+    if (!Number.isFinite(ratio)) { return null; }
+    if (ratio >= 10) { return `${Math.round(ratio)}×`; }
+    const percent = Math.round((ratio - 1) * 100);
+    return `${percent > 0 ? '+' : ''}${percent}%`;
   }
 
   retryLoad(): void {

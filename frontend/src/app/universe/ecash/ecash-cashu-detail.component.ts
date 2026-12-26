@@ -5,96 +5,46 @@ import { Subscription, combineLatest, of, startWith } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { EcashApiService, CashuMint } from './ecash.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { ECASH_STYLES, EcashHeadComponent, EcashOffComponent, MintCanComponent, hostOf } from './ecash-look';
 
 @Component({
   selector: 'app-ecash-cashu-detail',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, EcashHeadComponent, EcashOffComponent, MintCanComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <a [routerLink]="'/ecash/cashu' | relativeUrl" class="btn btn-sm btn-outline-secondary">
-            &larr; Cashu
-          </a>
-        </div>
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Cashu mint</h1>
-          <span class="badge bg-secondary" *ngIf="mint">
-            {{ mint.active_keysets_count ?? 'Unknown' }} active keysets
-          </span>
-        </div>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3">
-        Not available right now.
-      </div>
-
-      <div *ngIf="!loading && mint" class="content-body">
-        <!-- Mint Summary Card -->
-        <div class="card p-4 mb-4 bg-body-tertiary border">
-          <div class="row g-3">
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Name</div>
-              <div class="h4 text-primary">{{ mint.name }}</div>
-            </div>
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Address</div>
-              <code class="h6 text-break">{{ mint.mint_url }}</code>
-            </div>
-          </div>
-        </div>
-
-        <!-- Keysets Table -->
-        <div class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">Keysets</h2><p *ngIf="mint.keysets === null" class="text-muted">Unknown</p>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Keysets, scroll horizontally" i18n-aria-label>
-            <table class="table table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>Keyset ID</th>
-                  <th>Unit</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let k of mint.keysets">
-                  <td><code class="fw-bold">{{ k.id }}</code></td>
-                  <td>{{ k.unit }}</td>
-                  <td>
-                    <span class="badge" [ngClass]="k.active ? 'bg-success' : 'bg-secondary'">
-                      {{ k.active ? 'Active' : 'Inactive' }}
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Supported NUTs -->
-        <div class="card p-4 bg-body-tertiary border">
-          <h2 class="h5 mb-3">Features</h2><p *ngIf="mint.nuts_supported === null" class="text-muted">Unknown</p>
-          <div class="d-flex flex-wrap gap-2">
-            <span *ngFor="let n of mint.nuts_supported" class="badge bg-secondary p-2">
-              NUT-{{ n < 10 ? '0' + n : n }}
-            </span>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-ecash-head [heading]="mint?.name || (mint ? host(mint.mint_url) : 'Cashu mint')"></app-ecash-head>
+      <app-page-state [loading]="loading" [error]="!off && error && 'We could not load this.'"></app-page-state>
+      <app-ecash-off *ngIf="off" says="We do not watch this mint yet"></app-ecash-off>
+      <section *ngIf="!loading && mint as m" class="cards"><div>
+          <div class="who"><img src="/resources/universe/brands/cashu.png" width="52" height="52" alt=""><span><b>{{ m.name || host(m.mint_url) }}</b><small *ngIf="m.name">{{ host(m.mint_url) }}</small></span></div>
+          <p [class.good]="m.reachable === true" [class.bad]="m.reachable === false">{{ m.reachable === true ? 'Answers now' : m.reachable === false ? 'Not reached' : 'Not checked' }}</p>
+          <app-mint-can [nuts]="m.nuts_supported"></app-mint-can>
+          <p>Counts in: {{ units(m) }}</p>
+          <p class="quiet">This mint keeps the bitcoin. Keep only small amounts here.</p>
+          <a class="btn btn-primary" [routerLink]="'/ecash/inspect' | relativeUrl">Check my ecash</a>
+          <details><summary>Details</summary><dl class="keys"><dt>Address</dt><dd>{{ m.mint_url }}</dd><dt>Last answer</dt><dd>{{ m.last_heartbeat ? (m.last_heartbeat | date:'medium') : 'Not known' }}</dd><ng-container *ngIf="m.keysets?.length"><dt>Money it made</dt><dd *ngFor="let k of m.keysets">{{ k.id }} ({{ k.unit }}, {{ k.active ? 'in use' : 'old' }})</dd></ng-container></dl></details>
+      </div></section>
     </div>
   `,
+  styles: [ECASH_STYLES],
 })
 export class EcashCashuDetailComponent implements OnInit, OnDestroy {
   mint: CashuMint | null = null;
   loading = true;
   error: string | null = null;
+  /** The server has no source for this, which is not a failed read. */
+  off = false;
+  readonly host = hostOf;
+  /** The currencies it still issues. */
+  units(m: CashuMint): string {
+    if (!Array.isArray(m.keysets)) { return 'Not known'; }
+    const all = [...new Set(m.keysets.filter(k => k.active).map(k => k.unit === 'sat' ? 'bitcoin' : k.unit.toUpperCase()))];
+    return all.length ? all.join(', ') : 'nothing now';
+  }
   private sub?: Subscription;private request?:Subscription;
 
   constructor(
@@ -106,7 +56,7 @@ export class EcashCashuDetailComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.sub=combineLatest([this.route.paramMap,(this.state ? this.state.networkChanged$.pipe(startWith(null)) : of(null))]).subscribe(([params])=>{
-      this.request?.unsubscribe();this.mint=null;this.error=null;this.loading=false;
+      this.request?.unsubscribe();this.mint=null;this.error=null;this.off=false;this.loading=false;
       const id=params.get('mintId');
       if(!id){this.error='Missing requested identifier.';this.cd.markForCheck();return;}
       this.loading=true;this.cd.markForCheck();
@@ -115,7 +65,7 @@ export class EcashCashuDetailComponent implements OnInit, OnDestroy {
         if(!data||data.mint_id!==id){this.error='Response does not match the requested identifier.';}
         else this.mint=data;
         this.cd.markForCheck();
-      },error:err=>{this.loading=false;this.error=err?.error?.error||'Source unavailable; no observation established.';this.cd.markForCheck();}});
+      },error: err => { this.off = sourceOff(err);this.loading=false;this.error=err?.error?.error||'Source unavailable; no observation established.';this.cd.markForCheck();}});
     });
   }
   ngOnDestroy(): void {this.sub?.unsubscribe();this.request?.unsubscribe();this.mint=null;this.loading=false;}

@@ -39,6 +39,8 @@ export interface AbspEvent {
 export interface AbspReceipt {
   readonly evidence: AbspEvidence; readonly transactionHash: string; readonly blockHeightAtomic: string;
   readonly status: 'indexed' | 'deployment-record'; readonly token: string; readonly events: readonly AbspEvent[]; readonly nextCursor: string | null;
+  /** "finalized" once the chain can no longer replace its block. Anything else says nothing. */
+  readonly finality?: string;
 }
 
 /** When the launch facts below were last reviewed by Core. */
@@ -139,6 +141,12 @@ export function troubleOf(error: any): Trouble {
     case 'cursor-stale': return 'moved';
     default: return 'unknown';
   }
+}
+
+/** The last block that was searched, when the answer says it. */
+export function searchedTo(error: any): string | null {
+  const block = error?.error?.searchedThroughAtomic;
+  return typeof block === 'string' && ATOMIC.test(block) ? block : null;
 }
 
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;

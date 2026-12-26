@@ -1,0 +1,64 @@
+.watch { max-width: 880px; padding-bottom: 4rem; padding-top: 2rem; }
+.top, .head { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; }
+.top { margin-bottom: 1.25rem; }
+h1 { font-size: 1.75rem; margin: 0; }
+h2 { font-size: 1.25rem; font-weight: 600; margin: 0; }
+h3 { font-size: 1rem; font-weight: 600; margin: 1.5rem 0 0.25rem; }
+p { margin: 0.75rem 0 0; }
+.soft { color: var(--u-text-secondary); }
+
+.card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); color: var(--u-text-primary); margin-bottom: 1rem; padding: 1.25rem; }
+path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.live { border: 1px solid var(--u-border-strong); border-radius: 999px; padding: 6px 14px; }
+
+.hello { align-items: center; display: flex; flex-direction: column; gap: 1.25rem; padding: 3rem 1.25rem; text-align: center; }
+.hello svg { color: var(--u-brand); height: 72px; width: 72px; }
+
+input:not([type='radio']), select { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); flex: 1 1 12rem; font-size: 1rem; min-height: 48px; min-width: 0; padding: 0 12px; }
+input::placeholder { color: var(--u-text-muted); opacity: 1; }
+input:focus-visible, select:focus-visible, summary:focus-visible, .act:focus-visible, .tiles input:focus-visible + svg { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+
+.act { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: 999px; color: var(--u-text-primary); display: inline-flex; font-size: 1rem; justify-content: center; min-height: 44px; min-width: 88px; padding: 0 1.25rem; text-decoration: none; }
+.act:hover:not(:disabled) { border-color: var(--u-brand); }
+.act.main { background: var(--u-brand); border-color: var(--u-brand); color: var(--u-brand-contrast); }
+.act.danger { border-color: var(--u-state-unavailable); color: var(--u-state-unavailable); }
+.act:disabled { background: var(--u-surface-inset); border-color: var(--u-border); color: var(--u-text-secondary); cursor: not-allowed; }
+
+.problem { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 1rem; }
+
+.add { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.add .wide { flex: 1 0 100%; }
+.line { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+fieldset { border: 0; display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 0.5rem; margin: 0; min-width: 0; padding: 0; }
+legend { font-size: 1rem; }
+fieldset label, .limit { display: flex; flex: 1 1 12rem; flex-direction: column; gap: 4px; margin: 0; }
+.limit { flex: 1 0 100%; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.tiles { position: relative; }
+.tiles label { align-items: center; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); cursor: pointer; gap: 8px; justify-content: center; min-height: 104px; padding: 12px 8px; position: relative; text-align: center; }
+.tiles label:hover { border-color: var(--u-brand); }
+.tiles label.on { background: var(--u-brand-subtle); border-color: var(--u-brand); box-shadow: inset 0 0 0 1px var(--u-brand); }
+.tiles svg { border-radius: 6px; color: var(--u-brand); height: 32px; width: 32px; }
+
+.mark-icon { color: var(--u-brand); flex: none; }
+.mark-icon svg { height: 28px; width: 28px; }
+.mark-icon.critical, .mark-icon.warning { color: var(--u-state-unavailable); }
+.read strong { font-weight: 400; }
+
+.list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.list li { align-items: center; border-bottom: 1px solid var(--u-divider); display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0.75rem 0; }
+.list li:last-child { border-bottom: 0; }
+.who { display: flex; flex: 1 1 12rem; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.sure { flex: 1 0 100%; }
+.sure p { margin: 0 0 0.75rem; }
+.sure .act { margin-right: 0.75rem; }
+details { margin-top: 1rem; }
+summary { align-items: center; color: var(--u-text-secondary); cursor: pointer; display: inline-flex; min-height: 44px; text-decoration: underline; }
+dl { margin: 0; }
+dt { color: var(--u-text-secondary); font-weight: 500; }
+dd { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+
+// Inside a stacked label the field keeps its own height.
+label > input:not([type='radio']) { flex: none; width: 100%; }
+
+.unwatched { color: var(--u-state-unavailable); }

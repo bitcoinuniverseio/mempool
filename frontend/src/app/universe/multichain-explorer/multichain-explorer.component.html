@@ -196,7 +196,7 @@
           </ng-template>
           <a class="party-amount" *ngIf="party.outpoint && party.amount; else plainAmount" [attr.title]="party.amount.exact"
              [routerLink]="['/' | relativeUrl, chain, 'outpoint', party.outpoint.split(':')[0], party.outpoint.split(':')[1]]">{{ party.amount.display }}</a>
-          <ng-template #plainAmount><span class="party-amount secondary" *ngIf="!party.coinbase">{{ party.amount?.display ?? '–' }}</span></ng-template>
+          <ng-template #plainAmount><span class="party-amount secondary" *ngIf="!party.coinbase">{{ party.amount?.display ?? 'Not known' }}</span></ng-template>
         </div>
         <span class="party-bar" *ngIf="shareOf(party.amount, total) as share" aria-hidden="true"><i [style.width.%]="share"></i></span>
         <ng-container *ngTemplateOutlet="outpointAssets; context: { assets: party.assets }"></ng-container>
@@ -373,7 +373,7 @@
           <div class="party-main">
             <a class="party-name identifier" [routerLink]="['/' | relativeUrl, chain, 'outpoint', utxo.txid, utxo.vout]">{{ short(utxo.txid) }}</a>
             <span class="universe-chip state-pending" *ngIf="utxo.pending" i18n="universe.chain.utxo-pending">Waiting</span>
-            <span class="party-amount" [attr.title]="utxo.amount?.exact">{{ utxo.amount?.display ?? '–' }}</span>
+            <span class="party-amount" [attr.title]="utxo.amount?.exact">{{ utxo.amount?.display ?? 'Not known' }}</span>
           </div>
           <ng-container *ngTemplateOutlet="outpointAssets; context: { assets: holdingsAssetsFor(vm.holdings, utxo.txid, utxo.vout) }"></ng-container>
         </li>
@@ -475,7 +475,7 @@
                   [attr.title]="value.amount?.exact">
                 <ng-container *ngIf="value.amount">{{ value.amount.display }}</ng-container>
                 <ng-container *ngIf="value.word">{{ value.word }}</ng-container>
-                <ng-container *ngIf="!value.amount && !value.word" i18n="universe.chain.ruleset-not-shown">–</ng-container>
+                <ng-container *ngIf="!value.amount && !value.word" i18n="universe.chain.ruleset-not-shown">?</ng-container>
               </td>
             </tr>
           </tbody>
@@ -516,7 +516,7 @@
                 [class.secondary]="!cell.figure"
                 [attr.title]="cellTitle(cell.figure)">
               <ng-container *ngIf="cell.figure as figure; else noFigure">{{ cellText(figure) }}</ng-container>
-              <ng-template #noFigure>–</ng-template>
+              <ng-template #noFigure>?</ng-template>
             </td>
           </tr>
         </tbody>
@@ -690,21 +690,21 @@
             <td *ngIf="page !== 'mempool'"><span class="universe-chip" [ngClass]="'state-' + row.statusTone">{{ row.statusLabel }}</span></td>
             <td [class.secondary]="!row.firstSeenAt" [attr.title]="row.firstSeenAt?.exact">
               <ng-container *ngIf="row.firstSeenAt; else noSeen">{{ page === 'mempool' ? ago(row.firstSeenAt.exact) : row.firstSeenAt.display }}</ng-container>
-              <ng-template #noSeen>&ndash;</ng-template>
+              <ng-template #noSeen>?</ng-template>
             </td>
             <td class="numeric wide-only" [class.secondary]="!row.size" [attr.title]="row.size?.exact">
               <ng-container *ngIf="row.size; else noSize">{{ row.size.display }}</ng-container>
-              <ng-template #noSize>&ndash;</ng-template>
+              <ng-template #noSize>?</ng-template>
             </td>
             <td class="numeric" *ngIf="list.costColumn === 'amount'"
                 [class.secondary]="!row.fee" [attr.title]="row.fee?.exact">
               <ng-container *ngIf="row.fee; else noFee">{{ row.fee.display }}</ng-container>
-              <ng-template #noFee>&ndash;</ng-template>
+              <ng-template #noFee>?</ng-template>
             </td>
             <td class="numeric" *ngIf="list.costColumn === 'logical-actions'"
                 [class.secondary]="!row.logicalActions" [attr.title]="row.logicalActions?.exact">
               <ng-container *ngIf="row.logicalActions; else noActions">{{ row.logicalActions.display }}</ng-container>
-              <ng-template #noActions>&ndash;</ng-template>
+              <ng-template #noActions>?</ng-template>
             </td>
           </tr>
         </tbody>

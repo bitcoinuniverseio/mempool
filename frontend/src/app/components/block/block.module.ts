@@ -5,6 +5,7 @@ import { inject } from '@angular/core';
 import { Routes, RouterModule, Router } from '@angular/router';
 import { BlockComponent } from '@components/block/block.component';
 import { BlockTransactionsComponent } from '@components/block/block-transactions.component';
+import { BlockToComeComponent } from '@components/block/block-to-come.component';
 import { BlockTxSummaryComponent } from '@components/block/block-tx-summary.component';
 import { SharedModule } from '@app/shared/shared.module';
 import { BlockAssetsComponent } from '@app/universe/block-assets/block-assets.component';
@@ -50,6 +51,7 @@ export class BlockRoutingModule { }
     BlockAssetsComponent,
     AssetInventoryComponent,
     BookmarkButtonComponent,
+    BlockToComeComponent,
     ArtWallComponent,
   ],
   declarations: [

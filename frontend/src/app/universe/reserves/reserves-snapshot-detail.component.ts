@@ -6,97 +6,46 @@ import { StateService } from '@app/services/state.service';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { ReservesApiService, ReserveSnapshot } from './reserves.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { RESERVES_STYLES, ReserveBarsComponent, ReservesHeadComponent } from './reserves-look';
 
 @Component({
   selector: 'app-reserves-snapshot-detail',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, ReservesHeadComponent, ReserveBarsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Proof {{ snapshot ? snapshot.snapshot_id : '' }}</h1>
-          <span class="badge bg-success" *ngIf="snapshot?.verified_onchain">
-            Verified
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          What this proof shows.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/intelligence/reserves' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers</a>
-          <a class="nav-link" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3" role="status">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && snapshot" class="content-body">
-        <div class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">Details</h2><p *ngIf="snapshot.authenticated_root">Signed by the provider. Owed: {{ snapshot.attested_liability_sats }} sats. {{ snapshot.evidence_scope }}</p>
-          <div class="row g-3">
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Provider</div>
-              <div class="fw-bold">{{ snapshot.provider_id }}</div>
-            </div>
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Block</div>
-              <div class="font-monospace small text-truncate">
-                {{ snapshot.block_height ?? 'Unknown' }} ({{ snapshot.block_hash ?? 'Unknown' }})
-              </div>
-            </div>
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Reserves</div>
-              <div class="fw-bold text-primary">{{ snapshot.total_reserve_sats == null ? 'Unknown' : (snapshot.total_reserve_sats / 100000000).toFixed(4) + ' BTC' }}</div>
-            </div>
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Owed</div>
-              <div class="fw-bold text-secondary">{{ snapshot.total_liability_sats == null ? 'Unknown' : (snapshot.total_liability_sats / 100000000).toFixed(4) + ' BTC' }}</div>
-            </div>
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Coverage</div>
-              <div class="fw-bold text-success">{{ snapshot.solvency_ratio == null ? 'Not established' : (snapshot.solvency_ratio * 100).toFixed(2) + '%' }}</div>
-            </div>
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Coins and signatures</div>
-              <div class="fw-bold">{{ snapshot.utxo_count ?? 'Unknown' }} coins / {{ snapshot.signature_count }} signatures</div>
-            </div>
-            <div class="col-12">
-              <div class="text-muted small">Customer list fingerprint</div>
-              <div class="font-monospace small text-break p-2 bg-dark rounded border">
-                {{ snapshot.merkle_root }}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="d-flex gap-2">
-          <a class="btn btn-outline-secondary" [routerLink]="['/intelligence/reserves/provider' | relativeUrl, snapshot.provider_id]">
-            Back
-          </a>
-          <a class="btn btn-primary" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">
-            Check
-          </a>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-reserves-head heading="One proof"></app-reserves-head>
+      <app-page-state [loading]="loading" [error]="error"></app-page-state>
+      <section *ngIf="!loading && snapshot" class="panel">
+        <h2>{{ snapshot.timestamp_utc | date:'longDate' }}</h2>
+        <app-reserve-bars [held]="snapshot.total_reserve_sats" [owed]="snapshot.total_liability_sats ?? snapshot.attested_liability_sats" [proven]="snapshot.verified_onchain === true && snapshot.authenticated_root === true"></app-reserve-bars>
+        <ul class="checks">
+          <li [class.good]="snapshot.verified_onchain">{{ snapshot.verified_onchain ? 'Coins found on Bitcoin' : 'Coins not checked on Bitcoin' }}</li>
+          <li [class.good]="snapshot.authenticated_root">{{ snapshot.authenticated_root ? 'Signed by the company' : 'Company signature not confirmed' }}</li>
+        </ul>
+        <a class="btn btn-primary" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check my balance</a>
+        <a class="btn btn-outline-primary" [routerLink]="['/intelligence/reserves/provider' | relativeUrl, snapshot.provider_id]">All its proofs</a>
+        <details>
+          <summary>Details</summary>
+          <dl>
+            <ng-container *ngIf="snapshot.block_height != null"><dt>Block</dt><dd>{{ snapshot.block_height | number }}</dd></ng-container>
+            <ng-container *ngIf="snapshot.utxo_count != null"><dt>Coins</dt><dd>{{ snapshot.utxo_count | number }}</dd></ng-container>
+            <dt>Signatures</dt><dd>{{ snapshot.signature_count | number }}</dd>
+            <dt>List fingerprint</dt><dd><code>{{ snapshot.merkle_root }}</code></dd>
+          </dl>
+        </details>
+      </section>
     </div>
   `,
-  styles: [`
-    .intelligence-page {
-      padding: 1.5rem 1rem 3rem;
-    }
-  `]
+  styles: [RESERVES_STYLES, `
+    .panel { padding: 24px 20px; }
+    app-reserve-bars { text-align: left; }
+    dl { display: grid; gap: 4px 16px; grid-template-columns: auto 1fr; margin: 8px 0 0; text-align: left; }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { font-weight: 600; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  `],
 })
 export class ReservesSnapshotDetailComponent implements OnInit, OnDestroy {
   public snapshot: ReserveSnapshot | null = null;

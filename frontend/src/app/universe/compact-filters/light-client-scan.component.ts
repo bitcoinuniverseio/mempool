@@ -1,167 +1,177 @@
-import { OnDestroy } from '@angular/core';
-import { Subscription } from 'rxjs';
-import { CompactFiltersApiService } from './compact-filters.service';
-import { scanScript, scanFilterRange } from './local-filter-scan';
-import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy, OnInit, Optional } from '@angular/core';
+import { Subscription, tap } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { StateService } from '@app/services/state.service';
+import { WebsocketService } from '@app/services/websocket.service';
+import { CompactFiltersApiService } from './compact-filters.service';
+import { cameWrong, readInParts } from './filter-parts';
+import { LightHeadComponent } from './light-client-look';
+import { scanScript, scanFilterRange } from './local-filter-scan';
+
+const STEP = 32;
+interface Seen { height: number; hash: string | null }
 
 @Component({
   selector: 'app-light-client-scan',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [LightHeadComponent, RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Scan your wallet</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Find your addresses in block filters without sharing them.
-        </p>
+    <div class="container-xl private">
+      <app-light-head heading="Check an address privately"></app-light-head>
 
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle" aria-label="Light wallet pages">
-          <a class="nav-link" [routerLink]="'/network/light-client' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/providers' | relativeUrl">Servers</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/filters' | relativeUrl">Filters</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/verify' | relativeUrl">Headers</a>
-          <a class="nav-link active" [routerLink]="'/network/light-client/scan' | relativeUrl">Scan</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/privacy' | relativeUrl">Privacy</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-5">
-          <div class="card p-4 bg-body-tertiary border h-100">
-<label class="form-label small text-muted" for="filter-scan-network">Bitcoin network</label><select class="form-control mb-3" id="filter-scan-network" [(ngModel)]="network" (ngModelChange)="edited()"><option value="main">Mainnet</option><option value="test">Testnet</option><option value="testnet4">Testnet4</option><option value="signet">Signet</option><option value="regtest">Regtest</option></select>
-<p class="small">An address or descriptor, up to 32 blocks.</p>
-<label for="filter-offline">Filter data (optional)</label><textarea id="filter-offline" [(ngModel)]="offlineRange" (ngModelChange)="edited()" rows="3" class="form-control"></textarea><p>Leave blank to use this node.</p><p *ngIf="error" role="status" class="text-muted">{{ error }}</p>
-
-            <div class="mb-3">
-              <label class="form-label small text-muted" for="light-client-scan-descriptor">Wallet descriptor or address</label>
-              <textarea
-                id="light-client-scan-descriptor"
-                class="form-control font-monospace small"
-                rows="4"
-                [(ngModel)]="descriptor" (ngModelChange)="edited()"
-                placeholder="wpkh([fingerprint/84'/0'/0']xpub.../0/*)"
-              ></textarea>
-            </div>
-
-            <div class="row g-2 mb-3">
-              <div class="col-6">
-                <label class="form-label small text-muted" for="light-client-scan-start">From block</label>
-                <input type="number" class="form-control" id="light-client-scan-start" [(ngModel)]="startHeight" (ngModelChange)="edited()" />
-              </div>
-              <div class="col-6">
-                <label class="form-label small text-muted" for="light-client-scan-end">To block</label>
-                <input type="number" class="form-control" id="light-client-scan-end" [(ngModel)]="endHeight" (ngModelChange)="edited()" />
-              </div>
-            </div>
-
-            <div class="d-flex gap-2">
-              <button class="btn btn-primary flex-grow-1" (click)="startScan()" [disabled]="scanning">
-                <span *ngIf="scanning" class="spinner-border spinner-border-sm me-1"></span>
-                {{ scanning ? 'Scanning…' : 'Start scan' }}
-              </button>
-              <button class="btn btn-outline-danger" (click)="cancelScan()" [disabled]="!scanning">
-                Cancel
-              </button>
-            </div>
+      <form class="card" (ngSubmit)="startScan()">
+        <label for="light-client-scan-descriptor">Bitcoin address</label>
+        <textarea id="light-client-scan-descriptor" name="descriptor" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="bc1..." [(ngModel)]="descriptor" (ngModelChange)="edited()"></textarea>
+        <p class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /></svg>The address stays on this device. We never see it.</p>
+        <details [open]="!known"><summary>Options</summary>
+          <div class="range">
+            <div><label for="light-client-scan-start">From block</label><input type="number" inputmode="numeric" id="light-client-scan-start" name="start" [(ngModel)]="startHeight" (ngModelChange)="chose()"></div>
+            <div><label for="light-client-scan-end">To block</label><input type="number" inputmode="numeric" id="light-client-scan-end" name="end" [(ngModel)]="endHeight" (ngModelChange)="chose()"></div>
           </div>
+          <label for="filter-scan-network">Network</label>
+          <select id="filter-scan-network" name="network" [(ngModel)]="network" (ngModelChange)="chose()"><option value="main">Bitcoin</option><option value="test">Testnet</option><option value="testnet4">Testnet4</option><option value="signet">Signet</option><option value="regtest">Regtest</option></select>
+          <label for="filter-offline">Your own filter data</label>
+          <textarea id="filter-offline" name="offline" rows="2" spellcheck="false" placeholder="Leave empty to use ours" [(ngModel)]="offlineRange" (ngModelChange)="edited()"></textarea>
+        </details>
+        <div class="go">
+          <button type="submit" class="btn btn-primary" *ngIf="!scanning" [disabled]="!descriptor.trim()">Check</button>
+          <button type="button" class="btn btn-outline-secondary" *ngIf="scanning" (click)="cancelScan()">Stop</button>
         </div>
+      </form>
 
-        <div class="col-12 col-lg-7">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Results</h2>
+      <p *ngIf="error" class="card problem" role="alert">{{ error }}</p>
 
-            <div *ngIf="!scanResults && !scanning" class="text-center py-5 text-muted">
-              Enter an address and start the scan.
-            </div>
-
-            <div *ngIf="scanning" class="py-4">
-              <div class="d-flex justify-content-between small text-muted mb-1">
-                <span>Scanning…</span>
-                <span>{{ progressPercent }}%</span>
-              </div>
-              <div class="progress mb-3" style="height: 10px;">
-                <div class="progress-bar progress-bar-striped progress-bar-animated" [style.width.%]="progressPercent"></div>
-              </div>
-              <div class="small text-muted font-monospace">Block #{{ currentHeight }}</div>
-            </div>
-
-            <div *ngIf="scanResults">
-              <div class="alert alert-success py-2 px-3 small mb-3">
-                Done: {{ scanResults.matches.length }} possible matches.
-              </div>
-
-              <div class="row g-2 mb-3">
-                <div class="col-4">
-                  <div class="p-2 border rounded bg-body">
-                    <div class="text-muted small">Blocks</div>
-                    <div class="fw-bold font-monospace">{{ scanResults.total_scanned }}</div>
-                  </div>
-                </div>
-                <div class="col-4">
-                  <div class="p-2 border rounded bg-body">
-                    <div class="text-muted small">Matches</div>
-                    <div class="fw-bold text-success font-monospace">{{ scanResults.matches.length }}</div>
-                  </div>
-                </div>
-                <div class="col-4">
-                  <div class="p-2 border rounded bg-body">
-                    <div class="text-muted small">False hits</div>
-                    <div class="fw-bold font-monospace">{{ scanResults.false_positives }}</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="table-responsive" *ngIf="scanResults.matches.length > 0" tabindex="0" role="region" aria-label="Matches, scroll sideways">
-                <table class="table table-sm table-hover align-middle">
-                  <thead>
-                    <tr>
-                      <th>Height</th>
-                      <th>Block hash</th>
-                      <th>Match</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let m of scanResults.matches">
-                      <td class="font-monospace fw-bold">#{{ m.height }}</td>
-                      <td class="font-monospace small text-truncate" style="max-width: 250px;">{{ m.hash }}</td>
-                      <td><span class="badge bg-primary">Possible</span></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <p class="small text-muted m-0 mt-3">Matches are possible hits, not confirmed transactions.</p>
-            </div>
-          </div>
+      <section *ngIf="scanning || blocks.length" class="card" aria-live="polite">
+        <h2>{{ headline }}</h2>
+        <p *ngIf="blocks.length">Blocks {{ blocks[0].height | number }} to {{ blocks[blocks.length - 1].height | number }}, about {{ reach }}.</p>
+        <div class="chain" aria-hidden="true"><span *ngFor="let block of drawn" [class.wait]="!block" [class.hit]="block?.hash"></span></div>
+        <ul *ngIf="hits.length"><li *ngFor="let hit of hits"><a [routerLink]="['/block/' | relativeUrl, hit.hash]">
+          <img src="/resources/universe/chains/bitcoin.svg" alt="" width="40" height="40"><strong>Block {{ hit.height | number }}</strong>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </a></li></ul>
+        <div class="go" *ngIf="blocks.length && !scanning">
+          <button type="button" class="btn btn-outline-secondary" *ngIf="blocks[0].height > 0 && !offlineRange.trim()" (click)="earlier()">Look further back</button>
+          <a *ngIf="hits.length && plainAddress" class="btn btn-outline-secondary" [routerLink]="['/address/' | relativeUrl, plainAddress]">Show payments<small>We will see the address</small></a>
         </div>
-      </div>
+      </section>
     </div>
   `,
   styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: var(--u-brand-contrast); }
+    .private { max-width: 760px; padding-bottom: 4rem; padding-top: 2rem; }
+    h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
+    p { margin: 0; }
+    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: block; margin-bottom: 1rem; padding: 1.25rem; }
+    .problem { border: 2px solid var(--u-state-unavailable); font-weight: 600; }
+    label { display: block; font-size: 1rem; font-weight: 600; margin: 1rem 0 4px; }
+    form > label:first-child, .range label { margin-top: 0; }
+    textarea, input, select { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; padding: 8px 12px; width: 100%; }
+    ::placeholder { color: var(--u-text-secondary); opacity: 1; }
+    .note { align-items: center; color: var(--u-text-secondary); display: flex; gap: .5rem; margin-top: .5rem; }
+    .note svg { fill: none; flex: none; height: 24px; stroke: currentColor; stroke-linejoin: round; stroke-width: 2; width: 24px; }
+    .range { display: grid; gap: .75rem; grid-template-columns: 1fr 1fr; }
+    summary { cursor: pointer; font-weight: 600; margin-top: .5rem; min-height: 44px; padding: .6rem 0; }
+    .go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+    .btn { align-items: center; display: inline-flex; flex: 1 1 10rem; flex-direction: column; justify-content: center; min-height: 48px; }
+    .btn small { font-size: .875rem; font-weight: 400; }
+    .btn:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+    .chain { display: grid; gap: 6px; grid-template-columns: repeat(16, 1fr); margin: 1rem 0; }
+    .chain span { aspect-ratio: 1; background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: 4px; }
+    .chain .wait { background: transparent; border-style: dashed; }
+    .chain .hit { background: #f7931a; border-color: #f7931a; box-shadow: 0 0 0 3px var(--u-surface-raised), 0 0 0 5px #f7931a; }
+    ul { display: grid; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+    li a { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: flex; gap: 1rem; min-height: 64px; padding: .5rem 1rem; text-decoration: none; }
+    li a:hover { background: var(--u-brand-subtle); }
+    li strong { flex: 1; font-size: 1.125rem; }
+    li svg { fill: none; height: 24px; stroke: currentColor; stroke-linecap: round; stroke-width: 2; width: 24px; }
+    @media (prefers-reduced-motion: no-preference) { .wait { animation: look 1.6s infinite; } .wait:nth-child(3n) { animation-delay: .3s; } .wait:nth-child(3n + 1) { animation-delay: .6s; } }
+    @keyframes look { 50% { background: var(--u-brand-subtle); border-color: var(--u-brand); } }
   `],
 })
-export class LightClientScanComponent implements OnDestroy {
- offlineRange='';descriptor='';startHeight=0;endHeight=15;network='main';scanning=false;progressPercent=0;currentHeight=0;scanResults:any=null;error:string|null=null;
- private request?:Subscription;
- constructor(private cdr:ChangeDetectorRef,private api:CompactFiltersApiService){}
- edited():void{this.request?.unsubscribe();this.scanning=false;this.scanResults=null;this.error=null;this.progressPercent=0;}
- startScan():void{
-  this.edited();let script:Uint8Array;
-  try{if(!Number.isSafeInteger(this.startHeight)||!Number.isSafeInteger(this.endHeight)||this.startHeight<0||this.endHeight<this.startHeight||this.endHeight-this.startHeight>=32)throw Error('Choose 1 to 32 block heights in a row.');script=scanScript(this.descriptor,this.network);}catch(error){this.error=error instanceof Error?error.message:'Invalid scan input';return;}
-  this.scanning=true;this.currentHeight=this.startHeight;
-  if(this.offlineRange.trim()){try{if(this.offlineRange.length>4100000)throw Error('Filter data is too large (max 4 MB).');this.scanResults=scanFilterRange(JSON.parse(this.offlineRange),script,this.startHeight,this.endHeight,this.network);this.currentHeight=this.endHeight;this.progressPercent=100;}catch(error){this.error=error instanceof Error?error.message:'Invalid offline interval';}finally{script.fill(0);this.scanning=false;this.cdr.markForCheck();}return;}
-  this.request=this.api.getRanges$(this.startHeight,this.endHeight,this.network).subscribe({next:ranges=>{try{this.scanResults=scanFilterRange(ranges,script,this.startHeight,this.endHeight,this.network);this.currentHeight=this.endHeight;this.progressPercent=100;}catch(error){this.error=error instanceof Error?error.message:'Local filter verification failed';}finally{script.fill(0);this.scanning=false;this.cdr.markForCheck();}},error:error=>{script.fill(0);this.scanning=false;this.error='Not available right now.';this.cdr.markForCheck();}});
- }
- cancelScan():void{this.edited();this.cdr.markForCheck();}
- ngOnDestroy():void{this.edited();this.descriptor='';this.offlineRange='';}
+export class LightClientScanComponent implements OnInit, OnDestroy {
+  offlineRange = '';
+  descriptor = '';
+  startHeight: number | null = null;
+  endHeight: number | null = null;
+  network = 'main';
+  scanning = false;
+  scanResults: any = null;
+  /** Every block looked at so far, oldest first. The hash is only there when something was found. */
+  blocks: Seen[] = [];
+  error: string | null = null;
+  known = false;
+  left = 0;
+  private own = false;
+  private request?: Subscription;
+  private tip?: Subscription;
+  constructor(private cdr: ChangeDetectorRef, private api: CompactFiltersApiService, @Optional() private state?: StateService, @Optional() private ws?: WebsocketService) {}
+
+  ngOnInit(): void {
+    this.ws?.want(['blocks']);
+    // The newest blocks are the useful ones. Once the reader chooses blocks, new ones no longer move the range.
+    this.tip = this.state?.chainTip$.subscribe(height => {
+      if (!(height > 0) || this.own || this.scanning || this.blocks.length || this.state.network) { return; }
+      this.known = true; this.endHeight = height; this.startHeight = Math.max(0, height - STEP + 1); this.cdr.markForCheck();
+    });
+  }
+
+  get hits(): Seen[] { return this.blocks.filter(block => block.hash).reverse(); }
+  /** Blocks still to come are drawn as waiting. */
+  get drawn(): (Seen | null)[] { return [...Array.from({ length: this.left }, () => null), ...this.blocks]; }
+  get headline(): string {
+    if (this.scanning) { return 'Looking'; }
+    const found = this.hits.length;
+    return found ? `Activity in ${found} ${found === 1 ? 'block' : 'blocks'}` : 'No activity in these blocks';
+  }
+  get reach(): string {
+    const hours = this.blocks.length / 6;
+    return hours < 1.5 ? `${this.blocks.length * 10} minutes` : hours < 36 ? `${Math.round(hours)} hours` : `${Math.round(hours / 24)} days`;
+  }
+  get plainAddress(): string { const text = this.descriptor.trim(); return this.network === 'main' && /^[a-z0-9]{25,90}$/i.test(text) ? text : ''; }
+
+  edited(): void { this.request?.unsubscribe(); this.scanning = false; this.left = 0; this.scanResults = null; this.blocks = []; this.error = null; }
+  chose(): void { this.own = true; this.edited(); }
+
+  startScan(): void { this.edited(); this.read(this.startHeight, this.endHeight); }
+  earlier(): void {
+    const end = this.blocks[0].height - 1;
+    this.error = null; this.read(Math.max(0, end - STEP + 1), end);
+  }
+
+  private read(start: number | null, end: number | null): void {
+    let script: Uint8Array;
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end < start) { this.error = 'Choose which blocks to check.'; return; }
+    if (end - start >= STEP) { this.error = `Check at most ${STEP} blocks at a time.`; return; }
+    try { script = scanScript(this.descriptor, this.network); } catch (error) { this.error = (error as Error).message; return; }
+    // Throws when the filters do not check out, so nothing unchecked is ever drawn.
+    const look = (ranges: any, from: number, to: number): void => {
+      const found = scanFilterRange(ranges, script, from, to, this.network);
+      this.scanResults = found;
+      const seen = Array.from({ length: to - from + 1 }, (_, i) => ({ height: from + i, hash: found.matches.find(match => match.height === from + i)?.hash ?? null }));
+      this.blocks = [...seen, ...this.blocks];
+    };
+    const wrong = 'The block data did not check out, so there is no answer.';
+    const done = (error: string | null = null): void => { script.fill(0); this.scanning = false; this.left = 0; if (error) { this.error = error; } this.cdr.markForCheck(); };
+    if (this.offlineRange.trim()) {
+      let ranges: any;
+      try { if (this.offlineRange.length > 4100000) { throw Error(); } ranges = JSON.parse(this.offlineRange); }
+      catch { done('Your filter data is not valid.'); return; }
+      try { look(ranges, start, end); done(); } catch { done(wrong); }
+      return;
+    }
+    this.scanning = true; this.left = end - start + 1;
+    const before = this.blocks.length;
+    this.request = readInParts((from, to) => this.api.getRanges$(from, to, this.network), start, end).pipe(tap(part => look(part.ranges, part.start, part.end))).subscribe({
+      next: part => { this.left = part.start - start; this.cdr.markForCheck(); },
+      error: error => done(cameWrong(error) ? wrong : this.blocks.length > before ? 'We could not get older blocks right now. There may be activity in them.' : 'Not available right now. This does not mean there was no activity.'),
+      complete: () => done(),
+    });
+  }
+
+  /** Stopping keeps the blocks already checked. */
+  cancelScan(): void { this.request?.unsubscribe(); this.scanning = false; this.left = 0; this.cdr.markForCheck(); }
+  ngOnDestroy(): void { this.edited(); this.tip?.unsubscribe(); this.descriptor = ''; this.offlineRange = ''; }
 }

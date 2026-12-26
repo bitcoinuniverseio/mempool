@@ -5,82 +5,36 @@ import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { PaymentConnectivityApiService, NwcRelay } from './payment-connectivity.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { CONNECT_STYLES, ConnectHeadComponent } from './connect-look';
 
 @Component({
   selector: 'app-payment-nwc',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, ConnectHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Nostr Wallet Connect</h1>
-          <span class="badge bg-secondary" *ngIf="relays.length > 0">
-            {{ relays.length }} Monitored Relays
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Let apps ask your wallet to pay, with limits.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/payments' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/payments/nwc' | relativeUrl">Wallets</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">Check link</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">Standards</a>
-          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL</a>
-          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Address</a>
-          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">Zaps</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3" role="status">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && relays.length > 0" class="card p-4 bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0">
-          <table class="table table-hover align-middle">
-            <thead>
-              <tr>
-                <th>Relay</th>
-                <th>Version</th>
-                <th>Info page</th>
-                <th>Speed</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let r of relays">
-                <td class="font-monospace fw-bold">{{ r.url }}</td>
-                <td class="font-monospace small">{{ r.software_version }}</td>
-                <td>
-                  <span class="badge" [ngClass]="r.nip11_supported ? 'bg-success' : 'bg-secondary'">
-                    {{ r.nip11_supported ? 'Yes' : 'No' }}
-                  </span>
-                </td>
-                <td class="font-monospace">{{ r.latency_ms }} ms</td>
-                <td>
-                  <span class="badge" [ngClass]="r.is_reachable ? 'bg-success' : 'bg-danger'">
-                    {{ r.is_reachable ? 'Online' : 'Not reached' }}
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-connect-head heading="Let an app pay for you"></app-connect-head>
+      <section class="panel">
+        <svg class="picture" viewBox="0 0 340 130" role="img" aria-label="An app asks, your wallet checks your limit, then pays.">
+          <rect x="16" y="20" width="58" height="90" rx="10" /><path d="M30 44h30M30 58h30M30 72h18" />
+          <path class="hot" d="M88 65h40M120 57l8 8-8 8M212 65h40M244 57l8 8-8 8" />
+          <circle class="ring" cx="170" cy="65" r="34" /><path class="hot" d="M150 74a20 20 0 1 1 40 0M170 74l9-12" />
+          <rect x="266" y="34" width="60" height="62" rx="10" /><path d="M306 58h20v16h-20a8 8 0 0 1 0-16M266 48l44-20v6" />
+        </svg>
+        <ol><li>App asks</li><li>Your limit</li><li>Wallet pays</li></ol>
+        <a class="btn btn-primary" [routerLink]="'/payments/nwc/inspect' | relativeUrl">Check a connection</a>
+        <a class="plain" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">What can an app ask?</a>
+      </section>
+      <ul class="seen" *ngIf="relays.length" aria-label="Relays"><li *ngFor="let r of relays"><b>{{ r.url }}</b><span [class.good]="r.is_reachable" [class.bad]="!r.is_reachable">{{ r.is_reachable ? 'Online' : 'Not reached' }}</span><span *ngIf="r.is_reachable && r.latency_ms >= 0">, {{ r.latency_ms }} ms</span></li></ul>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+  styles: [CONNECT_STYLES, `
+    .picture { color: var(--u-text-muted); max-width: 440px; stroke-width: 3; width: 100%; }
+    .hot { stroke: var(--u-brand); }
+    .ring { fill: var(--u-brand-subtle); stroke: var(--u-brand); }
+    ol { display: grid; font-weight: 600; grid-template-columns: repeat(3, 1fr); list-style: none; margin: -8px 0 0; max-width: 440px; padding: 0; width: 100%; }
+    .plain { align-items: center; color: var(--u-text-primary); display: inline-flex; min-height: 44px; text-decoration: underline; }
   `],
 })
 export class PaymentNwcComponent implements OnInit, OnDestroy {
@@ -94,7 +48,12 @@ export class PaymentNwcComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
-  ngOnInit(): void {
+  ngOnInit(): void { this.load(); }
+
+  load(): void {
+    this.sub?.unsubscribe();
+    this.loading = true;
+    this.error = null;
     this.sub = this.paymentApi.getRelays$().subscribe({
       next: (data) => {
         this.relays = data;

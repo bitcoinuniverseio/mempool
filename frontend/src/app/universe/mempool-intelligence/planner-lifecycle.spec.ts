@@ -27,7 +27,7 @@ describe('Package simulator input and request lifecycle',()=>{
   page.run();reads[1].next({...response,accepted:'true'});expect(page.simulation).toBeNull();page.ngOnDestroy();
  });
  it('rejects truncated serialization before sending it and distinguishes source failure from rejection',()=>{
-  const {page,api,reads}=simulator();page.input='01'.repeat(61);page.run();expect(api.simulatePackage$).not.toHaveBeenCalled();expect(page.inputError).toContain('serialized');
+  const {page,api,reads}=simulator();page.input='01'.repeat(61);page.run();expect(api.simulatePackage$).not.toHaveBeenCalled();expect(page.inputError).toBe('This is not a complete transaction.');
   page.input=raw;page.run();reads[0].error({status:503,error:'Policy source unavailable'});expect(page.requestError).not.toContain('Policy source unavailable');expect(page.headline).toBeNull();page.ngOnDestroy();
  });
 });

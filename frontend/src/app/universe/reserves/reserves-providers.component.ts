@@ -5,87 +5,27 @@ import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { ReservesApiService, ReserveProvider } from './reserves.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { RESERVES_STYLES, ReserveCompaniesComponent, ReservesHeadComponent } from './reserves-look';
 
 @Component({
   selector: 'app-reserves-providers',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, ReservesHeadComponent, ReserveCompaniesComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Reserve providers</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Providers we track and their latest signed proofs.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/intelligence/reserves' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers</a>
-          <a class="nav-link" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && providers.length > 0" class="content-body">
-        <div class="row g-4">
-          <div class="col-12 col-md-6 col-lg-4" *ngFor="let p of providers">
-            <div class="card p-4 bg-body-tertiary border h-100 d-flex flex-column">
-              <div class="d-flex justify-content-between align-items-start mb-2">
-                <span class="badge bg-secondary text-capitalize">{{ p.category.replace('_', ' ') }}</span>
-                <span class="badge" [ngClass]="p.status === 'active' ? 'bg-success' : 'bg-warning text-dark'">
-                  {{ p.status }}
-                </span>
-              </div>
-              <h2 class="h5 mb-1">{{ p.name }}</h2>
-              <div class="text-muted small mb-3">Proof: <strong class="text-uppercase">{{ p.proof_standard }}</strong></div>
-
-              <div class="mt-auto">
-                <div class="d-flex justify-content-between py-1 border-bottom">
-                  <span class="text-muted small">Reserves</span>
-                  <span class="fw-semibold">{{ p.total_reserve_sats == null ? 'Unknown' : (p.total_reserve_sats / 100000000).toFixed(2) + ' BTC' }}</span>
-                </div>
-                <div class="d-flex justify-content-between py-1 border-bottom">
-                  <span class="text-muted small">Owed</span>
-                  <span class="fw-semibold">{{ p.total_liability_sats == null ? 'Unknown' : (p.total_liability_sats / 100000000).toFixed(2) + ' BTC' }}</span>
-                </div>
-                <div class="d-flex justify-content-between py-1 border-bottom">
-                  <span class="text-muted small">Coverage</span>
-                  <span class="fw-bold" [ngClass]="p.solvency_ratio_percentage == null ? 'bg-secondary' : p.solvency_ratio_percentage >= 100 ? 'text-success' : 'text-danger'">
-                    {{ p.solvency_ratio_percentage == null ? 'Not established' : p.solvency_ratio_percentage + '%' }}
-                  </span>
-                </div>
-                <div class="d-flex justify-content-between py-1 mb-3">
-                  <span class="text-muted small">Updates</span>
-                  <span class="text-capitalize">{{ p.attestation_frequency }}</span>
-                </div>
-
-                <a class="btn btn-primary w-100" [routerLink]="['/intelligence/reserves/provider' | relativeUrl, p.provider_id]">
-                  View proofs
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-reserves-head heading="Companies"></app-reserves-head>
+      <app-page-state *ngIf="loading" [loading]="true"></app-page-state>
+      <app-reserve-companies *ngIf="providers.length" [companies]="providers"></app-reserve-companies>
+      <section *ngIf="!loading && !providers.length" class="panel">
+        <div role="status"><h2>{{ error && !unpublished ? 'We could not load the companies.' : 'No company has published a proof here yet.' }}</h2></div>
+        <button *ngIf="error && !unpublished" type="button" class="btn btn-outline-primary" (click)="load()">Try again</button>
+        <a class="btn btn-primary" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check my balance</a>
+      </section>
     </div>
   `,
-  styles: [`
-    .intelligence-page {
-      padding: 1.5rem 1rem 3rem;
-    }
-  `]
+  styles: [RESERVES_STYLES],
 })
 export class ReservesProvidersComponent implements OnInit, OnDestroy {
   public providers: ReserveProvider[] = [];
@@ -99,7 +39,16 @@ export class ReservesProvidersComponent implements OnInit, OnDestroy {
     private cd: ChangeDetectorRef,
   ) {}
 
-  public ngOnInit(): void {
+  /** The server answered that no company has published here, which is not a failed read. */
+  public unpublished = false;
+
+  public ngOnInit(): void { this.load(); }
+
+  public load(): void {
+    this.sub?.unsubscribe();
+    this.loading = true;
+    this.error = '';
+    this.unpublished = false;
     this.sub = this.reservesApi.getProviders().subscribe({
       next: (data) => {
         this.providers = data;
@@ -107,6 +56,7 @@ export class ReservesProvidersComponent implements OnInit, OnDestroy {
         this.cd.markForCheck();
       },
       error: (err) => {
+        this.unpublished = err?.error?.stage === 'unavailable-attestation-ingest';
         this.error = loadFailureMessage(classifyLoadFailure(err));
         this.loading = false;
         this.cd.markForCheck();

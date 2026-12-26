@@ -1,94 +1,27 @@
-<div class="container-xl product-page">
-  <header class="page-head">
-    <nav class="crumbs">
-      <a [routerLink]="['/protocols' | relativeUrl]">Protocols</a>
-      <span class="divider">/</span>
-      <a [routerLink]="['/wildkin' | relativeUrl]">Wildkin</a>
-      <span class="divider">/</span>
-      <span>Creatures</span>
-    </nav>
-    <h1>Wildkin creatures</h1>
-    <p class="summary">
-      Every Wildkin creature on Bitcoin.
-    </p>
-  </header>
-
-  <nav class="nav-tabs">
-    <a [routerLink]="['/wildkin' | relativeUrl]">Overview</a>
-    <a [routerLink]="['/wildkin/creatures' | relativeUrl]" class="active">Creatures</a>
-    <a [routerLink]="['/wildkin/bloodlines' | relativeUrl]">Families</a>
-  </nav>
-
+<div class="container-xl page">
+  <app-wildkin-head heading="Wildkin creatures"></app-wildkin-head>
   <ng-container *ngIf="vm$ | async as vm">
-    <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Loading…</p>
-    </div>
+    <section class="card-box" *ngIf="vm.off"><app-wildkin-picture [quiet]="true"></app-wildkin-picture></section>
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'The creatures are not loading right now.'" (retry)="retry()"></app-page-state>
 
-    <p *ngIf="vm.kind === 'error'" class="text-muted" role="status">Not available right now.</p>
+    <section class="card-box mid" *ngIf="vm.kind === 'detail' && vm.selected as c">
+      <span class="face large" aria-hidden="true">{{ c.name.slice(0, 1) }}</span>
+      <h2>{{ c.name }}</h2>
+      <p>{{ generation(c.generation) }} · {{ says(c.status) }}</p>
+      <ng-container *ngIf="c.parentAId && c.parentBId">
+        <h3>Parents</h3>
+        <div class="go"><a class="btn btn-outline-primary" [routerLink]="['/wildkin/creature' | relativeUrl, c.parentAId]">{{ c.parentAId }}</a><a class="btn btn-outline-primary" [routerLink]="['/wildkin/creature' | relativeUrl, c.parentBId]">{{ c.parentBId }}</a></div>
+      </ng-container>
+      <p *ngIf="c.hasBraided === false">It can still have one child.</p>
+      <div class="go"><a class="btn btn-primary" [routerLink]="['/inscription' | relativeUrl, c.inscriptionId]">See it on Bitcoin</a></div>
+      <details><summary>Details</summary><dl>
+        <dt>Name on Bitcoin</dt><dd>Inscription {{ c.inscriptionNumber | number }}</dd><dt>Owner</dt><dd>{{ c.ownerAddress }}</dd><dt>Coin that carries it</dt><dd>{{ c.bindingUtxo }}</dd><dt>Born in block</dt><dd>{{ c.birthBlockHeight | number }}</dd><dt>Genes</dt><dd>{{ c.genomeHex }}</dd><dt>Rules</dt><dd>Version {{ c.rulesetVersion }}</dd>
+      </dl></details>
+    </section>
 
-    <!-- Detail View -->
-    <ng-container *ngIf="vm.kind === 'detail' && vm.selected">
-      <section class="panel">
-        <h2>{{ vm.selected.name }} ({{ vm.selected.creatureId }})</h2>
-        <div class="metrics-grid">
-          <div class="metric-card">
-            <span class="metric-label">Generation</span>
-            <span class="metric-value">Gen {{ vm.selected.generation }}</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Inscription</span>
-            <span class="metric-value">#{{ vm.selected.inscriptionNumber }}</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Status</span>
-            <span class="metric-value">{{ vm.selected.status }}</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Braids</span>
-            <span class="metric-value">{{ vm.selected.hasBraided ? '1 of 1 (used)' : '0 of 1 (open)' }}</span>
-          </div>
-        </div>
-
-        <div style="margin-top: 1rem;">
-          <p><strong>Coin:</strong> <span class="mono">{{ vm.selected.bindingUtxo }}</span></p>
-          <p><strong>Owner:</strong> <span class="mono">{{ vm.selected.ownerAddress }}</span></p>
-          <p *ngIf="vm.selected.parentAId">
-            <strong>Parents:</strong>
-            <a [routerLink]="['/wildkin/creature' | relativeUrl, vm.selected.parentAId]">{{ vm.selected.parentAId }}</a> and
-            <a [routerLink]="['/wildkin/creature' | relativeUrl, vm.selected.parentBId]">{{ vm.selected.parentBId }}</a>
-          </p>
-          <p><strong>Genome:</strong> <span class="mono">{{ vm.selected.genomeHex }}</span></p>
-          <p><strong>Rules:</strong> v{{ vm.selected.rulesetVersion }} (draft)</p>
-        </div>
-      </section>
-    </ng-container>
-
-    <!-- List View -->
-    <ng-container *ngIf="vm.kind === 'ready' && vm.creatures">
-      <section class="panel">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Generation</th>
-              <th>Status</th>
-              <th>Coin</th>
-              <th>Parents</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let c of vm.creatures">
-              <td class="mono"><a [routerLink]="['/wildkin/creature' | relativeUrl, c.creatureId]">{{ c.creatureId }}</a></td>
-              <td><strong>{{ c.name }}</strong></td>
-              <td>Gen {{ c.generation }}</td>
-              <td><span class="badge badge-success">{{ c.status }}</span></td>
-              <td class="mono">{{ c.bindingUtxo.slice(0, 16) }}...</td>
-              <td>{{ c.parentAId ? (c.parentAId + ' + ' + c.parentBId) : 'None (first generation)' }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-    </ng-container>
+    <section class="card-box" *ngIf="vm.kind === 'ready' && vm.creatures">
+      <p *ngIf="!vm.creatures.length" class="mid">None yet.</p>
+      <ul class="cards"><li *ngFor="let c of vm.creatures"><a class="item" [routerLink]="['/wildkin/creature' | relativeUrl, c.creatureId]"><span class="face" aria-hidden="true">{{ c.name.slice(0, 1) }}</span><span><b>{{ c.name }}</b><span class="quiet">{{ generation(c.generation) }} · {{ says(c.status) }}</span></span></a></li></ul>
+    </section>
   </ng-container>
 </div>

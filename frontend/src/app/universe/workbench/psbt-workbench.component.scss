@@ -40,6 +40,8 @@
     word-break: break-all;
     font-family: monospace;
     font-size: 0.85rem;
+    // Below 16px an iPhone zooms the page in and leaves it there.
+    @media (pointer: coarse), (max-width: 991.98px) { font-size: var(--u-text-field); }
     background: var(--u-surface-raised);
     color: inherit;
     border: 1px solid var(--u-border);
@@ -48,12 +50,6 @@
   }
 }
 
-.field-help {
-  font-size: 0.85rem;
-  color: var(--u-text-muted);
-  margin: 0.35rem 0 1rem;
-  max-width: 62ch;
-}
 
 .actions {
   display: flex;
@@ -63,9 +59,6 @@
   button {
     // Comfortably past the minimum target size on a touch screen.
     min-height: 2.75rem;
-    border: 1px solid var(--u-border);
-    background: var(--u-surface-raised);
-    color: inherit;
   }
 }
 
@@ -118,40 +111,8 @@ section {
 
 .unit { display: inline; }
 
-.roundtrip {
-  @include u.universe-surface;
 
-  padding: 0.75rem 1rem;
-  margin-top: 1rem;
-  max-width: 68ch;
-  border-left: 4px solid var(--universe-state-unavailable-border);
 
-  // The wording states the outcome either way, so the border is a second
-  // signal rather than the only one.
-  &[data-ok='true'] { border-left-color: var(--universe-state-proven-border); }
-}
-
-// A drop target has to look like one before anything is dragged onto it, so
-// the border is dashed at rest and only the tint changes on a drag.
-.dropzone {
-  border: 2px dashed var(--u-border);
-  border-radius: 0.5rem;
-  padding: 0.85rem 1rem;
-  margin-bottom: 1.25rem;
-
-  &.dragging {
-    border-color: var(--universe-state-proven-border);
-    background: var(--universe-state-proven-surface);
-  }
-
-  .field-help { margin-top: 0.5rem; }
-}
-
-.file-label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: 0.35rem;
-}
 
 .file-name {
   margin: 0.5rem 0 0;
@@ -160,23 +121,6 @@ section {
   code { margin-left: 0.35rem; word-break: break-all; }
 }
 
-.fee {
-  @include u.universe-surface;
-
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
-  max-width: 68ch;
-  border-left: 4px solid var(--universe-state-partial-border);
-
-  // The wording says which case this is; the border repeats it.
-  &[data-known='true'] { border-left-color: var(--universe-state-proven-border); }
-
-  strong { font-size: 1.05rem; }
-}
 
 .findings {
   list-style: none;
@@ -239,9 +183,7 @@ section {
     font-variant-numeric: tabular-nums;
   }
 
-  code { font-size: 0.8rem; }
-
-  .value { word-break: break-all; }
+  code { font-size: 0.875rem; overflow-wrap: normal; white-space: nowrap; word-break: normal; }
 
   // An unnamed field is marked with a word in its own cell, so the row does
   // not rely on the tint alone.
@@ -263,16 +205,6 @@ section {
   font-style: italic;
 }
 
-.boundary {
-  @include u.universe-surface;
-
-  padding: 1rem 1.25rem;
-  max-width: 72ch;
-
-  ul { margin-bottom: 0; }
-
-  li { margin-bottom: 0.35rem; }
-}
 
 .sr-only {
   position: absolute;
@@ -285,3 +217,114 @@ section {
   white-space: nowrap;
   border: 0;
 }
+
+.dropzone {
+  align-items: center;
+  border: 2px dashed var(--u-border-strong);
+  border-radius: var(--u-radius-lg);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+
+  &.dragging { background: var(--universe-state-proven-surface); border-color: var(--universe-state-proven-border); }
+  svg { flex-basis: 100%; height: 56px; }
+  .file-name { flex-basis: 100%; margin: 0; }
+  .btn { align-items: center; display: inline-flex; min-height: 2.75rem; }
+  .btn:not(.btn-primary) { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); color: inherit; }
+  .file-button { color: var(--u-brand-contrast); margin: 0; }
+  &:has(#psbt-file:focus-visible) .file-button { outline: 3px solid var(--u-focus-ring); outline-offset: 2px; }
+}
+
+svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+
+.private {
+  align-items: center;
+  color: var(--u-text-muted);
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+
+  svg { flex: none; height: 24px; width: 24px; }
+}
+
+.payment {
+  @include u.universe-surface;
+
+  padding: 1.25rem;
+
+  h2 { font-size: clamp(1.75rem, 5vw, 2.5rem); margin: 0 0 1rem; text-align: center; }
+  h3 { color: var(--u-text-muted); font-size: 1rem; margin: 0 0 0.5rem; text-align: center; }
+  ul { list-style: none; margin: 0; padding: 0; }
+}
+
+.chips { display: flex; gap: 0.5rem; justify-content: center; margin: 0 0 0.5rem; }
+.chips:empty { display: none; }
+.chip { border: 1px dashed var(--u-border-strong); border-radius: 999px; padding: 0.15rem 0.75rem; }
+
+.warnings li {
+  align-items: center;
+  background: var(--u-state-unavailable-surface);
+  border: 1px solid var(--u-state-unavailable-border);
+  border-radius: var(--u-radius-md);
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+
+  svg { color: var(--u-state-unavailable); flex: none; height: 32px; width: 32px; }
+  strong { display: block; }
+}
+
+.flow { align-items: center; display: grid; gap: 1rem; grid-template-columns: minmax(0, 2fr) 48px minmax(0, 3fr); }
+.arrow { color: var(--u-brand); width: 48px; }
+.arrow path { stroke-width: 4; }
+
+.coin {
+  align-items: center;
+  background: var(--u-surface-inset);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  padding: 0.85rem 1rem;
+  text-align: center;
+
+  strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .address { color: inherit; font-size: 1rem; overflow-wrap: anywhere; }
+  &.change, &.fee { background: transparent; }
+  &.fee { border-style: dashed; }
+}
+
+.status {
+  align-items: center;
+  color: var(--u-text-secondary);
+  display: inline-flex;
+  gap: 0.35rem;
+
+  svg { height: 20px; width: 20px; }
+  &.done { color: var(--u-state-proven); }
+}
+
+.compare-note { font-weight: 600; margin: 0.5rem 0 0; text-align: center; }
+
+.all {
+  > summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; min-height: 2.75rem; }
+  > summary::before { content: '+'; display: inline-block; font-size: 1.5rem; width: 1.5rem; }
+  &[open] > summary::before { content: '-'; }
+  > .btn { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); color: inherit; min-height: 2.75rem; }
+}
+
+@media (max-width: 767px) {
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .arrow { justify-self: center; transform: rotate(90deg); }
+}
+
+.actions .btn, .dropzone .btn, .all > .btn { border-radius: 999px; }
+.actions .btn:not(.btn-primary) { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); color: inherit; }
+#payment-heading { font-weight: 700; outline: none; scroll-margin-top: 6rem; }

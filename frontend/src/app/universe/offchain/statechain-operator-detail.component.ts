@@ -4,103 +4,42 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { OffchainApiService, OffchainOperatorDetail } from './offchain.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { OFFCHAIN_STYLES } from './offchain-look';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 
 @Component({
   selector: 'app-statechain-operator-detail',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="mb-2">
-          <a [routerLink]="'/offchain/statechains/operators' | relativeUrl" class="btn btn-sm btn-outline-secondary">
-            &larr; Operators
-          </a>
-        </div>
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2" *ngIf="operator">
-          <div>
-            <h1 class="m-0">{{ operator.display_name }}</h1>
-            <div class="text-muted small font-monospace mt-1 text-break">{{ operator.operator_public_key }}</div>
-          </div>
-          <span class="badge" [ngClass]="operator.health === 'healthy' ? 'bg-success' : 'bg-warning text-dark'">
-            {{ (operator.health || 'Not reported') | uppercase }}
-          </span>
-        </div>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3" role="status">
-        Not available right now.
-      </div>
-
-      <div *ngIf="!loading && operator" class="row g-4">
-        <div class="col-12 col-lg-7">
-          <div class="card p-4 bg-body-tertiary border mb-4">
-            <h2 class="h5 mb-3">Connection</h2>
-            <dl class="row mb-0">
-              <dt class="col-sm-4 text-muted">Key</dt>
-              <dd class="col-sm-8 font-monospace small text-break">{{ operator.operator_public_key }}</dd>
-
-              <dt class="col-sm-4 text-muted">Web address</dt>
-              <dd class="col-sm-8 font-monospace small text-break">{{ endpoint('clearnet') }}</dd>
-
-              <dt class="col-sm-4 text-muted">Onion address</dt>
-              <dd class="col-sm-8 font-monospace small text-break">{{ endpoint('tor_onion') }}</dd>
-
-              <dt class="col-sm-4 text-muted">Protocol</dt>
-              <dd class="col-sm-8"><span class="badge bg-secondary">{{ operator.protocol }}</span></dd>
-
-              <dt class="col-sm-4 text-muted">Versions</dt>
-              <dd class="col-sm-8 font-monospace small">{{ supportedVersions() }}</dd>
-
-              <dt class="col-sm-4 text-muted">Last seen</dt>
-              <dd class="col-sm-8 small">Not reported</dd>
-            </dl>
-          </div>
-
-          <div class="card p-4 bg-body-tertiary border">
-            <h2 class="h5 mb-3">Before you trust it</h2>
-            <p class="small text-muted mb-0">
-              We have not checked this operator. Keep full backups and check every transfer.
-            </p>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-5">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Terms</h2>
-            <div class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Fee</div>
-              <div class="fs-4 fw-bold">Not reported</div>
-            </div>
-
-            <div class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Min deposit</div>
-              <div class="fs-5 fw-bold">Not reported</div>
-            </div>
-
-            <div class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Max deposit</div>
-              <div class="fs-5 fw-bold">Not reported</div>
-            </div>
-
-            <p class="small text-muted">The operator does not share fees or limits.</p>
-
-            <div class="mt-auto pt-3 border-top">
-              <a [routerLink]="['/offchain/statechains/verify' | relativeUrl]" class="btn btn-outline-primary w-100">
-                Check a transfer
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <p class="up"><a [routerLink]="'/offchain/statechains' | relativeUrl">Statechain</a></p>
+      <app-page-state [loading]="loading" [error]="error" (retry)="load()"></app-page-state>
+      <ng-container *ngIf="!loading && operator">
+        <h1>{{ operator.display_name }}</h1>
+        <section class="panel">
+          <h2>We have not checked this service</h2><p>Keep your backup file, and check every transfer.</p>
+          <a class="btn btn-primary" [routerLink]="'/offchain/statechains/verify' | relativeUrl">Check a transfer</a>
+          <dl class="terms"><div class="p-3"><dt>Fee</dt><dd>Not reported</dd></div><div class="p-3"><dt>Min deposit</dt><dd>Not reported</dd></div><div class="p-3"><dt>Max deposit</dt><dd>Not reported</dd></div></dl>
+          <details><summary>Details</summary><dl>
+            <dt>Web address</dt><dd>{{ endpoint('clearnet') }}</dd><dt>Onion address</dt><dd>{{ endpoint('tor_onion') }}</dd>
+            <dt>Versions</dt><dd>{{ supportedVersions() }}</dd><dt>Key</dt><dd>{{ operator.operator_public_key }}</dd>
+          </dl></details>
+        </section>
+      </ng-container>
     </div>
   `,
+  styles: [OFFCHAIN_STYLES, `
+    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0 0 24px; overflow-wrap: anywhere; text-align: center; }
+    .up a { align-items: center; color: var(--u-text-primary); display: inline-flex; min-height: 44px; }
+    dl { margin: 0; }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { margin: 0 0 8px; overflow-wrap: anywhere; }
+    .terms { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); width: 100%; }
+    .terms div { background: var(--u-surface-inset); border-radius: var(--u-radius-md); }
+    .terms dd { font-weight: 700; margin: 0; }
+  `],
 })
 export class StatechainOperatorDetailComponent implements OnInit, OnDestroy {
   loading = true;
@@ -126,7 +65,12 @@ export class StatechainOperatorDetailComponent implements OnInit, OnDestroy {
       ? versions.join(', ') : 'Not reported';
   }
 
-  ngOnInit(): void {
+  ngOnInit(): void { this.load(); }
+
+  load(): void {
+    this.sub?.unsubscribe();
+    this.loading = true;
+    this.error = null;
     const operatorId = this.route.snapshot.paramMap.get('operatorId') || 'sc-mercury-alpha';
     this.sub = this.offchainApi.getOperatorById$(operatorId).subscribe({
       next: (data) => {

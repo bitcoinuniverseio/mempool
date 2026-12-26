@@ -39,6 +39,7 @@ const rows = (route) => route.fulfill({ json: { data: tokens } });
 const some = (count) => (route) => route.fulfill({ json: { data: tokens.slice(0, count) } });
 const few = some(3);
 const none = some(0);
+const noCollections = (route) => route.fulfill({ json: { data: { collections: [] } } });
 const refused = (route) => route.fulfill({ status: 503, json: {} });
 
 /** Opens home with sample collections and tokens. The answers decide when and how they come. */
@@ -82,6 +83,7 @@ const said = (section) => `${section} [role="alert"]`;
 const LANDINGS = [
   { name: 'collections come', collections: full },
   { name: 'collections fail', collections: refused },
+  { name: 'no collections come', collections: noCollections },
   { name: 'tokens come', tokens: rows },
   { name: 'tokens fail', tokens: refused },
   { name: 'both come', collections: full, tokens: rows },
@@ -91,7 +93,7 @@ const LANDINGS = [
   { name: 'no tokens come', tokens: none },
 ];
 const signs = ({ collections: c, tokens: t }) => [
-  ...(c ? [c === refused ? said(COLLECTIONS) : CARD] : []),
+  ...(c ? [c === refused ? said(COLLECTIONS) : c === noCollections ? `${COLLECTIONS} .hub-state` : CARD] : []),
   ...(t ? [t === refused ? said(TOKENS) : t === none ? `${TOKENS} .hub-state` : ROW] : []),
 ];
 
@@ -230,12 +232,12 @@ test('a section is as high as its placeholder, and no gap is left', { timeout: 6
         }
       } finally { await failed.context.close(); }
     }
-    const { context, open } = await openHome(browser, [320, 568], (route) => route.fulfill({ json: { data: { collections: [] } } }));
+    const { context, open } = await openHome(browser, [320, 568], noCollections);
     try {
       const page = await open();
-      const row = page.locator('.showcase-sections .rail:not(.pending)');
-      await row.waitFor({ state: 'attached', timeout: 60_000 });
-      assert.ok((await row.boundingBox()).height <= 20, 'an empty list keeps space');
+      const message = page.locator(`${COLLECTIONS} .hub-state`);
+      await message.waitFor({ timeout: 60_000 });
+      assert.match(await message.innerText(), /No collections to show/);
     } finally { await context.close(); }
   } finally { await browser.close(); }
 });

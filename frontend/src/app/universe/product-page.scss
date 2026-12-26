@@ -37,6 +37,7 @@
     color: var(--u-brand);
     text-decoration: none;
     &:hover { text-decoration: underline; }
+    @media (pointer: coarse), (max-width: 991.98px) { min-width: var(--u-touch-target); }
   }
 }
 
@@ -320,6 +321,8 @@
     color: var(--u-text-primary);
     font-family: inherit;
     font-size: 0.9rem;
+    // Below 16px an iPhone zooms the page in and leaves it there.
+    @media (pointer: coarse), (max-width: 991.98px) { font-size: var(--u-text-field); }
     &:focus {
       outline: none;
       border-color: var(--u-brand);

@@ -1,8 +1,8 @@
 <section class="tx-art" *ngIf="art && !onlyLead" aria-labelledby="tx-art-title">
   <h2 id="tx-art-title" class="sr-only">Inscriptions and runes in this transaction</h2>
 
-  <div class="ta-pieces" *ngIf="pieces.length" [class.single]="pieces.length === 1" role="list">
-    <a class="piece" role="listitem" *ngFor="let p of pieces; let i = index; trackBy: trackId" [routerLink]="['/inscription', p.id]"
+  <div class="ta-pieces" *ngIf="pieces.length" [class.single]="pieces.length === 1">
+    <a class="piece" *ngFor="let p of pieces; let i = index; trackBy: trackId" [routerLink]="['/inscription', p.id]"
        [attr.aria-label]="kindLabel(p) + ' ' + (i + 1) + ' of ' + pieces.length + ', ' + size(p.size)">
       <ng-container [ngSwitch]="p.kind">
         <img *ngSwitchCase="'image'" [src]="crops.get(p.id) || src(p.id)" alt="" [class.pixel]="pixel(p) || crops.has(p.id)" decoding="async" (load)="onLoad(p.id, $event)" (error)="onError(p.id)">

@@ -32,16 +32,28 @@
 }
 
 .freshness {
-  @include u.universe-surface;
-
-  padding: 0.75rem 1rem;
-  max-width: 34ch;
-  border-left: 4px solid var(--universe-state-neutral-border);
+  align-items: center;
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-pill);
+  display: inline-flex;
+  font-size: var(--u-text-sm);
+  gap: 0.45rem;
+  padding: 0.35rem 0.8rem;
 
   // The word is always present, so the state never depends on the colour.
-  &[data-tone='proven'] { border-left-color: var(--universe-state-proven-border); }
-  &[data-tone='partial'] { border-left-color: var(--universe-state-partial-border); }
-  &[data-tone='unavailable'] { border-left-color: var(--universe-state-unavailable-border); }
+  --tone: var(--universe-state-neutral);
+
+  &[data-tone='proven'] { --tone: var(--universe-state-proven); }
+  &[data-tone='partial'] { --tone: var(--universe-state-partial); }
+  &[data-tone='unavailable'] { --tone: var(--universe-state-unavailable); }
+}
+
+.freshness-dot {
+  background: var(--tone);
+  border-radius: 50%;
+  height: 8px;
+  width: 8px;
 }
 
 .freshness-label {
@@ -50,14 +62,7 @@
 
 .freshness-age {
   color: var(--u-text-muted);
-  margin-left: 0.4rem;
   font-variant-numeric: tabular-nums;
-}
-
-.freshness-detail {
-  margin: 0.35rem 0 0;
-  font-size: 0.85rem;
-  color: var(--u-text-muted);
 }
 
 .error {
@@ -67,67 +72,206 @@
   border-left: 4px solid var(--universe-state-unavailable-border);
 }
 
-.summary,
-.loading,
 .empty {
   color: var(--u-text-muted);
-}
-
-.empty {
   max-width: 60ch;
 }
 
+.summary {
+  color: var(--u-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+
+  span {
+    align-items: baseline;
+    display: inline-flex;
+    gap: 0.35em;
+  }
+
+  b {
+    color: var(--u-text-primary);
+    font-size: var(--u-text-lg);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.loading {
+  display: grid;
+  gap: 0.5rem;
+
+  i {
+    animation: cluster-breathe 1.4s var(--u-ease-in-out) infinite alternate;
+    background: var(--u-skeleton);
+    border-radius: var(--u-radius-md);
+    height: 48px;
+  }
+}
+
+@keyframes cluster-breathe {
+  to { opacity: 0.5; }
+}
+
 .cluster-table {
-  // A wide table on a narrow screen scrolls inside its own box rather than
-  // pushing the whole page sideways.
-  display: block;
-  overflow-x: auto;
-  white-space: nowrap;
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-collapse: separate;
+  border-radius: var(--u-radius-lg);
+  border-spacing: 0;
+  overflow: hidden;
+  width: 100%;
 
   th,
   td {
+    border: 0;
+    border-top: 1px solid var(--u-divider);
+    padding: 0.7rem 1rem;
     vertical-align: middle;
   }
 
-  .numeric {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
+  thead th {
+    background: var(--u-surface-sunken);
+    border-top: 0;
+    font-size: var(--u-text-sm);
   }
+
+  tbody tr:hover { background: var(--u-surface-hover); }
+
+  code {
+    background: none;
+    color: inherit;
+    padding: 0;
+  }
+
+  .numeric {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .rate { font-weight: 600; }
 
   .unit {
     color: var(--u-text-muted);
     font-size: 0.8em;
+    font-weight: 400;
     margin-left: 0.25rem;
+  }
+
+  .phone-label { display: none; }
+}
+
+// One dot per linked transaction, so the size of a group is seen before read.
+.links {
+  display: inline-flex;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+
+  i {
+    background: var(--u-surface-raised);
+    border: 2px solid var(--u-brand);
+    border-radius: 50%;
+    height: 11px;
+    margin-left: -3px;
+    width: 11px;
   }
 }
 
 .paging {
+  align-items: center;
   display: flex;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  justify-content: center;
   margin-top: 1rem;
 
   button {
-    border: 1px solid var(--u-border);
     background: var(--u-surface-raised);
-    color: inherit;
+    border: 1px solid var(--u-border-strong);
+    border-radius: var(--u-radius-pill);
+    color: var(--u-text-primary);
+    min-height: 44px;
+    padding-inline: 1.1rem;
 
     &:disabled {
-      opacity: 0.5;
+      background: var(--u-surface-disabled);
+      border-color: var(--u-border);
+      color: var(--u-text-muted);
       cursor: not-allowed;
     }
   }
 }
 
-.explainer {
-  @include u.universe-surface;
+.range {
+  color: var(--u-text-muted);
+  font-variant-numeric: tabular-nums;
+}
 
-  margin-top: 2rem;
-  padding: 1rem 1.25rem;
-  max-width: 68ch;
+.link-out {
+  margin: 1.5rem 0 0;
+  text-align: center;
 
-  h2 {
-    font-size: 1.1rem;
+  a { text-decoration: none; }
+}
+
+// Six columns do not fit a phone, and a sideways scroll hid the fee, which is
+// the figure this list is sorted by. Each row becomes a two line card instead.
+@media (max-width: 767.98px) {
+  .cluster-table {
+    display: block;
+
+    thead {
+      clip: rect(0, 0, 0, 0);
+      height: 1px;
+      overflow: hidden;
+      position: absolute;
+      width: 1px;
+    }
+
+    tbody { display: block; }
+
+    tbody tr {
+      border-top: 1px solid var(--u-divider);
+      display: grid;
+      gap: 0.15rem 0.75rem;
+      grid-template-areas: 'id rate' 'size fee';
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding: 0.8rem 1rem;
+
+      &:first-child { border-top: 0; }
+    }
+
+    th,
+    td {
+      border: 0;
+      display: block;
+      padding: 0;
+    }
+
+    th { grid-area: id; }
+    .rate { grid-area: rate; }
+
+    .size {
+      color: var(--u-text-muted);
+      font-size: var(--u-text-sm);
+      grid-area: size;
+      text-align: left;
+    }
+
+    .fee {
+      color: var(--u-text-muted);
+      font-size: var(--u-text-sm);
+      grid-area: fee;
+    }
+
+    .groups,
+    .vsize { display: none; }
+
+    .phone-label { display: inline; }
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading i { animation: none; }
 }
 
 .sr-only {

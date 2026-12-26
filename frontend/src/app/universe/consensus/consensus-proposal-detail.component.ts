@@ -4,11 +4,14 @@ import { RouterModule, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ConsensusApiService, ConsensusProposal } from './consensus.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { ProposalPictureComponent } from './proposal-picture.component';
+import { ProposalStageComponent } from './proposal-stage.component';
+import { plainSummary, rulesLabel } from './proposal-view';
 
 @Component({
   selector: 'app-consensus-proposal-detail',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, ProposalPictureComponent, ProposalStageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -18,12 +21,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             &larr; Proposals
           </a>
         </div>
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Proposal</h1>
-          <span class="badge bg-primary" *ngIf="proposal && proposal.bip_number">
-            BIP {{ proposal.bip_number }}
-          </span>
-        </div>
+        <h1 class="m-0">{{ proposal?.title ?? 'Proposal' }}</h1>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
@@ -32,70 +30,59 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
 
       <div *ngIf="error" class="text-muted my-3" role="status">
-        {{ error }}
+        <p>{{ error }}</p>
+        <button *ngIf="failed" type="button" class="btn btn-primary" (click)="retry()">Retry</button>
       </div>
 
       <div *ngIf="!loading && proposal" class="content-body">
-        <!-- Proposal Title Card -->
-        <div class="card p-4 mb-4 bg-body-tertiary border">
-          <h2 class="h4 text-primary mb-1">{{ proposal.title }}</h2>
-          <div class="text-muted small mb-3">By {{ proposal.author }} &bull; Created {{ proposal.created_at | date:'mediumDate' }}</div>
-          <p class="mb-0">{{ proposal.summary }}</p>
-        </div>
+        <section class="lead">
+          <app-proposal-picture [proposal]="proposal"></app-proposal-picture>
+          <p>{{ plain(proposal) }}</p>
+          <app-proposal-stage [proposal]="proposal"></app-proposal-stage>
+        </section>
 
-        <!-- Technical Attributes -->
-        <div class="row g-4 mb-4">
-          <div class="col-12 col-md-6">
-            <div class="card p-4 h-100 bg-body-tertiary border">
-              <h3 class="h5 mb-3">Key facts</h3>
-              <ul class="list-group list-group-flush bg-transparent">
-                <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
-                  <span class="text-muted">Type</span>
-                  <span class="badge bg-secondary">{{ proposal.covenant_type | titlecase }}</span>
-                </li>
-                <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
-                  <span class="text-muted">Status</span>
-                  <span class="badge bg-warning text-dark">{{ proposal.status | uppercase }}</span>
-                </li>
-                <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
-                  <span class="text-muted">Activation</span>
-                  <span class="fw-semibold">{{ proposal.activation_mechanism }}</span>
-                </li>
-              </ul>
-            </div>
-          </div>
+        <dl class="facts">
+          <div><dt>Rules</dt><dd>{{ rules(proposal) }}</dd></div>
+          <div><dt>By</dt><dd>{{ proposal.author }}</dd></div>
+          <div><dt>Since</dt><dd>{{ proposal.created_at | date:'mediumDate' }}</dd></div>
+          <div><dt>Spec</dt><dd><a [href]="proposal.spec_url" target="_blank" rel="noopener">{{ proposal.bip_number ? 'BIP ' + proposal.bip_number : 'Read' }} ↗</a></dd></div>
+        </dl>
 
-          <div class="col-12 col-md-6">
-            <div class="card p-4 h-100 bg-body-tertiary border">
-              <h3 class="h5 mb-3">New opcodes</h3>
-              <div class="d-flex flex-wrap gap-2 mb-3">
-                <code *ngFor="let op of proposal.opcodes" class="p-2 border rounded bg-body fw-bold">
-                  {{ op }}
-                </code>
-              </div>
-              <div class="text-muted small">
-                New script commands this proposal adds.
-              </div>
-            </div>
-          </div>
-        </div>
+        <details>
+          <summary>For developers</summary>
+          <p>{{ proposal.summary }}</p>
+          <p><code *ngFor="let op of proposal.opcodes" class="me-2">{{ op }}</code></p>
+        </details>
 
-        <div class="card p-3 bg-body-tertiary border d-flex flex-row justify-content-between align-items-center">
+        <div *ngIf="proposal.covenant_type === 'non_recursive'" class="card p-3 bg-body-tertiary border d-flex flex-row justify-content-between align-items-center">
           <div>
             <div class="fw-semibold">Try it in a vault</div>
-            <div class="small text-muted">See how funds move and how to recover them.</div>
           </div>
-          <a [routerLink]="'/labs/vaults/simulate' | relativeUrl" [queryParams]="{proposal: proposal.proposal_id}" class="btn btn-primary">
-            Open simulator
+          <a [routerLink]="'/labs/vaults/designer' | relativeUrl" [queryParams]="{proposal: proposal.proposal_id}" class="btn btn-primary">
+            Start
           </a>
         </div>
       </div>
     </div>
   `,
+  styles: [`
+    .lead, .facts { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; margin: 0 0 16px; padding: 16px; }
+    .lead p { font-size: 20px; margin: 16px 0; }
+    .facts > div { align-items: center; display: flex; gap: 16px; justify-content: space-between; min-height: 44px; }
+    .facts dt { color: var(--u-text-secondary); font-weight: 400; }
+    .facts dd { font-weight: 600; margin: 0; text-align: end; }
+    .facts a { align-items: center; display: inline-flex; min-height: 44px; }
+    details { margin-bottom: 16px; }
+    summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-top: 10px; }
+  `],
 })
 export class ConsensusProposalDetailComponent implements OnInit, OnDestroy {
   proposal: ConsensusProposal | null = null;
   loading = true;
+  failed = false;
+  readonly plain = plainSummary;
+  readonly rules = rulesLabel;
+  private id = '';
   error: string | null = null;
   private sub = new Subscription();
   private request?:Subscription;
@@ -116,7 +103,11 @@ export class ConsensusProposalDetailComponent implements OnInit, OnDestroy {
     );
   }
 
+  retry(): void { this.request?.unsubscribe(); this.error = null; this.fetchProposal(this.id); }
+
   private fetchProposal(id: string): void {
+    this.id = id;
+    this.failed = false;
     this.loading = true;
     this.request=this.api.getProposalById$(id).subscribe({
         next: data => {
@@ -126,7 +117,8 @@ export class ConsensusProposalDetailComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = 'Not available right now.';
+          this.error = err?.status === 404 ? 'Proposal not found.' : 'Not available right now.';
+          this.failed = err?.status !== 404;
           this.loading = false;
           this.cd.markForCheck();
         },

@@ -5,19 +5,18 @@ import { StateService } from '@app/services/state.service';
 import { UniverseApiService } from '../universe-api.service';
 import { checkedZcashHistory, signedZec, ZcashPoolHistory } from './zcash-history-view';
 
-@Component({ selector: 'app-zcash-history', standalone: true, imports: [CommonModule], styleUrls: ['../product-page.scss'], changeDetection: ChangeDetectionStrategy.OnPush,
+@Component({ selector: 'app-zcash-history', standalone: true, imports: [CommonModule], styleUrls: ['../product-page.scss', './zcash-privacy.component.scss'], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
   <section class="panel" *ngIf="vm$ | async as vm" aria-label="Pool history">
     <h2>Pool history</h2>
-    <button type="button" [disabled]="vm.pending" (click)="start()">Load history</button>
-    <button type="button" *ngIf="vm.history?.status === 'PARTIAL'" [disabled]="vm.pending" (click)="continueWindow()">Load more</button>
-    <button type="button" *ngIf="vm.error" [disabled]="vm.pending" (click)="retry()">Try again</button>
-    <button type="button" *ngIf="vm.pending" (click)="cancel()">Cancel</button>
+    <button type="button" class="act" [disabled]="vm.pending" (click)="start()" *ngIf="!vm.pending && !vm.error">{{ vm.history ? 'Refresh' : 'Show history' }}</button>
+    <button type="button" class="act" *ngIf="vm.history?.status === 'PARTIAL'" [disabled]="vm.pending" (click)="continueWindow()">Load more</button>
+    <button type="button" class="act" *ngIf="vm.error" [disabled]="vm.pending" (click)="retry()">Try again</button>
+    <button type="button" class="act" *ngIf="vm.pending" (click)="cancel()">Cancel</button>
     <p *ngIf="vm.pending" role="status">Loading…</p>
-    <p *ngIf="vm.error" role="alert">Not available right now.</p>
+    <p *ngIf="vm.error" role="alert">{{ vm.error }}</p>
     <ng-container *ngIf="vm.history as history">
-      <p>{{ history.status }} · {{ history.network }} · Blocks {{ history.coverage.fromHeight }}–{{ history.coverage.throughHeight }} .</p>
-      <p class="text-muted">Updated {{ history.source.observedAt }}</p>
+      <p class="asof">Blocks {{ history.coverage.fromHeight | number }} to {{ history.coverage.throughHeight | number }} · {{ history.source.observedAt | date: 'medium' }}</p>
       <p *ngIf="history.reorgRecovered || history.priorSnapshotArchivedThisRequest || history.interruptedWriteRecovered">The chain changed since the last load. This is a fresh view.</p>
       <div class="table-responsive" tabindex="0" role="region" aria-label="Pool history, scroll horizontally">
       <table class="data-table"><thead><tr><th>Block</th><th>Pool</th><th>Net change (ZEC)</th><th>Balance (ZEC)</th></tr></thead><tbody>

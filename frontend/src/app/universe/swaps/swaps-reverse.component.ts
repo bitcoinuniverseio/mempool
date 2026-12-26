@@ -1,42 +1,10 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { SharedModule } from '@app/shared/shared.module';
-import { RouterModule } from '@angular/router';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { BITCOIN, BOLTZ, LIGHTNING, LOOP, SwapWayComponent, Way } from './swap-look';
 
 @Component({
-  selector: 'app-swaps-reverse',
-  standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, SharedModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: ['.text-muted { color: var(--u-text-muted) !important; }'],
-  template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <h1>Reverse swaps</h1>
-        <p class="text-muted">Pay with Lightning, get on-chain bitcoin.</p>
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/swaps' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/swaps/submarine' | relativeUrl">Submarine</a>
-          <a class="nav-link active" [routerLink]="'/swaps/reverse' | relativeUrl">Reverse</a>
-          <a class="nav-link" [routerLink]="'/swaps/chain' | relativeUrl">Chain</a>
-          <a class="nav-link" [routerLink]="'/swaps/providers' | relativeUrl">Providers</a>
-          <a class="nav-link" [routerLink]="'/swaps/inspect' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/swaps/recover' | relativeUrl">Recover</a>
-          <a class="nav-link" [routerLink]="'/swaps/simulate' | relativeUrl">Try it</a>
-        </nav>
-      </header>
-
-      <div class="card p-4 bg-body-tertiary border">
-        <h5 class="mb-3">How it works</h5>
-        <p class="text-muted">
-          The provider locks coins first. You reveal a secret to claim them.
-        </p>
-        <div class="alert alert-info mb-0">
-          Check the lockup amount, timeout and confirmations before revealing your secret.
-        </div>
-      </div>
-    </div>
-  `,
+  selector: 'app-swaps-reverse', standalone: true, imports: [SwapWayComponent], changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<app-swap-way [way]="way"></app-swap-way>',
 })
-export class SwapsReverseComponent {}
+export class SwapsReverseComponent {
+  readonly way: Way = { heading: 'Lightning to bitcoin', from: LIGHTNING, to: BITCOIN, steps: ['You pay on Lightning', 'Bitcoin is locked for you', 'You collect it'], fails: 'If it fails, your payment comes back by itself.', services: [BOLTZ, LOOP] };
+}

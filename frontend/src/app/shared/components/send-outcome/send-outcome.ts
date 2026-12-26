@@ -1,8 +1,8 @@
 /**
  * What a failed send means for the person who pressed Send.
  *
- * Only the node can refuse a transaction, and it does so with a negative number
- * as its code. A broken connection, a timeout or a gateway error says nothing
+ * Only the node can refuse a transaction, and only with one of the codes in
+ * VERDICTS. A broken connection, a timeout or a gateway error says nothing
  * about the payment: it may already be on its way. Calling that "failed" invites
  * a second payment, so everything without a clear verdict is "unknown".
  */
@@ -14,20 +14,26 @@ export interface SendOutcome {
   txids: string[];
 }
 
-/** Turned away before any node was asked. */
-const NEVER_REACHED = new Set([401, 403, 404, 405, 413, 414, 415, 429]);
+/** Turned away before any node was asked. Not 404 or 405: a proxy can answer those after passing the payment on. */
+const NEVER_REACHED = new Set([401, 403, 413, 414, 415, 429]);
+
+/**
+ * The node's codes that are a verdict on the transaction, as in the backend's own
+ * send-outcome.ts. Others, such as -32603 (a fault inside the node) or -28 (still
+ * starting), say nothing about the payment.
+ */
+const VERDICTS = new Set(['-1', '-2', '-3', '-4', '-5', '-8', '-22', '-25', '-26', '-27', '-32602']);
 
 const REASONS: Record<string, string> = {
   '-1': 'This is not a complete signed transaction. Copy it again.',
   '-2': 'This is not a complete signed transaction. Copy it again.',
   '-22': 'This is not a complete signed transaction. Copy it again.',
-  '-25': 'Its coins are missing or already spent, or the fee is far too high.',
+  '-25': 'The fee, or the amount it destroys, is far too high.',
   '-26': 'The network refused it. The fee may be too low, or its coins are already being spent.',
 };
 
 const MESSAGES: [RegExp, string][] = [
   [/decode failed/i, REASONS['-22']],
-  [/missingorspent/i, 'Its coins are missing or already spent.'],
   [/min relay fee|mempool min fee|insufficient fee/i, 'The fee is too low. Raise it and sign again.'],
   [/non-?final/i, 'It cannot be sent yet. It is locked until later.'],
   [/conflict/i, 'Its coins are already being spent by another payment.'],
@@ -46,9 +52,13 @@ export function sendOutcome(error: unknown, known: readonly string[] = []): Send
   if (fields.outcome === 'not-sent' || NEVER_REACHED.has(status)) {
     return { kind: 'not-sent', title: 'Nothing was sent', text: 'Try again in a moment.', txids: [] };
   }
-  if (status === 400 && fields.outcome !== 'unclear' && code) {
+  if (status === 400 && fields.outcome !== 'unclear' && VERDICTS.has(code)) {
     if (code === '-27') { return { kind: 'confirmed', title: 'Already confirmed', text: 'This payment is in a block.', txids }; }
     if (/already-(in-mempool|known)/i.test(words)) { return { kind: 'waiting', title: 'Already sent', text: 'It is waiting for a block.', txids }; }
+    // Coins also read as spent when this very payment went through earlier.
+    if (/missingorspent/i.test(words) || (code === '-25' && !/exceed/i.test(words))) {
+      return { kind: 'refused', title: 'Not sent this time', text: (/missingorspent/i.test(words) ? 'Its coins are missing or already spent.' : 'Its coins are missing or already spent, or its fee is far too high.') + ' If you sent it before, check that first.', txids };
+    }
     const text = MESSAGES.find(([pattern]) => pattern.test(words))?.[1] ?? REASONS[code] ?? 'The node refused it. Check the transaction.';
     return { kind: 'refused', title: 'Not sent', text, txids: [] };
   }

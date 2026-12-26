@@ -93,6 +93,11 @@ export class CommandPaletteComponent {
   readonly qrSupported = signal(false);
   readonly qrMessage = signal<string | null>(null);
   readonly remoteFailures = signal<readonly string[]>([]);
+  /** Only an answer may say that nothing was found. */
+  readonly remoteState = signal<'idle' | 'searching' | 'answered' | 'failed'>('idle');
+  /** Bitcoin was asked, but does not look things up by name. */
+  readonly bitcoinNotSearched = signal(false);
+  readonly bitcoinMiss = signal<Miss | null>(null);
 
   private readonly remoteCandidates = signal<readonly CommandCandidate[]>([]);
   private readonly queryText$ = new Subject<string>();
@@ -153,9 +158,19 @@ export class CommandPaletteComponent {
     this.queryText$.pipe(
       switchMap(text=>{
         const parsed=parseCommandQuery(text), revision=this.revision;
-        if(!parsed.text || looksSecretLike(text) || looksSecretLike(parsed.text)) return of(null);
+        this.bitcoinNotSearched.set(false);
+        this.bitcoinMiss.set(null);
+        if(!parsed.text || looksSecretLike(text) || looksSecretLike(parsed.text)){this.remoteState.set('idle');return of(null);}
+        this.remoteState.set('searching');
         const chain=this.activeChain,all=this.allChains();
-        return timer(250).pipe(switchMap(()=>this.universeApi.search$(parsed.text,chain,all)),catchError(()=>of(null)),map(response=>revision===this.revision?response:null));
+        return timer(250).pipe(switchMap(()=>this.universeApi.search$(parsed.text,chain,all)),catchError(()=>of(null)),map(response=>{
+          if(revision!==this.revision) return null;
+          // A chain that did not answer is a failed search, never an empty one.
+          this.remoteState.set(response && !response.failures?.length ? 'answered' : 'failed');
+          this.bitcoinNotSearched.set(!!response && skippedBitcoin(response));
+          this.bitcoinMiss.set(response ? bitcoinMiss(response) : null);
+          return response;
+        }));
       }),
       map(response=>this.absorbRemote(response)),takeUntilDestroyed(this.destroyRef),
     ).subscribe();
@@ -185,7 +200,9 @@ export class CommandPaletteComponent {
     this.open.set(true);
     this.recent.set(loadRecent(safeStorage()));
     this.saved.set(loadSaved(safeStorage()));
-    queueMicrotask(() => this.queryInput?.nativeElement.focus());
+    if (this.value().trim()) { this.retry(); }
+    // After the panel is drawn: in a microtask the field does not exist yet.
+    setTimeout(() => this.queryInput?.nativeElement.focus());
   }
 
   hide(): void {
@@ -281,13 +298,8 @@ export class CommandPaletteComponent {
 
   /** Re-runs a recent or saved query instead of navigating somewhere. */
   chooseStored(candidate: CommandCandidate): void {
-    const query = candidate.label;
-    if (candidate.kind === 'saved') {
-      removeSaved(safeStorage(), query);
-      this.saved.set(loadSaved(safeStorage()));
-    }
     this.setMode('results');
-    this.onValueChange(query);
+    this.onValueChange(candidate.label);
   }
 
   saveCurrent(): void {
@@ -297,10 +309,26 @@ export class CommandPaletteComponent {
     this.saved.set(loadSaved(safeStorage()));
   }
 
+  isSaved(): boolean {
+    const query = this.value().trim();
+    return this.saved().some((entry) => entry.query === query);
+  }
+
+  /** One star: press to save, press again to forget. */
+  toggleSaved(): void {
+    if (this.isSaved()) { this.removeSavedFromList(this.value().trim()); } else { this.saveCurrent(); }
+  }
+
   setMode(mode: Panel): void {
     this.mode.set(mode);
     this.selected.set(null);
   }
+
+  /** A Bitcoin result is on screen, so names were searched after all. */
+  foundOnBitcoin(): boolean { return this.remoteCandidates().some((candidate) => candidate.chain === 'bitcoin'); }
+
+  /** Asks again for the text already in the field. */
+  retry(): void { this.queryText$.next(this.value()); }
 
   toggleAllChains(): void {
     this.invalidate();
@@ -448,6 +476,37 @@ export class CommandPaletteComponent {
       source: 'pattern', exact: false,
     };
   }
+}
+
+/**
+ * True when Bitcoin was asked for something it does not look up, such as a
+ * token name. Newer answers say so in `notSearched`; an older answer without
+ * that field only has an empty Bitcoin list.
+ */
+function skippedBitcoin(response: UniverseSearchResponse): boolean {
+  if ((response.failures ?? []).some((failure) => failure.chain === 'bitcoin')) { return false; }
+  const said = (response as { notSearched?: readonly { chain: string }[] }).notSearched;
+  if (Array.isArray(said)) { return said.some((entry) => entry.chain === 'bitcoin'); }
+  return (response.groups ?? []).some((group) => group.chain === 'bitcoin' && !group.results.length);
+}
+
+/** What was looked up on Bitcoin without a match, and up to which block. */
+interface Miss { readonly what: 'rune' | 'inscription'; readonly height: string; }
+
+function bitcoinMiss(response: UniverseSearchResponse): Miss | null {
+  const read = (response as {
+    searchedThrough?: readonly { chain: string; protocol: string; found: boolean; heightAtomic: string }[];
+  }).searchedThrough;
+  if (!Array.isArray(read)) { return null; }
+  const bitcoin = read.filter((entry) => entry.chain === 'bitcoin');
+  if (bitcoin.some((entry) => entry.found)) { return null; }
+  // An inscription ID can only be an inscription, so it is named first.
+  const entry = bitcoin.find(({ protocol }) => protocol === 'ordinals') ?? bitcoin.find(({ protocol }) => protocol === 'runes');
+  if (!entry || entry.found !== false || !/^\d{1,9}$/.test(String(entry.heightAtomic))) { return null; }
+  return {
+    what: entry.protocol === 'ordinals' ? 'inscription' : 'rune',
+    height: Number(entry.heightAtomic).toLocaleString('en-US'),
+  };
 }
 
 function applyEnforcedFilters(

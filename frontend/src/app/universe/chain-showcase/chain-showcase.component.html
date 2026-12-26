@@ -27,7 +27,7 @@
       <ng-content></ng-content>
     </div>
 
-    <div class="orbit" data-clip-ok *ngIf="orbit$ | async as orbit" role="list" [attr.aria-label]="look.name + ' protocols and collections'">
+    <div class="orbit" data-clip-ok *ngIf="orbit$ | async as orbit" role="group" [attr.aria-label]="look.name + ' protocols and collections'">
       <div class="ring ring-outer" aria-hidden="true"></div>
       <div class="ring ring-inner" aria-hidden="true"></div>
       <div class="core chain-core" aria-hidden="true">
@@ -35,7 +35,7 @@
       </div>
 
       <div class="spin spin-inner" [style.--n]="orbit.inner.length">
-        <a *ngFor="let item of orbit.inner; let i = index; trackBy: trackKey" class="sat sat-logo" role="listitem"
+        <a *ngFor="let item of orbit.inner; let i = index; trackBy: trackKey" class="sat sat-logo"
           [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label">
           <span class="sat-body">
             <img *ngIf="item.image" [src]="item.image" alt="" width="44" height="44" decoding="async">
@@ -46,13 +46,13 @@
 
       <div class="spin spin-outer" [style.--n]="orbit.outer.length || 1">
         <ng-container *ngFor="let item of orbit.outer; let i = index; trackBy: trackKey">
-          <a *ngIf="item.link" class="sat sat-art" role="listitem" [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label">
+          <a *ngIf="item.link" class="sat sat-art" [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label">
             <span class="sat-body">
               <app-hub-art [src]="item.image" [name]="item.label" [eager]="true"></app-hub-art>
               <span class="sat-label">{{ item.label }}</span>
             </span>
           </a>
-          <a *ngIf="!item.link" class="sat sat-art" role="listitem" [style.--i]="i" [href]="item.href" target="_blank" rel="noopener noreferrer"
+          <a *ngIf="!item.link" class="sat sat-art" [style.--i]="i" [href]="item.href" target="_blank" rel="noopener noreferrer"
             [attr.aria-label]="item.label + ' (opens in a new tab)'">
             <span class="sat-body">
               <app-hub-art [src]="item.image" [name]="item.label" [eager]="true"></app-hub-art>
@@ -74,68 +74,78 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
     </div>
-    <ng-container *ngIf="data$ | async as data; else collectionsPending">
-      <div class="rail-wrap" *ngIf="data.collections.length; else collectionsEmpty">
-        <button type="button" class="rail-btn prev" (click)="scrollRail(-1)" aria-label="Scroll back">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-        </button>
-        <div class="rail" data-scroll-region #rail role="list">
-          <div *ngFor="let c of data.collections.slice(0, 18); let i = index; trackBy: trackId" role="listitem" class="cs-card-wrap">
-            <ng-template #cardBody>
-              <span class="c-art">
-                <app-hub-art [src]="c.image" [name]="c.name" [eager]="i < 5"></app-hub-art>
-                <span class="c-floor" *ngIf="c.floor">{{ coin(c.floor) }} {{ look.coin }}</span>
-              </span>
-              <span class="c-name"><span>{{ c.name }}</span></span>
-              <span class="c-meta">
-                <ng-container *ngIf="c.owners; else mintedMeta">{{ count(c.owners) }} owners<ng-container *ngIf="!c.change7d"> · {{ count(c.supply) }} items</ng-container></ng-container>
-                <ng-template #mintedMeta>{{ count(c.minted) }} of {{ count(c.supply) }} minted</ng-template>
-                <ng-container *ngIf="c.change7d">
-                  · <span [class.up]="c.change7d > 0" [class.down]="c.change7d < 0">{{ percent(c.change7d) }}</span>
-                </ng-container>
-              </span>
-              <span class="cs-progress" *ngIf="c.progress !== null && c.progress !== undefined" aria-hidden="true"><i [style.width.%]="c.progress * 100"></i></span>
-            </ng-template>
-            <a *ngIf="collectionLink(c) as link; else cardExternal" class="c-card" [routerLink]="link" [attr.aria-label]="c.name">
-              <ng-container *ngTemplateOutlet="cardBody"></ng-container>
-            </a>
-            <ng-template #cardExternal>
-              <a class="c-card" [href]="collectionHref(c)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="c.name + ' (opens in a new tab)'">
+    <div class="rail-place">
+      <ng-container *ngIf="data$ | async as data; else collectionsPending">
+        <div class="rail-wrap" *ngIf="data.collections.length; else collectionsEmpty">
+          <button type="button" class="rail-btn prev" (click)="scrollRail(-1)" aria-label="Scroll back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <div class="rail" data-scroll-region #rail role="list">
+            <div *ngFor="let c of data.collections.slice(0, 18); let i = index; trackBy: trackId" role="listitem" class="cs-card-wrap">
+              <ng-template #cardBody>
+                <span class="c-art">
+                  <app-hub-art [src]="c.image" [name]="c.name" [eager]="i < 5"></app-hub-art>
+                  <span class="c-floor" *ngIf="c.floor">{{ coin(c.floor) }} {{ look.coin }}</span>
+                </span>
+                <span class="c-name"><span>{{ c.name }}</span></span>
+                <span class="c-meta">
+                  <ng-container *ngIf="c.owners; else mintedMeta">{{ count(c.owners) }} owners<ng-container *ngIf="!c.change7d"> · {{ count(c.supply) }} items</ng-container></ng-container>
+                  <ng-template #mintedMeta>{{ count(c.minted) }} of {{ count(c.supply) }} minted</ng-template>
+                  <ng-container *ngIf="c.change7d">
+                    · <span [class.up]="c.change7d > 0" [class.down]="c.change7d < 0">{{ percent(c.change7d) }}</span>
+                  </ng-container>
+                </span>
+                <span class="cs-progress" *ngIf="c.progress !== null && c.progress !== undefined" aria-hidden="true"><i [style.width.%]="c.progress * 100"></i></span>
+              </ng-template>
+              <a *ngIf="collectionLink(c) as link; else cardExternal" class="c-card" [routerLink]="link" [attr.aria-label]="c.name">
                 <ng-container *ngTemplateOutlet="cardBody"></ng-container>
               </a>
-            </ng-template>
+              <ng-template #cardExternal>
+                <a class="c-card" [href]="collectionHref(c)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="c.name + ' (opens in a new tab)'">
+                  <ng-container *ngTemplateOutlet="cardBody"></ng-container>
+                </a>
+              </ng-template>
+            </div>
           </div>
+          <button type="button" class="rail-btn next" (click)="scrollRail(1)" aria-label="Scroll forward">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
         </div>
-        <button type="button" class="rail-btn next" (click)="scrollRail(1)" aria-label="Scroll forward">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
-      </div>
-      <p class="cs-source" *ngIf="!data.source.ownNode">
-        Floors and owners from <a [href]="data.source.url" target="_blank" rel="noopener noreferrer">{{ data.source.name }}</a>.
-        <ng-container *ngIf="data.source.artFromOwnNode">Artwork read from our own node.</ng-container>
-      </p>
-    </ng-container>
-    <ng-template #collectionsPending>
-      <div class="rail pending" data-clip-ok *ngIf="(data$ | async) === undefined; else collectionsError" aria-hidden="true">
-        <div *ngFor="let s of skeleton"><span class="skel" style="aspect-ratio:1"></span><span class="skel line"></span></div>
-      </div>
-    </ng-template>
-    <ng-template #collectionsEmpty>
-      <div class="hub-state"><p>No collections yet.</p></div>
-    </ng-template>
-    <ng-template #collectionsError>
-      <div class="hub-state" role="alert">
-        <p>Collections are not loading right now.</p>
-        <button type="button" class="btn-hub ghost" (click)="retry()">Try again</button>
-      </div>
-    </ng-template>
+      </ng-container>
+      <!-- The placeholder stays when nothing came, with the message on it, so
+           nothing below moves. -->
+      <ng-template #collectionsPending>
+        <ng-container *ngTemplateOutlet="cardPlaces; context: { still: (data$ | async) === null }"></ng-container>
+        <div class="hub-state" role="alert" *ngIf="(data$ | async) === null">
+          <p>Collections are not loading right now.</p>
+          <button type="button" class="btn-hub ghost" (click)="retry()">Try again</button>
+        </div>
+      </ng-template>
+      <ng-template #collectionsEmpty>
+        <ng-container *ngTemplateOutlet="cardPlaces; context: { still: true }"></ng-container>
+        <div class="hub-state" role="status"><p>No collections yet.</p></div>
+      </ng-template>
+      <ng-template #cardPlaces let-still="still">
+        <div class="rail pending" [class.still]="still" data-clip-ok aria-hidden="true">
+          <div *ngFor="let s of skeleton"><span class="skel" style="aspect-ratio:1"></span><span class="skel line name">&nbsp;</span><span class="skel line meta">&nbsp;</span><span class="cs-progress"></span></div>
+        </div>
+      </ng-template>
+    </div>
+    <p class="cs-source">
+      <ng-container *ngIf="data$ | async as data">
+        <ng-container *ngIf="!data.source.ownNode">
+          Floors and owners from <a [href]="data.source.url" target="_blank" rel="noopener noreferrer">{{ data.source.name }}</a>.
+          <ng-container *ngIf="data.source.artFromOwnNode">Artwork read from our own node.</ng-container>
+        </ng-container>
+      </ng-container>
+    </p>
   </section>
 
   <!-- Tokens -->
   <section class="block" id="showcase-tokens" aria-labelledby="cs-tokens" *ngIf="tokens$ | async as tokens">
     <div class="hub-head">
       <div class="hub-title-row"><h2 id="cs-tokens">Top tokens</h2></div>
-      <a class="see-all" [routerLink]="['/' + chain, 'protocols', tokens.kind === 'runes' ? 'zrunes' : (chain === 'zcash' ? 'zrc20' : 'drc20')]">See all
+      <a class="see-all" [routerLink]="tokensLink(tokens.kind)">See all
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
     </div>
@@ -145,7 +155,8 @@
         <img [src]="t.logo" alt="" width="20" height="20">{{ t.label }}
       </button>
     </div>
-    <div class="t-list" *ngIf="tokens.rows; else tokensPending" role="tabpanel">
+    <div class="list-place">
+    <div class="t-list" *ngIf="tokens.rows?.length; else tokensPending" role="tabpanel">
       <ng-container *ngFor="let t of tokens.rows; let i = index; trackBy: trackId">
         <ng-template #rowBody>
           <span class="rank">{{ i + 1 }}</span>
@@ -160,7 +171,7 @@
           </span>
           <ng-template #progressNum>
             <span class="t-num">
-              {{ (t.progress ?? 0) * 100 | number:'1.0-0' }}%
+              {{ (t.progress ?? 0) * 100 | number:'1.0-0' }}% <small class="minted">minted</small>
               <span class="bar" aria-hidden="true"><i [style.width.%]="(t.progress ?? 0) * 100"></i></span>
             </span>
           </ng-template>
@@ -174,42 +185,62 @@
           </a>
         </ng-template>
       </ng-container>
-      <div class="hub-state" *ngIf="!tokens.rows.length"><p>No tokens yet.</p></div>
+      <!-- Fewer than there is room for: the rest of the room leads to all of them. -->
+      <a *ngIf="tokens.rows.length < rowSkeleton.length" class="all-tokens" [routerLink]="tokensLink(tokens.kind)"
+        [class.full-wide]="wideRoom(tokens.rows.length) === 0"
+        [style.--room]="rowSkeleton.length - tokens.rows.length" [style.--room-wide]="wideRoom(tokens.rows.length)">
+        <span class="go">See all tokens
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
     </div>
     <ng-template #tokensPending>
-      <div class="t-list" *ngIf="tokens.rows === undefined; else tokensError" aria-hidden="true">
-        <span *ngFor="let s of rowSkeleton" class="skel" style="height:72px"></span>
+      <div class="t-list pending" [class.still]="tokens.rows !== undefined" aria-hidden="true">
+        <span *ngFor="let s of rowSkeleton" class="skel"></span>
+      </div>
+      <div class="hub-state" [attr.role]="tokens.rows ? 'status' : 'alert'" *ngIf="tokens.rows !== undefined">
+        <p>{{ tokens.rows ? 'No tokens yet.' : 'Tokens are not loading right now.' }}</p>
+        <button type="button" class="btn-hub ghost" *ngIf="!tokens.rows" (click)="retry()">Try again</button>
       </div>
     </ng-template>
-    <ng-template #tokensError>
-      <div class="hub-state" role="alert">
-        <p>Tokens are not loading right now.</p>
-        <button type="button" class="btn-hub ghost" (click)="retry()">Try again</button>
-      </div>
-    </ng-template>
+    </div>
   </section>
 
-  <!-- Fresh art -->
-  <section class="block" aria-labelledby="cs-art" *ngIf="data$ | async as data">
-    <ng-container *ngIf="data.art.length">
-      <div class="hub-head">
-        <div class="hub-title-row">
-          <h2 id="cs-art">{{ look.artTitle }}</h2>
-          <span class="cs-live" aria-hidden="true"></span>
+  <!-- Fresh art. One section from the start: what waits, what comes and what is
+       said when nothing comes share one place, so nothing below moves. -->
+  <section class="block" aria-labelledby="cs-art">
+    <div class="hub-head">
+      <div class="hub-title-row"><h2 id="cs-art">{{ look.artTitle }}</h2><span class="cs-live" aria-hidden="true" *ngIf="(data$ | async) !== null"></span></div>
+    </div>
+    <div class="list-place">
+      <ng-container *ngIf="data$ | async as data; else artPending">
+        <ul class="cs-art-grid" *ngIf="data.art.length; else artEmpty">
+          <li *ngFor="let a of data.art.slice(0, artSkeleton.length); let i = index; trackBy: trackId">
+            <a class="cs-art" [routerLink]="inscriptionLink(a)" [attr.aria-label]="artLabel(a)">
+              <app-hub-art [src]="a.image" [name]="artLabel(a)" [eager]="i < 6"></app-hub-art>
+              <span class="cs-art-cap" *ngIf="a.label || a.price">
+                <span class="cs-art-name">{{ artLabel(a) }}</span>
+                <span class="cs-art-price" *ngIf="a.price">{{ coin(a.price) }} {{ look.coin }}</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </ng-container>
+      <ng-template #artPending>
+        <ng-container *ngTemplateOutlet="artPlaces; context: { still: (data$ | async) === null }"></ng-container>
+        <div class="hub-state" role="alert" *ngIf="(data$ | async) === null">
+          <p>Artwork is not loading right now.</p>
+          <button type="button" class="btn-hub ghost" (click)="retry()">Try again</button>
         </div>
-      </div>
-      <ul class="cs-art-grid">
-        <li *ngFor="let a of data.art.slice(0, 24); let i = index; trackBy: trackId">
-          <a class="cs-art" [routerLink]="inscriptionLink(a)" [attr.aria-label]="artLabel(a)">
-            <app-hub-art [src]="a.image" [name]="artLabel(a)" [eager]="i < 6"></app-hub-art>
-            <span class="cs-art-cap" *ngIf="a.label || a.price">
-              <span class="cs-art-name">{{ artLabel(a) }}</span>
-              <span class="cs-art-price" *ngIf="a.price">{{ coin(a.price) }} {{ look.coin }}</span>
-            </span>
-          </a>
-        </li>
-      </ul>
-    </ng-container>
+      </ng-template>
+      <ng-template #artEmpty>
+        <ng-container *ngTemplateOutlet="artPlaces; context: { still: true }"></ng-container>
+        <div class="hub-state" role="status"><p>No artwork yet.</p></div>
+      </ng-template>
+      <ng-template #artPlaces let-still="still">
+        <div class="cs-art-grid pending" [class.still]="still" aria-hidden="true"><span *ngFor="let s of artSkeleton" class="skel"></span></div>
+      </ng-template>
+    </div>
   </section>
 
   <!-- Protocols -->

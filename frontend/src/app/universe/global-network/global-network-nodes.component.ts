@@ -7,148 +7,60 @@ import { StateService } from '@app/services/state.service';
 import { globalRead$, selectedGlobalNetwork } from './global-network-observations';
 import { GlobalNetworkApiService, GlobalNetworkObservation, GlobalNetworkNodesReport } from './global-network.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { GLOBAL_STYLES, GlobalHeadComponent, PeerRingComponent, lockSays, plural, softwareOf } from './global-look';
 
 @Component({
   selector: 'app-global-network-nodes',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, FormsModule, GlobalHeadComponent, PeerRingComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Connected peers</h1>
-          <span class="badge bg-secondary" *ngIf="totalCount > 0">
-            {{ totalCount | number }} peers
-          </span>
+    <div class="container-xl py-4">
+      <app-global-head heading="Who our node talks to"></app-global-head>
+      <app-page-state [loading]="loading" [error]="error" (retry)="retry()"></app-page-state>
+      <ng-container *ngIf="!loading && !error && report">
+        <app-peer-ring *ngIf="!totalCount" [total]="0"></app-peer-ring>
+        <div *ngIf="totalCount" class="tools">
+          <div class="pills" role="group" aria-label="Show"><button *ngFor="let f of filters" type="button" class="btn" [class.btn-primary]="transportFilter === f.id" [class.btn-outline-primary]="transportFilter !== f.id" [attr.aria-pressed]="transportFilter === f.id" (click)="transportFilter = f.id; applyFilter()">{{ f.name }}</button></div>
+          <input *ngIf="totalCount > 8 || searchQuery" type="search" class="form-control" placeholder="Program or address" aria-label="Find a node" [(ngModel)]="searchQuery" (ngModelChange)="applyFilter()">
         </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Nodes connected to ours.
-        </p>
-
-        <!-- Sub-navigation tabs -->
-        <nav aria-label="Peer navigation" class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/network/global' | relativeUrl">Overview</a>
-          <a class="nav-link active" aria-current="page" [routerLink]="'/network/global/nodes' | relativeUrl">Peers</a>
-          <a class="nav-link" [routerLink]="'/network/global/snapshots' | relativeUrl">History</a>
-          <a class="nav-link" [routerLink]="'/network/global/seeds' | relativeUrl">Discovery</a>
-          <a class="nav-link" [routerLink]="'/network/global/self-check' | relativeUrl">Check</a>
-        </nav>
-      </header>
-
-      <p *ngIf="report" role="status" class="text-muted">{{ report.chain_network | titlecase }} &bull; Showing {{ nodes.length }} of {{ totalCount }} peers</p>
-      <details *ngIf="report" class="mb-3">
-        <summary>Source details</summary>
-        <p class="small text-muted text-break">{{ report.scope }} Network {{ report.chain_network }}; genesis {{ report.genesis_hash }};
-        observed {{ report.observed_at_utc }} (reported age {{ report.age_ms }} ms / freshness {{ report.freshness_limit_ms }} ms).
-        No independent operator or Signet challenge attestation. Page starts at offset {{ offset }}.</p>
-      </details>
-      <div class="d-flex gap-2 mb-3">
-        <button type="button" class="btn btn-outline-secondary" (click)="previousPage()" [disabled]="loading || offset === 0">Previous</button>
-        <button type="button" class="btn btn-outline-secondary" (click)="nextPage()" [disabled]="loading || offset + nodes.length >= totalCount">Next</button>
-      </div>
-      <div class="card p-3 mb-4 bg-body-tertiary border">
-        <div class="row g-2 align-items-center">
-          <div class="col-12 col-md-6">
-            <input
-              type="text"
-              class="form-control"
-              placeholder="Filter peers"
-              [(ngModel)]="searchQuery"
-              (ngModelChange)="applyFilter()"
-              aria-label="Filter peers"
-            />
-          </div>
-          <div class="col-6 col-md-3">
-            <select
-              class="form-control"
-              [(ngModel)]="transportFilter"
-              (ngModelChange)="applyFilter()"
-              aria-label="Filter by encryption"
-            >
-              <option value="all">All</option>
-              <option value="v2">Encrypted</option>
-              <option value="v1">Not encrypted</option>
-            </select>
-          </div>
-          <div class="col-6 col-md-3 text-end text-muted small">
-            Showing {{ filteredNodes.length }} of {{ totalCount }}
-          </div>
+        <p role="status" class="quiet count" *ngIf="totalCount">{{ filteredNodes.length ? plural(filteredNodes.length, 'node', 'nodes') + (totalCount > nodes.length ? ' on this page, ' + (totalCount | number) + ' in all' : '') : 'Nothing matches.' }}</p>
+        <ul class="cards">
+          <li *ngFor="let node of filteredNodes">
+            <a [routerLink]="['/network/global/node' | relativeUrl, node.endpoint_id]"><b>{{ software(node.user_agent).name }}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
+            <span class="quiet">{{ node.endpoint_id }}</span>
+            <span [class.good]="node.transport_v2 === true">{{ lockSays(node.transport_v2) }}</span>
+            <span *ngIf="node.latency_ms !== null && node.latency_ms >= 0">Answers in {{ node.latency_ms | number:'1.0-0' }} ms</span>
+          </li>
+        </ul>
+        <div class="turn" *ngIf="totalCount > nodes.length || offset">
+          <button type="button" class="btn btn-outline-primary" (click)="previousPage()" [disabled]="offset === 0">Previous</button>
+          <button type="button" class="btn btn-outline-primary" (click)="nextPage()" [disabled]="offset + nodes.length >= totalCount">Next</button>
         </div>
-      </div>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <button type="button" class="btn btn-outline-primary mb-3" (click)="retry()" [disabled]="loading">{{ error ? 'Retry' : 'Refresh' }}</button>
-      <div *ngIf="error" role="alert" class="text-muted my-3">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && !error && report && filteredNodes.length === 0" class="alert alert-info my-3">
-        No nodes matched your search.
-      </div>
-
-      <div *ngIf="!loading && !error && report && filteredNodes.length > 0" class="card bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Peers, scroll sideways" i18n-aria-label>
-          <table class="table table-hover align-middle mb-0">
-            <thead>
-              <tr>
-                <th>Address</th>
-                <th>Encryption</th>
-                <th>Software</th>
-                <th>Height</th>
-                <th>Ping</th>
-                <th>Country / ASN</th>
-                <th class="text-end"><span class="visually-hidden">Details</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let node of filteredNodes">
-                <td>
-                  <a [routerLink]="['/network/global/node' | relativeUrl, node.endpoint_id]" class="fw-semibold text-decoration-none">
-                    {{ node.endpoint_id }}
-                  </a>
-                </td>
-                <td>
-                  <span class="badge bg-success" *ngIf="node.transport_v2">Encrypted</span>
-                  <span class="badge bg-secondary" *ngIf="node.transport_v2 === false">Plain</span>
-                  <span class="badge bg-info ms-1" *ngIf="node.addrv2 === true">addrv2</span><span class="text-muted" *ngIf="node.transport_v2 === null">Unknown</span>
-                </td>
-                <td><code>{{ node.user_agent }}</code></td>
-                <td>{{ node.start_height | number }}</td>
-                <td>{{ node.latency_ms !== null && node.latency_ms >= 0 ? node.latency_ms + ' ms' : 'n/a' }}</td>
-                <td>
-                  <span class="badge bg-secondary me-1" *ngIf="node.country_code">{{ node.country_code }}</span>
-                  <span class="text-muted small" *ngIf="node.asn">AS{{ node.asn }}</span>
-                </td>
-                <td class="text-end">
-                  <a [routerLink]="['/network/global/node' | relativeUrl, node.endpoint_id]" class="btn btn-sm btn-outline-primary">
-                    View
-                  </a>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+        <details><summary>Details</summary><dl class="more"><dt>Network</dt><dd>{{ report.chain_network }}</dd><dt>First block</dt><dd>{{ report.genesis_hash }}</dd><dt>Seen at</dt><dd>{{ report.observed_at_utc | date:'medium' }}</dd><dt>Seen by</dt><dd>{{ report.scope }}</dd></dl></details>
+      </ng-container>
     </div>
   `,
-  styles: [`
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--u-brand);
-      color: var(--u-brand-contrast);
-    }
+  styles: [GLOBAL_STYLES, `
+    .tools { display: flex; flex-wrap: wrap; gap: 12px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pills .btn { min-height: 44px; padding-inline: 16px; }
+    .tools input { flex: 1 1 240px; min-height: 48px; }
+    .count { margin: 12px 0; }
+    .cards a { align-items: center; color: inherit; display: flex; gap: 8px; justify-content: space-between; min-height: 44px; text-decoration: none; }
+    .cards li { position: relative; }
+    .cards a::after { border-radius: var(--u-radius-lg); content: ''; inset: 0; position: absolute; }
+    .cards li:hover { border-color: var(--u-brand); }
+    .cards svg { fill: none; flex: none; height: 24px; stroke: var(--u-brand); stroke-linecap: round; stroke-width: 2.500; width: 24px; }
+    .turn { display: flex; gap: 12px; justify-content: center; }
   `],
 })
 export class GlobalNetworkNodesComponent implements OnInit, OnDestroy {
+  readonly software = softwareOf;
+  readonly lockSays = lockSays;
+  readonly plural = plural;
+  readonly filters = [{ id: 'all', name: 'All' }, { id: 'v2', name: 'Encrypted' }, { id: 'v1', name: 'Not encrypted' }];
   nodes: GlobalNetworkObservation[] = [];
   filteredNodes: GlobalNetworkObservation[] = [];
   report: GlobalNetworkNodesReport | null = null;

@@ -1,12 +1,18 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { Subscription, Observable } from 'rxjs';
 import { DeveloperUsageResult, IntelligenceApiService } from './intelligence-api.service';
 import { OwnerKeyService } from './owner-key.service';
 
 /** Scopes a key can be minted with; keys:manage is what lets a key mint others. */
 export const KEY_SCOPES = ['read', 'watchlists', 'webhooks', 'queries', 'cases', 'knowledge', 'keys:manage', 'node:rpc'] as const;
+
+const SCOPE_NAMES: Record<string, string> = {
+  read: 'Read', watchlists: 'Watch lists', webhooks: 'Alerts', queries: 'Queries', cases: 'Cases',
+  knowledge: 'Knowledge', 'keys:manage': 'Manage keys', 'node:rpc': 'Ask the node',
+};
 
 /**
  * The developer platform: an owner and its keys and webhooks.
@@ -20,198 +26,10 @@ export const KEY_SCOPES = ['read', 'watchlists', 'webhooks', 'queries', 'cases',
 @Component({
   selector: 'app-developer-platform',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header">
-        <div class="title-row">
-          <h1>Developer API</h1>
-        </div>
-        <p class="subtitle">
-          API keys and alerts for addresses you watch.
-        </p>
-      </header>
-
-      <div *ngIf="loadError" class="text-muted mb-4">{{ loadError }}</div>
-
-      <!-- Owner -->
-      <section class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h4 class="mb-0">Account</h4>
-          <button *ngIf="hasKey" type="button" class="btn btn-sm btn-outline-secondary" (click)="forgetKey()">Forget key on this device</button>
-        </div>
-        <div class="card-body">
-          <div *ngIf="!hasKey">
-            <p class="small text-muted">Create an account or paste your key.</p>
-            <div class="row g-3 align-items-end">
-              <div class="col-md-5">
-                <label class="form-label small text-muted" for="ownerName">Name</label>
-                <input id="ownerName" type="text" class="form-control" [(ngModel)]="ownerName" placeholder="e.g. Ingestion service" />
-              </div>
-              <div class="col-md-3">
-                <button type="button" class="btn btn-success w-100" [disabled]="!ownerName.trim() || busy" (click)="createOwner()">Create account</button>
-              </div>
-              <div class="col-md-4">
-                <label class="form-label small text-muted" for="pasteKey">Existing key</label>
-                <div class="d-flex gap-2">
-                  <input id="pasteKey" type="password" class="form-control font-monospace" [(ngModel)]="pastedKey" placeholder="uip_live_..." />
-                  <button type="button" class="btn btn-outline-primary" [disabled]="!pastedKey.startsWith('uip_live_')" (click)="useKey()">Use key</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div *ngIf="hasKey" class="small">
-            Account <code class="text-break">{{ ownerId || 'from your key' }}</code>. Your key stays in this browser.
-          </div>
-          <div *ngIf="generatedKeySecret" class="alert alert-warning mt-3 mb-0">
-            <strong>Save this key now.</strong> It is shown only once.
-            <div class="font-monospace fw-bold mt-1 text-break">{{ generatedKeySecret }}</div>
-          </div>
-        </div>
-      </section>
-
-      <ng-container *ngIf="hasKey">
-        <!-- Usage -->
-        <section class="alert mb-4" [ngClass]="usage ? 'alert-secondary' : 'alert-warning'">
-          <ng-container *ngIf="usage; else noUsage">
-            <ng-container *ngIf="usage.state === 'observed' && usage.usage; else noObservations">
-              <strong>Usage</strong>
-              {{ usage.usage.requests_total | number }} requests since {{ usage.usage.first_observed_at }}:
-              {{ usage.usage.responses_2xx | number }} succeeded, {{ (usage.usage.responses_4xx + usage.usage.responses_5xx) | number }} failed, {{ usage.usage.rate_limited | number }} rate limited.
-              Typical response {{ usage.usage.latency_ms.p50 }} ms.
-              <div class="small mt-1" *ngFor="let k of usage.usage.keys">Key {{ k.key_id }}: {{ k.requests | number }} requests.</div>
-            </ng-container>
-            <ng-template #noObservations>
-              <strong>No requests yet.</strong>
-            </ng-template>
-            <div class="small mt-1" *ngIf="usage.quota?.keys?.length">
-              Limits:
-              <span *ngFor="let q of usage.quota.keys; let last = last">{{ q.name }} {{ q.rate_limit_per_minute }}/min<span *ngIf="q.revoked"> (revoked)</span><span *ngIf="q.last_used_at">, last used {{ q.last_used_at }}</span><span *ngIf="!last">; </span></span>
-            </div>
-          </ng-container>
-          <ng-template #noUsage>
-            Usage is not available right now.
-          </ng-template>
-        </section>
-
-        <!-- API keys -->
-        <section class="card mb-4">
-          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h4 class="mb-0">API keys</h4>
-            <button type="button" class="btn btn-sm btn-primary" (click)="showNewKeyForm = !showNewKeyForm">
-              {{ showNewKeyForm ? 'Cancel' : 'New key' }}
-            </button>
-          </div>
-          <div class="card-body" *ngIf="showNewKeyForm">
-            <div class="p-3 rounded bg-dark-subtle">
-              <div class="row g-3 align-items-end">
-                <div class="col-md-6">
-                  <label class="form-label small text-muted" for="newKeyLabelInput">Key name</label>
-                  <input id="newKeyLabelInput" type="text" class="form-control" [(ngModel)]="newKeyLabel" placeholder="e.g. Read-only dashboard" />
-                </div>
-                <div class="col-md-6">
-                  <div class="small text-muted mb-1">Permissions</div>
-                  <label class="me-3 small" *ngFor="let scope of scopes">
-                    <input type="checkbox" [checked]="selectedScopes.has(scope)" (change)="toggleScope(scope)" /> {{ scope }}
-                  </label>
-                </div>
-                <div class="col-12">
-                  <button type="button" class="btn btn-success" [disabled]="!newKeyLabel.trim() || selectedScopes.size === 0 || busy" (click)="createKey()">Create key</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div *ngIf="!loading && !loadError && keys.length === 0" class="p-4 text-center text-muted">No keys yet.</div>
-          <div class="table-responsive" *ngIf="keys.length > 0" tabindex="0" role="region" aria-label="API keys, scroll horizontally" i18n-aria-label>
-            <table class="table table-hover mb-0">
-              <thead>
-                <tr><th>Name</th><th>Scopes</th><th>Created</th><th>Last used</th><th>State</th><th></th></tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let key of keys">
-                  <td>{{ key.name }}<div class="font-monospace small text-muted text-break">{{ key.key_id }}</div></td>
-                  <td class="scopes"><span *ngFor="let s of key.scopes" class="badge badge-secondary me-1 mb-1">{{ s }}</span></td>
-                  <td class="small text-muted text-nowrap">{{ key.created_at | date:'short' }}</td>
-                  <td class="small text-muted text-nowrap">{{ key.last_used_at ? (key.last_used_at | date:'short') : 'Never' }}</td>
-                  <td><span class="badge" [ngClass]="key.revoked ? 'badge-secondary' : 'badge-success'">{{ key.revoked ? 'Revoked' : 'Active' }}</span></td>
-                  <td><button *ngIf="!key.revoked" type="button" class="btn btn-sm btn-outline-danger" [disabled]="busy" (click)="revokeKey(key.key_id)">Revoke</button></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- Webhooks -->
-        <section class="card mb-4">
-          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h4 class="mb-0">Webhooks</h4>
-            <button type="button" class="btn btn-sm btn-primary" (click)="showNewWebhookForm = !showNewWebhookForm">
-              {{ showNewWebhookForm ? 'Cancel' : 'Add webhook' }}
-            </button>
-          </div>
-          <div class="card-body" *ngIf="showNewWebhookForm">
-            <div class="p-3 rounded bg-dark-subtle">
-              <div class="row g-3 align-items-end">
-                <div class="col-md-9">
-                  <label class="form-label small text-muted" for="webhookUrl">HTTPS address (public only)</label>
-                  <input id="webhookUrl" type="url" class="form-control font-monospace" [(ngModel)]="newWebhookUrl" placeholder="https://hooks.example.org/universe" />
-                </div>
-                <div class="col-md-3">
-                  <button type="button" class="btn btn-success w-100" [disabled]="!newWebhookUrl.startsWith('https://') || busy" (click)="registerWebhook()">Add webhook</button>
-                </div>
-              </div>
-              <div *ngIf="generatedWebhookSecret" class="alert alert-warning mt-3 mb-0">
-                <strong>Signing secret, shown only once.</strong> Use it to check the <code>X-Universe-Signature</code> header.
-                <div class="font-monospace fw-bold mt-1 text-break">{{ generatedWebhookSecret }}</div>
-              </div>
-            </div>
-          </div>
-          <p *ngIf="webhookError" role="alert">{{webhookError}}</p><p *ngIf="loadingWebhooks">Loading…</p>
-          <div *ngIf="!loadingWebhooks && !webhookError && webhooks.length === 0" class="p-4 text-center text-muted">No webhooks yet.</div>
-          <div class="table-responsive" *ngIf="webhooks.length > 0" tabindex="0" role="region" aria-label="Webhooks, scroll horizontally" i18n-aria-label>
-            <table class="table table-hover mb-0">
-              <thead>
-                <tr><th>Endpoint</th><th>Events</th><th>State</th><th>Deliveries</th></tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let w of webhooks">
-                  <td class="font-monospace small text-break">{{ w.url }}<div class="text-muted">{{ w.webhook_id }}</div></td>
-                  <td><span *ngFor="let ev of w.event_filters" class="badge badge-primary me-1">{{ ev }}</span></td>
-                  <td><span class="badge" [ngClass]="w.active ? 'badge-success' : 'badge-secondary'">{{ w.active ? 'Active' : 'Off' }}</span></td>
-                  <td>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadAttempts(w.webhook_id)">Show deliveries</button>
-                    <div *ngIf="attempts[w.webhook_id]" class="small mt-2">
-                      <div *ngIf="attempts[w.webhook_id].length === 0" class="text-muted">No deliveries yet.</div>
-                      <div *ngFor="let a of attempts[w.webhook_id]" class="font-monospace">
-                        #{{ a.attempt_number }} {{ a.started_at | date:'short' }}
-                        <span [ngClass]="a.success ? 'text-success' : 'text-danger'">{{ a.success ? 'Delivered' : 'Failed' }}</span>
-                        <span *ngIf="a.status_code !== null"> HTTP {{ a.status_code }}</span>
-                      </div>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </ng-container>
-    </div>
-  `,
-  styles: [`
-    .intelligence-page { padding-top: 2rem; padding-bottom: 4rem; }
-    td.scopes { max-width: 26rem; white-space: normal; }
-    .page-header { margin-bottom: 2rem; }
-    .title-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .badge {
-      display: inline-block; padding: 0.35em 0.65em; font-size: 0.75em;
-      font-weight: 700; line-height: 1; text-align: center; white-space: nowrap;
-      vertical-align: baseline; border-radius: 0.25rem;
-    }
-    .badge-primary { background-color: var(--primary, #0d6efd); color: #fff; }
-    .badge-secondary { background-color: var(--secondary, #6c757d); color: #fff; }
-    .badge-success { background-color: var(--success, #198754); color: #fff; }
-  `],
+  templateUrl: './developer-platform.component.html',
+  styleUrls: ['./developer-platform.component.scss'],
 })
 export class DeveloperPlatformComponent implements OnInit, OnDestroy {
   keys: any[] = [];
@@ -234,6 +52,24 @@ export class DeveloperPlatformComponent implements OnInit, OnDestroy {
   readonly scopes = KEY_SCOPES;
   selectedScopes = new Set<string>(['read']);
 
+  /** The key being stopped, or 'forget': both lose something for good. */
+  confirming: string | null = null;
+  copied: string | null = null;
+
+  scopeName(scope: string): string { return SCOPE_NAMES[scope] ?? scope; }
+  scopeNames(scopes: unknown): string { return Array.isArray(scopes) ? scopes.map((scope) => this.scopeName(String(scope))).join(', ') : ''; }
+  limitOf(keyId: string): number | null {
+    return this.usage?.quota?.keys?.find((key) => key.key_id === keyId)?.rate_limit_per_minute ?? null;
+  }
+
+  async copy(secret: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(secret);
+      this.copied = secret;
+    } catch { this.copied = null; /* The text stays on screen to select by hand. */ }
+    this.cdr.markForCheck();
+  }
+
   private subs: Subscription[] = [];
   private reads: Subscription[] = [];
   private keySubscription?:Subscription;
@@ -242,7 +78,7 @@ export class DeveloperPlatformComponent implements OnInit, OnDestroy {
   private resetOwner():void {
     this.revision++;this.readRevision++;for(const sub of [...this.subs,...this.reads])sub.unsubscribe();this.subs=[];this.reads=[];
     this.keys=[];this.webhooks=[];this.attempts={};this.usage=null;this.ownerId=null;
-    this.generatedKeySecret=null;this.generatedWebhookSecret=null;this.pastedKey='';
+    this.generatedKeySecret=null;this.generatedWebhookSecret=null;this.pastedKey='';this.confirming=null;this.copied=null;
     this.loading=false;this.loadingWebhooks=false;this.busy=false;this.loadError=null;this.webhookError=null;
     this.showNewKeyForm=false;this.showNewWebhookForm=false;this.newKeyLabel='';this.newWebhookUrl='';
   }

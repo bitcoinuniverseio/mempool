@@ -15,7 +15,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
 <ul><li *ngFor="let row of rows"><button class="btn btn-link" (click)="load.emit(row.sql)">{{ row.title }}</button></li></ul>
 <button *ngIf="cursor" class="btn btn-outline-secondary" (click)="read(true)" [disabled]="busy">Show more</button>
 <p *ngIf="complete">No more saved queries.</p>
-</div></section>`})
+</div></section>`,styles:[`.btn, .form-control { min-height: 48px; } .btn { margin-right: 8px; }`]})
 export class SavedQueryPanelComponent implements OnInit,OnDestroy,OnChanges {
  @Input() sql='';@Output() load=new EventEmitter<string>();title='';rows:any[]=[];cursor:string|null=null;complete=false;busy=false;error:string|null=null;notice:string|null=null;
  private request?:Subscription;private saving?:Subscription;private context=new Subscription();private version=0;private destroyed=false;

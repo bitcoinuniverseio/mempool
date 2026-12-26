@@ -5,79 +5,29 @@ import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { PaymentConnectivityApiService, LnurlEndpoint } from './payment-connectivity.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { CONNECT_STYLES, ConnectHeadComponent } from './connect-look';
 
 @Component({
   selector: 'app-payment-lnurl',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, ConnectHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">LNURL</h1>
-          <span class="badge bg-secondary" *ngIf="providers.length > 0">
-            {{ providers.length }} Providers
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Scan one QR to pay, withdraw or log in.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/payments' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">Wallets</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">Check link</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">Standards</a>
-          <a class="nav-link active" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL</a>
-          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Address</a>
-          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">Zaps</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3" role="status">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && providers.length > 0" class="card p-4 bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="LNURL, scroll horizontally" i18n-aria-label>
-          <table class="table table-hover align-middle">
-            <thead>
-              <tr>
-                <th>Domain</th>
-                <th>Example address</th>
-                <th>Pay</th>
-                <th>Withdraw</th>
-                <th>Address</th>
-                <th>Verify</th>
-                <th>HTTPS</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let p of providers">
-                <td class="fw-bold font-monospace">{{ p.domain }}</td>
-                <td class="font-monospace small text-muted">{{ p.lightning_address_sample }}</td>
-                <td><span class="badge" [ngClass]="p.capabilities.lud06_pay ? 'bg-success' : 'bg-secondary'">{{ p.capabilities.lud06_pay ? 'Yes' : 'No' }}</span></td>
-                <td><span class="badge" [ngClass]="p.capabilities.lud03_withdraw ? 'bg-success' : 'bg-secondary'">{{ p.capabilities.lud03_withdraw ? 'Yes' : 'No' }}</span></td>
-                <td><span class="badge" [ngClass]="p.capabilities.lud16_lightning_address ? 'bg-success' : 'bg-secondary'">{{ p.capabilities.lud16_lightning_address ? 'Yes' : 'No' }}</span></td>
-                <td><span class="badge" [ngClass]="p.capabilities.lud21_payment_verification ? 'bg-success' : 'bg-secondary'">{{ p.capabilities.lud21_payment_verification ? 'Yes' : 'No' }}</span></td>
-                <td><span class="badge" [ngClass]="p.is_https ? 'bg-success' : 'bg-danger'">{{ p.is_https ? 'Yes' : 'No' }}</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-connect-head heading="One code, three uses"></app-connect-head>
+      <section class="panel">
+        <ul class="tiles">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" /></svg>Pay</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></svg>Collect money</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4h9v16h-9M4 12h11M11 8l4 4-4 4" /></svg>Log in</li>
+        </ul>
+        <p>Scan it with a Lightning wallet. The wallet shows you which one it is.</p>
+        <a class="btn btn-primary" [routerLink]="'/payments/lightning-address' | relativeUrl">Make my own code</a>
+      </section>
+      <ul class="seen" *ngIf="providers.length" aria-label="Sites"><li *ngFor="let p of providers"><b>{{ p.domain }}</b><span>{{ uses(p) || 'Nothing seen' }}</span></li></ul>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
-  `],
+  styles: [CONNECT_STYLES],
 })
 export class PaymentLnurlComponent implements OnInit, OnDestroy {
   loading = true;
@@ -90,7 +40,12 @@ export class PaymentLnurlComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
-  ngOnInit(): void {
+  ngOnInit(): void { this.load(); }
+
+  load(): void {
+    this.sub?.unsubscribe();
+    this.loading = true;
+    this.error = null;
     this.sub = this.paymentApi.getLnurlProviders$().subscribe({
       next: (data) => {
         this.providers = data;
@@ -103,6 +58,12 @@ export class PaymentLnurlComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       },
     });
+  }
+
+  /** Only what was seen to work. */
+  uses(p: LnurlEndpoint): string {
+    const can = p.capabilities;
+    return [can?.lud06_pay && 'Pay', can?.lud03_withdraw && 'Collect', can?.lud04_auth && 'Log in', can?.lud16_lightning_address && 'Address'].filter(Boolean).join(', ');
   }
 
   ngOnDestroy(): void {

@@ -41,16 +41,13 @@ import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 import { ROUTES, installFixtures } from './capture.mjs';
+import { readArgs, selectIds } from './qa-args.mjs';
+import { afterLostBrowser } from './lost-browser.mjs';
 import { handleStrayErrors, namedAfterCrash } from './stray-errors.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
-const args = Object.fromEntries(
-  process.argv.slice(2).map((a) => {
-    const [k, v] = a.replace(/^--/, '').split('=');
-    return [k, v ?? true];
-  }),
-);
+const args = readArgs(import.meta.url, ['base', 'browser', 'executable', 'out', 'routes', 'shard', 'viewports']);
 
 const BASE = args.base || 'http://localhost:4200';
 const OUT = resolve(args.out || join(HERE, 'artifacts-mobile'));
@@ -839,9 +836,8 @@ async function run() {
   // that runs it. Slicing by position keeps a route in one shard only.
   const routes = shardRoutes(selected, args.shard);
   const viewports = args.viewports
-    ? VIEWPORTS.filter((v) => String(args.viewports).split(',').includes(v.id))
+    ? VIEWPORTS.filter((v) => selectIds('viewports', args.viewports, VIEWPORTS.map((view) => view.id)).includes(v.id))
     : VIEWPORTS;
-  if (!viewports.length) throw new Error('no viewport matched --viewports');
 
   // The same guard the matrix uses. A run against a blank page or against
   // something else that happens to be on the port reports no failures at all,
@@ -940,9 +936,9 @@ async function run() {
         await openBrowser();
 
         // A case the browser itself lost goes back in once, right after itself.
-        const queue = routes.map((route) => ({ route, attempt: 1 }));
+        const queue = routes.map((route) => ({ route }));
         for (const entry of queue) {
-          const { route, attempt } = entry;
+          const { route, losses } = entry;
           // The second tier. A route outside the full sweep is measured at the
           // three narrow windows only; asking for a viewport explicitly overrides
           // the tiering, because a run with --viewports is someone chasing one
@@ -1138,15 +1134,16 @@ async function run() {
             measurement.error = String(error).slice(0, 500);
             // Losing the browser says nothing about the page, and one lost
             // browser used to take every later window size with it. Measure the
-            // case again, once, in a new browser. A page that breaks the browser
-            // still fails, because it does it twice, and a page that reloaded
-            // itself is never given the second reading.
-            if (attempt === 1 && !reloads.length
-              && /Target page, context or browser has been closed|Execution context was destroyed/.test(String(error))) {
-              console.log(`[${ENGINE_NAME}] The browser was lost during ${measurement.phase} of ${scope}; measuring it again in a new one`);
+            // case again in a new browser. A page that breaks the browser still
+            // fails, because it does it twice, and a page that reloaded itself
+            // is never given the second reading.
+            const again = afterLostBrowser({ phase: measurement.phase, reloads: reloads.length, error, losses });
+            if (again) {
+              console.log(`[${ENGINE_NAME}] The browser was lost during ${measurement.phase} of ${scope}; measuring it again in a new one${again.wait ? ` in ${again.wait / 1000} s (empty tab lost ${again.losses.empty} of 3)` : ''}`);
               [findings, passes, grazes, report].forEach((list, index) => { list.length = before[index]; });
-              queue.splice(queue.indexOf(entry) + 1, 0, { route, attempt: 2 });
+              queue.splice(queue.indexOf(entry) + 1, 0, { route, losses: again.losses });
               await browser.close().catch(() => undefined);
+              await new Promise((done) => setTimeout(done, again.wait));
               await openBrowser();
               continue;
             }

@@ -1,118 +1,74 @@
-import { blockspaceValue, blockspaceShare, blockspaceBtc } from './blockspace-format';
+import { blockspaceShare } from './blockspace-format';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { BlockspaceNavComponent } from './blockspace-nav.component';
 import { BlockspaceApiService, BlockspaceCompositionPoint } from './blockspace.service';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
   selector: 'app-blockspace-composition',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, BlockspaceNavComponent, PageStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">What fills blocks</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          How block space splits between payments, layer 2 and data.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/blockspace/composition' | relativeUrl">Blocks</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">Trends</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/compare' | relativeUrl">Compare</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/taxonomy' | relativeUrl">Types</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && composition.length > 0" class="content-body">
-        <section class="card p-3 p-md-4 bg-body-tertiary border mb-4">
-          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <h2 class="h5 m-0">Past blocks</h2>
-            <ul class="mix-legend list-unstyled m-0 small">
-              <li><span class="dot pay"></span>Payments</li>
-              <li><span class="dot data"></span>Data</li>
-              <li><span class="dot cons"></span>Consolidations</li>
-              <li *ngIf="hasLayer2"><span class="dot l2"></span>Layer 2</li>
-            </ul>
-          </div>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Past blocks, scroll horizontally" i18n-aria-label>
-            <table class="table table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>Block</th>
-                  <th class="col-time">Time</th>
-                  <th class="w-100">Mix</th>
-                  <th class="text-end col-wide">Size</th>
-                  <th class="text-end">Fees</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let point of composition; trackBy: trackHeight">
-                  <td class="fw-bold"><a [routerLink]="('/block/' + point.block_height) | relativeUrl">{{ point.block_height }}</a></td>
-                  <td class="text-muted small col-time text-nowrap" [title]="point.timestamp_utc | date:'medium':'UTC'">{{ point.timestamp_utc | date:'HH:mm':'UTC' }}</td>
-                  <td class="mix-cell">
-                    <div class="mix-bar" role="img" [attr.aria-label]="mixLabel(point)" [title]="mixLabel(point)">
-                      <span class="pay" [style.width]="pct(point.monetary_weight, point.total_weight)"></span>
-                      <span class="data" [style.width]="pct(point.arbitrary_data_weight, point.total_weight)"></span>
-                      <span class="cons" [style.width]="pct(point.consolidation_weight, point.total_weight)"></span>
-                      <span class="l2" [style.width]="pct(point.layer2_weight, point.total_weight)"></span>
-                    </div>
-                    <div class="mix-nums small text-muted">
-                      <span><span class="dot pay" aria-hidden="true"></span>{{ share(point.monetary_weight, point.total_weight) }}</span>
-                      <span><span class="dot data" aria-hidden="true"></span>{{ share(point.arbitrary_data_weight, point.total_weight) }}</span>
-                    </div>
-                  </td>
-                  <td class="text-end col-wide text-nowrap">{{ mwu(point.total_weight) }}</td>
-                  <td class="text-end fw-semibold text-nowrap">{{ shortBtc(point.total_fee_sats) }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+    <div class="container-xl past">
+      <app-blockspace-nav heading="Blocks" lede="What filled each block" active="blocks"></app-blockspace-nav>
+      <app-page-state [loading]="loading" [error]="error" (retry)="ngOnInit()"></app-page-state>
+      <p *ngIf="!loading && !error && !composition.length" class="none" role="status">No blocks yet.</p>
+      <ng-container *ngIf="!loading && composition.length">
+        <ul class="key" aria-label="Colours">
+          <li class="pay">Payments</li><li class="data">Data</li><li class="cons">Merged coins</li><li *ngIf="hasLayer2" class="l2">Layer 2</li>
+        </ul>
+        <ol>
+          <li *ngFor="let point of composition; trackBy: trackHeight">
+            <a [routerLink]="('/block/' + point.block_height) | relativeUrl">
+              <strong>{{ point.block_height | number }}</strong><span class="time">{{ point.timestamp_utc | date:'HH:mm' }}</span>
+              <span class="fee"><small>Fees</small> {{ shortBtc(point.total_fee_sats) }}</span>
+              <span class="mix" role="img" [attr.aria-label]="mixLabel(point)" [title]="mixLabel(point)">
+                <i class="pay" [style.width]="pct(point.monetary_weight, point.total_weight)"></i>
+                <i class="data" [style.width]="pct(point.arbitrary_data_weight, point.total_weight)"></i>
+                <i class="cons" [style.width]="pct(point.consolidation_weight, point.total_weight)"></i>
+                <i class="l2" [style.width]="pct(point.layer2_weight, point.total_weight)"></i>
+              </span>
+              <span class="most">{{ mostly(point) }}</span>
+            </a>
+          </li>
+        </ol>
+      </ng-container>
     </div>
   `,
   styles: [`
-    .intelligence-page {
-      padding: 1.5rem 1rem 3rem;
+    .past { padding-block: var(--u-space-4) var(--u-space-6); }
+    .none { font-size: 1.1rem; padding: 32px 0; text-align: center; }
+    .key, ol { list-style: none; margin: 0; padding: 0; }
+    .key { display: flex; flex-wrap: wrap; font-weight: 600; gap: 6px 20px; margin-bottom: 16px; }
+    .key li { align-items: center; display: inline-flex; gap: 8px; }
+    .key li::before { background: var(--tone); border-radius: 5px; content: ''; height: 18px; width: 18px; }
+    .pay { --tone: var(--u-chart-1); }
+    .data { --tone: var(--u-chart-3); }
+    .cons { --tone: var(--u-chart-4); }
+    .l2 { --tone: var(--u-chart-2); }
+    ol { display: grid; gap: 10px; }
+    a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 8px 14px; grid-template-columns: auto 1fr auto; padding: 12px 16px; text-decoration: none; }
+    a:hover { border-color: var(--u-brand); }
+    a:focus-visible { outline: 3px solid var(--u-focus-ring); outline-offset: 2px; }
+    strong { font-size: 1.1rem; }
+    .time, small, .most { color: var(--u-text-secondary); font-size: 1rem; }
+    .fee { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .fee small { font-weight: 400; }
+    .mix { background: var(--u-surface-inset); border-radius: 8px; display: flex; gap: 2px; grid-column: 1 / -1; height: 26px; overflow: hidden; }
+    .mix i { background: var(--tone); display: block; height: 100%; }
+    @media (max-width: 767px) { .time { grid-column: 2 / -1; text-align: right; } .most { grid-column: 1 / 3; } .fee { grid-column: 3; grid-row: 3; } }
+    @media (min-width: 768px) {
+      a { grid-template-columns: 100px 60px minmax(0, 1fr) 190px 170px; }
+      .mix { grid-column: 3; grid-row: 1; }
+      .most { grid-column: 4; grid-row: 1; }
+      .fee { grid-column: 5; text-align: right; }
     }
-    .mix-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
-    .mix-legend li { display: inline-flex; align-items: center; gap: .4rem; color: var(--u-text-secondary); }
-    .dot { width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; }
-    .pay { background: var(--u-chart-1); }
-    .data { background: var(--u-chart-3); }
-    .cons { background: var(--u-chart-5); }
-    .l2 { background: var(--u-chart-2); }
-    .mix-cell { min-width: 9rem; }
-    .mix-bar { display: flex; height: .75rem; border-radius: 999px; overflow: hidden; background: var(--u-surface-inset); }
-    .mix-bar span { display: block; height: 100%; transition: width .4s ease; }
-    .mix-nums .dot { width: .5rem; height: .5rem; margin-right: .3rem; }
-    .mix-nums > span { display: inline-flex; align-items: center; }
-    .mix-nums { display: flex; justify-content: space-between; margin-top: .25rem; font-variant-numeric: tabular-nums; }
-    td { font-variant-numeric: tabular-nums; }
-    @media (max-width: 575.98px) {
-      .col-wide, .col-time { display: none; }
-      .mix-legend { width: 100%; }
-      .intelligence-page { padding: 1rem .5rem 2rem; }
-    }
-    @media (prefers-reduced-motion: reduce) { .mix-bar span { transition: none; } }
-  `]
+  `],
 })
 export class BlockspaceCompositionComponent implements OnInit, OnDestroy {
   public composition: BlockspaceCompositionPoint[] = [];
@@ -126,9 +82,7 @@ export class BlockspaceCompositionComponent implements OnInit, OnDestroy {
     private cd: ChangeDetectorRef,
   ) {}
 
-  readonly value = blockspaceValue;
   readonly share = blockspaceShare;
-  readonly btc = blockspaceBtc;
 
   public get hasLayer2(): boolean {
     return this.composition.some(p => typeof p.layer2_weight === 'number' && p.layer2_weight > 0);
@@ -142,8 +96,12 @@ export class BlockspaceCompositionComponent implements OnInit, OnDestroy {
     return typeof part === 'number' && part > 0 && typeof total === 'number' && total > 0 ? Math.min(100, part / total * 100) + '%' : '0%';
   }
 
-  public mwu(value: unknown): string {
-    return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? (value / 1e6).toFixed(2) + ' MWU' : 'Unknown';
+  /** The kind that took the most room, with its share. */
+  public mostly(p: BlockspaceCompositionPoint): string {
+    const parts: [string, number | null][] = [['payments', p.monetary_weight], ['data', p.arbitrary_data_weight], ['merged coins', p.consolidation_weight], ['Layer 2', p.layer2_weight]];
+    const known = parts.filter(([, weight]) => typeof weight === 'number' && weight > 0).sort((a, b) => b[1] - a[1])[0];
+    const share = known ? this.share(known[1], p.total_weight) : 'Unknown';
+    return share === 'Unknown' ? 'Unknown' : share.replace(/\.\d%$/, '%') + ' ' + known[0];
   }
 
   public shortBtc(value: unknown): string {
@@ -154,7 +112,7 @@ export class BlockspaceCompositionComponent implements OnInit, OnDestroy {
     const parts = [
       'Payments ' + this.share(p.monetary_weight, p.total_weight),
       'Data ' + this.share(p.arbitrary_data_weight, p.total_weight),
-      'Consolidations ' + this.share(p.consolidation_weight, p.total_weight),
+      'Merged coins ' + this.share(p.consolidation_weight, p.total_weight),
     ];
     if (typeof p.layer2_weight === 'number') {
       parts.push('Layer 2 ' + this.share(p.layer2_weight, p.total_weight));

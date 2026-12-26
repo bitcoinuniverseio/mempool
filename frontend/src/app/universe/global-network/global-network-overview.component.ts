@@ -6,178 +6,50 @@ import { GlobalNetworkApiService, GlobalNetworkOverview } from './global-network
 import { StateService } from '@app/services/state.service';
 import { globalRead$ } from './global-network-observations';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { GLOBAL_STYLES, GlobalHeadComponent, PeerRingComponent, ReachPictureComponent, programs } from './global-look';
 
 @Component({
   selector: 'app-global-network-overview',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, GlobalHeadComponent, PeerRingComponent, ReachPictureComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Bitcoin peers</h1>
-          <div class="d-flex gap-2">
-            <span class="badge bg-success" *ngIf="overview">
-              {{ overview.total_reachable_nodes | number }} peers
-            </span>
-            <span class="badge bg-primary" *ngIf="overview">
-              {{ overview.sensors_count }} sources
-            </span>
-          </div>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Nodes connected to ours, not the whole network.
-        </p>
-
-        <!-- Sub-navigation tabs -->
-        <nav aria-label="Peer navigation" class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link active" aria-current="page" [routerLink]="'/network/global' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/network/global/nodes' | relativeUrl">Peers</a>
-          <a class="nav-link" [routerLink]="'/network/global/snapshots' | relativeUrl">History</a>
-          <a class="nav-link" [routerLink]="'/network/global/seeds' | relativeUrl">Discovery</a>
-          <a class="nav-link" [routerLink]="'/network/global/self-check' | relativeUrl">Check</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <button type="button" class="btn btn-outline-primary mb-3" (click)="retry()" [disabled]="loading">{{ error ? 'Retry' : 'Refresh' }}</button>
-      <div *ngIf="error" role="alert" class="text-muted my-3">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && overview" class="content-body">
-        <p role="status" class="text-muted">{{ overview.active_epoch.network | titlecase }} &bull; {{ overview.total_reachable_nodes | number }} connected peers</p>
-        <details class="mb-3">
-          <summary>Source details</summary>
-          <p class="small text-muted">Reported network: {{ overview.active_epoch.network }}. {{ overview.active_epoch.scope }}.
-          Observation ID {{ overview.active_epoch.epoch_id }}. Observed {{ overview.last_updated }}.
-          No independent source profile, challenge, or global census is attested by this response.</p>
-        </details>
-        <!-- Top Metrics Cards -->
-        <section class="row g-3 mb-4">
-          <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Connected peers</div>
-              <div class="h4 my-1 text-primary">{{ overview.total_reachable_nodes | number }}</div>
-              <div class="small text-muted">Connected to ours</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Encrypted</div>
-              <div class="h4 my-1 text-success">{{ overview.bip324_v2_adoption_percentage === null ? 'Unknown' : overview.bip324_v2_adoption_percentage + '%' }}</div>
-              <div class="small text-muted">{{ overview.active_epoch.v2_nodes | number }} peers encrypted</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">New address format</div>
-              <div class="h4 my-1 text-info">{{ overview.addrv2_adoption_percentage === null ? 'Unknown' : overview.addrv2_adoption_percentage + '%' }}</div>
-              <div class="small text-muted">Not measured yet.</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Discovered</div>
-              <div class="h4 my-1 text-warning">{{ overview.active_epoch.discovered_nodes | number }}</div>
-              <div class="small text-muted">Addresses seen</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Transport Breakdown & Geo -->
-        <div class="row g-4 mb-4">
-          <div class="col-12 col-lg-6">
-            <div class="card p-4 h-100 bg-body-tertiary border">
-              <h2 class="h5 mb-3">Encryption</h2>
-              <div class="table-responsive" tabindex="0" role="region" aria-label="Encryption, scroll sideways" i18n-aria-label>
-                <table class="table table-sm table-hover align-middle mb-0">
-                  <thead>
-                    <tr>
-                      <th>Type</th>
-                      <th class="text-end">Nodes</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let t of overview.transport_breakdown">
-                      <td>{{ t.transport }}</td>
-                      <td class="text-end fw-semibold">{{ t.count | number }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-12 col-lg-6">
-            <div class="card p-4 h-100 bg-body-tertiary border">
-              <h2 class="h5 mb-3">Top countries</h2>
-              <div class="table-responsive" tabindex="0" role="region" aria-label="Top countries, scroll sideways" i18n-aria-label>
-                <table class="table table-sm table-hover align-middle mb-0">
-                  <thead>
-                    <tr>
-                      <th>Country</th>
-                      <th class="text-end">Peers</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngIf="!overview.geographic_distribution?.length">
-                      <td colspan="2" class="text-muted small">No country data yet.</td>
-                    </tr>
-                    <tr *ngFor="let g of overview.geographic_distribution">
-                      <td><span class="badge bg-secondary me-1">{{ g.country }}</span></td>
-                      <td class="text-end fw-semibold">{{ g.count | number }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Software Agent Versions -->
-        <section class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">Software</h2>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Software, scroll sideways" i18n-aria-label>
-            <table class="table table-sm table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>Software</th>
-                  <th class="text-end">Peers</th>
-                  <th class="text-end">Share</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let a of overview.top_user_agents">
-                  <td><code>{{ a.agent }}</code></td>
-                  <td class="text-end fw-semibold">{{ a.count | number }}</td>
-                  <td class="text-end text-muted">{{ a.percentage }}%</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+    <div class="container-xl py-4">
+      <app-global-head heading="Bitcoin runs on computers like yours"></app-global-head>
+      <section class="panel">
+        <app-reach-picture></app-reach-picture>
+        <h2>Can others reach my node?</h2>
+        <a class="btn btn-primary" [routerLink]="'/network/global/self-check' | relativeUrl">Check my node</a>
+      </section>
+      <section class="panel">
+        <h2>Our node right now</h2>
+      <app-page-state [loading]="loading" [error]="error" (retry)="retry()"></app-page-state>
+        <ng-container *ngIf="!loading && overview as o">
+          <app-peer-ring [total]="o.total_reachable_nodes" [locked]="o.bip324_v2_adoption_percentage === null ? null : o.active_epoch.v2_nodes"></app-peer-ring>
+          <ul class="bars" *ngIf="programs(o.top_user_agents) as list" aria-label="Programs they run">
+            <li *ngFor="let p of list"><img *ngIf="p.core" class="core" src="/resources/universe/brands/bitcoin-core.png" width="36" height="36" alt=""><svg *ngIf="!p.core" viewBox="0 0 36 36" aria-hidden="true"><rect x="4" y="6" width="28" height="19" rx="3" /><path d="M12 31h12M18 25v6" /></svg><span class="name">{{ p.name }}</span><b>{{ p.count | number }}</b><span class="bar" aria-hidden="true"><i [style.width.%]="p.count / o.total_reachable_nodes * 100"></i></span></li>
+          </ul>
+          <p *ngIf="o.geographic_distribution.length">More in {{ country(o.geographic_distribution[0].country) }} than anywhere else.</p>
+          <a class="btn btn-outline-primary" [routerLink]="'/network/global/nodes' | relativeUrl">See them all</a>
+          <details><summary>Details</summary><dl class="more"><dt>Network</dt><dd>{{ o.active_epoch.network }}</dd><dt>Seen at</dt><dd>{{ o.last_updated | date:'medium' }}</dd><dt>Seen by</dt><dd>{{ o.active_epoch.scope }}</dd></dl></details>
+        </ng-container>
+      </section>
     </div>
   `,
-  styles: [`
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--u-brand);
-      color: var(--u-brand-contrast);
-    }
+  styles: [GLOBAL_STYLES, `
+    .bars { display: grid; gap: 16px; list-style: none; margin: 8px 0 0; padding: 0; text-align: left; width: 100%; }
+    .bars li { align-items: center; display: grid; gap: 6px 12px; grid-template-columns: 36px minmax(0, 1fr) auto; }
+    .bars svg { color: var(--u-text-secondary); fill: none; height: 36px; stroke: currentColor; stroke-linecap: round; stroke-width: 2.500; width: 36px; }
+    .name { overflow-wrap: anywhere; }
+    .bar { background: var(--u-surface-inset); border-radius: 6px; grid-column: 1 / -1; height: 12px; overflow: hidden; }
+    .bar i { background: var(--u-brand); border-radius: 6px; display: block; height: 100%; }
   `],
 })
 export class GlobalNetworkOverviewComponent implements OnInit, OnDestroy {
+  readonly programs = programs;
+  /** "DE" becomes "Germany". */
+  country(code: string): string { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code; } catch { return code; } }
   overview: GlobalNetworkOverview | null = null;
   loading = true;
   error: string | null = null;

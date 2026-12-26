@@ -26,7 +26,7 @@ const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010
 
       <section class="card input-section mb-4">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h3 class="h5 mb-0">Transactions (hex) <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h3>
+          <h2 class="h5 mb-0">Transactions (hex) <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
           <button class="btn btn-sm btn-outline-secondary" (click)="loadSample()">Try an example</button>
         </div>
         <div class="card-body">
@@ -58,7 +58,7 @@ const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010
       </div>
 
       <!-- Error State -->
-      <div *ngIf="errorMessage" class="text-muted mb-4" role="status">
+      <div *ngIf="errorMessage" class="alert alert-danger mb-4" role="alert">
         {{ errorMessage }}
       </div>
 
@@ -71,7 +71,7 @@ const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010
               <span class="badge" [ngClass]="evaluationResult.package_report?.overall_allowed === true ? 'badge-success' : 'badge-danger'">
                 {{ evaluationResult.package_report?.overall_allowed === true ? 'Accepted' : evaluationResult.package_report?.overall_allowed === false ? 'Rejected' : 'Unknown' }}
               </span>
-              <h4 class="mt-2 mb-0">Package {{ evaluationResult.package_report?.package_id }} <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h4>
+              <h3 class="mt-2 mb-0">Package {{ evaluationResult.package_report?.package_id }} <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h3>
             </div>
             <div class="metrics-row d-flex flex-wrap gap-4">
               <div>
@@ -97,7 +97,7 @@ const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010
         <!-- Explanations & Remediation -->
         <div *ngIf="evaluationResult.explanations?.length > 0" class="card mb-4 border-warning">
           <div class="card-header bg-warning-subtle">
-            <h4 class="h5 mb-0">Why and how to fix</h4>
+            <h3 class="h5 mb-0">Why and how to fix</h3>
           </div>
           <div class="card-body">
             <div *ngFor="let expl of evaluationResult.explanations" class="mb-3 pb-3 border-bottom">
@@ -109,11 +109,10 @@ const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010
               <p class="text-muted small mb-3">{{ expl.technical_details }}</p>
 
               <div *ngIf="expl.remediations?.length > 0" class="remediations-list">
-                <h6 class="text-uppercase small text-muted">Options</h6>
+                <h4 class="text-uppercase small text-muted">Options</h4>
                 <div *ngFor="let rem of expl.remediations" class="remediation-item p-2 rounded bg-dark-subtle mb-2">
                   <div class="d-flex justify-content-between">
                     <strong>{{ rem.title }}</strong>
-                    <span *ngIf="rem.estimated_cost_sats" class="badge badge-secondary">~{{ rem.estimated_cost_sats }} sats</span>
                   </div>
                   <div class="small mt-1">{{ rem.description }}</div>
                   <div class="small text-muted mt-1"><em>Trade-offs: {{ rem.tradeoffs }}</em></div>
@@ -124,7 +123,7 @@ const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010
         </div>
 
         <div *ngIf="evaluationResult.forecast as forecast" class="card mb-4">
-          <div class="card-header"><h4 class="h5">Queue position</h4></div>
+          <div class="card-header"><h3 class="h5">Queue position</h3></div>
           <div class="card-body">
             <p>{{ forecast.scope }}</p><p *ngIf="forecast.unavailable_reason">{{ forecast.unavailable_reason }}</p>
             <p>Transactions waiting: {{ forecast.observed_transactions ?? 'Unknown' }}. Paying more ahead: {{ forecast.observed_vsize_ahead ?? 'Unknown' }} vB.</p>
@@ -135,7 +134,7 @@ const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010
         <!-- Package Members Table -->
         <div class="card mb-4">
           <div class="card-header">
-            <h4 class="h5 mb-0">Each transaction</h4>
+            <h3 class="h5 mb-0">Each transaction</h3>
           </div>
           <div class="table-responsive" tabindex="0">
             <table class="table table-hover mb-0">
@@ -236,7 +235,7 @@ export class PolicyLabComponent implements OnInit, OnDestroy {
   async evaluate(): Promise<void> {
     this.invalidate(); const source=this.rawTransactionsInput,network=this.network,attempt=this.attempt;
     const rawTxs=source.split(/[\n,]+/).map(value=>value.trim().toLowerCase()).filter(Boolean);
-    if(!rawTxs.length||rawTxs.length>25||rawTxs.some(raw=>raw.length%2!==0||!/^[0-9a-f]+$/.test(raw))||rawTxs.reduce((n,raw)=>n+raw.length,0)>8000000){this.errorMessage='Supply 1 to 25 raw transactions within 4 MB.';return;}
+    if(!rawTxs.length||rawTxs.length>25||rawTxs.some(raw=>raw.length%2!==0||!/^[0-9a-f]+$/.test(raw))||rawTxs.reduce((n,raw)=>n+raw.length,0)>8000000){this.errorMessage='Paste 1 to 25 transactions in hex.';return;}
     this.loading=true;this.cdr.markForCheck();
     try {
       const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rawTxs.join(':')));

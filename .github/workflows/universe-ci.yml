@@ -372,7 +372,12 @@ jobs:
 
       - name: The unfinished-page gate fires on the states that shipped
         working-directory: scripts/universe/visual-qa
-        run: node --test progress-gate.test.mjs mobile-session.test.mjs capture-gate.test.mjs
+        run: node --test progress-gate.test.mjs mobile-session.test.mjs capture-gate.test.mjs capture-args.test.mjs
+
+      # A misspelt flag once measured every page for days instead of nine.
+      - name: The checking tools refuse flags they do not know
+        working-directory: scripts/universe/visual-qa
+        run: node --test qa-args.test.mjs
 
       # The public chain page gate, checked against the states it exists for.
       # It runs against the live origin rather than this build, so nothing in
@@ -1079,6 +1084,8 @@ jobs:
           # On its own line: given together, node runs both files, and two Firefoxes,
           # at once, which stalls on a busy runner.
           UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test late-collections.ci.test.mjs
+          UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test clear-focus.ci.test.mjs
+          UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test late-chain-home.ci.test.mjs
           node mobile-check.mjs --base=http://127.0.0.1:$GATEWAY_PORT \
             --browser=firefox --routes=home,tx,address,blocks,docs \
             --out=./artifacts-mobile-firefox

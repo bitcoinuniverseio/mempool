@@ -1,78 +1,60 @@
 <div class="offline-page">
-
-  <h1 class="title" i18n="universe.pwa.page.title">This device</h1>
-
-  <p class="lede" i18n="universe.pwa.page.lede">
-    What this browser keeps for offline use. Nothing is sent anywhere.
-  </p>
-
-  <p class="unsupported" *ngIf="!supported" role="note" i18n="universe.pwa.page.unsupported">
-    This browser does not support offline storage. The explorer still works
-    while connected; it simply keeps nothing between visits.
-  </p>
-
-  <section class="panel" *ngIf="supported">
-    <h2 class="heading" i18n="universe.pwa.storage.heading">Stored data</h2>
-
-    <p class="storage-line">
-      {{ storageLine$ | async }}
+  <header class="top">
+    <h1 i18n="universe.pwa.page.title">This device</h1>
+    <p class="net" [class.off]="offline$ | async" role="status">
+      <i aria-hidden="true"></i>
+      <ng-container *ngIf="offline$ | async; else online" i18n="universe.pwa.page.offline">Offline</ng-container>
+      <ng-template #online><ng-container i18n="universe.pwa.page.online">Online</ng-container></ng-template>
     </p>
-    <p class="hint" i18n="universe.pwa.storage.hint">
-      Saved answers only show offline, with the time they were saved.
-    </p>
+  </header>
 
-    <div class="actions">
-      <button type="button" class="action" (click)="deleteStored()" i18n="universe.pwa.storage.delete">
-        Delete stored interface and chain data
-      </button>
-      <span class="outcome" *ngIf="deletedStored() === true" role="status" i18n="universe.pwa.storage.deleted">
-        Deleted.
-      </span>
-      <span class="outcome failure" *ngIf="deletedStored() === false" role="status" i18n="universe.pwa.storage.delete-failed">
-        The browser refused. Nothing was deleted.
-      </span>
+  <p class="unsupported" *ngIf="!supported" role="note" i18n="universe.pwa.page.unsupported">This browser can't save pages for offline use.</p>
+
+  <section class="panel" *ngIf="supported" aria-labelledby="device-pages">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.500 10l4.500 4.500L16.500 10M4 16v4h16v-4" /></svg>
+    <div class="what">
+      <h2 id="device-pages" i18n="universe.pwa.storage.heading">Saved pages</h2>
+      <ng-container *ngIf="storage$ | async as report">
+        <p>{{ used(report) }}</p>
+        <progress *ngIf="report.usageBytes !== null && report.quotaBytes" [value]="report.usageBytes" [max]="report.quotaBytes"
+          aria-label="Space used" i18n-aria-label="universe.pwa.storage.bar"></progress>
+      </ng-container>
+      <p class="outcome" *ngIf="deletedStored() === true" role="status" i18n="universe.pwa.storage.deleted">Cleared.</p>
+      <p class="outcome failure" *ngIf="deletedStored() === false" role="alert" i18n="universe.pwa.storage.delete-failed">Could not clear it.</p>
+    </div>
+    <button type="button" class="action" (click)="deleteStored()" i18n="universe.pwa.storage.delete" aria-label="Clear saved pages" i18n-aria-label="universe.pwa.storage.delete-label">Clear</button>
+  </section>
+
+  <section class="panel" aria-labelledby="device-items">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h12V20l-6-4.500L6 20z" /></svg>
+    <div class="what">
+      <h2 id="device-items" i18n="universe.pwa.personal.heading">Your items</h2>
+      <p i18n="universe.pwa.personal.detail">Saved, recent, watched and settings.</p>
+      <p class="outcome" *ngIf="deletedPersonal() !== null" role="status" i18n="universe.pwa.personal.deleted">Deleted.</p>
+    </div>
+    <button #ask type="button" class="action" *ngIf="!asking()" (click)="askFirst()" i18n="universe.pwa.personal.delete" aria-label="Delete your items" i18n-aria-label="universe.pwa.personal.delete-label">Delete</button>
+    <div class="sure" *ngIf="asking()" role="alertdialog" aria-labelledby="device-sure" [attr.aria-describedby]="hasKey() ? 'device-key' : null" (keydown.escape)="keep()">
+      <strong id="device-sure" i18n="universe.pwa.personal.sure">Delete all your items? This can't be undone.</strong>
+      <p id="device-key" *ngIf="hasKey()" i18n="universe.pwa.personal.key">Your developer API key goes too. Without your own copy, you lose that account.</p>
+      <div class="actions">
+        <button #keepButton type="button" class="action" (click)="keep()" i18n="universe.pwa.personal.keep">Keep</button>
+        <button type="button" class="action danger" (click)="deletePersonal()" i18n="universe.pwa.personal.confirm">Delete all</button>
+      </div>
     </div>
   </section>
 
-  <section class="panel" *ngIf="supported">
-    <h2 class="heading" i18n="universe.pwa.personal.heading">Your own data</h2>
-
-    <p class="detail" i18n="universe.pwa.personal.detail">
-      Saved items, recent pages and settings. Remove them anytime.
-    </p>
-
-    <div class="actions">
-      <button type="button" class="action" (click)="deletePersonal()" i18n="universe.pwa.personal.delete">
-        Delete saved items and preferences
-      </button>
-      <span class="outcome" *ngIf="deletedPersonal() !== null" role="status">
-        <ng-container i18n="universe.pwa.personal.deleted">Deleted</ng-container>
-        {{ deletedPersonal() | number }}
-        <ng-container i18n="universe.pwa.personal.deleted-items">items.</ng-container>
-      </span>
+  <section class="panel" *ngIf="supported" aria-labelledby="device-app">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.500h10v19H7zM11 18.500h2" /></svg>
+    <div class="what">
+      <h2 id="device-app" i18n="universe.pwa.build.heading">App</h2>
+      <p *ngIf="updateReady$ | async; else noUpdate" i18n="universe.pwa.build.ready">Update ready</p>
+      <ng-template #noUpdate><p *ngIf="installable$ | async; else quiet" i18n="universe.pwa.build.offer">Add it to your home screen.</p></ng-template>
+      <ng-template #quiet><p i18n="universe.pwa.build.current">No update waiting.</p></ng-template>
     </div>
+    <button type="button" class="action primary" *ngIf="updateReady$ | async" (click)="applyUpdate()" i18n="universe.pwa.build.update">Update</button>
+    <button type="button" class="action primary" *ngIf="(installable$ | async) && !(updateReady$ | async)" (click)="install()" i18n="universe.pwa.build.install">Install</button>
   </section>
 
-  <section class="panel" *ngIf="supported">
-    <h2 class="heading" i18n="universe.pwa.build.heading">The application</h2>
-
-    <div class="actions" *ngIf="updateReady$ | async">
-      <button type="button" class="action primary" (click)="applyUpdate()" i18n="universe.pwa.build.update">
-        Reload to apply the newer build
-      </button>
-    </div>
-
-    <div class="actions" *ngIf="installable$ | async">
-      <button type="button" class="action" (click)="install()" i18n="universe.pwa.build.install">
-        Install the explorer on this device
-      </button>
-    </div>
-
-    <p class="detail" *ngIf="!(updateReady$ | async) && !(installable$ | async)" i18n="universe.pwa.build.current">
-      You have the newest version.
-    </p>
-  </section>
-
-  <p><a class="back" [routerLink]="'/' | relativeUrl" i18n="universe.pwa.page.back">Back to the explorer</a></p>
-
+  <p class="aside" i18n="universe.pwa.page.lede">Kept in this browser only.</p>
+  <a class="action home" [routerLink]="'/' | relativeUrl" i18n="universe.pwa.page.back">Go to the explorer</a>
 </div>

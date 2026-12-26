@@ -5,60 +5,37 @@ import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { ArkVpackApiService } from './ark-vpack.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { ARK_STYLES, ArkHeadComponent, ArkPictureComponent, waits } from './ark-look';
 
 @Component({
   selector: 'app-ark-providers',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, ArkHeadComponent, ArkPictureComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <div class="text-muted mb-3" role="alert" *ngIf="loadError">
-        {{ loadError }}
-      </div>
-      <header class="page-header mb-4">
-        <h1>Ark providers</h1>
-        <p class="text-muted">Ark services we know about.</p>
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Convert</a>
-          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Backups</a>
-          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Exit</a>
-          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit cost</a>
-          <a class="nav-link active" [routerLink]="'/ark/providers' | relativeUrl">Providers</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <p *ngIf="!loading && !loadError && !providers.length" class="text-muted">No providers yet.</p>
-      <div *ngIf="!loading && providers" class="row g-4">
-        <div class="col-12 col-md-6" *ngFor="let p of providers">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h5 class="m-0">{{ p.name }}</h5>
-              <span class="badge" [class.bg-success]="p.health_status === 'online' && p.observed_at" [class.bg-secondary]="p.health_status !== 'online' || !p.observed_at">{{ (p.observed_at ? p.health_status : 'unobserved') | uppercase }}</span>
-            </div>
-            <p class="small text-muted font-monospace mb-2">{{ p.provider_id }}</p>
-            <div class="row g-2 small mb-3">
-              <div class="col-6"><strong>Exit Delay:</strong> {{ p.exit_delay_blocks ?? 'Unknown' }} blocks</div>
-              <div class="col-6"><strong>Network:</strong> {{ p.network }}</div>
-              <div class="col-12"><strong>V-PACK Version:</strong> {{ p.vpack_version }}</div>
-            </div>
-            <div class="mt-auto">
-              <span class="badge bg-dark">{{ p.signature_verified === true && p.signer_trusted === true ? 'Authenticated provider statement' : 'Manifest not authenticated' }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-ark-head heading="Ark providers"></app-ark-head>
+      <app-page-state [loading]="loading" [error]="loadError"></app-page-state>
+      <section *ngIf="!loading && !loadError && !providers.length" class="panel"><app-ark-picture></app-ark-picture><div role="status"><h2>We do not list any provider yet</h2></div><a class="btn btn-primary" [routerLink]="'/ark/backups' | relativeUrl">Back up my coins</a></section>
+      <ul *ngIf="!loading" class="list">
+        <li *ngFor="let p of providers">
+          <h2>{{ p.name }}</h2>
+          <p [class.good]="p.observed_at && p.health_status === 'online'" [class.bad]="p.observed_at && p.health_status === 'offline'">{{ !p.observed_at ? 'Not checked' : health[p.health_status] || 'Not known' }}</p>
+          <ul class="facts"><li><span>Wait to leave alone</span><span>{{ waits(p.exit_delay_blocks) }}</span></li><li><span>Signed by the provider</span><span>{{ p.signature_verified === true && p.signer_trusted === true ? 'Yes' : 'Not confirmed' }}</span></li></ul>
+          <details><summary>Details</summary><dl class="more"><dt>ID</dt><dd>{{ p.provider_id }}</dd><dt>Network</dt><dd>{{ p.network }}</dd><dt>Format</dt><dd>{{ p.vpack_version || 'Not known' }}</dd></dl></details>
+        </li>
+      </ul>
     </div>
   `,
+  styles: [ARK_STYLES, `
+    .list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); list-style: none; margin: 0; padding: 0; }
+    .list > li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 10px; padding: 20px 16px; }
+  `],
 })
 export class ArkProvidersComponent implements OnInit, OnDestroy {
+  readonly waits = waits;
+  readonly health: Record<string, string> = { online: 'Answers now', degraded: 'Answers slowly', offline: 'Does not answer' };
   public providers: any[] = [];
   public loading = true;
   private sub?: Subscription;

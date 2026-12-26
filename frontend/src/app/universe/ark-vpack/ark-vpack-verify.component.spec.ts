@@ -29,8 +29,8 @@ describe('Ark anchor verifier interaction', () => {
     const input = view.nativeElement.querySelector('input'); input.value = 'bb'.repeat(32) + ':0'; input.dispatchEvent(new Event('input')); view.detectChanges();
     view.nativeElement.querySelector('button').click(); view.detectChanges();
     expect(post).toHaveBeenCalledWith('/api/v1/intelligence/ark/vpack/public-anchors/verify', { anchor_outpoint: 'bb'.repeat(32) + ':0' });
-    expect(view.nativeElement.textContent).toContain('Observed output: spent');
-    expect(view.nativeElement.textContent).toContain('Ark protocol proof: Not established');
+    expect(view.nativeElement.textContent).toContain('No, it was already moved');
+    expect(view.nativeElement.textContent).toContain('not who moved it');
   });
   it('renders source errors instead of retaining a verified result', () => {
     const { view } = render(throwError(() => ({ error: { error: 'Owned source unavailable' } })));

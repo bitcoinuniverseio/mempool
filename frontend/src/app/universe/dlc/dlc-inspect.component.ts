@@ -1,127 +1,69 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subscription, distinctUntilChanged, startWith } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { sha256 } from '@scure/btc-signer/utils.js';
 import { looksLikeSecret } from '../workbench/psbt-inspect';
 import { DlcApiService } from './dlc.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { DLC_STYLES, DlcHeadComponent, Payout, payouts } from './dlc-look';
 
 @Component({
   selector: 'app-dlc-inspect',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, FormsModule, DlcHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Check a contract</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Check that a contract's collateral and payouts add up.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/contracts/dlc' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Oracles</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/events' | relativeUrl">Events</a>
-          <a class="nav-link active" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/simulate' | relativeUrl">Try it</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Contract</h2>
-            <p class="small text-muted mb-3">
-              Paste the contract JSON. It is sent to our server.
-            </p>
-
-            <div class="mb-3">
-              <label class="form-label small text-muted">Contract file</label>
-              <textarea
-                class="form-control font-monospace small"
-                rows="12"
-                [(ngModel)]="packageInput" (ngModelChange)="edited()" maxlength="500000"
-                placeholder="{ &quot;contract_info&quot;: { ... } }"
-              ></textarea>
-            </div>
-
-            <div class="d-flex gap-2">
-              <button class="btn btn-primary" (click)="verifyPackage()" [disabled]="verifying">
-                <span *ngIf="verifying" class="spinner-border spinner-border-sm me-1"></span>
-                Check Package Structure
-              </button>
-              <button class="btn btn-outline-secondary" (click)="loadSample()">
-                Load Sample Package
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Result</h2>
-
-            <div *ngIf="!report && !verifying" class="text-center py-5 text-muted">
-              Paste a public package and request structural checks.
-            </div>
-
-            <div *ngIf="verifying" class="text-center py-5 text-muted">
-              <div class="spinner-border text-primary mb-2"></div>
-              <div>Checking…</div>
-            </div>
-
-            <p *ngIf="error" class="alert alert-warning" role="alert">{{ error }}</p>
-            <div *ngIf="report">
-              <div class="alert" [ngClass]="report.valid === false ? 'alert-danger' : 'alert-warning'">
-                <div class="fw-bold">{{ report.valid === false ? 'Structural errors detected' : 'Arithmetic checks passed; contract unverified' }}</div>
-                <div class="small mt-1">{{ report.scope }}</div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Collateral</div>
-                <div class="fs-5 fw-bold">{{ report.total_collateral_sats === null ? 'Unknown' : (report.total_collateral_sats | number) + ' sat' }}</div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Outcomes</div>
-                <div class="fs-5 fw-bold">{{ report.cet_count }} Declared payout entries</div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Refund after</div>
-                <div class="font-monospace small">Not verified by the arithmetic checker</div>
-              </div>
-
-              <div *ngIf="report.errors && report.errors.length > 0" class="mb-3">
-                <div class="text-danger small fw-bold mb-1">Errors</div>
-                <ul class="list-group list-group-flush">
-                  <li *ngFor="let err of report.errors" class="list-group-item bg-transparent text-danger small p-1">
-                    &bull; {{ err }}
-                  </li>
-                </ul>
-              </div>
-
-              <div class="alert alert-info py-2 px-3 small m-0">
-                This backend response does not establish chain state, oracle authenticity, funding ownership, valid adaptor signatures or executable settlement/refund transactions.
-              </div>
-            </div>
-          </div>
-        </div>
+    <div class="container-xl py-4">
+      <app-dlc-head heading="Does my contract add up?"></app-dlc-head>
+      <section class="panel">
+        <div class="field"><label for="dlc-package">Your contract</label><textarea id="dlc-package" class="form-control" rows="6" [(ngModel)]="packageInput" (ngModelChange)="edited()" maxlength="500000" placeholder="Paste the contract file" autocomplete="off" spellcheck="false" aria-describedby="dlc-sent"></textarea><p id="dlc-sent" class="quiet">It is sent to our server. Never paste private keys.</p></div>
+        <div class="go"><button type="button" class="btn btn-primary" (click)="verifyPackage()" [disabled]="verifying || !packageInput.trim()">{{ verifying ? 'Checking…' : 'Check' }}</button><button type="button" class="btn btn-outline-primary" (click)="loadSample()">Example</button></div>
+        <p *ngIf="error" role="alert"><b>{{ error }}</b></p>
+      </section>
+      <div aria-live="polite">
+        <section *ngIf="report as r" class="panel">
+          <span *ngIf="packageInput === sample" class="u-sample-badge">Sample data</span>
+          <h2 [class.bad]="r.valid === false">{{ r.valid === false ? 'The amounts do not add up' : 'The amounts add up' }}</h2>
+          <ul *ngIf="r.valid === false" class="problems"><li *ngFor="let e of problems">{{ e }}</li></ul>
+          <ng-container *ngIf="r.total_collateral_sats !== null"><p class="big">{{ r.total_collateral_sats | number }} sats</p><p>locked in this contract</p></ng-container>
+          <div *ngIf="rows.length" class="rows"><div class="key"><span><i class="a" aria-hidden="true"></i>First person</span><span><i class="b" aria-hidden="true"></i>Second person</span></div>
+            <ul><li *ngFor="let row of rows.slice(0, shown)"><b>{{ row.name }}</b><span class="bar" aria-hidden="true"><i class="a" [style.flex-grow]="row.share"></i><i class="b" [style.flex-grow]="100 - row.share"></i></span><span class="sums"><span><span class="visually-hidden">First person </span>{{ row.first | number }}</span><span><span class="visually-hidden">Second person </span>{{ row.second | number }}</span></span></li></ul>
+            <button *ngIf="rows.length > shown" type="button" class="btn btn-outline-primary" (click)="shown = shown + 20">Show more</button></div>
+          <p class="note"><b>This checks the amounts only.</b><br>Not the signatures, the judge or whether the bitcoin is there.</p>
+        </section>
       </div>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+  styles: [DLC_STYLES, `
+    .problems { margin: 0; padding-left: 20px; text-align: left; }
+    .rows { display: grid; gap: 16px; width: 100%; }
+    .rows ul { display: grid; gap: 16px; list-style: none; margin: 0; padding: 0; text-align: left; }
+    .rows li { display: grid; gap: 6px; overflow-wrap: anywhere; }
+    .key { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; }
+    .key span { align-items: center; display: inline-flex; gap: 8px; }
+    .key i { border-radius: 4px; height: 16px; width: 16px; }
+    .a { background: var(--u-brand); }
+    .b { background: var(--u-text-secondary); }
+    .bar { display: flex; gap: 2px; height: 18px; }
+    .bar i { border-radius: 4px; flex-basis: 0; }
+    .sums { display: flex; justify-content: space-between; }
   `],
 })
 export class DlcInspectComponent implements OnInit, OnDestroy {
+  rows: Payout[] = [];
+  shown = 12;
+  readonly sample = JSON.stringify({
+    parties: [{collateral_sats: 10000}, {collateral_sats: 10000}],
+    cets: [{outcome: 'Price goes up', local_payout_sats: 19000, remote_payout_sats: 0, fee_sats: 1000}, {outcome: 'Price goes down', local_payout_sats: 0, remote_payout_sats: 19000, fee_sats: 1000}],
+    refund: {local_payout_sats: 9500, remote_payout_sats: 9500},
+  }, null, 2);
+  /** The server's findings in plain words, each once. */
+  get problems(): string[] {
+    const plain: [RegExp, string][] = [[/exactly two parties/, 'A contract needs two people.'], [/collateral must be|Total collateral/, 'A locked amount is missing or wrong.'], [/at least one CET/, 'There is no result that pays anyone.'],
+      [/payouts and fees must/, 'A payment or fee is not a whole number of sats.'], [/do not conserve/, 'A result pays out more or less than was locked.'], [/missing refund/, 'Nobody gets paid back if the judge stays silent.'], [/^Refund/, 'The money paid back is wrong.']];
+    return [...new Set<string>((this.report?.errors ?? []).map((e: string) => plain.find(([find]) => find.test(e))?.[1] ?? e))];
+  }
   packageInput = '';
   verifying = false;
   report: any = null;
@@ -140,30 +82,28 @@ export class DlcInspectComponent implements OnInit, OnDestroy {
     this.request = undefined;
     this.verifying = false;
     this.report = null;
+    this.rows = [];
+    this.shown = 12;
     this.error = null;
     this.cdr.markForCheck();
   }
 
   loadSample(): void {
     this.edited();
-    this.packageInput = JSON.stringify({
-      parties: [{collateral_sats: 10000}, {collateral_sats: 10000}],
-      cets: [{local_payout_sats: 9500, remote_payout_sats: 9500, fee_sats: 1000}],
-      refund: {local_payout_sats: 9500, remote_payout_sats: 9500},
-    }, null, 2);
+    this.packageInput = this.sample;
   }
 
   verifyPackage(): void {
     this.edited();
     let pkg: unknown;
     try {
-      if (this.packageInput.length > 500000) {throw new Error('Contract JSON exceeds the 500,000 character limit.');}
+      if (this.packageInput.length > 500000) {throw new Error('This contract is too long.');}
       const secret = looksLikeSecret(this.packageInput);
       if (secret) {this.packageInput = '';throw new Error(secret);}
-      pkg = JSON.parse(this.packageInput);
-      if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) {throw new Error('Enter a public contract package JSON object.');}
+      try { pkg = JSON.parse(this.packageInput); } catch { throw new Error('This is not a contract file. Copy all of it.'); }
+      if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) {throw new Error('This is not a contract file. Copy all of it.');}
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Invalid contract JSON.';
+      this.error = error instanceof Error ? error.message : 'This is not a contract file. Copy all of it.';
       return;
     }
     const digest = Array.from(sha256(new TextEncoder().encode(JSON.stringify(pkg))), b => b.toString(16).padStart(2, '0')).join('');
@@ -180,7 +120,7 @@ export class DlcInspectComponent implements OnInit, OnDestroy {
           !(report.total_collateral_sats === null || Number.isSafeInteger(report.total_collateral_sats) && report.total_collateral_sats >= 0 && report.total_collateral_sats <= 2100000000000000) ||
           !(report.valid === null && report.structural_checks_passed === true && report.errors.length === 0 || report.valid === false && report.structural_checks_passed === false && report.errors.length > 0)) {
           this.error = 'Not available right now.';
-        } else {this.report = report;}
+        } else {this.report = report;this.rows = payouts(pkg);}
         this.cdr.markForCheck();
       },
       error: error => {

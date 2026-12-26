@@ -24,7 +24,7 @@
       </ul>
     </div>
 
-    <div class="orbit" data-clip-ok *ngIf="orbit$ | async as orbit" role="list" aria-label="Protocols and collections">
+    <div class="orbit" data-clip-ok *ngIf="orbit$ | async as orbit" role="group" aria-label="Protocols and collections">
       <div class="ring ring-outer" aria-hidden="true"></div>
       <div class="ring ring-inner" aria-hidden="true"></div>
       <div class="core" aria-hidden="true">
@@ -32,7 +32,7 @@
       </div>
 
       <div class="spin spin-inner" [style.--n]="orbit.inner.length">
-        <a *ngFor="let item of orbit.inner; let i = index; trackBy: trackKey" class="sat sat-logo" role="listitem"
+        <a *ngFor="let item of orbit.inner; let i = index; trackBy: trackKey" class="sat sat-logo"
           [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label" [class.tile-light]="item.tile === 'light'">
           <span class="sat-body">
             <img *ngIf="item.image" [src]="item.image" alt="" width="44" height="44" decoding="async">
@@ -42,7 +42,7 @@
       </div>
 
       <div class="spin spin-outer" [style.--n]="orbit.outer.length || 1">
-        <a *ngFor="let item of orbit.outer; let i = index; trackBy: trackKey" class="sat sat-art" role="listitem"
+        <a *ngFor="let item of orbit.outer; let i = index; trackBy: trackKey" class="sat sat-art"
           [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label">
           <span class="sat-body">
             <app-hub-art [src]="item.image" [name]="item.label" [eager]="true" size="small"></app-hub-art>
@@ -65,7 +65,7 @@
     </div>
     <div class="rail-place">
       <ng-container *ngIf="top$ | async as top; else collectionsPending">
-        <div class="rail-wrap">
+        <div class="rail-wrap" *ngIf="top.length; else collectionsPending">
           <button type="button" class="rail-btn prev" (click)="scrollRail(-1)" aria-label="Scroll back">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
           </button>
@@ -80,13 +80,15 @@
       <!-- The placeholder stays when nothing came, with the message on it, so
            nothing below moves. -->
       <ng-template #collectionsPending>
-        <div class="rail pending" [class.still]="(top$ | async) === null" data-clip-ok aria-hidden="true">
+        <div class="rail pending" [class.still]="(top$ | async) !== undefined" data-clip-ok aria-hidden="true">
           <div *ngFor="let s of skeleton"><span class="skel" style="aspect-ratio:1"></span><span class="skel line name">&nbsp;</span><span class="skel line meta">&nbsp;</span></div>
         </div>
-        <div class="hub-state" role="alert" *ngIf="(top$ | async) === null">
-          <p>Collections are not loading right now.</p>
-          <button type="button" class="btn-hub ghost" (click)="retry()">Try again</button>
-        </div>
+        <ng-container *ngIf="{ list: top$ | async } as got">
+          <div class="hub-state" [attr.role]="got.list ? 'status' : 'alert'" *ngIf="got.list !== undefined">
+            <p>{{ got.list ? 'No collections to show right now.' : 'Collections are not loading right now.' }}</p>
+            <button type="button" class="btn-hub ghost" (click)="retry()">Try again</button>
+          </div>
+        </ng-container>
       </ng-template>
     </div>
   </section>

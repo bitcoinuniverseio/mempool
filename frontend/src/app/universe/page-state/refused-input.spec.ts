@@ -30,8 +30,8 @@ describe('A refused input is not called an outage', () => {
     const recover = new SwapsRecoverComponent(api, cd, {} as any); recover.raw = raw; recover.destination = 'bc1q'; recover.fee = 1000; recover.generate();
     const silent = { networkChanges$: new Subject<string>(), validateAddress$: fail, validatePsbt$: fail } as any;
     const address = new SilentPaymentsAddressComponent(silent, cd); address.rawInput = 'sp1qtypo'; address.validate();
-    const psbt = new SilentPaymentsPsbtComponent(silent, cd); psbt.rawPsbt = 'x'; psbt.inspect();
-    if (!isOutage) { expect(address.errorMessage).toContain('Do not pay it'); }
-    for (const text of [address.errorMessage, psbt.errorMessage, offchain.error, ark.error, policy.errorMessage, inspect.error, recover.error]) { expect(text).toBeTruthy(); expect(text === outage).toBe(isOutage); }
+    const psbt = new SilentPaymentsPsbtComponent(silent, cd); psbt.rawPsbt = 'cHNidP8x'; psbt.inspect();
+    expect(address.answer?.kind).toBe(isOutage ? 'down' : 'bad');
+    for (const text of [psbt.errorMessage, offchain.error, ark.error, policy.errorMessage, inspect.error, recover.error]) { expect(text).toBeTruthy(); expect(text === outage).toBe(isOutage); }
   });
 });

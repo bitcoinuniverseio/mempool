@@ -2,38 +2,44 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription, of } from 'rxjs';
-import { BlockPropagationApiService, branchVerdict } from './block-propagation.service';
-import { BlockPropagationOverview, BlockPropagationObservation, CompactBlockDetail, ForkRaceRecord, FibreObservation } from './block-propagation.models';
+import { BlockPropagationApiService } from './block-propagation.service';
+import { ForkRaceRecord } from './block-propagation.models';
+import { RelayPageComponent, branchWord } from './relay-page';
 import { watchPropagation } from './propagation-load';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
   selector: 'app-block-propagation-fork-races', standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, RelayPageComponent],
+  styleUrls: ['./relay-page.scss'],
   template: `
-  <div class="container-xl py-4"><h1 class="h2 mb-3">Block races</h1><nav class="nav nav-pills gap-2 mb-4" aria-label="Block relay pages">
-<a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/network/blocks' | relativeUrl">Overview</a>
-<a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/network/blocks/live' | relativeUrl">Live</a>
-<a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/network/compact-blocks' | relativeUrl">Compact</a>
-<a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/network/fork-races' | relativeUrl">Races</a>
-<a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/network/stale-tips' | relativeUrl">Orphans</a>
-<a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/network/fibre' | relativeUrl">Fast relay</a></nav>
-  
-  <div *ngIf="loading" role="status" aria-busy="true">Loading…</div>
-  <div *ngIf="loadError" class="text-muted" role="status">{{ loadError }}</div>
-  <section *ngIf="forkRaces"><div class="table-responsive" tabindex="0" role="region" aria-label="Block races, scroll sideways"><table class="table table-hover"><thead><tr><th>Race</th><th>Height</th><th>Seen</th><th>Result</th><th>Branches</th></tr></thead><tbody><tr *ngFor="let r of forkRaces"><td><a [routerLink]="['/network/fork-races' | relativeUrl, r.race_id]">{{ r.race_id }}</a></td><td>{{ r.divergence_height }}</td><td>{{ r.discovered_at_utc | date:'short' }}</td><td>{{ r.resolution_status }}</td><td><div *ngFor="let b of r.branches">{{ b.branch_id }}: {{ verdict(r, b) }}<br><code>{{ b.tip_block_hash }}</code></div></td></tr></tbody></table></div><p *ngIf="!forkRaces.length">No block races to show yet.</p></section></div>
-  `
+    <app-relay-page heading="Block races" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
+      <ng-container *ngIf="forkRaces">
+        <p *ngIf="!forkRaces.length" class="none">No races seen.</p>
+        <ul><li *ngFor="let r of forkRaces"><a class="card" [routerLink]="['/network/fork-races' | relativeUrl, r.race_id]">
+            <span><b>Block {{ r.divergence_height | number }}</b> · {{ r.discovered_at_utc | date:'MMM d, y' }}</span>
+            <span class="fork"><span class="cube" aria-hidden="true"></span>
+              <svg viewBox="0 0 48 112" preserveAspectRatio="none" aria-hidden="true"><path d="M0 56C28 56 20 26 48 26" /><path d="M0 56C28 56 20 86 48 86" /></svg>
+              <span class="sides"><span *ngFor="let b of r.branches"><b>{{ b.mined_by_pool || 'Pool not known' }}</b><span class="state" [class.good]="word(r, b) === 'Kept'" [class.bad]="word(r, b) === 'Orphaned' || word(r, b) === 'Invalid'">{{ word(r, b) }}</span></span></span>
+            </span>
+        </a></li></ul>
+      </ng-container>
+    </app-relay-page>
+  `,
 })
 export class BlockPropagationForkRacesComponent implements OnInit, OnDestroy {
   forkRaces: ForkRaceRecord[] | null = null;
   loading = false;
   loadError: string | null = null;
-  readonly verdict = branchVerdict;
+  off = false;
+  readonly word = branchWord;
   private request?: Subscription;
   constructor(private api: BlockPropagationApiService) {}
-  ngOnInit(): void {
+  ngOnInit(): void { this.load(); }
+  load(): void {
+    this.request?.unsubscribe();
     this.request = watchPropagation(this.api.networkChanged$ ?? of(''), () => this.api.getForkRaces$(), state => {
-      this.forkRaces = state.value; this.loading = state.loading; this.loadError = state.error;
+      this.forkRaces = state.value; this.loading = state.loading; this.loadError = state.error; this.off = state.off;
     });
   }
   ngOnDestroy(): void { this.request?.unsubscribe(); }

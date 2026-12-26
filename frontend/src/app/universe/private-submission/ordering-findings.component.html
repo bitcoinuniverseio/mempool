@@ -1,0 +1,49 @@
+<div class="kinds" role="group" aria-label="Show">
+  <ng-container *ngFor="let k of kinds">
+    <button type="button" *ngIf="has(k.id)" [class.on]="k.id === kind" [attr.aria-pressed]="k.id === kind" (click)="pick(k.id)">{{ k.label }}<ng-container *ngIf="single"> {{ many(k.id) | number }}</ng-container></button>
+  </ng-container>
+</div>
+
+<ng-container *ngIf="shown.length; else none">
+  <p class="hint">{{ hint }}</p>
+  <p class="key" aria-hidden="true" *ngIf="kind !== 'new'">
+    <span><i class="dot expected"></i>Expected</span>
+    <span><i class="dot mined"></i>Mined</span>
+  </p>
+
+  <ol class="rows">
+    <li *ngFor="let row of shown; trackBy: trackRow">
+      <div class="top">
+        <b>{{ row.label }}</b>
+        <span *ngIf="row.fee !== null">{{ row.fee | number:'1.0-1' }} sat/vB</span>
+      </div>
+      <div class="block" role="img" [attr.aria-label]="spoken(row)">
+        <span class="span" *ngIf="row.expectedAt !== null"
+          [style.left.%]="row.expectedAt < row.minedAt ? row.expectedAt : row.minedAt"
+          [style.width.%]="row.expectedAt < row.minedAt ? row.minedAt - row.expectedAt : row.expectedAt - row.minedAt"></span>
+        <i class="dot expected" *ngIf="row.expectedAt !== null" [style.left.%]="row.expectedAt"></i>
+        <i class="dot mined" [style.left.%]="row.minedAt"></i>
+      </div>
+      <p class="places" aria-hidden="true" *ngIf="row.expected !== null && row.expected !== row.mined">
+        {{ row.expected | number }} → <b>{{ row.mined | number }}</b><ng-container *ngIf="kind === 'moved'"> of {{ row.total | number }}</ng-container>
+      </p>
+      <div class="links">
+        <a class="tx" [routerLink]="['/intelligence/ordering/tx' | relativeUrl, row.txid]" [attr.aria-label]="'Payment ' + row.txid">{{ row.txid.slice(0, 8) }}…{{ row.txid.slice(-6) }}</a>
+        <a *ngIf="!single" [routerLink]="['/intelligence/ordering/block' | relativeUrl, row.hash]">Block {{ row.height | number }}</a>
+      </div>
+    </li>
+  </ol>
+  <button type="button" class="more" *ngIf="left > 0" (click)="more()">Show more</button>
+</ng-container>
+<ng-template #none><p class="hint">Nothing unusual found.</p></ng-template>
+
+<details *ngIf="!single && found?.coverage?.length" class="checked">
+  <summary>Blocks checked</summary>
+  <p>The first 200 findings per block, against our own node's preview. Other nodes may have seen more.</p>
+  <ul>
+    <li *ngFor="let c of found!.coverage">
+      <a [routerLink]="['/intelligence/ordering/block' | relativeUrl, c.block_hash]">{{ c.height | number }}</a>
+      <span>{{ c.transactions | number }} payments<ng-container *ngIf="c.template_coverage === 'no-template-observed'">, no preview</ng-container></span>
+    </li>
+  </ul>
+</details>

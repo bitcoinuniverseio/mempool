@@ -1,0 +1,110 @@
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+
+const pick = (words: Record<string, string>, key: unknown): string => new Map(Object.entries(words)).get(String(key)) ?? 'Not known';
+export const seriousSays = (severity: unknown): string => pick({ low: 'Small problem', medium: 'Problem', high: 'Serious problem', critical: 'Very serious problem' }, severity);
+export const exposureSays = (state: unknown): string => pick({
+  affected: 'Has a known problem', affected_but_mitigated: 'Has a known problem, kept in check', fixed: 'Problem fixed', not_affected: 'No known problem', configuration_not_exposed: 'The problem does not reach it',
+}, state);
+export const supportSays = (state: unknown): string => pick({ supported: 'Gets updates', maintenance: 'Gets only important fixes', end_of_life: 'No more updates' }, state);
+export const ordersFrom = (state: unknown): string => pick({ localhost_only: 'This computer only', private_subnet: 'Its own network only', public_authenticated: 'The internet, with a password' }, state);
+/** Only a real web link may become a link. */
+export const webLink = (url: unknown): string | null => typeof url === 'string' && /^https:\/\/[^\s]+$/.test(url) ? url : null;
+
+export interface ListedFile { hash: string; name: string; }
+/** Reads the list Bitcoin Core publishes next to its downloads: one fingerprint and one file name on each line. */
+export function readList(text: string): ListedFile[] {
+  return text.split(/\r?\n/).map(line => /^([0-9a-f]{64}) [ *](\S.*)$/i.exec(line)).filter((m): m is RegExpExecArray => !!m).map(m => ({ hash: m[1].toLowerCase(), name: m[2].trim() }));
+}
+export type FileAnswer = { state: 'same'; name: string } | { state: 'different' | 'missing' };
+/** The fingerprint decides. A name can be copied, and browsers add "(1)" to it. */
+export function compareFile(hash: string, name: string, list: ListedFile[]): FileAnswer {
+  const same = list.find(f => f.hash === hash.toLowerCase());
+  if (same) { return { state: 'same', name: same.name }; }
+  const plain = name.replace(/ ?\(\d+\)(?=\.)/, '');
+  return { state: list.some(f => f.name === plain) ? 'different' : 'missing' };
+}
+
+/** The heading and tabs of the node safety pages. */
+@Component({
+  selector: 'app-node-safe-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <h1>{{ heading }}</h1>
+    <nav class="nav nav-pills" aria-label="Node safety pages">
+      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/node/security' + tab.path | relativeUrl">{{ tab.name }}</a>
+    </nav>
+  `,
+  styles: [`
+    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+    nav { gap: 2px; margin: 16px 0 24px; }
+    .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 12px; }
+  `],
+})
+export class NodeSafeHeadComponent {
+  @Input() heading = '';
+  readonly tabs = [{ name: 'Start', path: '' }, { name: 'My download', path: '/artifacts' }, { name: 'Problems', path: '/advisories' }, { name: 'Versions', path: '/releases' }, { name: 'Lock it', path: '/configuration' }];
+}
+
+/** Where to look while we keep no list ourselves. */
+@Component({
+  selector: 'app-node-safe-off', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <section class="panel">
+      <img *ngIf="place.url" src="/resources/universe/brands/bitcoin-core.png" alt="" width="64" height="64">
+      <div role="status"><h2>{{ place.title }}</h2></div>
+      <a *ngIf="place.url" class="btn btn-primary" [href]="place.url" target="_blank" rel="noopener noreferrer">{{ place.action }}<span class="visually-hidden"> (opens a new tab)</span></a>
+      <a class="btn" [class.btn-primary]="!place.url" [class.btn-outline-primary]="place.url" [routerLink]="'/node/security/artifacts' | relativeUrl">Check my download</a>
+    </section>
+  `,
+  styles: [`
+    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 32px 16px; text-align: center; }
+    img { background: var(--u-logo-plate); border-radius: 14px; }
+    h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
+    .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; text-decoration: none; }
+  `],
+})
+export class NodeSafeOffComponent {
+  @Input() view = '';
+  get place(): { title: string; url?: string; action?: string } {
+    if (this.view === 'advisories' || this.view === 'advisory') { return { title: 'Bitcoin Core lists every known problem', url: 'https://bitcoincore.org/en/security-advisories/', action: 'See known problems' }; }
+    if (this.view === 'releases') { return { title: 'Bitcoin Core lists every version', url: 'https://bitcoincore.org/en/lifecycle/', action: 'Is my version still supported?' }; }
+    return { title: 'We do not show our own nodes yet' };
+  }
+}
+
+export const NODE_SAFE_STYLES = `
+  h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+  p { margin: 0; }
+  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 24px 16px; text-align: center; }
+  .btn, .btn:hover { text-decoration: none; }
+  .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; }
+  .btn + .btn { margin-left: 0; }
+  .quiet { color: var(--u-text-secondary); }
+  .good { color: var(--u-state-proven); font-weight: 700; }
+  .bad { color: var(--u-state-unavailable); font-weight: 700; }
+  .field { display: grid; gap: 8px; text-align: left; width: 100%; }
+  .field label { font-size: 1.1rem; font-weight: 700; margin: 0; }
+  .field input { min-height: 52px; }
+  .wide { width: 100%; }
+  .big { font-size: clamp(1.7rem, 8vw, 2.6rem); font-weight: 700; line-height: 1.15; }
+  .note { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 16px; width: 100%; }
+  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); list-style: none; margin: 0 0 16px; padding: 0; width: 100%; }
+  .cards > li { align-content: start; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; padding: 16px; position: relative; text-align: left; }
+  .cards .go { align-items: center; color: inherit; display: flex; font-size: 1.1rem; font-weight: 700; gap: 8px; justify-content: space-between; min-height: 44px; text-decoration: none; }
+  .cards .go span { min-width: 0; }
+  .cards .go::before { border-radius: var(--u-radius-lg); content: ''; inset: 0; position: absolute; }
+  .cards .go::after { border: solid var(--u-brand); border-width: 2.5px 2.5px 0 0; content: ''; flex: none; height: 11px; transform: rotate(45deg); width: 11px; }
+  .mid { margin: 24px 0 16px; text-align: center; }
+  details { width: 100%; }
+  summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; gap: 10px; justify-content: center; list-style: none; min-height: 44px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { border: solid var(--u-brand); border-width: 0 2.5px 2.5px 0; content: ''; flex: none; height: 9px; margin-top: -5px; transform: rotate(45deg); width: 9px; }
+  details[open] > summary::after { margin-top: 5px; transform: rotate(225deg); }
+  .more { margin: 8px 0 0; text-align: left; width: 100%; }
+  .more dt { color: var(--u-text-secondary); font-weight: 400; }
+  .more dd { margin: 0 0 12px; overflow-wrap: anywhere; }
+`;

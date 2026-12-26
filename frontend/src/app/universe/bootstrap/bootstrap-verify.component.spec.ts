@@ -85,7 +85,7 @@ describe('bootstrap verification runs', () => {
     vi.advanceTimersByTime(BOOTSTRAP_VERIFY_POLL_MS);
     expect(c.report?.state).toBe('invalid');
     expect(c.report?.valid).toBe(false);
-    expect(c.stateClass('invalid')).toBe('alert-danger');
+    expect(c.stateTitle('invalid')).toContain('Do not use');
     expect(c.checks(c.report!).find((x) => x.name === 'utxo_commitment')?.check.reason).toContain('pinned commitment');
     expect(c.polling).toBe(false);
   });
@@ -139,13 +139,13 @@ describe('bootstrap verification runs', () => {
     expect(notFound.report).toBeNull();
     expect(notFound.failure?.kind).toBe('not-found');
     expect(notFound.failure?.stage).toBe('snapshot-not-in-catalogue');
-    expect(notFound.failureTitle(notFound.failure!)).toContain('No catalogue snapshot');
+    expect(notFound.failureTitle(notFound.failure!)).toContain('no snapshot at that block');
 
     const unavailable = component({ verifySnapshotChecksum$: () => throwError(() => ({ status: 503, error: { stage: 'durable-store-unavailable', error: 'Bootstrap evidence is unavailable. Verification runs need the durable MySQL store.' } })) });
     unavailable.verifyChecksum();
     expect(unavailable.failure?.kind).toBe('unavailable');
     expect(unavailable.failure?.stage).toBe('durable-store-unavailable');
-    expect(unavailable.failureTitle(unavailable.failure!)).toContain('unavailable');
+    expect(unavailable.failureTitle(unavailable.failure!)).toBe('Not available right now.');
   });
 
   it('reports a readback failure while polling as that failure, not as a verdict', () => {
@@ -166,7 +166,7 @@ describe('bootstrap verification runs', () => {
     c.snapshotHeight = 10;
     c.computedSha256 = 'nothex';
     c.verifyChecksum();
-    expect(c.failure?.message).toContain('hexadecimal');
+    expect(c.failure?.message).toContain('64 characters');
     expect(verifySnapshotChecksum$).not.toHaveBeenCalled();
   });
 });

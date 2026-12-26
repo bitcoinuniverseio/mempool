@@ -173,7 +173,8 @@ export interface NodeBootstrapPlan {
       free_bytes: number;
       total_bytes: number | null;
     };
-    supports_loadtxoutset: boolean;
+    /** null: the node would not say. */
+    supports_loadtxoutset: boolean | null;
   };
   selected_snapshot: {
     snapshot_id: string;

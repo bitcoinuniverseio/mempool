@@ -6,106 +6,76 @@ import { StateService } from '@app/services/state.service';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { DlcApiService, DlcOracle } from './dlc.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { DlcOffComponent } from './dlc-look';
 
 @Component({
   selector: 'app-dlc-oracle-detail',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, DlcOffComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="mb-2">
-          <a [routerLink]="'/contracts/dlc/oracles' | relativeUrl" class="btn btn-sm btn-outline-secondary">
-            &larr; Back to Oracles
-          </a>
-        </div>
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2" *ngIf="oracle">
-          <div>
-            <h1 class="m-0">{{ oracle.display_name }}</h1>
-            <div class="text-muted small font-monospace mt-1 text-break">{{ oracle.oracle_public_key }}</div>
-          </div>
-          <span class="badge bg-secondary">
-            Reported: {{ oracle.health | uppercase }}
-          </span>
-        </div>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && oracle" class="row g-4">
-        <div class="col-12 col-lg-8">
-          <div class="card p-4 bg-body-tertiary border mb-4">
-            <h2 class="h5 mb-3">Identity</h2>
-            <dl class="row mb-0">
-              <dt class="col-sm-4 text-muted">Public key</dt>
-              <dd class="col-sm-8 font-monospace small text-break">{{ oracle.oracle_public_key }}</dd>
-
-              <dt class="col-sm-4 text-muted">URL</dt>
-              <dd class="col-sm-8 font-monospace small text-break">{{ oracle.endpoint }}</dd>
-
-              <dt class="col-sm-4 text-muted">Type</dt>
-              <dd class="col-sm-8"><span class="badge bg-info text-dark">{{ oracle.endpoint_type }}</span></dd>
-
-              <dt class="col-sm-4 text-muted">Version</dt>
-              <dd class="col-sm-8 font-monospace small">{{ oracle.protocol_revision }}</dd>
-
-              <dt class="col-sm-4 text-muted">Source</dt>
-              <dd class="col-sm-8 small">{{ oracle.registration_source }}</dd>
-
-              <dt class="col-sm-4 text-muted">First seen</dt>
-              <dd class="col-sm-8 small">{{ oracle.first_observed_at }}</dd>
-
-              <dt class="col-sm-4 text-muted">Last seen</dt>
-              <dd class="col-sm-8 small">{{ oracle.last_success_at }}</dd>
-            </dl>
-          </div>
-
-          <div class="card p-4 bg-body-tertiary border">
-            <h2 class="h5 mb-3">Status</h2>
-            <div class="alert alert-secondary">
-              <div class="fw-bold" *ngIf="oracle.coverage.conflicts_detected === 0">No conflicts listed in this response</div>
-              <div class="fw-bold" *ngIf="oracle.coverage.conflicts_detected > 0">Equivocation Conflict Recorded</div>
-              <p class="small m-0 mt-1">
-                Registry counts do not establish complete coverage or independently verify nonce reuse. Use signed artifacts for bounded cryptographic verification.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-4">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Activity</h2>
-            <div class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Announcements</div>
-              <div class="fs-4 fw-bold">{{ oracle.coverage.total_announcements }}</div>
-            </div>
-            <div class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Results</div>
-              <div class="fs-4 fw-bold">{{ oracle.coverage.total_attestations }}</div>
-            </div>
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Conflicts</div>
-              <div class="fs-4 fw-bold" >
-                {{ oracle.coverage.conflicts_detected }}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <a class="back" [routerLink]="'/contracts/dlc/oracles' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>All judges</a>
+      <app-page-state [loading]="loading" [error]="!off && error" (retry)="load()"></app-page-state>
+      <app-dlc-off *ngIf="off"></app-dlc-off>
+      <article *ngIf="!loading && oracle">
+        <svg class="picture" viewBox="0 0 300 120" aria-hidden="true">
+          <rect x="14" y="28" width="76" height="64" rx="9" /><path d="M28 74l14-16 12 9 20-24" /><path class="wire" d="M98 60h32M170 60h32M122 52l8 8-8 8M194 52l8 8-8 8" />
+          <circle class="eye" cx="150" cy="60" r="30" /><path class="eye" d="M130 60q20-22 40 0q-20 22-40 0" /><circle class="dot" cx="150" cy="60" r="6" />
+          <rect x="210" y="28" width="76" height="64" rx="9" /><path class="good" d="m232 60 12 12 22-24" />
+        </svg>
+        <h1>{{ oracle.display_name }}</h1>
+        <p class="state" [class.good]="oracle.health === 'healthy'" [class.bad]="oracle.health === 'inactive'"><span aria-hidden="true"></span>{{ health[oracle.health] ?? 'Not known' }}</p>
+        <p class="two" role="alert" *ngIf="oracle.coverage?.active_conflicts > 0"><b>Do not rely on this judge.</b> It signed two answers to the same question.</p>
+        <dl>
+          <div *ngIf="oracle.coverage?.announced_events >= 0"><dt>Questions</dt><dd>{{ oracle.coverage.announced_events | number }}</dd></div>
+          <div *ngIf="oracle.coverage?.total_attestations >= 0"><dt>Answers</dt><dd>{{ oracle.coverage.total_attestations | number }}</dd></div>
+          <div *ngIf="oracle.last_success_at"><dt>Last seen</dt><dd>{{ oracle.last_success_at | date:'MMM d, y' }}</dd></div>
+        </dl>
+        <a class="btn btn-primary" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Check an answer</a>
+        <details><summary>Key and address</summary><p>{{ oracle.oracle_public_key }}</p><p>{{ oracle.endpoint }}</p></details>
+      </article>
     </div>
   `,
+  styles: [`
+    .back { align-items: center; display: inline-flex; font-weight: 600; gap: 6px; min-height: 44px; }
+    .back svg { height: 20px; width: 20px; }
+    article { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 14px; margin-top: 8px; padding: 32px 16px; text-align: center; }
+    svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
+    .picture { color: var(--u-text-muted); max-width: 400px; width: 100%; }
+    .wire, .eye { stroke: var(--u-brand); }
+    circle.eye { fill: var(--u-brand-subtle); }
+    .dot { fill: var(--u-brand); stroke: none; }
+    svg .good { stroke: var(--u-state-proven); stroke-width: 5; }
+    h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); margin: 0; overflow-wrap: anywhere; }
+    p { margin: 0; }
+    .state { align-items: center; display: inline-flex; font-size: 1.1rem; gap: 10px; }
+    .state span { background: var(--u-state-pending); border-radius: 50%; height: 14px; width: 14px; }
+    .state.good span { background: var(--u-state-proven); }
+    .state.bad span { background: var(--u-state-unavailable); }
+    .two { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); font-size: 1.1rem; padding: 14px 18px; }
+    dl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0; max-width: 640px; width: 100%; }
+    @media (max-width: 575px) { dl { grid-template-columns: 1fr 1fr; } dl div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+    dl div { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 14px; }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { font-size: 1.35rem; font-weight: 700; margin: 0; }
+    .btn { align-items: center; display: inline-flex; min-height: 48px; }
+    details { max-width: 100%; }
+    details p { overflow-wrap: anywhere; padding: 4px 0; }
+    summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; gap: 8px; justify-content: center; list-style: none; min-height: 44px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { border: solid var(--u-brand); border-width: 0 2.5px 2.5px 0; content: ''; height: 10px; transform: translateY(-3px) rotate(45deg); width: 10px; }
+    details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+  `],
 })
 export class DlcOracleDetailComponent implements OnInit, OnDestroy {
+  readonly health: Record<string, string> = { healthy: 'Answering', degraded: 'Answers slowly', inactive: 'Not answering' };
   loading = true;
   error: string | null = null;
+  /** The server has no source for this, which is not a failed read. */
+  off = false;
   oracle: DlcOracle | null = null;
   private sub?: Subscription;private request?:Subscription;
 
@@ -116,9 +86,11 @@ export class DlcOracleDetailComponent implements OnInit, OnDestroy {
     @Optional() private state: StateService = null
   ) {}
 
-  ngOnInit(): void {
+  ngOnInit(): void { this.load(); }
+  load(): void {
+    this.sub?.unsubscribe();
     this.sub=combineLatest([this.route.paramMap,(this.state ? this.state.networkChanged$.pipe(startWith(null)) : of(null))]).subscribe(([params])=>{
-      this.request?.unsubscribe();this.oracle=null;this.error=null;this.loading=false;
+      this.request?.unsubscribe();this.oracle=null;this.error=null;this.off=false;this.loading=false;
       const id=params.get('oracleId');
       if(!id){this.error='No ID in this link.';this.cdr.markForCheck();return;}
       this.loading=true;this.cdr.markForCheck();
@@ -127,7 +99,7 @@ export class DlcOracleDetailComponent implements OnInit, OnDestroy {
         if(!data||data.oracle_id!==id){this.error='Not available right now.';}
         else this.oracle=data;
         this.cdr.markForCheck();
-      },error:err=>{this.loading=false;this.error='Not available right now.';this.cdr.markForCheck();}});
+      },error:err=>{this.off=sourceOff(err);this.loading=false;this.error='Not available right now.';this.cdr.markForCheck();}});
     });
   }
   ngOnDestroy(): void {this.sub?.unsubscribe();this.request?.unsubscribe();this.oracle=null;this.loading=false;}

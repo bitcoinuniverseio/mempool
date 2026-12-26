@@ -84,6 +84,8 @@ export function artFirst<T extends { readonly collections: readonly ShowcaseColl
   return { ...reading, collections };
 }
 
+const TOKEN_ROWS = 10;
+
 /**
  * Zcash's and Dogecoin's own first screen: their collections, tokens,
  * art and protocols, with real artwork, in the same shape as
@@ -110,8 +112,9 @@ export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
 
   look: ChainLook = LOOKS.zcash;
   readonly skeleton = Array.from({ length: 5 });
-  readonly rowSkeleton = Array.from({ length: 6 });
-  readonly artSkeleton = Array.from({ length: 12 });
+  /** As many as the rows that come, so the list keeps its height. */
+  readonly rowSkeleton = Array.from({ length: TOKEN_ROWS });
+  readonly artSkeleton = Array.from({ length: 24 });
 
   private readonly chain$ = new BehaviorSubject<ShowcaseChain>('zcash');
   readonly tab$ = new BehaviorSubject<'tokens' | 'runes'>('tokens');
@@ -144,7 +147,7 @@ export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
   readonly tokens$: Observable<{ kind: 'tokens' | 'runes'; rows: ShowcaseToken[] | null | undefined }> = this.tab$.pipe(
     switchMap(kind => this.data$.pipe(map(data => ({
       kind,
-      rows: data === undefined ? undefined : data === null ? null : (kind === 'runes' ? data.runes : data.tokens).slice(0, 10),
+      rows: data === undefined ? undefined : data === null ? null : (kind === 'runes' ? data.runes : data.tokens).slice(0, TOKEN_ROWS),
     })))),
   );
 
@@ -171,6 +174,13 @@ export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
   ngAfterViewChecked(): void {
     const el = this.rail?.nativeElement;
     el?.parentElement?.classList.toggle('fits', el.scrollWidth <= el.clientWidth + 1);
+  }
+
+  /** Free lines under a short list where it has two columns. */
+  wideRoom(rows: number): number { return Math.ceil(TOKEN_ROWS / 2) - Math.ceil(rows / 2); }
+
+  tokensLink(kind: string): string[] {
+    return ['/' + this.chain, 'protocols', kind === 'runes' ? 'zrunes' : (this.chain === 'zcash' ? 'zrc20' : 'drc20')];
   }
 
   scrollRail(direction: 1 | -1): void {
@@ -217,7 +227,7 @@ export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
   }
 
   count(value: number | null | undefined): string {
-    if (value === null || value === undefined || !Number.isFinite(value)) {return '–';}
+    if (value === null || value === undefined || !Number.isFinite(value)) {return '?';}
     const abs = Math.abs(value);
     if (abs >= 1e9) {return (value / 1e9).toFixed(abs >= 1e10 ? 0 : 1).replace(/\.0$/, '') + 'B';}
     if (abs >= 1e6) {return (value / 1e6).toFixed(abs >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';}
@@ -226,7 +236,7 @@ export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
   }
 
   coin(value: number | null | undefined): string {
-    if (value === null || value === undefined || !Number.isFinite(value)) {return '–';}
+    if (value === null || value === undefined || !Number.isFinite(value)) {return '?';}
     if (value >= 1000) {return this.count(value);}
     if (value >= 1) {return value.toLocaleString('en-US', { maximumFractionDigits: 2 });}
     if (value >= 0.01) {return value.toLocaleString('en-US', { maximumFractionDigits: 4 });}

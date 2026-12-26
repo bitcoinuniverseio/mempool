@@ -9,13 +9,13 @@ import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { PackageSimulation } from './mempool-intelligence.types';
 import {
-  blocksAhead,
   formatOptionalFeerate,
   Headline,
   headlineFor,
   MAX_PACKAGE_SIZE,
   splitRawTransactions,
 } from './package-input';
+import { QueuePicture, queueFor, Verdict, verdictFor } from './package-view';
 import { formatFeerate, formatSats, formatVsize, shorten } from './cluster-format';
 import { looksLikeSecret } from '@app/universe/workbench/psbt-inspect';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
@@ -44,6 +44,8 @@ export class PackageSimulatorComponent implements OnInit, OnDestroy {
   input = '';
   simulation: PackageSimulation | null = null;
   headline: Headline | null = null;
+  verdict: Verdict | null = null;
+  queue: QueuePicture | null = null;
   /** Set when the paste could not be read, before anything was sent. */
   inputError: string | null = null;
   /** Set when the request failed, carrying what the server said. */
@@ -64,7 +66,7 @@ export class PackageSimulatorComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.seo.setTitle($localize`:@@mempool.simulate.title:Test a package`);
+    this.seo.setTitle($localize`:@@mempool.simulate.title:Test before you send`);
     this.networkSubscription=this.network.networkChanged$.pipe(startWith(this.network.network),distinctUntilChanged()).subscribe(()=>this.clear());
   }
 
@@ -81,7 +83,7 @@ export class PackageSimulatorComponent implements OnInit, OnDestroy {
    */
   run(): void {
     this.reset();
-    if (this.input.length>4000000) {this.inputError='The package input exceeds the 2 MB transaction-data limit.';return;}
+    if (this.input.length>4000000) {this.inputError='That is too large to test.';return;}
     const secret = looksLikeSecret(this.input);
     if (secret) {
       this.secretWarning = secret;
@@ -95,7 +97,7 @@ export class PackageSimulatorComponent implements OnInit, OnDestroy {
     }
     let expected: Set<string>;
     try {expected=new Set(split.rawTxs.map(rawTransactionId));if(expected.size!==split.rawTxs.length)throw Error('Duplicate transaction identity.');}
-    catch {this.inputError='The package must contain complete, distinct serialized transactions.';return;}
+    catch {this.inputError='This is not a complete transaction.';return;}
     this.running = true;
     this.subscription?.unsubscribe();
     this.subscription = this.api.simulatePackage$(split.rawTxs).subscribe({
@@ -107,14 +109,27 @@ export class PackageSimulatorComponent implements OnInit, OnDestroy {
         }
         this.simulation = simulation;
         this.headline = headlineFor(simulation);
+        this.verdict = verdictFor(simulation, this.headline);
+        this.queue = queueFor(simulation);
         this.running = false;
+        this.showAnswer();
         this.cd.markForCheck();
       },
       error: () => {
         this.running = false;
-        this.requestError = $localize`:@@mempool.simulate.failed:Could not check that package. Try again.`;
+        this.requestError = $localize`:@@mempool.simulate.failed:Not available right now. Try again.`;
         this.cd.markForCheck();
       },
+    });
+  }
+
+  /** On a phone the answer starts below the form, so go to it once drawn. */
+  private showAnswer(): void {
+    setTimeout(() => {
+      if (!this.simulation || typeof document === 'undefined') { return; }
+      const heading = document.getElementById('package-answer');
+      heading?.focus({ preventScroll: true });
+      heading?.closest('section')?.scrollIntoView?.({ block: 'start' });
     });
   }
 
@@ -127,6 +142,8 @@ export class PackageSimulatorComponent implements OnInit, OnDestroy {
     this.subscription?.unsubscribe();this.subscription=null;this.running=false;
     this.simulation = null;
     this.headline = null;
+    this.verdict = null;
+    this.queue = null;
     this.inputError = null;
     this.requestError = null;
     this.secretWarning = null;
@@ -151,10 +168,6 @@ export class PackageSimulatorComponent implements OnInit, OnDestroy {
 
   short(value: string): string {
     return shorten(value);
-  }
-
-  blocks(vsizeAhead: number): number {
-    return blocksAhead(vsizeAhead);
   }
 
   trackByTxid(_index: number, tx: { txid: string }): string {

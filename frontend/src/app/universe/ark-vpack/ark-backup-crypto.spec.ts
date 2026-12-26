@@ -40,16 +40,16 @@ describe('portable authenticated V-PACK backup', () => {
     expect(next.ciphertext).not.toBe(first.ciphertext);
   });
   it('rejects wrong passphrases and tampered ciphertext', async () => {
-    await expect(openVpack(sealed, 'a different test password', 'signet')).rejects.toThrow('incorrect');
+    await expect(openVpack(sealed, 'a different test password', 'signet')).rejects.toThrow('Wrong password');
     const value = JSON.parse(sealed);
     const bytes = Buffer.from(value.ciphertext, 'base64'); bytes[0] ^= 1;
     value.ciphertext = bytes.toString('base64');
-    await expect(openVpack(JSON.stringify(value), passphrase, 'signet')).rejects.toThrow('altered');
+    await expect(openVpack(JSON.stringify(value), passphrase, 'signet')).rejects.toThrow('Wrong password');
   });
   it('authenticates nonce metadata and enforces network after decrypting', async () => {
     const value = JSON.parse(sealed); value.cipher.nonce = Buffer.alloc(12).toString('base64');
-    await expect(openVpack(JSON.stringify(value), passphrase, 'signet')).rejects.toThrow('altered');
-    await expect(openVpack(sealed, passphrase, '')).rejects.toThrow('another Bitcoin network');
+    await expect(openVpack(JSON.stringify(value), passphrase, 'signet')).rejects.toThrow('Wrong password');
+    await expect(openVpack(sealed, passphrase, '')).rejects.toThrow('another network');
   });
   it.each(['version', 'kdf', 'extra', 'encoding', 'length'])('rejects unsupported or malformed %s before expensive derivation', async (kind) => {
     const value = JSON.parse(sealed);
@@ -66,9 +66,9 @@ describe('portable authenticated V-PACK backup', () => {
     expect(() => validateBackupPackage(JSON.stringify({ ...vtxo, ...change }), 'signet')).toThrow();
   });
   it('rejects short passwords and oversized/malformed input', async () => {
-    await expect(sealVpack(plaintext, 'short', 'signet')).rejects.toThrow('12 to 1024');
-    await expect(openVpack('x'.repeat(1500001), passphrase, 'signet')).rejects.toThrow('size limit');
-    expect(() => validateBackupPackage('{', 'signet')).toThrow('malformed');
+    await expect(sealVpack(plaintext, 'short', 'signet')).rejects.toThrow('at least 12');
+    await expect(openVpack('x'.repeat(1500001), passphrase, 'signet')).rejects.toThrow('too big');
+    expect(() => validateBackupPackage('{', 'signet')).toThrow('not an Ark backup');
   });
 });
 
@@ -97,9 +97,9 @@ describe('backup user actions', () => {
   it('restores only authenticated packages, preserves prior text after failure and clears old success', async () => {
     const { component: page } = component();
     page.envelopeText = sealed; page.passphrase = passphrase;
-    await page.importBackup(); expect(page.packageText).toBe(plaintext); expect(page.status).toContain('restored');
+    await page.importBackup(); expect(page.packageText).toBe(plaintext); expect(page.status).toContain('Opened');
     page.passphrase = 'wrong test passphrase';
-    await page.importBackup(); expect(page.packageText).toBe(plaintext); expect(page.status).toBeNull(); expect(page.error).toContain('incorrect');
+    await page.importBackup(); expect(page.packageText).toBe(plaintext); expect(page.status).toBeNull(); expect(page.error).toContain('Wrong password');
     expect(page.passphrase).toBe(''); page.ngOnDestroy();
   });
   it.each(['network', 'destroy'])('discards an in-flight decrypt after %s change', async change => {

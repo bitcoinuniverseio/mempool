@@ -1,3 +1,4 @@
+import { ABSP_LINKS } from '@app/universe/absp/absp-links';
 import { FeatureGuideComponent } from '@app/universe/feature-guide/feature-guide.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -34,9 +35,10 @@ export const masterPageRoutes: Routes = [
     children: [
       {
         path: 'mining/blocks',
-        redirectTo: 'blocks',
+        redirectTo: 'blocks/1',
         pathMatch: 'full'
       },
+      ...ABSP_LINKS,
       {
         path: 'tx/push',
         component: PushTransactionComponent,
@@ -272,8 +274,8 @@ export const masterPageRoutes: Routes = [
       },
       {
         path: 'lightning/rfq',
-        loadComponent: () => import('@app/universe/taproot-assets/lightning-standards.component').then(m => m.LightningStandardsComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'lightning/offers',
       },
       {
         path: 'ark',
@@ -759,8 +761,8 @@ export const masterPageRoutes: Routes = [
       },
       {
         path: 'offchain/statechains/operators',
-        loadComponent: () => import('@app/universe/offchain/statechain-operators.component').then(m => m.StatechainOperatorsComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'offchain/statechains',
       },
       {
         path: 'offchain/statechains/operator/:operatorId',
@@ -1337,8 +1339,8 @@ loadChildren: () => import('@app/universe/portfolio/portfolio.routes').then(m =>
       },
       {
         path: 'network/blocks/live',
-        loadComponent: () => import('@app/universe/block-propagation/block-propagation-live.component').then(m => m.BlockPropagationLiveComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'blocks/1',
       },
       {
         path: 'network/blocks/:blockHash',
@@ -1362,8 +1364,8 @@ loadChildren: () => import('@app/universe/portfolio/portfolio.routes').then(m =>
       },
       {
         path: 'network/stale-tips',
-        loadComponent: () => import('@app/universe/block-propagation/block-propagation-stale-tips.component').then(m => m.BlockPropagationStaleTipsComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'blocks/stale',
       },
       {
         path: 'network/fibre',
@@ -1431,18 +1433,18 @@ loadChildren: () => import('@app/universe/portfolio/portfolio.routes').then(m =>
       },
       {
         path: 'tools/timestamp/inspect',
-        loadComponent: () => import('@app/universe/opentimestamps/opentimestamps-inspect.component').then(m => m.OpenTimestampsInspectComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'tools/timestamp/verify',
       },
       {
         path: 'tools/timestamp/git',
-        loadComponent: () => import('@app/universe/opentimestamps/opentimestamps-git.component').then(m => m.OpenTimestampsGitComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'tools/timestamp',
       },
       {
         path: 'intelligence/timestamps',
-        loadComponent: () => import('@app/universe/opentimestamps/opentimestamps-overview.component').then(m => m.OpenTimestampsOverviewComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'tools/timestamp',
       },
       {
         path: 'intelligence/timestamps/calendars',
