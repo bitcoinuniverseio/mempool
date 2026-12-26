@@ -60,4 +60,12 @@ describe('Mining template actual consumer view', () => {
     expect(fixture.nativeElement.textContent).toContain('Only part of each template could be checked here.');
   });
 
+  it('says live only for a recent moment, also when the source still calls itself active', () => {
+    const at = Date.parse('2026-10-04T19:00:00Z'), clock = vi.spyOn(Date, 'now');
+    const value: any = observed(); value.sources[0].status = 'active'; for (const t of value.latest_templates) { t.observed_at_utc = '2026-10-04T19:00:00Z'; }
+    clock.mockReturnValue(at + 60_000); const { fixture } = render(false, value); const when = () => (fixture.nativeElement as HTMLElement).querySelector('.nb-when')?.textContent;
+    expect(when()).toContain('Live, 1 min ago');
+    clock.mockReturnValue(at + 20 * 3_600_000); expect(fixture.componentInstance.frameLive).toBe(false);
+    clock.mockRestore();
+  });
 });

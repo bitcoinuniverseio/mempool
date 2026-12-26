@@ -9,6 +9,8 @@ import { BlockFrame, BlockRun, framesOf, runsOf } from './mining-template-frames
 import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeight, validTemplateContext } from './mining-template-observation';
 
 const OVERVIEW_WAIT_MS = 60_000;
+/** The node is asked again well within this time. */
+const LIVE_FOR_MS = 10 * 60_000;
 const COMPARE_WAIT_MS = 30_000;
 
 @Component({
@@ -257,8 +259,11 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
   get frame(): BlockFrame | null { return this.overview ? this.frames[this.picked] ?? null : null; }
   /** Only sources that have something to draw. */
   get chartSources(): any[] { return (this.overview?.sources ?? []).filter((s: any) => this.overview.latest_templates.some((t: any) => t.source_id === s.source_id)); }
-  /** The newest moment of a source that is still collecting. */
-  get frameLive(): boolean { return this.picked === this.frames.length - 1 && this.overview?.sources.find((s: any) => s.source_id === this.chartSource)?.status === 'active'; }
+  /** The newest moment of a source that is still collecting. A source can stop without saying so, and a page can stay open, so an old moment is never live. */
+  get frameLive(): boolean {
+    const newest = this.picked === this.frames.length - 1 ? this.frames[this.picked] : undefined;
+    return !!newest && Date.now() - Date.parse(newest.seen) < LIVE_FOR_MS && this.overview?.sources.find((s: any) => s.source_id === this.chartSource)?.status === 'active';
+  }
   showSource(id: string): void {
     this.chartSource = id; this.frames = framesOf(this.overview.latest_templates, id); this.runs = runsOf(this.frames); this.picked = Math.max(0, this.frames.length - 1); this.cdr.markForCheck();
   }

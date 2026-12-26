@@ -3284,9 +3284,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/mining-templates.component.ts",
-      "sha256": "b07ebbd78e3d9469cdb4d427c1f1143c9601d0b61414927818757aa608015f7c",
+      "sha256": "0c941b133a66fa9bd2edbb86a4b1902bdce2dc0e283ca13094a8ec52b0686e4d",
       "sha256Encoding": "utf8-lf",
-      "bytes": 31417
+      "bytes": 31727
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/policy-lab.component.ts",
@@ -8245,7 +8245,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/mining-templates.component.ts",
-          "sha256": "b07ebbd78e3d9469cdb4d427c1f1143c9601d0b61414927818757aa608015f7c",
+          "sha256": "0c941b133a66fa9bd2edbb86a4b1902bdce2dc0e283ca13094a8ec52b0686e4d",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -56128,7 +56128,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/mining-templates.component.ts",
-          "sha256": "b07ebbd78e3d9469cdb4d427c1f1143c9601d0b61414927818757aa608015f7c",
+          "sha256": "0c941b133a66fa9bd2edbb86a4b1902bdce2dc0e283ca13094a8ec52b0686e4d",
           "sha256Encoding": "utf8-lf"
         }
       ],
