@@ -1520,3 +1520,11 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - Inscribe feature "may prepare a website-only release script with required CI, all applicable functional checks, verified unchanged backend contract, backup, tested rollback and live checks, no bypass." Preparing only; going live needs the user's direct confirmation.
 - "Core owns cleanup only of proven disposable inactive test outputs older than 24h with ownership and no live references verified, no blind wildcard deletes. Codex will check provenance." Core makes a list first and deletes nothing before that.
 - **#272 stays free of server changes** (Explorer design's assignment). My waiting branches are joined on develop as `integrate/server-1226`: data page, node template, light overview, documented routes, prices only near their date, switch tools. 157 backend tests, 8 frontend tests, types on both sides and all 22 documentation steps pass. Pull request after #272.
+
+### 26 December, 15:21 UTC: web server held to one processor core; node template approved
+
+- **Hostinger:** `universe-cpu-guard` holds `system.slice` (all app backends, databases, Nginx) to one of eight cores. Found by universe-perf, confirmed by me read-only: 210 of 210 periods held back in 15 s; 91% since boot. Idle 71 to 79% at the same time, steal by the provider 8 to 14%, once 49% during a load spike. It slows every public answer. Not caused by an Explorer version. Owner action 11 in `prompts/tasks/universe-perf.md`, with undo. Nothing changed.
+- **For tonight's release:** measure on host 2 directly (8996, 8099) and in public, before and after, so that this isn't mistaken for a fault of the release.
+- **Node template:** the user approved `getblocktemplate` for our private reads; active with the next relay restart that is needed anyway. The relay may repeat an answer for a minute; `integrate/server-1226` `2d8e23a1c` never shows a template of an earlier block as current and asks again after 61 s. 44 tests.
+- World builds: rounds at 15:10 (five) and 15:20 UTC (two) despite the hold. The 15:10 round came over SSH from another machine (login session 42252). #523 and #524 are drafts.
+- `perf/backend-unit-tests` travels with my server branch; its full proof is the CI run after #272.
