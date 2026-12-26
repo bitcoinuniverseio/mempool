@@ -18957,6 +18957,18 @@
         <source>How Payjoin works</source>
         <target>Como funciona o Payjoin</target>
       </trans-unit>
+      <trans-unit id="mempool.conformance.no-tests" datatype="html">
+        <source>No tests yet</source>
+        <target>Ainda não há testes</target>
+      </trans-unit>
+      <trans-unit id="mempool.conformance.no-proofs" datatype="html">
+        <source>No proofs yet</source>
+        <target>Ainda não há provas</target>
+      </trans-unit>
+      <trans-unit id="mempool.conformance.rules" datatype="html">
+        <source>Read the rules</source>
+        <target>Ler as regras</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -55,7 +55,11 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
         </ng-container>
 
         <ng-container *ngIf="mode === 'cases'">
-          <p class="empty" *ngIf="!value.cases?.length">No tests yet.</p>
+          <section class="hero" *ngIf="!value.cases?.length">
+            <svg viewBox="0 0 300 130" aria-hidden="true"><path class="wire" *ngFor="let x of spots" [attr.d]="'M150 34v28H' + x + 'v16'" /><rect class="block" x="130" y="4" width="40" height="34" rx="7" /><path class="chain" d="M142 21h16M150 13v16" /><g *ngFor="let x of spots" [attr.transform]="'translate(' + (x - 28) + ' 78)'"><rect class="node" width="56" height="42" rx="9" /><path class="answer" d="M20 21h16" /></g></svg>
+            <h2 i18n="@@mempool.conformance.no-tests">No tests yet</h2>
+            <a class="btn btn-primary" [routerLink]="'/labs/consensus/specifications' | relativeUrl" i18n="@@mempool.conformance.rules">Read the rules</a>
+          </section>
           <ul class="cards">
             <li *ngFor="let c of value.cases" class="case"><a [routerLink]="['/labs/consensus/case' | relativeUrl, c.case_id]"><svg viewBox="0 0 24 24" aria-hidden="true" [class.bad]="c.has_difference"><circle cx="12" cy="12" r="10" /><path [attr.d]="c.has_difference ? cross : tick" /></svg><span><b>{{ c.title }}</b>{{ c.has_difference ? 'Different answers' : 'Same answer' }}</span></a></li>
           </ul>
@@ -79,7 +83,11 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
         </ng-container>
 
         <ng-container *ngIf="mode === 'formal'">
-          <p class="empty" *ngIf="!value.formal_artifacts?.length">No proofs yet.</p>
+          <section class="hero" *ngIf="!value.formal_artifacts?.length">
+            <svg viewBox="0 0 300 130" aria-hidden="true"><path class="wire" *ngFor="let x of spots" [attr.d]="'M150 34v28H' + x + 'v16'" /><rect class="block" x="130" y="4" width="40" height="34" rx="7" /><path class="chain" d="M142 21h16M150 13v16" /><g *ngFor="let x of spots" [attr.transform]="'translate(' + (x - 28) + ' 78)'"><rect class="node" width="56" height="42" rx="9" /><path class="answer" d="M20 21h16" /></g></svg>
+            <h2 i18n="@@mempool.conformance.no-proofs">No proofs yet</h2>
+            <a class="btn btn-primary" [routerLink]="'/labs/consensus/specifications' | relativeUrl" i18n="@@mempool.conformance.rules">Read the rules</a>
+          </section>
           <article *ngFor="let artifact of value.formal_artifacts"><h2>{{ artifact.title }}</h2><app-fact-list [record]="artifact"></app-fact-list></article>
         </ng-container>
 
@@ -123,7 +131,6 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
     .cards i { align-items: center; background: var(--u-brand-subtle); border-radius: 10px; color: var(--u-brand); display: flex; flex: none; font-style: normal; font-weight: 800; height: 44px; justify-content: center; min-width: 44px; padding: 0 6px; }
     .cards svg { fill: none; flex: none; height: 40px; stroke: var(--u-state-proven); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 40px; }
     .cards svg.bad { stroke: var(--u-state-unavailable); }
-    .empty { color: var(--u-text-secondary); font-size: 1.2rem; padding: 32px 0; text-align: center; }
     .problem { border-left: 4px solid var(--u-state-unavailable); padding: 8px 14px; }
     summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; gap: 8px; list-style: none; min-height: 48px; }
     summary::-webkit-details-marker { display: none; }

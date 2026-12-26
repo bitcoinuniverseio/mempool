@@ -3782,9 +3782,9 @@
     },
     {
       "path": "frontend/src/app/universe/payment-connectivity/payment-connectivity-overview.component.ts",
-      "sha256": "6df7810f909ce350974257b88b746a2f3b6d356863114836cd732775a504d41f",
+      "sha256": "8c8956b49531902b96f48fde6739bac9b5cfd5376268ae7db48b67b9768c8b09",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6392
+      "bytes": 6138
     },
     {
       "path": "frontend/src/app/universe/payment-connectivity/payment-lightning-address.component.ts",
@@ -14749,7 +14749,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payment-connectivity/payment-connectivity-overview.component.ts",
-          "sha256": "6df7810f909ce350974257b88b746a2f3b6d356863114836cd732775a504d41f",
+          "sha256": "8c8956b49531902b96f48fde6739bac9b5cfd5376268ae7db48b67b9768c8b09",
           "sha256Encoding": "utf8-lf"
         }
       },
