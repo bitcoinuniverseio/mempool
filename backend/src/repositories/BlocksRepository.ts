@@ -711,7 +711,7 @@ class BlocksRepository {
     try {
       // We need to use a subquery
       const query = `
-        SELECT MIN(height) as startBlock, MAX(height) as endBlock, SUM(reward) as totalReward, SUM(fees) as totalFee, SUM(tx_count) as totalTx
+        SELECT MIN(height) as startBlock, MAX(height) as endBlock, COUNT(*) as blockCount, SUM(reward) as totalReward, SUM(fees) as totalFee, SUM(tx_count) as totalTx
         FROM
           (SELECT height, reward, fees, tx_count FROM blocks
           WHERE stale = 0
@@ -892,13 +892,13 @@ class BlocksRepository {
       let query = `SELECT
         CAST(AVG(height) as INT) as avgHeight,
         CAST(AVG(UNIX_TIMESTAMP(blockTimestamp)) as INT) as timestamp,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[0]')) as INT) as avgFee_0,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[1]')) as INT) as avgFee_10,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[2]')) as INT) as avgFee_25,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[3]')) as INT) as avgFee_50,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[4]')) as INT) as avgFee_75,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[5]')) as INT) as avgFee_90,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[6]')) as INT) as avgFee_100
+        ROUND(AVG(JSON_EXTRACT(fee_span, '$[0]')) + 0e0, 2) as avgFee_0,
+        ROUND(AVG(JSON_EXTRACT(fee_span, '$[1]')) + 0e0, 2) as avgFee_10,
+        ROUND(AVG(JSON_EXTRACT(fee_span, '$[2]')) + 0e0, 2) as avgFee_25,
+        ROUND(AVG(JSON_EXTRACT(fee_span, '$[3]')) + 0e0, 2) as avgFee_50,
+        ROUND(AVG(JSON_EXTRACT(fee_span, '$[4]')) + 0e0, 2) as avgFee_75,
+        ROUND(AVG(JSON_EXTRACT(fee_span, '$[5]')) + 0e0, 2) as avgFee_90,
+        ROUND(AVG(JSON_EXTRACT(fee_span, '$[6]')) + 0e0, 2) as avgFee_100
       FROM blocks
       WHERE stale = 0`;
 

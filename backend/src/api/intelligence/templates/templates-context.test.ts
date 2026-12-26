@@ -83,6 +83,25 @@ describe('captured native template context and honest projection weight', () => 
     expect(collector.getCurrentObservationContext()).toBeNull();
     expect(collector.getTemplateById(a!.template_id)?.observation_context?.checkpoint.block_hash).toBe(parent);
   });
+  it('never shows a reused template of an earlier block as current, and asks once more when it has run out', async () => {
+    jest.useFakeTimers();
+    const asked = jest.fn(async () => ({ ...gbt(), previousblockhash: 'd'.repeat(64) }));
+    try {
+      await collector.collectCoreTemplate(); collector.fetchCoreTemplate = asked;
+      collector.startPolling(10 * 60_000);
+      expect(await collector.collectCoreTemplate()).toBeNull();
+      expect(await collector.collectCoreTemplate()).toBeNull();
+      expect(collector.getSources()[0]).toMatchObject({ status: 'degraded', last_error: 'The template still belongs to an earlier block' });
+      expect(collector.getCurrentObservationContext()).toBeNull();
+      expect(collector.getTemplatesForHeight()).toHaveLength(1);
+      asked.mockClear(); collector.fetchCoreTemplate = jest.fn(async () => gbt());
+      await jest.advanceTimersByTimeAsync(30_000);
+      const before = (collector.fetchCoreTemplate as jest.Mock).mock.calls.length;
+      await jest.advanceTimersByTimeAsync(31_000);
+      expect((collector.fetchCoreTemplate as jest.Mock).mock.calls.length).toBe(before + 1);
+      expect(collector.getSources()[0]).toMatchObject({ status: 'active', last_error: null });
+    } finally { collector.stopPolling(); (collector as any).stopping = false; jest.useRealTimers(); }
+  });
   it.each([undefined, -1, NaN, 1.5])('rejects unmeasured or invalid native transaction weight %s', async weight => {
     collector.fetchCoreTemplate = async () => ({ ...gbt(), transactions: [{ txid: 'e'.repeat(64), hash: 'e'.repeat(64), fee: 1, weight: weight as number }] });
     expect(await collector.collectCoreTemplate()).toBeNull(); expect(collector.getTemplatesForHeight()).toEqual([]);

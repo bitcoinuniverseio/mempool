@@ -333,8 +333,16 @@ class MiningRoutes {
   }
 
   private async $getRewardStats(req: Request, res: Response) {
+    if (!/^[1-9]\d{0,6}$/.test(req.params.blockCount)) {
+      handleError(req, res, 400, 'The number of blocks must be a whole number from 1 to 9999999');
+      return;
+    }
     try {
-      const response = await mining.$getRewardStats(parseInt(req.params.blockCount, 10));
+      const response = await mining.$getRewardStats(Number(req.params.blockCount));
+      if (!response) {
+        handleError(req, res, 404, 'Not every block in this range is indexed. Ask for fewer blocks.');
+        return;
+      }
       res.setHeader('Expires', new Date(Date.now() + 1000 * 60).toUTCString());
       res.json(response);
     } catch (e) {

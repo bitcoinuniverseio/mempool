@@ -3,6 +3,9 @@ import logger from '../logger';
 import config from '../config';
 import priceUpdater from '../tasks/price-updater';
 
+/** A stored price describes the days around it. Early history is stored once a week. */
+const PRICE_REACH_SECONDS = 8 * 86400;
+
 export interface ApiPrice {
   time?: number,
   USD: number,
@@ -339,6 +342,9 @@ class PricesRepository {
       if (!Array.isArray(rates)) {
         throw Error(`Cannot get single historical price from the database`);
       }
+      // When the stored history stops, its last price must not stand for every
+      // date that follows. No price near the date is no price, not a zero.
+      const near = (rates as ApiPrice[]).filter(rate => (timestamp ?? 0) - (rate.time ?? 0) <= PRICE_REACH_SECONDS);
 
       const [latestPrices] = await DB.query(`
         SELECT ${ApiPriceFields}
@@ -406,20 +412,13 @@ class PricesRepository {
         if (!latestPrice[currency]) {
           return null;
         }
-        const filteredRates = rates.map((rate: any) => {
+        const filteredRates = near.map((rate: any) => {
           return {
             time: rate.time,
             [currency]: rate[currency],
             ['USD']: rate['USD']
           };
         });
-        if (filteredRates.length === 0) { // No price data before 2010-07-19: add a fake entry
-          filteredRates.push({
-            time: 1279497600,
-            [currency]: 0,
-            ['USD']: 0
-          });
-        }
         return {
           prices: filteredRates as ApiPrice[],
           exchangeRates: exchangeRates
@@ -427,7 +426,7 @@ class PricesRepository {
       }
 
       return {
-        prices: rates as ApiPrice[],
+        prices: near,
         exchangeRates: exchangeRates
       };
     } catch (e) {

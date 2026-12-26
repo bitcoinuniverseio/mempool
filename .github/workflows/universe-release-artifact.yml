@@ -99,6 +99,10 @@ jobs:
       - name: The component identity check can still fail
         run: node --test scripts/universe/release-manifest.test.mjs
 
+      # After the text gates above, which read the plain files.
+      - name: Compress the hash-named build files once
+        run: node scripts/universe/precompress.mjs frontend/dist/mempool/browser
+
       # A roster check or an HTTP smoke probe is not functional acceptance.
       # Keep this before packing so an artifact cannot be published without
       # the exact candidate-bound evidence that release.sh will require before
