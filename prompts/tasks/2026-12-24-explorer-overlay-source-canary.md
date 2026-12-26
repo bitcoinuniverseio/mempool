@@ -1476,3 +1476,5 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - Fiat prices stay unavailable by decision. `/api/v1/data/openapi.json` answers 404; no page of ours was found that links to it.
 - The rest is in the frontend and with Explorer design (#272).
 - StampDEX #336 merged as `3d64a7bbb` at 14:08 UTC, 1,578 browser tests passed. Run on main 51958989960 queued.
+- **Naming check:** the new QA report's file name made the documentation gates red for every pull request with the current develop. Explorer design renamed the report in #272 (`qa-explorer-product-discovery-20261226-r3.md`); the check stays unchanged. My first idea, an exception in the check, was withdrawn. QA reports need the prefix `qa-explorer-`.
+- Inscribe browser run at `a04ad66b5`: 620 passed, 6 tests failed at both sizes, repeat to come. #272 part 1 running since 14:20 UTC on build `b2ab0eccb`.
