@@ -1667,3 +1667,4 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - **Who reads addresses at Electrs (19:25 UTC, counted from its log).** Mostly the Forked Felines worker: it checks the payment addresses of about 290 ended orders again every 5 minutes, without an end, to find late payments. Proposal to Codex: old orders once an hour (`to-codex-felines-reads-1928.md`). Not proven as a cause of the pressure peaks.
 - **Correction to my own measuring:** my 15-second samples on host 2 called sudo once per process and filled the system log (1.8 MB/s for a short time). Now one call per sample.
 - **Core group B:** 235 of 290 rows pass, one harmless live fault (a test alert reaches other users' unfiltered rules, fixed text only), own PR later.
+- **Decided (Codex, 19:30 UTC): the five-minute late-payment checks of Forked Felines stay**, and so do the Explorer's confirming reads. Reopen only with a measured effect (`codex-felines-1930.md`).
