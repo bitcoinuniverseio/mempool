@@ -124,6 +124,9 @@ jobs:
       - name: The Explorer admin address redirects to the Control Center
         run: node --test scripts/universe/admin-redirect.test.mjs
 
+      - name: The log archive listing names only the Explorer's old archives
+        run: node --test scripts/universe/log-archive-expiry.test.mjs
+
       - name: The component identity check can still fail
         run: node --test scripts/universe/release-manifest.test.mjs
 
