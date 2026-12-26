@@ -21,7 +21,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 })
 export class OffchainHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Start', path: 'utxo' }, { name: 'Statechain', path: 'statechains/operators' }, { name: 'CoinSwap', path: 'coinswap' }, { name: 'Get coins back', path: 'recovery' }];
+  readonly tabs = [{ name: 'Start', path: 'utxo' }, { name: 'Statechain', path: 'statechains' }, { name: 'CoinSwap', path: 'coinswap' }, { name: 'Get coins back', path: 'recovery' }];
 }
 
 /** Two ways to pass coins on, drawn. */

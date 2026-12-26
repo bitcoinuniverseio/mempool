@@ -42,7 +42,7 @@
       <!-- Batches Table -->
       <section class="panel" *ngIf="vm.batchPage as page">
         <h2>Rounds</h2>
-                <p class="text-muted">{{ page.observedCount }} completed of {{ page.nativeObservedCount }} found.</p>
+                <p class="text-muted" *ngIf="page.nativeObservedCount">{{ page.observedCount }} completed of {{ page.nativeObservedCount }} found.</p>
                 <p *ngIf="!vm.batches?.length">No rounds in this time range.</p>
         <div class="table-responsive" role="region" aria-label="Rounds" tabindex="0" *ngIf="vm.batches?.length">
         <table class="data-table rounds">

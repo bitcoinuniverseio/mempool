@@ -142,7 +142,7 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
               <img [src]="c.logo" alt="" width="26" height="26">
               <span class="name">{{ c.name }}</span>
               <span class="height" *ngIf="c.height">{{ c.height | number }}</span>
-              <span class="dot" [class.on]="c.ready === true" [class.slow]="c.ready === false"
+              <span class="dot" role="img" [class.on]="c.ready === true" [class.slow]="c.ready === false"
                     [attr.aria-label]="c.ready === null ? 'Checking' : (c.ready ? 'Live' : 'Catching up')"
                     [attr.title]="c.ready === null ? 'Checking' : (c.ready ? 'Live' : 'Catching up')"></span>
             </span>

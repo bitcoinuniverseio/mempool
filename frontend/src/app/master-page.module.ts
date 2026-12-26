@@ -35,7 +35,7 @@ export const masterPageRoutes: Routes = [
     children: [
       {
         path: 'mining/blocks',
-        redirectTo: 'blocks',
+        redirectTo: 'blocks/1',
         pathMatch: 'full'
       },
       ...ABSP_LINKS,
@@ -761,8 +761,8 @@ export const masterPageRoutes: Routes = [
       },
       {
         path: 'offchain/statechains/operators',
-        loadComponent: () => import('@app/universe/offchain/statechain-operators.component').then(m => m.StatechainOperatorsComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'offchain/statechains',
       },
       {
         path: 'offchain/statechains/operator/:operatorId',
@@ -1340,7 +1340,7 @@ loadChildren: () => import('@app/universe/portfolio/portfolio.routes').then(m =>
       {
         path: 'network/blocks/live',
         pathMatch: 'full',
-        redirectTo: 'blocks',
+        redirectTo: 'blocks/1',
       },
       {
         path: 'network/blocks/:blockHash',

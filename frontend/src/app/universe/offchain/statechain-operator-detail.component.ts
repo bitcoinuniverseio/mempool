@@ -14,7 +14,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <p class="up"><a [routerLink]="'/offchain/statechains/operators' | relativeUrl">Statechain</a></p>
+      <p class="up"><a [routerLink]="'/offchain/statechains' | relativeUrl">Statechain</a></p>
       <app-page-state [loading]="loading" [error]="error" (retry)="load()"></app-page-state>
       <ng-container *ngIf="!loading && operator">
         <h1>{{ operator.display_name }}</h1>

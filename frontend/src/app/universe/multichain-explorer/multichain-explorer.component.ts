@@ -480,6 +480,9 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
       ...(rulesetAsset ? ['rulesets', 'divergence', 'lens', 'decimals', 'tick', 'tick_key'] : []),
       // How far the index has read is the network status page's subject.
       'schemaVersion', 'checkpoint', 'coverage',
+      // So is how our own services are doing. No reader came for that.
+      'confirmedHistory', 'mempool', 'protocolAuthority', 'dogeTapAuthority',
+      ...(typeof payload?.status === 'object' ? ['status'] : []),
       // The list owns its rows, and its lede states the lens, the ruleset
       // names and the authority's total.
       ...(rulesetList ? ['items', 'rulesets', 'lens', 'total'] : []),

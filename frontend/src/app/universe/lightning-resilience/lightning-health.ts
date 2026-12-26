@@ -10,15 +10,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [CommonModule, RouterModule, RelativeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header><img src="/resources/universe/brands/lightning.png" alt="" width="48" height="48"><h1>{{ title }}</h1></header>
+    <h1>{{ title }}</h1>
     <nav class="nav nav-pills" aria-label="Lightning health pages">
       <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="('/lightning/resilience' + tab.path) | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
-    header { align-items: center; display: flex; gap: 12px; }
     h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin: 0; }
-    img { border-radius: 12px; }
     nav { gap: 2px; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 10px; }
     @media (min-width: 480px) { nav { gap: 4px; } .nav-link { padding-inline: 16px; } }

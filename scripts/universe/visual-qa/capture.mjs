@@ -629,7 +629,14 @@ function socketState(state) {
     state === 'catching-up'
       ? { blocks: 819_435, headers: 887_412, initialBlockDownload: true, verificationProgress: 0.663316, checkedAt: '2026-08-27T00:00:00.000Z' }
       : { blocks: 887_412, headers: 887_412, initialBlockDownload: false, verificationProgress: 1, checkedAt: '2026-08-27T00:00:00.000Z' };
+  // The server vouches for how fresh its numbers are. Without it every live fee
+  // stays hidden, and nobody ever reviews the tiles that show one.
+  const { height, id: hash } = fixtures['/api/v1/blocks'][0];
+  const seen = { chain: 'bitcoin', network: 'mainnet', status: 'ready', observedAt: new Date().toISOString(), tip: { height, hash }, reason: null };
   return {
+    liveObservation: { schemaVersion: 'universe-live-observation-v1', ...seen },
+    feeEstimate: { schemaVersion: 'universe-fee-estimate-v1', ...seen, values: fixtures['/api/v1/fees/recommended'] },
+    rbfHistoryAvailability: { schemaVersion: 'universe-rbf-history-availability-v1', status: 'available', reason: null },
     mempoolInfo: { loaded: true, size: 31_204, bytes: 118_442_881, usage: 118_442_881, maxmempool: 300_000_000, mempoolminfee: 0.00001, minrelaytxfee: 0.00001, fullrbf: true },
     vBytesPerSecond: 1_884,
     fees: fixtures['/api/v1/fees/recommended'],

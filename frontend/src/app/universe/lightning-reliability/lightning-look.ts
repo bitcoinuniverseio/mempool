@@ -6,19 +6,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 export const btc = (sats: number): string => (sats / 100_000_000).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' BTC';
 export const sats = (n: number): string => n.toLocaleString('en-US') + ' sats';
 
-/** The heading and tabs of the Lightning reliability pages. */
+/** The heading and tabs of the Lightning reliability pages. The mark in front comes with every page title: see page-brand. */
 @Component({
   selector: 'app-lightning-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="title"><img src="/resources/universe/brands/lightning.png" width="44" height="44" alt=""><h1>{{ heading }}</h1></div>
+    <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Lightning pages">
       <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/lightning/' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
-    .title { align-items: center; display: flex; gap: 12px; }
-    img { border-radius: 12px; flex: none; }
     h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0; min-width: 0; overflow-wrap: anywhere; }
     nav { gap: 2px; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 12px; }
