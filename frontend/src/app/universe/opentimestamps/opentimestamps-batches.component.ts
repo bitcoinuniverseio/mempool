@@ -19,12 +19,12 @@ import { StampedBlock, StampedBlocksComponent, TIMESTAMP_STYLES, TimestampHeadCo
   imports: [CommonModule, RouterModule, RelativeUrlPipe, PageStateComponent, TimestampHeadComponent, StampedBlocksComponent],
   template: `
     <div class="container-xl py-4">
-      <app-timestamp-head heading="Stamps in Bitcoin"></app-timestamp-head>
+      <app-timestamp-head heading="Stamps in Bitcoin" i18n-heading="@@mempool.stamp.b-title"></app-timestamp-head>
       <app-page-state [loading]="loading" [error]="loadError"></app-page-state>
       <ng-container *ngIf="!loading && !loadError">
-        <section *ngIf="!anchors.length" class="panel"><div role="status"><h2>No stamp in a block yet</h2></div><a class="btn btn-primary" [routerLink]="'/tools/timestamp/stamp' | relativeUrl">Stamp a file</a></section>
+        <section *ngIf="!anchors.length" class="panel"><div role="status"><h2 i18n="@@mempool.stamp.b-none">No stamp in a block yet</h2></div><a class="btn btn-primary" [routerLink]="'/tools/timestamp/stamp' | relativeUrl" i18n="@@mempool.stamp.stamp-file">Stamp a file</a></section>
         <app-stamped-blocks [blocks]="blocks" [more]="true"></app-stamped-blocks>
-        <p class="mid quiet" *ngIf="coverage && !coverage.complete">Showing recent records only.</p>
+        <p class="mid quiet" *ngIf="coverage && !coverage.complete" i18n="@@mempool.stamp.b-recent">Showing recent records only.</p>
       </ng-container>
     </div>
   `,

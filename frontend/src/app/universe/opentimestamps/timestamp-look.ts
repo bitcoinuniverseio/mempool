@@ -22,7 +22,7 @@ export function stampedBlocks(anchors: TimestampAnchor[] | null | undefined): St
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Timestamp pages">
+    <nav class="nav nav-pills" aria-label="Timestamp pages" i18n-aria-label="@@mempool.stamp.pages">
       <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -34,7 +34,7 @@ export function stampedBlocks(anchors: TimestampAnchor[] | null | undefined): St
 })
 export class TimestampHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Start', path: '/tools/timestamp' }, { name: 'Stamp', path: '/tools/timestamp/stamp' }, { name: 'Check', path: '/tools/timestamp/verify' }, { name: 'In Bitcoin', path: '/intelligence/timestamps/batches' }, { name: 'Helpers', path: '/intelligence/timestamps/calendars' }];
+  readonly tabs = [{ name: $localize`:@@mempool.stamp.t-start:Start`, path: '/tools/timestamp' }, { name: $localize`:@@mempool.stamp.t-stamp:Stamp`, path: '/tools/timestamp/stamp' }, { name: $localize`:@@mempool.stamp.t-check:Check`, path: '/tools/timestamp/verify' }, { name: $localize`:@@mempool.stamp.t-in:In Bitcoin`, path: '/intelligence/timestamps/batches' }, { name: $localize`:@@mempool.stamp.t-helpers:Helpers`, path: '/intelligence/timestamps/calendars' }];
 }
 
 /** The blocks that hold stamps made here. */
@@ -45,8 +45,8 @@ export class TimestampHeadComponent {
     <ul>
       <li *ngFor="let b of blocks">
         <img src="/resources/universe/chains/bitcoin.svg" alt="" width="44" height="44">
-        <div><a [routerLink]="['/block' | relativeUrl, b.hash]">Block {{ b.height | number }}</a><span>{{ b.at | date:'d MMM y, HH:mm' }}</span></div>
-        <details *ngIf="more"><summary>Details</summary><dl><dt>Helpers</dt><dd>{{ b.helpers.join(', ') || 'Not known' }}</dd><dt>Block hash</dt><dd>{{ b.hash }}</dd><dt>Merkle root</dt><dd>{{ b.root }}</dd></dl></details>
+        <div><a [routerLink]="['/block' | relativeUrl, b.hash]" i18n="@@mempool.stamp.block-n">Block {{ b.height | number }}</a><span>{{ b.at | date:'d MMM y, HH:mm' }}</span></div>
+        <details *ngIf="more"><summary i18n="@@mempool.common.details">Details</summary><dl><dt i18n="@@mempool.stamp.t-helpers">Helpers</dt><dd>{{ b.helpers.join(', ') || unknown }}</dd><dt i18n="@@mempool.stamp.block-hash">Block hash</dt><dd>{{ b.hash }}</dd><dt i18n="@@mempool.stamp.root">Merkle root</dt><dd>{{ b.root }}</dd></dl></details>
       </li>
     </ul>
   `,
@@ -66,6 +66,7 @@ export class TimestampHeadComponent {
   `],
 })
 export class StampedBlocksComponent {
+  readonly unknown = $localize`:@@mempool.nodes.unknown:Not known`;
   @Input() blocks: StampedBlock[] = [];
   @Input() more = false;
 }

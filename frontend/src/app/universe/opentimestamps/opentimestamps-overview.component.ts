@@ -19,7 +19,7 @@ import { StampedBlock, StampedBlocksComponent, TIMESTAMP_STYLES, TimestampHeadCo
   imports: [CommonModule, RouterModule, RelativeUrlPipe, PageStateComponent, TimestampHeadComponent, StampedBlocksComponent],
   template: `
     <div class="container-xl py-4">
-      <app-timestamp-head heading="Prove when you had it"></app-timestamp-head>
+      <app-timestamp-head heading="Prove when you had it" i18n-heading="@@mempool.stamp.o-title"></app-timestamp-head>
       <section class="panel">
         <svg viewBox="0 0 340 120" aria-hidden="true">
           <path d="M22 18h34l18 18v62H22z M56 18v18h18" /><path class="soft" d="M34 54h28 M34 68h28 M34 82h16" />
@@ -28,18 +28,18 @@ import { StampedBlock, StampedBlocksComponent, TIMESTAMP_STYLES, TimestampHeadCo
           <path class="go" d="M218 60h26 M236 52l9 8-9 8" />
           <rect x="262" y="24" width="60" height="72" rx="10" /><path class="soft" d="M262 44h60 M278 16v14 M306 16v14" /><image href="/resources/universe/chains/bitcoin.svg" x="277" y="53" width="30" height="30" />
         </svg>
-        <div class="names" aria-hidden="true"><b>Your file</b><b>Stamp</b><b>Its date</b></div>
-        <div class="choose"><a class="btn btn-primary" [routerLink]="'/tools/timestamp/stamp' | relativeUrl">Stamp a file</a><a class="btn btn-outline-primary" [routerLink]="'/tools/timestamp/verify' | relativeUrl">Check a stamp</a></div>
-        <p class="quiet">A photo, a contract, an idea. It stays with you.</p>
+        <div class="names" aria-hidden="true"><b i18n="@@mempool.stamp.your-file">Your file</b><b i18n="@@mempool.stamp.t-stamp2">Stamp</b><b i18n="@@mempool.stamp.its-date">Its date</b></div>
+        <div class="choose"><a class="btn btn-primary" [routerLink]="'/tools/timestamp/stamp' | relativeUrl" i18n="@@mempool.stamp.stamp-file">Stamp a file</a><a class="btn btn-outline-primary" [routerLink]="'/tools/timestamp/verify' | relativeUrl" i18n="@@mempool.stamp.check-stamp">Check a stamp</a></div>
+        <p class="quiet" i18n="@@mempool.stamp.o-what">A photo, a contract, an idea. It stays with you.</p>
       </section>
       <app-page-state [loading]="loading" [error]="loadError"></app-page-state>
       <section *ngIf="overview as o" class="now">
-        <p class="big">{{ o.bitcoin_confirmed_proofs === null ? 'Unknown' : (o.bitcoin_confirmed_proofs | number) }}</p>
-        <p>{{ o.bitcoin_confirmed_proofs === 1 ? 'stamp' : 'stamps' }} made here and now in Bitcoin</p>
-        <p *ngIf="o.pending_calendar_attestations" class="quiet">{{ o.pending_calendar_attestations | number }} waiting for a block</p>
-        <p *ngIf="o.storage === 'memory'" class="quiet">Records here are lost on restart.</p>
+        <p class="big">{{ o.bitcoin_confirmed_proofs === null ? words.unknown : (o.bitcoin_confirmed_proofs | number) }}</p>
+        <p>{{ o.bitcoin_confirmed_proofs === 1 ? words.one : words.many }}</p>
+        <p *ngIf="o.pending_calendar_attestations" class="quiet" i18n="@@mempool.stamp.o-waiting">{{ o.pending_calendar_attestations | number }} waiting for a block</p>
+        <p *ngIf="o.storage === 'memory'" class="quiet" i18n="@@mempool.stamp.o-memory">Records here are lost on restart.</p>
         <app-stamped-blocks *ngIf="blocks.length" [blocks]="blocks.slice(0, 3)"></app-stamped-blocks>
-        <a *ngIf="blocks.length > 3" class="btn btn-outline-primary" [routerLink]="'/intelligence/timestamps/batches' | relativeUrl">See all blocks</a>
+        <a *ngIf="blocks.length > 3" class="btn btn-outline-primary" [routerLink]="'/intelligence/timestamps/batches' | relativeUrl" i18n="@@mempool.stamp.o-all">See all blocks</a>
       </section>
     </div>
   `,
@@ -56,6 +56,12 @@ import { StampedBlock, StampedBlocksComponent, TIMESTAMP_STYLES, TimestampHeadCo
   `],
 })
 export class OpenTimestampsOverviewComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    one: $localize`:@@mempool.stamp.one:stamp made here and now in Bitcoin`,
+    many: $localize`:@@mempool.stamp.many:stamps made here and now in Bitcoin`,
+    unknown: $localize`:@@mempool.common.unknown:Unknown`,
+  };
   public blocks: StampedBlock[] = [];
   private subscription?: Subscription;
   public ngOnDestroy(): void { this.subscription?.unsubscribe(); }

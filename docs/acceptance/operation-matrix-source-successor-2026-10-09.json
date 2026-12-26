@@ -3716,33 +3716,33 @@
     },
     {
       "path": "frontend/src/app/universe/opentimestamps/opentimestamps-batches.component.ts",
-      "sha256": "f9edc66f7a3adbd53adf24a5aaed29fa66f208f58a8eb6030828b04b02fecbff",
+      "sha256": "05280ffcf5926ec5546fde59b9adad888f0a5390cc5ce0b94cc7f535ce4eb15e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2706
+      "bytes": 2841
     },
     {
       "path": "frontend/src/app/universe/opentimestamps/opentimestamps-calendars.component.ts",
-      "sha256": "0c4bd1a1662b97d72500ac8f827bb3e82b51d0b514a0925fe64fc323178956eb",
+      "sha256": "d7e0a070fc33699a74f8eb1d4fc865c816433d7fb7694b06f089e5075d5184c9",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3969
+      "bytes": 4774
     },
     {
       "path": "frontend/src/app/universe/opentimestamps/opentimestamps-overview.component.ts",
-      "sha256": "6b0e357a0aef4b1e89afef02827a208d9dbf75768d34f829dc05d5390fdb6b06",
+      "sha256": "8b7676ced4533f7ff3aee79ec9f7729095500e8aa1b199f1862779a126af3ca6",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4743
+      "bytes": 5338
     },
     {
       "path": "frontend/src/app/universe/opentimestamps/opentimestamps-stamp.component.ts",
-      "sha256": "1f83901402cc5df7430085b23751afec24ce0750ff62ab0fab6b60abfabc899a",
+      "sha256": "02e5ae5706f94032153665cc4e917ba4cb5f3695020bb1a45d1856795002c41a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 15464
+      "bytes": 17298
     },
     {
       "path": "frontend/src/app/universe/opentimestamps/opentimestamps-verify.component.ts",
-      "sha256": "de6020fc184c250e42bc76b0e94a7b5ba5039810e858b2e50cc0586f13a1f643",
+      "sha256": "cedb35d1bd1a87e816fe51c405e5fe8ef987b9ac47fb02e566e6bcd64667e4e6",
       "sha256Encoding": "utf8-lf",
-      "bytes": 19045
+      "bytes": 21333
     },
     {
       "path": "frontend/src/app/universe/outpoint/outpoint.component.ts",
@@ -18875,7 +18875,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/opentimestamps/opentimestamps-overview.component.ts",
-          "sha256": "6b0e357a0aef4b1e89afef02827a208d9dbf75768d34f829dc05d5390fdb6b06",
+          "sha256": "8b7676ced4533f7ff3aee79ec9f7729095500e8aa1b199f1862779a126af3ca6",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18919,7 +18919,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/opentimestamps/opentimestamps-stamp.component.ts",
-          "sha256": "1f83901402cc5df7430085b23751afec24ce0750ff62ab0fab6b60abfabc899a",
+          "sha256": "02e5ae5706f94032153665cc4e917ba4cb5f3695020bb1a45d1856795002c41a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18959,7 +18959,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/opentimestamps/opentimestamps-verify.component.ts",
-          "sha256": "de6020fc184c250e42bc76b0e94a7b5ba5039810e858b2e50cc0586f13a1f643",
+          "sha256": "cedb35d1bd1a87e816fe51c405e5fe8ef987b9ac47fb02e566e6bcd64667e4e6",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19020,7 +19020,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/opentimestamps/opentimestamps-calendars.component.ts",
-          "sha256": "0c4bd1a1662b97d72500ac8f827bb3e82b51d0b514a0925fe64fc323178956eb",
+          "sha256": "d7e0a070fc33699a74f8eb1d4fc865c816433d7fb7694b06f089e5075d5184c9",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19047,7 +19047,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/opentimestamps/opentimestamps-batches.component.ts",
-          "sha256": "f9edc66f7a3adbd53adf24a5aaed29fa66f208f58a8eb6030828b04b02fecbff",
+          "sha256": "05280ffcf5926ec5546fde59b9adad888f0a5390cc5ce0b94cc7f535ce4eb15e",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -69374,7 +69374,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/opentimestamps/opentimestamps-stamp.component.ts",
-          "sha256": "1f83901402cc5df7430085b23751afec24ce0750ff62ab0fab6b60abfabc899a",
+          "sha256": "02e5ae5706f94032153665cc4e917ba4cb5f3695020bb1a45d1856795002c41a",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -69545,7 +69545,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/opentimestamps/opentimestamps-verify.component.ts",
-          "sha256": "de6020fc184c250e42bc76b0e94a7b5ba5039810e858b2e50cc0586f13a1f643",
+          "sha256": "cedb35d1bd1a87e816fe51c405e5fe8ef987b9ac47fb02e566e6bcd64667e4e6",
           "sha256Encoding": "utf8-lf"
         },
         {

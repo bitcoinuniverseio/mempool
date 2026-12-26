@@ -22750,6 +22750,458 @@
         <source>Only the first <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> are drawn.</source>
         <target>Solo se dibujan los primeros <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</target>
       </trans-unit>
+      <trans-unit id="mempool.stamp.pages" datatype="html">
+        <source>Timestamp pages</source>
+        <target>Páginas de sellos de tiempo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.t-start" datatype="html">
+        <source>Start</source>
+        <target>Inicio</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.t-stamp" datatype="html">
+        <source>Stamp</source>
+        <target>Sellar</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.t-check" datatype="html">
+        <source>Check</source>
+        <target>Comprobar</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.t-in" datatype="html">
+        <source>In Bitcoin</source>
+        <target>En Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.t-helpers" datatype="html">
+        <source>Helpers</source>
+        <target>Ayudantes</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.block-n" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.block-hash" datatype="html">
+        <source>Block hash</source>
+        <target>Hash del bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.root" datatype="html">
+        <source>Merkle root</source>
+        <target>Raíz de Merkle</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.b-title" datatype="html">
+        <source>Stamps in Bitcoin</source>
+        <target>Sellos en Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.b-none" datatype="html">
+        <source>No stamp in a block yet</source>
+        <target>Aún no hay sellos en un bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.stamp-file" datatype="html">
+        <source>Stamp a file</source>
+        <target>Sellar un archivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.b-recent" datatype="html">
+        <source>Showing recent records only.</source>
+        <target>Solo se muestran los registros recientes.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.c-title" datatype="html">
+        <source>Who puts it in Bitcoin?</source>
+        <target>¿Quién lo pone en Bitcoin?</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.open-ots" datatype="html">
+        <source>Open OpenTimestamps</source>
+        <target>Abrir OpenTimestamps</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.new-tab" datatype="html">
+        <source> (opens a new tab)</source>
+        <target> (se abre en otra pestaña)</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.now" datatype="html">
+        <source>Answers now</source>
+        <target>Responde ahora</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.slow" datatype="html">
+        <source>Answers slowly</source>
+        <target>Responde despacio</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.silent" datatype="html">
+        <source>Does not answer</source>
+        <target>No responde</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.least" datatype="html">
+        <source>At least</source>
+        <target>Al menos</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.ours" datatype="html">
+        <source>of our stamps in Bitcoin</source>
+        <target>de nuestros sellos en Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.w-waiting" datatype="html">
+        <source>waiting</source>
+        <target>en espera</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.checked" datatype="html">
+        <source>Checked</source>
+        <target>Comprobado</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.unchecked" datatype="html">
+        <source>Not checked yet</source>
+        <target>Aún sin comprobar</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.c-none" datatype="html">
+        <source>No helper is connected here yet</source>
+        <target>Aún no hay ayudantes conectados</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.free" datatype="html">
+        <source>You can stamp for free at OpenTimestamps.</source>
+        <target>Puedes sellar gratis en OpenTimestamps.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.check-stamp" datatype="html">
+        <source>Check a stamp</source>
+        <target>Comprobar un sello</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.c-how" datatype="html">
+        <source>Helpers collect many stamps and put them in one block.</source>
+        <target>Los ayudantes reúnen muchos sellos y los ponen en un bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.o-title" datatype="html">
+        <source>Prove when you had it</source>
+        <target>Demuestra cuándo lo tenías</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.one" datatype="html">
+        <source>stamp made here and now in Bitcoin</source>
+        <target>sello hecho aquí y ya en Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.many" datatype="html">
+        <source>stamps made here and now in Bitcoin</source>
+        <target>sellos hechos aquí y ya en Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.your-file" datatype="html">
+        <source>Your file</source>
+        <target>Tu archivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.t-stamp2" datatype="html">
+        <source>Stamp</source>
+        <target>Sello</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.its-date" datatype="html">
+        <source>Its date</source>
+        <target>Su fecha</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.o-what" datatype="html">
+        <source>A photo, a contract, an idea. It stays with you.</source>
+        <target>Una foto, un contrato, una idea. Se queda contigo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.o-waiting" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> waiting for a block</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> esperando un bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.o-memory" datatype="html">
+        <source>Records here are lost on restart.</source>
+        <target>Los registros de aquí se pierden al reiniciar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.o-all" datatype="html">
+        <source>See all blocks</source>
+        <target>Ver todos los bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.unread" datatype="html">
+        <source>This file could not be read. Choose it again.</source>
+        <target>No se pudo leer este archivo. Elígelo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.not-verified" datatype="html">
+        <source>We got an answer, but it did not verify. Try again later.</source>
+        <target>Llegó una respuesta, pero no se verificó. Inténtalo más tarde.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.not-in-yet" datatype="html">
+        <source>Not in a block yet. Try again later.</source>
+        <target>Aún no está en un bloque. Inténtalo más tarde.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.l-in" datatype="html">
+        <source>in a block</source>
+        <target>en un bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.l-answered" datatype="html">
+        <source>answered, not verified</source>
+        <target>respondió, sin verificar</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.l-promised" datatype="html">
+        <source>promised</source>
+        <target>prometido</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.l-silent" datatype="html">
+        <source>did not answer</source>
+        <target>no respondió</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.prove" datatype="html">
+        <source>Prove a file exists today</source>
+        <target>Demuestra que un archivo existe hoy</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.reading" datatype="html">
+        <source>Reading…</source>
+        <target>Leyendo…</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.stays" datatype="html">
+        <source>It stays on this device.</source>
+        <target>No sale de este dispositivo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.another" datatype="html">
+        <source>Choose another</source>
+        <target>Elegir otro</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.choose" datatype="html">
+        <source>Choose a file</source>
+        <target>Elegir un archivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.stamping" datatype="html">
+        <source>Stamping…</source>
+        <target>Sellando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.stamp-it" datatype="html">
+        <source>Stamp it</source>
+        <target>Sellar</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.is-in" datatype="html">
+        <source>In Bitcoin</source>
+        <target>En Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.waits" datatype="html">
+        <source>Stamped, waiting</source>
+        <target>Sellado, en espera</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.existed" datatype="html">
+        <source>It existed by</source>
+        <target>Ya existía el</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.hours" datatype="html">
+        <source>Usually in a block within hours.</source>
+        <target>Suele entrar en un bloque en unas horas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.is-block" datatype="html">
+        <source>Is it in a block?</source>
+        <target>¿Está en un bloque?</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.copy-proof" datatype="html">
+        <source>Copy proof</source>
+        <target>Copiar la prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.all-tools" datatype="html">
+        <source>All timestamp tools</source>
+        <target>Todas las herramientas</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.check-ts" datatype="html">
+        <source>Check a timestamp</source>
+        <target>Comprobar un sello de tiempo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.not-open" datatype="html">
+        <source>Not open here yet</source>
+        <target>Aún no disponible aquí</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.paste-hash" datatype="html">
+        <source>Paste a hash instead</source>
+        <target>Mejor pegar un hash</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.sha" datatype="html">
+        <source>SHA-256 hash</source>
+        <target>Hash SHA-256</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.64" datatype="html">
+        <source>It has 64 letters and numbers.</source>
+        <target>Tiene 64 letras y números.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.only-copy" datatype="html">
+        <source>Save the proof now. It is the only copy.</source>
+        <target>Guarda la prueba ahora. Es la única copia.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.save-proof" datatype="html">
+        <source>Save the proof</source>
+        <target>Guardar la prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.stamp-another" datatype="html">
+        <source>Stamp another</source>
+        <target>Sellar otro</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.file-hash" datatype="html">
+        <source>File hash</source>
+        <target>Hash del archivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.network" datatype="html">
+        <source>Network</source>
+        <target>Red</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.as-text" datatype="html">
+        <source>Proof as text</source>
+        <target>Prueba como texto</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.how" datatype="html">
+        <source>How it is proven</source>
+        <target>Cómo se demuestra</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.h-verified" datatype="html">
+        <source>Bitcoin anchoring verified</source>
+        <target>Anclaje en Bitcoin verificado</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.h-pending" datatype="html">
+        <source>Pending calendar attestation</source>
+        <target>Atestación del calendario pendiente</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.h-failed" datatype="html">
+        <source>Proof verification failed</source>
+        <target>La verificación de la prueba falló</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.h-invalid" datatype="html">
+        <source>Invalid proof</source>
+        <target>Prueba no válida</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.h-off" datatype="html">
+        <source>Verification unavailable</source>
+        <target>Verificación no disponible</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-wait" datatype="html">
+        <source>Not in a block yet</source>
+        <target>Aún no está en un bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-wait2" datatype="html">
+        <source>The proof only has a receipt so far.</source>
+        <target>La prueba solo tiene un recibo por ahora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-diff" datatype="html">
+        <source>This is a different file</source>
+        <target>Es un archivo distinto</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-diff2" datatype="html">
+        <source>It was changed, or the proof belongs to another file.</source>
+        <target>Se modificó, o la prueba es de otro archivo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-net" datatype="html">
+        <source>Wrong network</source>
+        <target>Red equivocada</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-net2" datatype="html">
+        <source>This proof belongs to another Bitcoin network.</source>
+        <target>Esta prueba es de otra red de Bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-bad" datatype="html">
+        <source>This proof is not valid</source>
+        <target>Esta prueba no es válida</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-bad2" datatype="html">
+        <source>It does not match the Bitcoin block it names.</source>
+        <target>No coincide con el bloque de Bitcoin que indica.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-none" datatype="html">
+        <source>This is not a timestamp proof</source>
+        <target>Esto no es una prueba de tiempo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-none2" datatype="html">
+        <source>Choose the file that ends in .ots.</source>
+        <target>Elige el archivo que termina en .ots.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-kind" datatype="html">
+        <source>We cannot read this kind of proof.</source>
+        <target>No podemos leer este tipo de prueba.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-moment" datatype="html">
+        <source>Try again in a moment.</source>
+        <target>Inténtalo de nuevo en un momento.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-hash" datatype="html">
+        <source>This proof uses a hash we cannot make here. Paste the file hash instead.</source>
+        <target>Esta prueba usa un hash que no podemos crear aquí. Pega el hash del archivo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-unread" datatype="html">
+        <source>That file could not be read. Choose it again.</source>
+        <target>No se pudo leer ese archivo. Elígelo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-hex" datatype="html">
+        <source>Enter a 40 or 64 character hexadecimal file hash.</source>
+        <target>Escribe un hash hexadecimal de 40 o 64 caracteres.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-pick" datatype="html">
+        <source>Pick a Bitcoin network first.</source>
+        <target>Elige primero una red de Bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-off" datatype="html">
+        <source>Not available right now. No proof was verified.</source>
+        <target>No disponible ahora. No se verificó ninguna prueba.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.v-could-not" datatype="html">
+        <source>Could not check it</source>
+        <target>No se pudo comprobar</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.stays-on" datatype="html">
+        <source>Stays on this device</source>
+        <target>No sale de este dispositivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.pasted" datatype="html">
+        <source>Pasted</source>
+        <target>Pegada</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.ends" datatype="html">
+        <source>Ends in .ots</source>
+        <target>Termina en .ots</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.choose-files" datatype="html">
+        <source>Choose files</source>
+        <target>Elegir archivos</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.file-existed" datatype="html">
+        <source>Your file existed by</source>
+        <target>Tu archivo ya existía el</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.is-from" datatype="html">
+        <source>This proof is from</source>
+        <target>Esta prueba es del</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.same" datatype="html">
+        <source>And it has not changed since.</source>
+        <target>Y no ha cambiado desde entonces.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.add" datatype="html">
+        <source>Add the file to check that it belongs to this proof.</source>
+        <target>Añade el archivo para comprobar que es de esta prueba.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.w-file" datatype="html">
+        <source>File</source>
+        <target>Archivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.matches" datatype="html">
+        <source>Your file hash matches the proof.</source>
+        <target>El hash de tu archivo coincide con la prueba.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.no-hash" datatype="html">
+        <source>No file hash given, so the file was not checked.</source>
+        <target>No diste el hash del archivo, así que no se comprobó.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.its-proof" datatype="html">
+        <source>Its proof</source>
+        <target>Su prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.now-add" datatype="html">
+        <source>Now add the .ots proof.</source>
+        <target>Ahora añade la prueba .ots.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.paste" datatype="html">
+        <source>Paste instead</source>
+        <target>Mejor pegar</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.p-base64" datatype="html">
+        <source>Proof (base64)</source>
+        <target>Prueba (base64)</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.p-hash" datatype="html">
+        <source>File hash (optional)</source>
+        <target>Hash del archivo (opcional)</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.proof" datatype="html">
+        <source>Proof</source>
+        <target>Prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.block" datatype="html">
+        <source>Block</source>
+        <target>Bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.stamp.block-time" datatype="html">
+        <source>Block time</source>
+        <target>Hora del bloque</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

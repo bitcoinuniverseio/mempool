@@ -15,33 +15,33 @@ import { EXAMPLE, hashFile, hashOfProof, isProof, toBase64 } from './timestamp-f
   imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
   template: `
     <div class="container-xl stamp">
-      <div class="top"><h1>Check a timestamp</h1><a [routerLink]="'/tools/timestamp' | relativeUrl">All timestamp tools</a></div>
+      <div class="top"><h1 i18n="@@mempool.stamp.check-ts">Check a timestamp</h1><a [routerLink]="'/tools/timestamp' | relativeUrl" i18n="@@mempool.stamp.all-tools">All timestamp tools</a></div>
 
       <section class="card drop" [class.over]="over" (dragover)="$event.preventDefault(); over = true" (dragleave)="over = false" (drop)="drop($event)">
         <div class="pair">
           <div class="slot" [class.full]="fileName">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4" /></svg>
-            <strong>Your file</strong><span>{{ fileName || 'Stays on this device' }}</span>
+            <strong i18n="@@mempool.stamp.your-file">Your file</strong><span>{{ fileName || words.stays }}</span>
           </div>
           <span class="plus" aria-hidden="true">+</span>
           <div class="slot" [class.full]="proofBase64.trim()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13c0-3-2-3.500-2-6a5 5 0 0 1 10 0c0 2.500-2 3-2 6M5 13h14v4H5zM6 20.500h12" /></svg>
-            <strong>Its proof</strong><span>{{ proofName || (proofBase64.trim() ? 'Pasted' : 'Ends in .ots') }}</span>
+            <strong i18n="@@mempool.stamp.its-proof">Its proof</strong><span>{{ proofName || (proofBase64.trim() ? words.pasted : words.ends) }}</span>
           </div>
         </div>
-        <span *ngIf="isExample" class="u-sample-badge">Sample data</span>
+        <span *ngIf="isExample" class="u-sample-badge" i18n="@@mempool.silent.sample">Sample data</span>
         <div class="go">
-          <label class="btn btn-primary">{{ verifying || reading ? 'Checking…' : 'Choose files' }}<input class="visually-hidden" type="file" multiple (change)="choose($event)" /></label>
-          <button type="button" class="btn btn-outline-secondary" *ngIf="!proofBase64 && !fileName" (click)="example()">Try an example</button>
-          <button type="button" class="btn btn-outline-secondary" *ngIf="proofBase64 || fileName" (click)="reset()">Clear</button>
+          <label class="btn btn-primary">{{ verifying || reading ? words.busy : words.choose }}<input class="visually-hidden" type="file" multiple (change)="choose($event)" /></label>
+          <button type="button" class="btn btn-outline-secondary" *ngIf="!proofBase64 && !fileName" (click)="example()" i18n="@@mempool.silent.try">Try an example</button>
+          <button type="button" class="btn btn-outline-secondary" *ngIf="proofBase64 || fileName" (click)="reset()" i18n="@@mempool.common.clear">Clear</button>
         </div>
-        <p class="hint" *ngIf="fileName && !proofBase64.trim()" role="status">Now add the .ots proof.</p>
+        <p class="hint" *ngIf="fileName && !proofBase64.trim()" role="status" i18n="@@mempool.stamp.now-add">Now add the .ots proof.</p>
         <p class="hint" *ngIf="fileError" role="alert">{{ fileError }}</p>
         <details>
-          <summary>Paste instead</summary>
-          <label for="ots-proof"><span>Proof (base64)</span><textarea id="ots-proof" rows="4" spellcheck="false" [(ngModel)]="proofBase64" (ngModelChange)="proofName = ''; clearVerification()"></textarea></label>
-          <label for="ots-digest"><span>File hash (optional)</span><input id="ots-digest" autocomplete="off" spellcheck="false" [(ngModel)]="expectedDigest" (ngModelChange)="digestTyped()"></label>
-          <button type="button" class="btn btn-outline-secondary" (click)="verifyProof()" [disabled]="verifying || !proofBase64.trim()">Check</button>
+          <summary i18n="@@mempool.stamp.paste">Paste instead</summary>
+          <label for="ots-proof"><span i18n="@@mempool.stamp.p-base64">Proof (base64)</span><textarea id="ots-proof" rows="4" spellcheck="false" [(ngModel)]="proofBase64" (ngModelChange)="proofName = ''; clearVerification()"></textarea></label>
+          <label for="ots-digest"><span i18n="@@mempool.stamp.p-hash">File hash (optional)</span><input id="ots-digest" autocomplete="off" spellcheck="false" [(ngModel)]="expectedDigest" (ngModelChange)="digestTyped()"></label>
+          <button type="button" class="btn btn-outline-secondary" (click)="verifyProof()" [disabled]="verifying || !proofBase64.trim()" i18n="@@mempool.common.check">Check</button>
         </details>
       </section>
 
@@ -51,31 +51,31 @@ import { EXAMPLE, hashFile, hashOfProof, isProof, toBase64 } from './timestamp-f
         <div class="verdict" [ngClass]="state">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path *ngIf="state === 'verified'" d="m7.500 12.500 3 3 6-7" /><path *ngIf="state === 'pending'" d="M12 6.500V12l3.500 2" /><path *ngIf="state === 'invalid'" d="m8.500 8.500 7 7M15.500 8.500l-7 7" /><path *ngIf="state === 'unavailable'" d="M12 7v6M12 16.500v.500" /></svg>
           <div>
-            <h2 *ngIf="state === 'verified'">{{ verificationResult.digest_matches === true ? 'Your file existed by' : 'This proof is from' }} {{ verificationResult.earliest_proven_time_utc | date:'d MMMM y':'UTC' }}</h2>
+            <h2 *ngIf="state === 'verified'">{{ verificationResult.digest_matches === true ? words.existed : words.isFrom }} {{ verificationResult.earliest_proven_time_utc | date:'d MMMM y':'UTC' }}</h2>
             <h2 *ngIf="state !== 'verified'">{{ answer.title }}</h2>
-            <p>{{ state === 'verified' ? (verificationResult.digest_matches === true ? 'And it has not changed since.' : 'Add the file to check that it belongs to this proof.') : answer.text }}</p>
+            <p>{{ state === 'verified' ? (verificationResult.digest_matches === true ? words.same : words.add) : answer.text }}</p>
           </div>
         </div>
-        <ol class="chain" *ngIf="state === 'verified'" aria-label="How it is proven">
-          <li><span>{{ fileName || 'File' }}</span></li><li><span>Proof</span></li>
-          <li><a [routerLink]="['/block' | relativeUrl, verificationResult.bitcoin_block_hash]"><img src="/resources/universe/chains/bitcoin.svg" width="24" height="24" alt="">Block {{ verificationResult.earliest_proven_block_height | number }}</a></li>
+        <ol class="chain" *ngIf="state === 'verified'" aria-label="How it is proven" i18n-aria-label="@@mempool.stamp.how">
+          <li><span>{{ fileName || words.file }}</span></li><li><span i18n="@@mempool.stamp.proof">Proof</span></li>
+          <li><a [routerLink]="['/block' | relativeUrl, verificationResult.bitcoin_block_hash]"><img src="/resources/universe/chains/bitcoin.svg" width="24" height="24" alt=""><span i18n="@@mempool.stamp.block-n">Block {{ verificationResult.earliest_proven_block_height | number }}</span></a></li>
         </ol>
-        <button type="button" class="btn btn-outline-secondary" *ngIf="state === 'unavailable'" (click)="verifyProof()">Retry</button>
+        <button type="button" class="btn btn-outline-secondary" *ngIf="state === 'unavailable'" (click)="verifyProof()" i18n="@@mempool.common.retry">Retry</button>
         <details>
-          <summary>Details</summary>
+          <summary i18n="@@mempool.common.details">Details</summary>
           <p>{{ resultHeading }} <span *ngIf="state === 'verified'">(Confirmed)</span></p>
           <p *ngIf="loadError">{{ loadError }}</p>
           <ng-container *ngIf="verificationResult as result">
-            <p *ngIf="state === 'verified'">{{ result.digest_matches === true ? 'Your file hash matches the proof.' : 'No file hash given, so the file was not checked.' }}</p>
+            <p *ngIf="state === 'verified'">{{ result.digest_matches === true ? words.matches : words.noHash }}</p>
             <p *ngFor="let line of result.notices.concat(result.errors)">{{ line }}</p>
             <dl>
               <ng-container *ngIf="state === 'verified'">
-                <dt>Block</dt><dd>{{ result.earliest_proven_block_height }}</dd>
-                <dt>Block hash</dt><dd>{{ result.bitcoin_block_hash }}</dd>
-                <dt>Block time</dt><dd>{{ result.earliest_proven_time_utc }}</dd>
+                <dt i18n="@@mempool.stamp.block">Block</dt><dd>{{ result.earliest_proven_block_height }}</dd>
+                <dt i18n="@@mempool.stamp.block-hash">Block hash</dt><dd>{{ result.bitcoin_block_hash }}</dd>
+                <dt i18n="@@mempool.stamp.block-time">Block time</dt><dd>{{ result.earliest_proven_time_utc }}</dd>
               </ng-container>
-              <dt>File hash</dt><dd>{{ result.file_hash_algorithm }}: {{ result.file_digest }}</dd>
-              <dt>Network</dt><dd>{{ result.network }}, {{ result.operation_count }} step(s)</dd>
+              <dt i18n="@@mempool.stamp.file-hash">File hash</dt><dd>{{ result.file_hash_algorithm }}: {{ result.file_digest }}</dd>
+              <dt i18n="@@mempool.stamp.network">Network</dt><dd>{{ result.network }}, {{ result.operation_count }} step(s)</dd>
             </dl>
           </ng-container>
         </details>
@@ -122,6 +122,21 @@ import { EXAMPLE, hashFile, hashOfProof, isProof, toBase64 } from './timestamp-f
   `],
 })
 export class OpenTimestampsVerifyComponent implements OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    stays: $localize`:@@mempool.stamp.stays-on:Stays on this device`,
+    pasted: $localize`:@@mempool.stamp.pasted:Pasted`,
+    ends: $localize`:@@mempool.stamp.ends:Ends in .ots`,
+    choose: $localize`:@@mempool.stamp.choose-files:Choose files`,
+    existed: $localize`:@@mempool.stamp.file-existed:Your file existed by`,
+    isFrom: $localize`:@@mempool.stamp.is-from:This proof is from`,
+    same: $localize`:@@mempool.stamp.same:And it has not changed since.`,
+    add: $localize`:@@mempool.stamp.add:Add the file to check that it belongs to this proof.`,
+    file: $localize`:@@mempool.stamp.w-file:File`,
+    matches: $localize`:@@mempool.stamp.matches:Your file hash matches the proof.`,
+    noHash: $localize`:@@mempool.stamp.no-hash:No file hash given, so the file was not checked.`,
+    busy: $localize`:@@mempool.real.busy:Checking…`,
+  };
   public proofBase64 = '';
   public expectedDigest = '';
   public verifying = false;
@@ -143,10 +158,10 @@ export class OpenTimestampsVerifyComponent implements OnDestroy {
   }
 
   public get resultHeading(): string {
-    if (this.verificationState === 'verified') { return 'Bitcoin anchoring verified'; }
-    if (this.verificationState === 'pending') { return 'Pending calendar attestation'; }
-    if (this.verificationState === 'invalid') { return this.verificationResult ? 'Proof verification failed' : 'Invalid proof'; }
-    return 'Verification unavailable';
+    if (this.verificationState === 'verified') { return $localize`:@@mempool.stamp.h-verified:Bitcoin anchoring verified`; }
+    if (this.verificationState === 'pending') { return $localize`:@@mempool.stamp.h-pending:Pending calendar attestation`; }
+    if (this.verificationState === 'invalid') { return this.verificationResult ? $localize`:@@mempool.stamp.h-failed:Proof verification failed` : $localize`:@@mempool.stamp.h-invalid:Invalid proof`; }
+    return $localize`:@@mempool.stamp.h-off:Verification unavailable`;
   }
 
   public get isExample(): boolean { return this.proofBase64 === EXAMPLE.proof && this.expectedDigest === EXAMPLE.digest; }
@@ -154,15 +169,15 @@ export class OpenTimestampsVerifyComponent implements OnDestroy {
   /** What to tell a person. The exact verdict stays in Details. */
   public get answer(): { title: string; text: string } {
     const status = this.verificationResult?.status;
-    if (this.verificationState === 'pending') { return { title: 'Not in a block yet', text: 'The proof only has a receipt so far.' }; }
-    if (status === 'file_mismatch') { return { title: 'This is a different file', text: 'It was changed, or the proof belongs to another file.' }; }
-    if (status === 'network_mismatch') { return { title: 'Wrong network', text: 'This proof belongs to another Bitcoin network.' }; }
+    if (this.verificationState === 'pending') { return { title: $localize`:@@mempool.stamp.v-wait:Not in a block yet`, text: $localize`:@@mempool.stamp.v-wait2:The proof only has a receipt so far.` }; }
+    if (status === 'file_mismatch') { return { title: $localize`:@@mempool.stamp.v-diff:This is a different file`, text: $localize`:@@mempool.stamp.v-diff2:It was changed, or the proof belongs to another file.` }; }
+    if (status === 'network_mismatch') { return { title: $localize`:@@mempool.stamp.v-net:Wrong network`, text: $localize`:@@mempool.stamp.v-net2:This proof belongs to another Bitcoin network.` }; }
     if (this.verificationState === 'invalid') {
-      return status ? { title: 'This proof is not valid', text: 'It does not match the Bitcoin block it names.' }
-        : { title: 'This is not a timestamp proof', text: 'Choose the file that ends in .ots.' };
+      return status ? { title: $localize`:@@mempool.stamp.v-bad:This proof is not valid`, text: $localize`:@@mempool.stamp.v-bad2:It does not match the Bitcoin block it names.` }
+        : { title: $localize`:@@mempool.stamp.v-none:This is not a timestamp proof`, text: $localize`:@@mempool.stamp.v-none2:Choose the file that ends in .ots.` };
     }
-    if (status?.startsWith('unsupported') || status === 'proof_incomplete') { return { title: 'Could not check it', text: 'We cannot read this kind of proof.' }; }
-    return { title: 'Could not check it', text: 'Try again in a moment.' };
+    if (status?.startsWith('unsupported') || status === 'proof_incomplete') { return { title: $localize`:@@mempool.stamp.v-could-not:Could not check it`, text: $localize`:@@mempool.stamp.v-kind:We cannot read this kind of proof.` }; }
+    return { title: $localize`:@@mempool.stamp.v-could-not:Could not check it`, text: $localize`:@@mempool.stamp.v-moment:Try again in a moment.` };
   }
 
   public choose(event: Event): void {
@@ -199,14 +214,14 @@ export class OpenTimestampsVerifyComponent implements OnDestroy {
       if (!this.proofBase64.trim()) { return; }
       if (this.file) {
         const algorithm = hashOfProof(this.proofBase64);
-        if (!algorithm) { this.fileError = 'This proof uses a hash we cannot make here. Paste the file hash instead.'; return; }
+        if (!algorithm) { this.fileError = $localize`:@@mempool.stamp.v-hash:This proof uses a hash we cannot make here. Paste the file hash instead.`; return; }
         const digest = await hashFile(this.file, algorithm);
         if (selection !== this.selection) { return; }
         this.expectedDigest = digest;
       }
       this.verifyProof();
     } catch {
-      if (selection === this.selection) { this.fileError = 'That file could not be read. Choose it again.'; }
+      if (selection === this.selection) { this.fileError = $localize`:@@mempool.stamp.v-unread:That file could not be read. Choose it again.`; }
     } finally {
       if (selection === this.selection) { this.reading = false; }
     }
@@ -249,12 +264,12 @@ export class OpenTimestampsVerifyComponent implements OnDestroy {
     if (!this.proofBase64.trim()) { return; }
     const digest = this.expectedDigest.trim().toLowerCase();
     if (digest && !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(digest)) {
-      this.loadError = 'Enter a 40 or 64 character hexadecimal file hash.';
+      this.loadError = $localize`:@@mempool.stamp.v-hex:Enter a 40 or 64 character hexadecimal file hash.`;
       return;
     }
     const network = this.stateService.network || 'mainnet';
     if (!['mainnet', 'testnet', 'testnet4', 'signet', 'regtest'].includes(network)) {
-      this.loadError = 'Pick a Bitcoin network first.';
+      this.loadError = $localize`:@@mempool.stamp.v-pick:Pick a Bitcoin network first.`;
       return;
     }
     const request: TimestampVerifyRequest = { proof: this.proofBase64.trim(), network: network as TimestampNetwork, ...(digest ? { digest } : {}) };
@@ -264,7 +279,7 @@ export class OpenTimestampsVerifyComponent implements OnDestroy {
         this.verifying = false;
         if (!this.isConsistentResult(res, request)) {
           this.verificationState = 'unavailable';
-          this.loadError = 'Not available right now. No proof was verified.';
+          this.loadError = $localize`:@@mempool.stamp.v-off:Not available right now. No proof was verified.`;
           return;
         }
         this.verificationResult = res;

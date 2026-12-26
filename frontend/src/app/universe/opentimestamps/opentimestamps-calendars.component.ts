@@ -19,17 +19,17 @@ import { TIMESTAMP_STYLES, TimestampHeadComponent } from './timestamp-look';
   imports: [CommonModule, RouterModule, RelativeUrlPipe, PageStateComponent, TimestampHeadComponent],
   template: `
     <div class="container-xl py-4">
-      <app-timestamp-head heading="Who puts it in Bitcoin?"></app-timestamp-head>
+      <app-timestamp-head heading="Who puts it in Bitcoin?" i18n-heading="@@mempool.stamp.c-title"></app-timestamp-head>
       <app-page-state [loading]="loading" [error]="loadError"></app-page-state>
       <ng-container *ngIf="!loading && !loadError">
-        <section *ngIf="!calendars.length" class="panel"><img src="/resources/universe/brands/opentimestamps.png" alt="OpenTimestamps" width="64" height="64"><div role="status"><h2>No helper is connected here yet</h2></div><p>You can stamp for free at OpenTimestamps.</p>
-          <a class="btn btn-primary" href="https://opentimestamps.org" target="_blank" rel="noopener noreferrer">Open OpenTimestamps<span class="visually-hidden"> (opens a new tab)</span></a><a class="btn btn-outline-primary" [routerLink]="'/tools/timestamp/verify' | relativeUrl">Check a stamp</a></section>
-        <p *ngIf="calendars.length" class="mid">Helpers collect many stamps and put them in one block.</p>
+        <section *ngIf="!calendars.length" class="panel"><img src="/resources/universe/brands/opentimestamps.png" alt="OpenTimestamps" width="64" height="64"><div role="status"><h2 i18n="@@mempool.stamp.c-none">No helper is connected here yet</h2></div><p i18n="@@mempool.stamp.free">You can stamp for free at OpenTimestamps.</p>
+          <a class="btn btn-primary" href="https://opentimestamps.org" target="_blank" rel="noopener noreferrer"><span i18n="@@mempool.stamp.open-ots">Open OpenTimestamps</span><span class="visually-hidden" i18n="@@mempool.stamp.new-tab"> (opens a new tab)</span></a><a class="btn btn-outline-primary" [routerLink]="'/tools/timestamp/verify' | relativeUrl" i18n="@@mempool.stamp.check-stamp">Check a stamp</a></section>
+        <p *ngIf="calendars.length" class="mid" i18n="@@mempool.stamp.c-how">Helpers collect many stamps and put them in one block.</p>
         <ul *ngIf="calendars.length"><li *ngFor="let c of calendars"><h2>{{ c.name }}</h2>
-          <span class="state" [class.good]="c.health_status === 'online'">{{ c.health_status === 'online' ? 'Answers now' : c.health_status === 'degraded' ? 'Answers slowly' : 'Does not answer' }}</span>
-          <span>{{ c.anchored_coverage?.complete === false ? 'At least ' : '' }}{{ c.anchored_proofs_count | number }} of our stamps in Bitcoin</span>
-          <span *ngIf="c.pending_attestations_count">{{ c.pending_coverage?.complete === false ? 'At least ' : '' }}{{ c.pending_attestations_count | number }} waiting</span>
-          <span class="quiet">{{ c.health_observed_at ? 'Checked ' + (c.health_observed_at | date:'d MMM, HH:mm') : 'Not checked yet' }}</span></li></ul>
+          <span class="state" [class.good]="c.health_status === 'online'">{{ c.health_status === 'online' ? words.now : c.health_status === 'degraded' ? words.slow : words.silent }}</span>
+          <span>{{ c.anchored_coverage?.complete === false ? words.least + ' ' : '' }}{{ c.anchored_proofs_count | number }} {{ words.ours }}</span>
+          <span *ngIf="c.pending_attestations_count">{{ c.pending_coverage?.complete === false ? words.least + ' ' : '' }}{{ c.pending_attestations_count | number }} {{ words.waiting }}</span>
+          <span class="quiet">{{ c.health_observed_at ? words.checked + ' ' + (c.health_observed_at | date:'d MMM, HH:mm') : words.unchecked }}</span></li></ul>
       </ng-container>
     </div>
   `,
@@ -42,6 +42,17 @@ import { TIMESTAMP_STYLES, TimestampHeadComponent } from './timestamp-look';
   `],
 })
 export class OpenTimestampsCalendarsComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    now: $localize`:@@mempool.stamp.now:Answers now`,
+    slow: $localize`:@@mempool.stamp.slow:Answers slowly`,
+    silent: $localize`:@@mempool.stamp.silent:Does not answer`,
+    least: $localize`:@@mempool.stamp.least:At least`,
+    ours: $localize`:@@mempool.stamp.ours:of our stamps in Bitcoin`,
+    waiting: $localize`:@@mempool.stamp.w-waiting:waiting`,
+    checked: $localize`:@@mempool.stamp.checked:Checked`,
+    unchecked: $localize`:@@mempool.stamp.unchecked:Not checked yet`,
+  };
   private subscription?: Subscription;
   public ngOnDestroy(): void { this.subscription?.unsubscribe(); }
   public calendars: TimestampCalendar[] = [];
