@@ -23,6 +23,8 @@ import {
   matchExplorerIntent,
 } from '@app/universe/universe-identifier';
 import { ExplorerChain, ExplorerProtocolDefinition, UniverseSearchResponse } from '@app/universe/universe.types';
+import { shownProtocolName } from '@app/universe/protocol-names';
+import { chainProtocolMatches, protocolRoute } from '@components/search-form/chain-protocols';
 import { isKeyMaterial, mayBecomeKeyMaterial } from '@app/shared/secret-detection';
 
 /** Said in the box itself, because nothing is sent and no page opens. */
@@ -415,7 +417,7 @@ export class SearchFormComponent implements OnInit {
     return classifyUniverseQuery(searchText, this.universeProtocols)
       .slice(0, 6)
       .map((identifier: UniverseIdentifier) => ({
-        universeRoute: identifier.route,
+        universeRoute: identifier.kind === 'protocol' ? protocolRoute(identifier.value, this.universeProtocols) : identifier.route,
         kind: identifier.kind,
         kindLabel: identifierKindLabel(identifier.kind),
         label: this.universeLabel(identifier),
@@ -437,6 +439,7 @@ export class SearchFormComponent implements OnInit {
     if (this.activeChain === 'bitcoin' || this.searchAllChains) {
       out.push(...this.universeMatches(searchText));
     } else {
+      out.push(...chainProtocolMatches(searchText, this.activeChain, this.universeProtocols));
       const absp = abspMatch(searchText);
       if (absp) {
         out.push({ universeRoute: absp.route, kind: absp.kind, kindLabel: identifierKindLabel(absp.kind), label: absp.value, verified: false });
@@ -518,7 +521,7 @@ export class SearchFormComponent implements OnInit {
       universeRoute: [entry.path],
       kind: entry.kind,
       kindLabel: `${entry.chain} ${entry.kind}`,
-      label: entry.label,
+      label: entry.kind === 'protocol' ? shownProtocolName(entry.reference, entry.label) : entry.label,
     })));
   }
 
