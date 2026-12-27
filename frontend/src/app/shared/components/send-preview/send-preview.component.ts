@@ -17,12 +17,16 @@ const SHOWN = 4;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section *ngIf="draft.kind === 'empty'" class="start">
-      <svg viewBox="0 0 300 84" aria-hidden="true">
+      <svg *ngIf="checking" viewBox="0 0 300 84" aria-hidden="true">
+        <path d="M52 10h28l14 14v50H52zM80 10v14h14" /><path class="lit" d="m63 50 8 8 13-15" />
+        <path class="dots" d="M112 42h56" /><path class="lit" d="M222 10l28 10v20c0 17-11 28-28 35-17-7-28-18-28-35V20z" /><path d="m210 42 9 9 16-18" />
+      </svg>
+      <svg *ngIf="!checking" viewBox="0 0 300 84" aria-hidden="true">
         <path d="M22 10h28l14 14v50H22zM50 10v14h14" /><path class="lit" d="m33 50 8 8 13-15" />
         <path class="dots" d="M80 42h34M186 42h34" /><path class="lit" d="m128 44 44-22-15 40-11-14zM146 48l26-26" />
         <path d="m252 18 24 12v26l-24 12-24-12V30zM228 30l24 12 24-12M252 42v26" />
       </svg>
-      <div class="steps" aria-hidden="true"><b i18n="@@mempool.send.step-signed">Signed file</b><b i18n="@@mempool.send.step-send">Send</b><b i18n="@@mempool.send.step-block">In a block</b></div>
+      <div *ngIf="!checking" class="steps" aria-hidden="true"><b i18n="@@mempool.send.step-signed">Signed file</b><b i18n="@@mempool.send.step-send">Send</b><b i18n="@@mempool.send.step-block">In a block</b></div>
       <label class="btn btn-outline-primary pick"><span i18n="@@mempool.ark.pick">Choose file</span><input class="visually-hidden" type="file" accept=".txn,.txt,.hex,.tx,text/plain,application/octet-stream" (change)="open($event)"></label>
       <p *ngIf="fileProblem" class="stop" role="alert">{{ fileProblem }}</p>
     </section>
@@ -66,6 +70,8 @@ const SHOWN = 4;
 export class SendPreviewComponent implements OnDestroy {
   @Input() set hex(value: string | null | undefined) { this.text = value ?? ''; this.read(); }
   @Input() set network(value: string) { this.net = value ?? ''; this.read(); }
+  /** On the page that only asks whether a payment would be accepted, nothing is sent. */
+  @Input() checking = false;
   @Output() loaded = new EventEmitter<string>();
 
   readonly asCoins = asCoins;

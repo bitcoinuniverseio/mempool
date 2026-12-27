@@ -2,6 +2,8 @@
   <h1 i18n="shared.test-transactions|Test Transactions">Will it be accepted?</h1>
   <p class="lede" i18n="test-tx.lede">Check before you send. Nothing is broadcast.</p>
 
+  <app-send-preview *ngIf="!isLoading && !stateService.network.startsWith('liquid') && !(testTxsForm.get('txs')?.value || '').includes(',') && (testTxsForm.get('txs')?.value || !results?.length)" [checking]="true" [hex]="testTxsForm.get('txs')?.value" [network]="stateService.network" (loaded)="testTxsForm.get('txs')?.setValue($event)"></app-send-preview>
+
   <form [formGroup]="testTxsForm" (submit)="testTxsForm.valid && testTxs()" novalidate class="card-form">
     <label for="test-txs" i18n="test.tx.raw-hex">Signed transaction (hex)</label>
     <textarea id="test-txs" formControlName="txs" class="form-control" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off"

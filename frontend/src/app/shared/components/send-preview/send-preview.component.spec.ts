@@ -83,6 +83,13 @@ describe('who gets the money, before it is sent', () => {
     expect(text()).toContain('0.07 BTC'); expect(text()).toContain('Show the fee'); expect(text()).not.toContain('sat/vB');
   });
 
+  it('does not talk about sending where a payment is only checked', () => {
+    const { view, page, text } = render('');
+    expect(text()).toContain('In a block');
+    view.componentRef.setInput('checking', true); view.detectChanges();
+    expect(text()).not.toContain('Send'); expect(page.querySelectorAll('svg')).toHaveLength(1);
+  });
+
   it('folds a long list and opens it', () => {
     const { page, press } = render(signed(...Array.from({ length: 9 }, (_, i) => out(1000 + i, key('4' + i)))));
     expect(page.querySelectorAll('li:not(.all)')).toHaveLength(4);
