@@ -5,7 +5,7 @@ import { Subscription } from 'rxjs';
 import { PayjoinApiService, PayjoinOverview } from './payjoin.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
-interface Coin { who: $localize`:@@mempool.pj-home.you:You` | $localize`:@@mempool.pj-home.shop:Shop`; btc: string; y: number }
+interface Coin { who: string; btc: string; y: number }
 interface Way { name: string; alt: string; ins: Coin[]; outs: Coin[]; seen: string; hidden: boolean }
 
 /**
