@@ -16935,8 +16935,8 @@
         <target>目前无法查询此代币。</target>
       </trans-unit>
       <trans-unit id="mempool.absp.ask" datatype="html">
-        <source>Name, address or transaction</source>
-        <target>名称、地址或交易</target>
+        <source>Name, address or payment</source>
+        <target>名称、地址或付款</target>
       </trans-unit>
       <trans-unit id="mempool.absp.ask-label" datatype="html">
         <source>Token name, address or transaction</source>

@@ -16934,8 +16934,8 @@
         <target>Não conseguimos consultar este agora.</target>
       </trans-unit>
       <trans-unit id="mempool.absp.ask" datatype="html">
-        <source>Name, address or transaction</source>
-        <target>Nome, endereço ou transação</target>
+        <source>Name, address or payment</source>
+        <target>Nome, endereço, pagamento</target>
       </trans-unit>
       <trans-unit id="mempool.absp.ask-label" datatype="html">
         <source>Token name, address or transaction</source>
