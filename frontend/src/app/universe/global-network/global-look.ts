@@ -112,7 +112,7 @@ export class ReachPictureComponent { @Input() open: boolean | null = null; }
     p { margin: 0; }
     b { font-size: 1.2rem; }
     .key { align-items: center; display: flex; gap: 8px; }
-    .key span { background: var(--u-brand); border-radius: 50%; height: 14px; width: 14px; }
+    .key > span[aria-hidden="true"] { flex: 0 0 14px; background: var(--u-brand); border-radius: 50%; height: 14px; width: 14px; }
     .quiet { color: var(--u-text-secondary); }
   `],
 })
