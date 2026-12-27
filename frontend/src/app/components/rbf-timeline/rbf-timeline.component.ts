@@ -24,6 +24,7 @@ function isTimelineCell(val: RbfTree | TimelineCell): boolean {
   standalone: false,
 })
 export class RbfTimelineComponent implements OnInit, OnChanges, AfterViewInit {
+  replacementName(txid: string): string { return $localize`:@@mempool.rbf-line.name:Replacement payment ${txid}:id:`; }
   @ViewChild('scroller') scroller?: ElementRef<HTMLElement>;
   @Input() replacements: RbfTree;
   @Input() txid: string;

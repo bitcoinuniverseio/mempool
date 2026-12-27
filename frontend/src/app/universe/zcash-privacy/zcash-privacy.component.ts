@@ -25,6 +25,11 @@ interface PrivacyViewModel {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ZcashPrivacyComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    private: $localize`:@@mempool.zpriv.private:Private`,
+    public: $localize`:@@mempool.liquid.public:Public`,
+  };
   private readonly retries = new Subject<void>();
   private subscription?: Subscription;
   private readonly state = new BehaviorSubject<PrivacyViewModel>({ kind: 'loading' });

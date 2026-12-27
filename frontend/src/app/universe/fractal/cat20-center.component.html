@@ -9,7 +9,7 @@
       <div class="go"><a class="btn btn-primary" [routerLink]="'/tokens' | relativeUrl" i18n="@@mempool.fractal.see-tokens-on-bitcoin">See tokens on Bitcoin</a></div>
     </section>
 
-    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'The tokens are not loading right now.'" (retry)="restart()"></app-page-state>
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && txt.theTokensAreNotLoadingRightNow" (retry)="restart()"></app-page-state>
 
     <ng-container *ngIf="vm.kind === 'detail' && vm.selected as t">
       <section class="card-box mid">
@@ -46,10 +46,10 @@
 
     <div class="mid end" *ngIf="vm.page as page">
       <p class="quiet" i18n="@@mempool.cat20.n-of-n2">{{ (vm.selected ? vm.holders?.length : vm.tokens?.length) | number }} of {{ page.total | number }}</p>
-      <p role="alert" *ngIf="vm.pageFailure">{{ vm.restartRequired ? 'The list has changed.' : 'More is not loading right now.' }}</p>
+      <p role="alert" *ngIf="vm.pageFailure">{{ vm.restartRequired ? txt.theListHasChanged : txt.moreIsNotLoadingRightNow }}</p>
       <button type="button" class="btn btn-outline-primary" *ngIf="vm.restartRequired" (click)="restart()" i18n="@@mempool.cat20.load-it-again">Load it again</button>
-      <button type="button" class="btn btn-outline-primary" *ngIf="!vm.restartRequired && page.nextCursor" (click)="more()" [disabled]="vm.pending">{{ vm.pending ? 'Loading…' : vm.pageFailure ? 'Retry' : 'Show more' }}</button>
+      <button type="button" class="btn btn-outline-primary" *ngIf="!vm.restartRequired && page.nextCursor" (click)="more()" [disabled]="vm.pending">{{ vm.pending ? 'Loading…' : vm.pageFailure ? txt.retry : txt.more }}</button>
     </div>
-    <div class="mid end" *ngIf="vm.holderFailure"><button type="button" class="btn btn-outline-primary" (click)="more()" [disabled]="vm.pending">{{ vm.pending ? 'Loading…' : 'Retry' }}</button></div>
+    <div class="mid end" *ngIf="vm.holderFailure"><button type="button" class="btn btn-outline-primary" (click)="more()" [disabled]="vm.pending">{{ vm.pending ? 'Loading…' : txt.retry }}</button></div>
   </ng-container>
 </div>

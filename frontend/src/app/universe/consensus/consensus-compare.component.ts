@@ -56,8 +56,8 @@ import { plainSummary, rulesLabel } from './proposal-view';
               </div>
             </th>
             <td><i aria-hidden="true" i18n="@@mempool.upg-compare.rules">Rules</i>{{ rules(p) }}</td>
-            <td *ngIf="scored"><i aria-hidden="true" i18n="@@mempool.upg-compare.power">Power</i>{{ p.expressiveness_score === null ? 'Unknown' : p.expressiveness_score + ' of 100' }}</td>
-            <td *ngIf="rated"><i aria-hidden="true" i18n="@@mempool.upg-compare.risk">Risk</i>{{ p.security_surface_rating ? (p.security_surface_rating | titlecase) : 'Unknown' }}</td>
+            <td *ngIf="scored"><i aria-hidden="true" i18n="@@mempool.upg-compare.power">Power</i>{{ outOf(p.expressiveness_score) }}</td>
+            <td *ngIf="rated"><i aria-hidden="true" i18n="@@mempool.upg-compare.risk">Risk</i>{{ p.security_surface_rating ? (p.security_surface_rating | titlecase) : txt.unknown }}</td>
             <td><app-proposal-stage [proposal]="p"></app-proposal-stage></td>
           </tr>
         </tbody>
@@ -98,6 +98,11 @@ import { plainSummary, rulesLabel } from './proposal-view';
   ],
 })
 export class ConsensusCompareComponent implements OnInit, OnDestroy {
+  outOf(score: number | null): string { return score === null ? this.txt.unknown : $localize`:@@mempool.upg-compare.of:${score}:n: of 100`; }
+  /** Words the page switches between. */
+  readonly txt = {
+    unknown: $localize`:@@mempool.common.unknown:Unknown`,
+  };
   proposals: ConsensusProposal[] = [];
   loading = true;
   readonly plain = plainSummary;

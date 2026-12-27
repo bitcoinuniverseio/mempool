@@ -167,7 +167,7 @@ const STEPS = ['In line', 'Sending', 'In a block'];
 
         <app-page-state [loading]="!capabilities && !capabilityError"></app-page-state>
         <ng-container *ngIf="capabilityError || (capabilities && !choices.length)">
-          <h2>{{ capabilityError || 'Not ready here yet.' }}</h2>
+          <h2>{{ capabilityError || txt.notReadyHereYet }}</h2>
           <a class="btn btn-primary" [routerLink]="'/tx/push' | relativeUrl" i18n="@@mempool.hidden-send.send-the-normal-way">Send the normal way</a>
         </ng-container>
 
@@ -179,7 +179,7 @@ const STEPS = ['In line', 'Sending', 'In a block'];
           </fieldset>
           <p *ngIf="loadError && !outcome" class="wrong" role="alert">{{ loadError }}</p>
           <app-send-outcome [outcome]="outcome"></app-send-outcome>
-          <button class="btn btn-primary" type="submit" [disabled]="!canSubmit">{{ submitting ? 'Sending…' : method === 'public_p2p' ? 'Send' : 'Send privately' }}</button>
+          <button class="btn btn-primary" type="submit" [disabled]="!canSubmit">{{ submitting ? 'Sending…' : method === 'public_p2p' ? txt.stepSend : txt.sendPrivately }}</button>
         </form>
 
         <div *ngIf="broadcastReceipt as receipt" class="receipt">
@@ -188,8 +188,8 @@ const STEPS = ['In line', 'Sending', 'In a block'];
           <p *ngIf="loadError" class="wrong" role="alert">{{ loadError }}</p>
           <div class="go">
             <a *ngIf="visible(receipt.status)" class="btn btn-primary" [routerLink]="['/tx/' | relativeUrl, receipt.txid]" i18n="@@mempool.hidden-send.see-the-payment">See the payment</a>
-            <button *ngIf="!isTerminal(receipt.status)" type="button" class="btn btn-outline-primary" [disabled]="refreshing" (click)="refreshStatus()">{{ refreshing ? 'Checking…' : 'Check again' }}</button>
-            <button *ngIf="receipt.can_abort" type="button" class="btn btn-outline-secondary" [disabled]="aborting" (click)="abort()">{{ aborting ? 'Cancelling…' : 'Cancel' }}</button>
+            <button *ngIf="!isTerminal(receipt.status)" type="button" class="btn btn-outline-primary" [disabled]="refreshing" (click)="refreshStatus()">{{ refreshing ? 'Checking…' : txt.checkAgain }}</button>
+            <button *ngIf="receipt.can_abort" type="button" class="btn btn-outline-secondary" [disabled]="aborting" (click)="abort()">{{ aborting ? 'Cancelling…' : txt.cancel }}</button>
             <button *ngIf="isTerminal(receipt.status)" type="button" class="btn btn-outline-primary" (click)="another()" i18n="@@mempool.hidden-send.send-another">Send another</button>
           </div>
           <details><summary i18n="@@mempool.stuck.id">Payment ID</summary><p>{{ receipt.txid }}</p></details>
@@ -232,6 +232,14 @@ const STEPS = ['In line', 'Sending', 'In a block'];
   `],
 })
 export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    notReadyHereYet: $localize`:@@mempool.private-send.not-ready-here-yet:Not ready here yet.`,
+    stepSend: $localize`:@@mempool.send.step-send:Send`,
+    sendPrivately: $localize`:@@mempool.private-send.send-privately:Send privately`,
+    checkAgain: $localize`:@@universe.health.check-again:Check again`,
+    cancel: $localize`:@@mempool.private-send.cancel:Cancel`,
+  };
   rawTxHex = '';
   method: SubmissionMethod | null = null;
   capabilities: SubmissionCapabilities | null = null;

@@ -28,6 +28,10 @@ interface WildkinViewModel {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WildkinComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    wildkinIsNotLoadingRightNow: $localize`:@@mempool.wk-home.wildkin-is-not-loading-right-now:Wildkin is not loading right now.`,
+  };
   private readonly state = new BehaviorSubject<WildkinViewModel>({ kind: 'loading' });
   readonly vm$: Observable<WildkinViewModel> = this.state.asObservable();
 

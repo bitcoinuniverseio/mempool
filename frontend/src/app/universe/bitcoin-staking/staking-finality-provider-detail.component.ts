@@ -17,14 +17,14 @@ import { STAKING_STYLES, StakingHeadComponent, StakingOffComponent, btc } from '
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-staking-head [heading]="provider?.moniker || 'Provider'"></app-staking-head>
+      <app-staking-head [heading]="provider?.moniker || txt.provider"></app-staking-head>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-staking-off *ngIf="off" says="We cannot read this provider yet"></app-staking-off>
       <section *ngIf="!loading && provider" class="panel">
         <p class="big">{{ btc(provider.active_tvl_sat) }}</p>
         <p class="quiet" i18n="@@mempool.stake-prov.trusted-with-this-provider">trusted with this provider</p>
-        <h2 [class.bad]="provider.is_slashed === true">{{ provider.is_slashed === false ? 'No penalty reported' : provider.is_slashed === true ? 'Reported penalised' : 'Penalties not known' }}</h2>
-        <dl class="lines"><dt i18n="@@mempool.send.fee">Fee</dt><dd>{{ provider.commission_rate_percent == null ? 'Not known' : provider.commission_rate_percent + '%' }}</dd><dt i18n="@@mempool.stake-prov.online">Online</dt><dd>{{ provider.uptime_percent == null ? 'Not known' : provider.uptime_percent + '%' }}</dd><dt i18n="@@mempool.stake-prov.stakes">Stakes</dt><dd>{{ provider.delegations_count == null ? 'Not known' : (provider.delegations_count | number) }}</dd></dl>
+        <h2 [class.bad]="provider.is_slashed === true">{{ provider.is_slashed === false ? txt.noPenaltyReported : provider.is_slashed === true ? txt.reportedPenalised : txt.penaltiesNotKnown }}</h2>
+        <dl class="lines"><dt i18n="@@mempool.send.fee">Fee</dt><dd>{{ provider.commission_rate_percent == null ? txt.notKnown : provider.commission_rate_percent + '%' }}</dd><dt i18n="@@mempool.stake-prov.online">Online</dt><dd>{{ provider.uptime_percent == null ? txt.notKnown : provider.uptime_percent + '%' }}</dd><dt i18n="@@mempool.stake-prov.stakes">Stakes</dt><dd>{{ provider.delegations_count == null ? txt.notKnown : (provider.delegations_count | number) }}</dd></dl>
         <p i18n="@@mempool.stake-prov.if-it-votes-twice-for-different-bl">If it votes twice for different blocks, you can lose part of your bitcoin.</p>
         <a class="btn btn-primary" [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl" i18n="@@mempool.stake-prov.compare-providers">Compare providers</a>
         <details><summary i18n="@@mempool.common.details">Details</summary><dl class="keys"><dt i18n="@@mempool.stake-prov.bitcoin-key">Bitcoin key</dt><dd>{{ provider.btc_pk }}</dd><dt i18n="@@mempool.stake-prov.voting-key">Voting key</dt><dd>{{ provider.eots_public_key }}</dd><dt i18n="@@mempool.upgrade.since">Since</dt><dd>{{ provider.first_registered_at | date:'mediumDate' }}</dd></dl></details>
@@ -34,6 +34,14 @@ import { STAKING_STYLES, StakingHeadComponent, StakingOffComponent, btc } from '
   styles: [STAKING_STYLES],
 })
 export class StakingFinalityProviderDetailComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    noPenaltyReported: $localize`:@@mempool.stake-who.no-penalty-reported:No penalty reported`,
+    reportedPenalised: $localize`:@@mempool.stake-who.reported-penalised:Reported penalised`,
+    penaltiesNotKnown: $localize`:@@mempool.stake-who.penalties-not-known:Penalties not known`,
+    notKnown: $localize`:@@mempool.stuck.not-known:Not known`,
+    provider: $localize`:@@mempool.receipt.provider:Provider`,
+  };
   loading = true;
   error: string | null = null;
   /** The server has no staking source, which is not a failed read. */

@@ -30641,6 +30641,350 @@
         <source><x id="name" equiv-text="name"/>, not seen in use</source>
         <target><x id="name" equiv-text="name"/>, sem uso visto</target>
       </trans-unit>
+      <trans-unit id="mempool.dev-key.copy-key" datatype="html">
+        <source>Copy key</source>
+        <target>Copiar chave</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.get-a-key" datatype="html">
+        <source>Get a key</source>
+        <target>Obter uma chave</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.cancel" datatype="html">
+        <source>Cancel</source>
+        <target>Cancelar</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.new-key" datatype="html">
+        <source>New key</source>
+        <target>Nova chave</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.create-key" datatype="html">
+        <source>Create key</source>
+        <target>Criar chave</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.never-used" datatype="html">
+        <source>Never used</source>
+        <target>Nunca usada</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.close" datatype="html">
+        <source>Close</source>
+        <target>Fechar</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.add" datatype="html">
+        <source>Add</source>
+        <target>Adicionar</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.copy-secret" datatype="html">
+        <source>Copy secret</source>
+        <target>Copiar segredo</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.delivered" datatype="html">
+        <source>Delivered</source>
+        <target>Entregue</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.used" datatype="html">
+        <source>Used <x id="day" equiv-text="day"/></source>
+        <target>Usada em <x id="day" equiv-text="day"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.stop" datatype="html">
+        <source>Stop key <x id="name" equiv-text="name"/></source>
+        <target>Parar a chave <x id="name" equiv-text="name"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.sent" datatype="html">
+        <source>Show what was sent to <x id="url" equiv-text="url"/></source>
+        <target>Ver o que foi enviado a <x id="url" equiv-text="url"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.short" datatype="html">
+        <source>Estimate</source>
+        <target>Estimativa</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.updated" datatype="html">
+        <source>Updated <x id="ago" equiv-text="ago"/></source>
+        <target>Atualizado <x id="ago" equiv-text="ago"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.moment" datatype="html">
+        <source><x id="time" equiv-text="time"/>, block <x id="height" equiv-text="height"/></source>
+        <target><x id="time" equiv-text="time"/>, bloco <x id="height" equiv-text="height"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.group.alone" datatype="html">
+        <source>This payment stands alone. Nothing else is waiting on it.</source>
+        <target>Este pagamento está sozinho. Nada mais depende dele.</target>
+      </trans-unit>
+      <trans-unit id="mempool.group.many" datatype="html">
+        <source><x id="n" equiv-text="n"/> waiting payments that depend on each other.</source>
+        <target><x id="n" equiv-text="n"/> pagamentos na fila que dependem uns dos outros.</target>
+      </trans-unit>
+      <trans-unit id="mempool.group.rate" datatype="html">
+        <source>Fee rate</source>
+        <target>Taxa</target>
+      </trans-unit>
+      <trans-unit id="mempool.group.together" datatype="html">
+        <source>Mined together</source>
+        <target>Minerados juntos</target>
+      </trans-unit>
+      <trans-unit id="mempool.group.first" datatype="html">
+        <source>1. Goes first</source>
+        <target>1. Vai primeiro</target>
+      </trans-unit>
+      <trans-unit id="mempool.group.then" datatype="html">
+        <source><x id="n" equiv-text="n"/>. Then</source>
+        <target><x id="n" equiv-text="n"/>. Depois</target>
+      </trans-unit>
+      <trans-unit id="mempool.group.all" datatype="html">
+        <source>All <x id="n" equiv-text="n"/> payments and numbers</source>
+        <target>Os <x id="n" equiv-text="n"/> pagamentos e números</target>
+      </trans-unit>
+      <trans-unit id="mempool.group.numbers" datatype="html">
+        <source>Numbers</source>
+        <target>Números</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-check.the-signatures-are-right" datatype="html">
+        <source>The signatures are right</source>
+        <target>As assinaturas estão certas</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-check.something-is-wrong-here" datatype="html">
+        <source>Something is wrong here</source>
+        <target>Algo está errado aqui</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-check.we-cannot-see-whether-an-earlier-own" datatype="html">
+        <source>We cannot see whether an earlier owner still has a key.</source>
+        <target>Não podemos ver se um dono anterior ainda tem uma chave.</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-check.each-refund-clock-starts-when-its-ow" datatype="html">
+        <source>Each refund clock starts when its own payment confirms.</source>
+        <target>Cada prazo de reembolso começa quando o próprio pagamento confirma.</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-check.backup-file" datatype="html">
+        <source>Backup file</source>
+        <target>Arquivo de backup</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-check.swap-file" datatype="html">
+        <source>Swap file</source>
+        <target>Arquivo da troca</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-check.check-a-statechain-transfer" datatype="html">
+        <source>Check a statechain transfer</source>
+        <target>Verificar uma transferência de statechain</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-check.check-a-coinswap" datatype="html">
+        <source>Check a CoinSwap</source>
+        <target>Verificar um CoinSwap</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-back.under" datatype="html">
+        <source>less than an hour</source>
+        <target>menos de uma hora</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-back.hour" datatype="html">
+        <source>about 1 hour</source>
+        <target>cerca de 1 hora</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-back.hours" datatype="html">
+        <source>about <x id="n" equiv-text="n"/> hours</source>
+        <target>cerca de <x id="n" equiv-text="n"/> horas</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-back.days" datatype="html">
+        <source>about <x id="n" equiv-text="n"/> days</source>
+        <target>cerca de <x id="n" equiv-text="n"/> dias</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-back.you-can-send-your-backup-if-the-coin" datatype="html">
+        <source>You can send your backup, if the coins are still there.</source>
+        <target>Você pode enviar seu backup, se as moedas ainda estiverem lá.</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-back.finding-the-newest-block" datatype="html">
+        <source>Finding the newest block…</source>
+        <target>Buscando o bloco mais novo…</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-back.that-is-not-a-block-number" datatype="html">
+        <source>That is not a block number.</source>
+        <target>Isso não é um número de bloco.</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-back.over" datatype="html">
+        <source>The wait is over</source>
+        <target>A espera acabou</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-back.one" datatype="html">
+        <source>Wait 1 more block</source>
+        <target>Espere mais 1 bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-back.more" datatype="html">
+        <source>Wait <x id="n" equiv-text="n"/> more blocks</source>
+        <target>Espere mais <x id="n" equiv-text="n"/> blocos</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-who.no-penalty-reported" datatype="html">
+        <source>No penalty reported</source>
+        <target>Sem penalidades</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-who.reported-penalised" datatype="html">
+        <source>Reported penalised</source>
+        <target>Com penalidade</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-who.penalties-not-known" datatype="html">
+        <source>Penalties not known</source>
+        <target>Penalidades desconhecidas</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-one.copied" datatype="html">
+        <source>Copied ✓</source>
+        <target>Copiado ✓</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-one.not-known-for-this-version" datatype="html">
+        <source>Not known for this version</source>
+        <target>Desconhecido para esta versão</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-one.any" datatype="html">
+        <source>A snapshot</source>
+        <target>Um snapshot</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-one.at" datatype="html">
+        <source>Snapshot at block <x id="n" equiv-text="n"/></source>
+        <target>Snapshot do bloco <x id="n" equiv-text="n"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.cat20.the-list-has-changed" datatype="html">
+        <source>The list has changed.</source>
+        <target>A lista mudou.</target>
+      </trans-unit>
+      <trans-unit id="mempool.cat20.more-is-not-loading-right-now" datatype="html">
+        <source>More is not loading right now.</source>
+        <target>Não é possível carregar mais agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.cat20.the-tokens-are-not-loading-right-now" datatype="html">
+        <source>The tokens are not loading right now.</source>
+        <target>Os tokens não estão carregando agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.fractal-say.up-to-date" datatype="html">
+        <source>Up to date</source>
+        <target>Em dia</target>
+      </trans-unit>
+      <trans-unit id="mempool.fractal-say.still-catching-up" datatype="html">
+        <source>Still catching up</source>
+        <target>Ainda atualizando</target>
+      </trans-unit>
+      <trans-unit id="mempool.fractal-say.the-latest-blocks-are-not-loading-ri" datatype="html">
+        <source>The latest blocks are not loading right now.</source>
+        <target>Os últimos blocos não estão carregando agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.private-send.not-ready-here-yet" datatype="html">
+        <source>Not ready here yet.</source>
+        <target>Ainda não está pronto aqui.</target>
+      </trans-unit>
+      <trans-unit id="mempool.private-send.send-privately" datatype="html">
+        <source>Send privately</source>
+        <target>Enviar em privado</target>
+      </trans-unit>
+      <trans-unit id="mempool.private-send.cancel" datatype="html">
+        <source>Cancel</source>
+        <target>Cancelar</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.find-my-payments" datatype="html">
+        <source>Find my payments</source>
+        <target>Buscar meus pagamentos</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-home.synced" datatype="html">
+        <source><x id="n" equiv-text="n"/>% synced</source>
+        <target><x id="n" equiv-text="n"/>% sincronizado</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-state.done" datatype="html">
+        <source><x id="n" equiv-text="n"/>% done</source>
+        <target><x id="n" equiv-text="n"/>% concluído</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-compare.of" datatype="html">
+        <source><x id="n" equiv-text="n"/> of 100</source>
+        <target><x id="n" equiv-text="n"/> de 100</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-life.unnamed" datatype="html">
+        <source>Unnamed</source>
+        <target>Sem nome</target>
+      </trans-unit>
+      <trans-unit id="mempool.diagram.name" datatype="html">
+        <source>Fee chart: <x id="fee" equiv-text="fee"/> satoshis over <x id="size" equiv-text="size"/> virtual bytes</source>
+        <target>Gráfico de taxas: <x id="fee" equiv-text="fee"/> satoshis em <x id="size" equiv-text="size"/> bytes virtuais</target>
+      </trans-unit>
+      <trans-unit id="mempool.outcome.see-n" datatype="html">
+        <source>Check payment <x id="n" equiv-text="n"/></source>
+        <target>Ver o pagamento <x id="n" equiv-text="n"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.outcome.see" datatype="html">
+        <source>Check this payment</source>
+        <target>Ver este pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-rules.rules-now" datatype="html">
+        <source>Rules now</source>
+        <target>Regras atuais</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-rules.not-in-use" datatype="html">
+        <source>Not in use</source>
+        <target>Fora de uso</target>
+      </trans-unit>
+      <trans-unit id="mempool.inside.just-a-payment-nothing-written-insid" datatype="html">
+        <source>Just a payment. Nothing written inside.</source>
+        <target>Só um pagamento. Nada escrito dentro.</target>
+      </trans-unit>
+      <trans-unit id="mempool.inside.nothing-we-recognise" datatype="html">
+        <source>Nothing we recognise.</source>
+        <target>Nada que reconheçamos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.fast-list.not-said" datatype="html">
+        <source>Not said</source>
+        <target>Não informado</target>
+      </trans-unit>
+      <trans-unit id="mempool.zpriv.private" datatype="html">
+        <source>Private</source>
+        <target>Privado</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-look.look" datatype="html">
+        <source>Look</source>
+        <target>Ver</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.not-resolved" datatype="html">
+        <source>Not resolved</source>
+        <target>Não resolvido</target>
+      </trans-unit>
+      <trans-unit id="mempool.musig.one" datatype="html">
+        <source><x id="n" equiv-text="n"/> signers make one signature</source>
+        <target><x id="n" equiv-text="n"/> signatários fazem uma só assinatura</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-home.wildkin-is-not-loading-right-now" datatype="html">
+        <source>Wildkin is not loading right now.</source>
+        <target>O Wildkin não está carregando agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.clip.copied-to-clipboard" datatype="html">
+        <source>Copied to clipboard</source>
+        <target>Copiado para a área de transferência</target>
+      </trans-unit>
+      <trans-unit id="mempool.next.place" datatype="html">
+        <source>Next block <x id="n" equiv-text="n"/></source>
+        <target>Próximo bloco <x id="n" equiv-text="n"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.rbf-line.name" datatype="html">
+        <source>Replacement payment <x id="id" equiv-text="id"/></source>
+        <target>Pagamento substituto <x id="id" equiv-text="id"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.source.not-applicable" datatype="html">
+        <source>Not applicable</source>
+        <target>Não se aplica</target>
+      </trans-unit>
+      <trans-unit id="mempool.source.limited" datatype="html">
+        <source>Limited</source>
+        <target>Limitado</target>
+      </trans-unit>
+      <trans-unit id="mempool.source.starting" datatype="html">
+        <source>Starting</source>
+        <target>Iniciando</target>
+      </trans-unit>
+      <trans-unit id="mempool.source.not-collected-yet" datatype="html">
+        <source>Not collected yet</source>
+        <target>Ainda não coletado</target>
+      </trans-unit>
+      <trans-unit id="mempool.source.source-not-reported" datatype="html">
+        <source>Source not reported</source>
+        <target>Origem não informada</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.said-yes" datatype="html">
+        <source>, yes</source>
+        <target>, sim</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.said-no" datatype="html">
+        <source>, no</source>
+        <target>, não</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

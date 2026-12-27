@@ -19,7 +19,7 @@
    <p class="stop" *ngIf="spendingKey" role="alert" i18n="universe.zec-key.spending">This looks like a key that can spend. Use a viewing key instead.</p>
 
    <div class="go">
-    <button type="submit" class="btn-primary" [disabled]="scanning || !viewingKey.trim() || spendingKey">{{ scanning ? 'Looking…' : 'Find my payments' }}</button>
+    <button type="submit" class="btn-primary" [disabled]="scanning || !viewingKey.trim() || spendingKey">{{ scanning ? 'Looking…' : txt.findMyPayments }}</button>
     <button type="button" class="btn-secondary" *ngIf="scanning" (click)="clear()" i18n="universe.zec-key.stop">Stop</button>
     <button type="button" class="btn-secondary" *ngIf="!scanning && viewingKey" (click)="clearKey()" i18n="universe.zec-key.clear">Clear</button>
     <button type="button" class="btn-secondary" *ngIf="!viewingKey" (click)="loadSample('sapling'); scan()" i18n="universe.zec-key.example">Try an example</button>

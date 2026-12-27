@@ -52,7 +52,7 @@ const A_RUNE = '2bb85f4b004be6da54f766c17c1e855187327112c231ef2ff35ebad0ea67c69e
 
       <section *ngIf="decoded || findings.length" aria-label="What is inside" i18n-aria-label="@@mempool.written.what-is-inside">
         <div class="wi-bar"><a *ngIf="txid" [routerLink]="['/tx' | relativeUrl, txid]" i18n="@@mempool.written.open-the-payment">Open the payment</a><span class="u-sample-badge" *ngIf="isSample" i18n="@@mempool.swap.sample">Sample data</span><button type="button" class="wi-button" (click)="resetDecode()" i18n="@@mempool.written.start-again">Start again</button></div>
-        <p class="wi-card wi-wait" *ngIf="decoded && !findings.length && !partial" role="status">{{ txid ? 'Just a payment. Nothing written inside.' : 'Nothing we recognise.' }}</p>
+        <p class="wi-card wi-wait" *ngIf="decoded && !findings.length && !partial" role="status">{{ txid ? txt.justAPaymentNothingWrittenInsid : txt.nothingWeRecognise }}</p>
         <p class="wi-partial" *ngIf="partial" role="status"><ng-container i18n="@@mempool.written.some-of-it-could-not-be-read">Some of it could not be read.</ng-container>&ngsp;<button type="button" class="wi-button" (click)="look()" i18n="@@mempool.common.try-again">Try again</button></p>
         <ul class="wi-found">
           <li *ngFor="let found of findings" class="wi-card" [class.wide]="found.text">
@@ -148,6 +148,11 @@ const A_RUNE = '2bb85f4b004be6da54f766c17c1e855187327112c231ef2ff35ebad0ea67c69e
   `],
 })
 export class ProtocolExplorerComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    justAPaymentNothingWrittenInsid: $localize`:@@mempool.inside.just-a-payment-nothing-written-insid:Just a payment. Nothing written inside.`,
+    nothingWeRecognise: $localize`:@@mempool.inside.nothing-we-recognise:Nothing we recognise.`,
+  };
   readonly examples = [
     { name: 'First picture', txid: FIRST_PICTURE, image: artContentUrl(FIRST_PICTURE + 'i0'), tile: '', pixel: true },
     { name: 'A rune', txid: A_RUNE, image: '/resources/universe/protocols/runes.png', tile: 'u-logo-tile-dark', pixel: false },

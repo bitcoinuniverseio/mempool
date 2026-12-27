@@ -46,6 +46,14 @@ const CAT_STYLES = `
 `;
 @Component({selector:'app-cat20-center',templateUrl:'./cat20-center.component.html',styles:[FRACTAL_STYLES + CAT_STYLES],standalone:true,imports:[RelativeUrlPipe,CommonModule,RouterModule,FractalHeadComponent,PageStateComponent],changeDetection:ChangeDetectionStrategy.OnPush})
 export class Cat20CenterComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    theListHasChanged: $localize`:@@mempool.cat20.the-list-has-changed:The list has changed.`,
+    moreIsNotLoadingRightNow: $localize`:@@mempool.cat20.more-is-not-loading-right-now:More is not loading right now.`,
+    retry: $localize`:@@mempool.common.retry:Retry`,
+    more: $localize`:@@mempool.absp.more:Show more`,
+    theTokensAreNotLoadingRightNow: $localize`:@@mempool.cat20.the-tokens-are-not-loading-right-now:The tokens are not loading right now.`,
+  };
   private readonly state = new BehaviorSubject<Cat20ViewModel>({kind:'loading'});
   readonly vm$ = this.state.asObservable();
   readonly tokens = tokens; readonly minted = minted; readonly stateSays = stateSays;

@@ -19,9 +19,9 @@ export function blocksToWait(unlock: number | null, tip: number | null): number 
 /** About how long, at ten minutes a block. */
 export function aboutHowLong(blocks: number): string {
   const hours = blocks / 6, days = Math.round(hours / 24);
-  if (hours < 1) { return 'less than an hour'; }
-  if (hours < 36) { return `about ${Math.round(hours)} ${Math.round(hours) === 1 ? 'hour' : 'hours'}`; }
-  return `about ${days.toLocaleString('en-US')} days`;
+  if (hours < 1) { return $localize`:@@mempool.off-back.under:less than an hour`; }
+  if (hours < 36) { return Math.round(hours) === 1 ? $localize`:@@mempool.off-back.hour:about 1 hour` : $localize`:@@mempool.off-back.hours:about ${Math.round(hours)}:n: hours`; }
+  return $localize`:@@mempool.off-back.days:about ${days.toLocaleString('en-US')}:n: days`;
 }
 
 /**
@@ -45,11 +45,11 @@ export function aboutHowLong(blocks: number): string {
         </form>
         <div class="answer" aria-live="polite">
           <ng-container *ngIf="wait !== null">
-            <h2 [class.good]="wait === 0">{{ wait === 0 ? 'The wait is over' : 'Wait ' + (wait | number) + (wait === 1 ? ' more block' : ' more blocks') }}</h2>
-            <p>{{ wait === 0 ? 'You can send your backup, if the coins are still there.' : 'That is ' + howLong + '.' }}</p>
+            <h2 [class.good]="wait === 0">{{ waitTitle }}</h2>
+            <p>{{ wait === 0 ? txt.youCanSendYourBackupIfTheCoin : howLong }}</p>
           </ng-container>
           <p *ngIf="!locktimeHeight && tip !== null" i18n="@@mempool.off-back.newest-block-n">Newest block: {{ tip | number }}</p>
-          <p *ngIf="locktimeHeight && wait === null">{{ tip === null ? 'Finding the newest block…' : 'That is not a block number.' }}</p>
+          <p *ngIf="locktimeHeight && wait === null">{{ tip === null ? txt.findingTheNewestBlock : txt.thatIsNotABlockNumber }}</p>
         </div>
         <a *ngIf="wait === 0" class="btn btn-primary" [routerLink]="'/tx/push' | relativeUrl" i18n="@@mempool.off-back.go-to-the-send-page">Go to the send page</a>
         <a class="btn" [class.btn-primary]="wait !== 0" [class.btn-outline-secondary]="wait === 0" [routerLink]="'/offchain/statechains/verify' | relativeUrl" i18n="@@mempool.off-back.check-my-backup">Check my backup</a>
@@ -61,10 +61,20 @@ export function aboutHowLong(blocks: number): string {
     .hot { stroke: var(--u-brand); }
     .fill { fill: var(--u-brand-subtle); }
     ol { display: grid; font-weight: 600; grid-template-columns: repeat(3, 1fr); list-style: none; margin: -8px 0 0; max-width: 440px; padding: 0; width: 100%; }
+    .answer p::first-letter { text-transform: uppercase; }
     .answer { align-content: center; display: grid; gap: 4px; min-height: 60px; }
   `],
 })
 export class OffchainRecoveryComponent implements OnDestroy {
+  get waitTitle(): string {
+    return this.wait === 0 ? $localize`:@@mempool.off-back.over:The wait is over` : this.wait === 1 ? $localize`:@@mempool.off-back.one:Wait 1 more block` : $localize`:@@mempool.off-back.more:Wait ${(this.wait ?? 0).toLocaleString('en-US')}:n: more blocks`;
+  }
+  /** Words the page switches between. */
+  readonly txt = {
+    youCanSendYourBackupIfTheCoin: $localize`:@@mempool.off-back.you-can-send-your-backup-if-the-coin:You can send your backup, if the coins are still there.`,
+    findingTheNewestBlock: $localize`:@@mempool.off-back.finding-the-newest-block:Finding the newest block…`,
+    thatIsNotABlockNumber: $localize`:@@mempool.off-back.that-is-not-a-block-number:That is not a block number.`,
+  };
   locktimeHeight: number | null = null;
   tip: number | null = null;
   private sub: Subscription;

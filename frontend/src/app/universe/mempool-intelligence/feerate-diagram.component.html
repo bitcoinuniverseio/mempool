@@ -33,7 +33,7 @@
           <span class="muted" i18n="mempool.diagram.total-fees">in fees waiting</span>
         </div>
         <svg class="diagram" role="img" [attr.viewBox]="'0 0 ' + width + ' ' + height"
-          [attr.aria-label]="'Fee chart: ' + sats(data.totalFeeSats) + ' satoshis over ' + vsize(data.totalVsize) + ' virtual bytes'">
+          [attr.aria-label]="chartName(sats(data.totalFeeSats), vsize(data.totalVsize))">
           <defs>
             <linearGradient id="fee-area" x1="0" y1="0" x2="0" y2="1">
               <stop class="area-top" offset="0" /><stop class="area-bottom" offset="1" />

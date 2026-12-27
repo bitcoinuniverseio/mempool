@@ -22,9 +22,9 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, btc } 
       <ng-container *ngIf="!loading && channel">
         <section class="panel">
           <div class="pair">
-            <span class="end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" /></svg><b>{{ channel.node1_alias || 'Unnamed' }}</b></span>
+            <span class="end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" /></svg><b>{{ channel.node1_alias || txt.unnamed }}</b></span>
             <span class="wire" [class.off]="channel.status !== 'active'"><b>{{ amount(channel.capacity_sats) }}</b></span>
-            <span class="end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" /></svg><b>{{ channel.node2_alias || 'Unnamed' }}</b></span>
+            <span class="end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" /></svg><b>{{ channel.node2_alias || txt.unnamed }}</b></span>
           </div>
           <h2 [class.good]="channel.status === 'active'">{{ channel.status === 'active' ? 'Open' : ended }}</h2>
           <dl class="facts"><div><dt i18n="@@mempool.ln-chan.opened-in-block">Opened in block</dt><dd>{{ channel.opened_height | number }}</dd></div><div *ngIf="channel.closed_height"><dt i18n="@@mempool.ln-chan.closed-in-block">Closed in block</dt><dd>{{ channel.closed_height | number }}</dd></div></dl>
@@ -47,6 +47,10 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, btc } 
   `],
 })
 export class LightningChannelLifecycleComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    unnamed: $localize`:@@mempool.ln-life.unnamed:Unnamed`,
+  };
   channel: LightningChannelLifecycle | null = null;
   loading = true;
   error: string | null = null;

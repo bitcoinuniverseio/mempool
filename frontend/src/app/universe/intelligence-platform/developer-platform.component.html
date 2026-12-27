@@ -8,7 +8,7 @@
   <section class="secret" *ngIf="generatedKeySecret as secret" role="status">
     <strong i18n="universe.developer.save-key">Save this key now. It is shown only once.</strong>
     <code>{{ secret }}</code>
-    <button type="button" class="act main" (click)="copy(secret)">{{ copied === secret ? 'Copied' : 'Copy key' }}</button>
+    <button type="button" class="act main" (click)="copy(secret)">{{ copied === secret ? txt.copied : txt.copyKey }}</button>
   </section>
 
   <p class="problem" *ngIf="loadError" role="alert">{{ loadError }} <button *ngIf="hasKey" type="button" class="act" (click)="refresh()" i18n="universe.developer.retry">Retry</button></p>
@@ -20,7 +20,7 @@
       <h2 i18n="universe.developer.new">New account</h2>
       <label for="ownerName" i18n="universe.developer.name">Name</label>
       <input id="ownerName" name="ownerName" type="text" autocomplete="off" [(ngModel)]="ownerName" placeholder="My app" i18n-placeholder="@@mempool.dev-key.my-app" />
-      <button type="submit" class="act main" [disabled]="!ownerName.trim() || busy">{{ busy ? 'Creating…' : 'Get a key' }}</button>
+      <button type="submit" class="act main" [disabled]="!ownerName.trim() || busy">{{ busy ? 'Creating…' : txt.getAKey }}</button>
     </form>
     <form class="card-box" (ngSubmit)="useKey()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 3.500a5 5 0 1 0 0 10a5 5 0 0 0 0 -10M11.500 12 4 19.500V21h3v-2h2v-2l2.500-2.500" /></svg>
@@ -54,7 +54,7 @@
     <section class="card-box" aria-labelledby="dev-keys">
       <div class="head">
         <h2 id="dev-keys" i18n="universe.developer.keys">Keys</h2>
-        <button type="button" class="act" [attr.aria-expanded]="showNewKeyForm" (click)="showNewKeyForm = !showNewKeyForm">{{ showNewKeyForm ? 'Cancel' : 'New key' }}</button>
+        <button type="button" class="act" [attr.aria-expanded]="showNewKeyForm" (click)="showNewKeyForm = !showNewKeyForm">{{ showNewKeyForm ? txt.cancel : txt.newKey }}</button>
       </div>
       <form class="add" *ngIf="showNewKeyForm" (ngSubmit)="createKey()">
         <label for="newKeyLabelInput" i18n="universe.developer.key-name">Name</label>
@@ -65,7 +65,7 @@
             <input type="checkbox" [checked]="selectedScopes.has(scope)" (change)="toggleScope(scope)" />{{ scopeName(scope) }}
           </label>
         </fieldset>
-        <button type="submit" class="act main" [disabled]="!newKeyLabel.trim() || selectedScopes.size === 0 || busy">{{ busy ? 'Creating…' : 'Create key' }}</button>
+        <button type="submit" class="act main" [disabled]="!newKeyLabel.trim() || selectedScopes.size === 0 || busy">{{ busy ? 'Creating…' : txt.createKey }}</button>
       </form>
       <p *ngIf="loading" role="status" i18n="universe.developer.loading">Loading…</p>
       <p *ngIf="!loading && !loadError && keys.length === 0" i18n="universe.developer.no-keys">No keys yet.</p>
@@ -74,11 +74,11 @@
           <div class="who">
             <strong>{{ key.name }}</strong>
             <span>{{ scopeNames(key.scopes) }}</span>
-            <span class="soft">{{ key.last_used_at ? 'Used ' + (key.last_used_at | date:'mediumDate') : 'Never used' }}<ng-container *ngIf="limitOf(key.key_id) as limit" i18n="@@mempool.dev-key.n-a-minute"> · {{ limit | number }} a minute</ng-container></span>
+            <span class="soft">{{ key.last_used_at ? usedOn(key.last_used_at | date:'mediumDate') : txt.neverUsed }}<ng-container *ngIf="limitOf(key.key_id) as limit" i18n="@@mempool.dev-key.n-a-minute"> · {{ limit | number }} a minute</ng-container></span>
           </div>
           <span class="tag" *ngIf="key.revoked" i18n="universe.developer.stopped">Stopped</span>
-          <button type="button" class="act" *ngIf="!key.revoked && confirming !== key.key_id" [disabled]="busy" (click)="confirming = key.key_id" [attr.aria-label]="'Stop key ' + key.name" i18n="universe.developer.stop">Stop</button>
-          <div class="sure" *ngIf="!key.revoked && confirming === key.key_id" role="alertdialog" [attr.aria-label]="'Stop key ' + key.name">
+          <button type="button" class="act" *ngIf="!key.revoked && confirming !== key.key_id" [disabled]="busy" (click)="confirming = key.key_id" [attr.aria-label]="stopKey(key.name)" i18n="universe.developer.stop">Stop</button>
+          <div class="sure" *ngIf="!key.revoked && confirming === key.key_id" role="alertdialog" [attr.aria-label]="stopKey(key.name)">
             <p i18n="universe.developer.stop-sure">Apps using this key stop working. This can't be undone.</p>
             <button type="button" class="act" (click)="confirming = null" i18n="universe.developer.keep">Keep</button>
             <button type="button" class="act danger" [disabled]="busy" (click)="confirming = null; revokeKey(key.key_id)" i18n="universe.developer.stop-yes">Stop key</button>
@@ -91,29 +91,29 @@
     <section class="card-box" aria-labelledby="dev-hooks">
       <div class="head">
         <h2 id="dev-hooks" i18n="universe.developer.alerts">Alerts to your server</h2>
-        <button type="button" class="act" [attr.aria-expanded]="showNewWebhookForm" (click)="showNewWebhookForm = !showNewWebhookForm">{{ showNewWebhookForm ? 'Close' : 'Add' }}</button>
+        <button type="button" class="act" [attr.aria-expanded]="showNewWebhookForm" (click)="showNewWebhookForm = !showNewWebhookForm">{{ showNewWebhookForm ? txt.close : txt.add }}</button>
       </div>
       <form class="add" *ngIf="showNewWebhookForm" (ngSubmit)="registerWebhook()">
         <label for="webhookUrl" i18n="universe.developer.webhook-url">Web address (HTTPS)</label>
         <input id="webhookUrl" name="webhookUrl" type="url" autocomplete="off" [(ngModel)]="newWebhookUrl" placeholder="https://example.org/alerts" />
-        <button type="submit" class="act main" [disabled]="!newWebhookUrl.trim().startsWith('https://') || busy">{{ busy ? 'Adding…' : 'Add' }}</button>
+        <button type="submit" class="act main" [disabled]="!newWebhookUrl.trim().startsWith('https://') || busy">{{ busy ? 'Adding…' : txt.add }}</button>
       </form>
       <div class="secret" *ngIf="generatedWebhookSecret as secret" role="status">
         <strong i18n="universe.developer.save-secret">Save this secret now. It is shown only once.</strong>
         <span><ng-container i18n="@@mempool.dev-key.it-proves-an-alert-is-from-us-chec">It proves an alert is from us: check the</ng-container>&ngsp;<code>X-Universe-Signature</code></span>
         <code>{{ secret }}</code>
-        <button type="button" class="act main" (click)="copy(secret)">{{ copied === secret ? 'Copied' : 'Copy secret' }}</button>
+        <button type="button" class="act main" (click)="copy(secret)">{{ copied === secret ? txt.copied : txt.copySecret }}</button>
       </div>
       <p *ngIf="webhookError" role="alert">{{ webhookError }}</p>
       <p *ngIf="loadingWebhooks" role="status" i18n="universe.developer.loading">Loading…</p>
       <p *ngIf="!loadingWebhooks && !webhookError && webhooks.length === 0" i18n="universe.developer.no-alerts">None yet.</p>
       <ul class="list">
         <li *ngFor="let w of webhooks">
-          <div class="who"><strong>{{ w.url }}</strong><span class="soft">{{ w.active ? 'On' : 'Off' }}</span></div>
-          <button type="button" class="act" (click)="loadAttempts(w.webhook_id)" [attr.aria-label]="'Show what was sent to ' + w.url" i18n="universe.developer.sent">What was sent</button>
+          <div class="who"><strong>{{ w.url }}</strong><span class="soft">{{ w.active ? txt.on : txt.off }}</span></div>
+          <button type="button" class="act" (click)="loadAttempts(w.webhook_id)" [attr.aria-label]="sentTo(w.url)" i18n="universe.developer.sent">What was sent</button>
           <div class="sent" *ngIf="attempts[w.webhook_id] as sent">
             <p *ngIf="sent.length === 0" i18n="universe.developer.nothing-sent">Nothing sent yet.</p>
-            <p *ngFor="let a of sent"><b [class.ok]="a.success" [class.no]="!a.success">{{ a.success ? 'Delivered' : 'Failed' }}</b> {{ a.started_at | date:'medium' }}<ng-container *ngIf="a.status_code !== null"> · HTTP {{ a.status_code }}</ng-container></p>
+            <p *ngFor="let a of sent"><b [class.ok]="a.success" [class.no]="!a.success">{{ a.success ? txt.delivered : txt.failed }}</b> {{ a.started_at | date:'medium' }}<ng-container *ngIf="a.status_code !== null"> · HTTP {{ a.status_code }}</ng-container></p>
           </div>
         </li>
       </ul>

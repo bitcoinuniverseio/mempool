@@ -33,7 +33,7 @@ const SAMPLE = {
     <div class="container-xl py-4">
       <app-shared-wallet-head heading="Check a shared signature" i18n-heading="@@mempool.ms-sign.check-a-shared-signature"></app-shared-wallet-head>
       <section class="panel" aria-live="polite">
-        <svg class="picture" viewBox="0 0 340 150" role="img" [attr.aria-label]="signers + ' signers make one signature'">
+        <svg class="picture" viewBox="0 0 340 150" role="img" [attr.aria-label]="oneSignature(signers)">
           <g *ngFor="let y of heights; let i = index" [class.ok]="report?.partial_signature_validity?.[i] === true"><path class="wire" [attr.d]="'M76 ' + y + 'C150 ' + y + ' 150 75 206 75'" /><circle cx="40" [attr.cy]="y" r="13" /><path [attr.d]="'M53 ' + y + 'h23m-8 0v8'" /></g>
           <g [class.ok]="report?.verified"><circle class="seal" cx="250" cy="75" r="42" /><path [attr.d]="report?.verified ? 'M230 76l14 14 27-30' : 'M228 86q10-34 16-10t10 0 6 2 12-2'" /></g>
         </svg>
@@ -86,6 +86,7 @@ const SAMPLE = {
   `],
 })
 export class MultipartyMusig2Component implements OnDestroy {
+  oneSignature(count: number): string { return $localize`:@@mempool.musig.one:${count}:n: signers make one signature`; }
   /** Words the page switches between. */
   readonly say = {
     theSignatureIsGood: $localize`:@@mempool.ms-sign.the-signature-is-good:The signature is good`,

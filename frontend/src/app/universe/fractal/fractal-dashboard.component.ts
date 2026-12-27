@@ -34,6 +34,13 @@ interface FractalViewModel {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FractalDashboardComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    upToDate: $localize`:@@mempool.fractal-say.up-to-date:Up to date`,
+    stillCatchingUp: $localize`:@@mempool.fractal-say.still-catching-up:Still catching up`,
+    unknown: $localize`:@@mempool.common.unknown:Unknown`,
+    theLatestBlocksAreNotLoadingRi: $localize`:@@mempool.fractal-say.the-latest-blocks-are-not-loading-ri:The latest blocks are not loading right now.`,
+  };
   private readonly destroyed = new Subject<void>();
   private readonly refresh = new Subject<void>();
   private readonly state = new BehaviorSubject<FractalViewModel>({ kind: 'loading' });

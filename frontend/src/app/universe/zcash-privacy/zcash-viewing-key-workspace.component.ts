@@ -42,6 +42,10 @@ export function exactZec(zatoshis: string): string {
 
 @Component({selector:'app-zcash-viewing-key-workspace',templateUrl:'./zcash-viewing-key-workspace.component.html',styleUrls:['../product-page.scss','./zcash-viewing-key-workspace.component.scss'],standalone:true,imports: [FactListComponent, RelativeUrlPipe,CommonModule,FormsModule,RouterModule],changeDetection:ChangeDetectionStrategy.OnPush})
 export class ZcashViewingKeyWorkspaceComponent implements OnInit,OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    findMyPayments: $localize`:@@mempool.zkey-say.find-my-payments:Find my payments`,
+  };
   receivedIn(count: number): string { return count === 1 ? $localize`:@@mempool.zkey-say.in-one:Received in 1 payment` : $localize`:@@mempool.zkey-say.in:Received in ${count.toLocaleString('en-US')}:n: payments`; }
  viewingKey='';keyType='unified-full';network='mainnet';mode='owned-blocks';startHeight=2500000;blockCount=1;artifactInput='[]';scanning=false;error:string|null=null;
  private resultSubject=new BehaviorSubject<ZcashScanResult|null>(null);readonly result$=this.resultSubject.asObservable();

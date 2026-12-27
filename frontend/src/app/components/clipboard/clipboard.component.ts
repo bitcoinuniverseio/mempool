@@ -8,6 +8,12 @@ import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, OnChanges
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClipboardComponent implements OnChanges, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    copiedToClipboard: $localize`:@@mempool.clip.copied-to-clipboard:Copied to clipboard`,
+    copied: $localize`:@@mempool.common.copied:Copied`,
+    copy: $localize`:@@mempool.common.copy:Copy`,
+  };
   @Input() button = false;
   @Input() class = 'btn btn-secondary ml-1';
   @Input() size: 'small' | 'normal' | 'large' = 'normal';

@@ -41,10 +41,10 @@ export interface ReceiptVerdict {
             <h2 [class.good]="v.stage === 'verified'">{{ stageTitle(v.stage) }}</h2>
             <p>{{ stageExplanation(v) }}</p>
             <details><summary i18n="@@mempool.common.details">Details</summary><dl>
-              <dt i18n="@@mempool.receipt.receipt">Receipt</dt><dd>{{ v.result.receipt_id ?? requested?.receipt_id ?? 'Not known' }}</dd>
-              <dt i18n="@@mempool.receipt.provider">Provider</dt><dd>{{ v.result.provider_id ?? requested?.provider_id ?? 'Not known' }}</dd>
-              <dt i18n="@@mempool.watch.kind-payment">Payment</dt><dd>{{ requested?.txid ?? 'Not known' }}</dd>
-              <ng-container *ngIf="v.stage === 'verified'"><dt i18n="@@mempool.receipt.fee-it-states">Fee it states</dt><dd>{{ requested?.provider_fee_sats ?? 'Not known' }} sats</dd><dt i18n="@@mempool.watch.key">Key</dt><dd>{{ v.result.key_id }}</dd><dt i18n="@@mempool.receipt.checked">Checked</dt><dd>{{ v.result.verified_at_utc | date: 'medium' }}</dd></ng-container>
+              <dt i18n="@@mempool.receipt.receipt">Receipt</dt><dd>{{ v.result.receipt_id ?? requested?.receipt_id ?? txt.notKnown }}</dd>
+              <dt i18n="@@mempool.receipt.provider">Provider</dt><dd>{{ v.result.provider_id ?? requested?.provider_id ?? txt.notKnown }}</dd>
+              <dt i18n="@@mempool.watch.kind-payment">Payment</dt><dd>{{ requested?.txid ?? txt.notKnown }}</dd>
+              <ng-container *ngIf="v.stage === 'verified'"><dt i18n="@@mempool.receipt.fee-it-states">Fee it states</dt><dd>{{ requested?.provider_fee_sats ?? txt.notKnown }} sats</dd><dt i18n="@@mempool.watch.key">Key</dt><dd>{{ v.result.key_id }}</dd><dt i18n="@@mempool.receipt.checked">Checked</dt><dd>{{ v.result.verified_at_utc | date: 'medium' }}</dd></ng-container>
               <ng-container *ngIf="v.stage === 'duplicate' && v.result.replay"><dt i18n="@@mempool.receipt.first-checked">First checked</dt><dd>{{ v.result.replay.first_verified_at_utc | date: 'medium' }}</dd><dt i18n="@@mempool.receipt.times-seen">Times seen</dt><dd>{{ v.result.replay.seen_count }}</dd></ng-container>
             </dl></details>
           </ng-container>
@@ -61,6 +61,10 @@ export interface ReceiptVerdict {
   styles: [SUBMISSION_STYLES, `textarea { font-family: monospace; }`],
 })
 export class PrivateSubmissionReceiptsComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    notKnown: $localize`:@@mempool.stuck.not-known:Not known`,
+  };
   private request?: Subscription;
   private networkSub?: Subscription;
   ngOnInit(): void {

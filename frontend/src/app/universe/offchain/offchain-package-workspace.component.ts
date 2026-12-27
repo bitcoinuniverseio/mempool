@@ -29,7 +29,7 @@ export function publicOffchainPackage(text: string, kind: 'statechain' | 'coinsw
   imports: [CommonModule, FormsModule, OffchainHeadComponent, OffchainPictureComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-offchain-head [heading]="kind === 'statechain' ? 'Check a statechain transfer' : 'Check a CoinSwap'"></app-offchain-head>
+      <app-offchain-head [heading]="kind === 'statechain' ? txts.checkAStatechainTransfer : txts.checkACoinswap"></app-offchain-head>
       <section class="panel">
         <div class="answer" aria-live="polite">
           <app-offchain-picture *ngIf="!report && !error && !verifying" [kind]="kind"></app-offchain-picture>
@@ -38,14 +38,14 @@ export function publicOffchainPackage(text: string, kind: 'statechain' | 'coinsw
           <div *ngIf="error" role="alert"><h2>{{ error }}</h2></div>
           <ng-container *ngIf="report">
             <svg class="picture" viewBox="0 0 48 48" aria-hidden="true" [class.good]="report.is_valid" [class.bad]="!report.is_valid"><circle cx="24" cy="24" r="20" /><path [attr.d]="report.is_valid ? 'M15 25l6 6 12-14' : 'M17 17l14 14M31 17 17 31'" /></svg>
-            <h2>{{ report.is_valid ? 'The signatures are right' : 'Something is wrong here' }}</h2>
-            <p *ngIf="report.is_valid">{{ kind === 'statechain' ? 'We cannot see whether an earlier owner still has a key.' : 'Each refund clock starts when its own payment confirms.' }}</p>
+            <h2>{{ report.is_valid ? txts.theSignaturesAreRight : txts.somethingIsWrongHere }}</h2>
+            <p *ngIf="report.is_valid">{{ kind === 'statechain' ? txts.weCannotSeeWhetherAnEarlierOwn : txts.eachRefundClockStartsWhenItsOw }}</p>
             <p *ngIf="report.is_valid && report.earliest_unilateral_exit_height > 0"><ng-container i18n="@@mempool.off-check.you-can-take-the-coin-out-from-blo">You can take the coin out from block</ng-container>&ngsp;<b>{{ report.earliest_unilateral_exit_height | number }}</b>.</p>
             <details><summary i18n="@@mempool.common.details">Details</summary><p *ngIf="report.checkpoint" i18n="@@mempool.off-check.checked-at-block-n">Checked at block {{ report.checkpoint.block_height | number }}</p><pre>{{ report.transactions | json }}</pre></details>
           </ng-container>
         </div>
         <form (ngSubmit)="verifyPackage()">
-          <label [for]="kind + '-verify-package'">{{ kind === 'statechain' ? 'Backup file' : 'Swap file' }}</label>
+          <label [for]="kind + '-verify-package'">{{ kind === 'statechain' ? txts.backupFile : txts.swapFile }}</label>
           <textarea class="form-control" rows="6" name="package" [id]="kind + '-verify-package'" placeholder="Paste it here" i18n-placeholder="@@mempool.off-check.paste-it-here" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="packageInput" (ngModelChange)="clear()"></textarea>
           <input #file type="file" accept=".json,.txt,application/json,text/plain" hidden (change)="open(file)">
           <button class="btn btn-primary" type="submit" [disabled]="verifying || !packageInput.trim()" i18n="@@mempool.common.check">Check</button>
@@ -63,6 +63,17 @@ export function publicOffchainPackage(text: string, kind: 'statechain' | 'coinsw
   `],
 })
 export class OffchainPackageWorkspaceComponent implements OnDestroy {
+  /** Words the page switches between. */
+  readonly txts = {
+    theSignaturesAreRight: $localize`:@@mempool.off-check.the-signatures-are-right:The signatures are right`,
+    somethingIsWrongHere: $localize`:@@mempool.off-check.something-is-wrong-here:Something is wrong here`,
+    weCannotSeeWhetherAnEarlierOwn: $localize`:@@mempool.off-check.we-cannot-see-whether-an-earlier-own:We cannot see whether an earlier owner still has a key.`,
+    eachRefundClockStartsWhenItsOw: $localize`:@@mempool.off-check.each-refund-clock-starts-when-its-ow:Each refund clock starts when its own payment confirms.`,
+    backupFile: $localize`:@@mempool.off-check.backup-file:Backup file`,
+    swapFile: $localize`:@@mempool.off-check.swap-file:Swap file`,
+    checkAStatechainTransfer: $localize`:@@mempool.off-check.check-a-statechain-transfer:Check a statechain transfer`,
+    checkACoinswap: $localize`:@@mempool.off-check.check-a-coinswap:Check a CoinSwap`,
+  };
   @Input() kind: 'statechain' | 'coinswap' = 'statechain';
   packageInput = ''; verifying = false; report: any = null; error: string | null = null;
   private request?: Subscription; private network: Subscription; private generation = 0;

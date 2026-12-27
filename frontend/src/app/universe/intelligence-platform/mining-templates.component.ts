@@ -83,19 +83,19 @@ const COMPARE_WAIT_MS = 30_000;
       </details>
       <details class="nb-fold" *ngIf="overview"><summary><span i18n="@@mempool.next-block.sources">Sources</span>&ngsp;<span class="badge" [ngClass]="activeSourceCount > 0 ? 'badge-success' : 'badge-secondary'" i18n="@@mempool.tmpl.n-of-n-live">{{ activeSourceCount }} of {{ overview.sources.length }} live</span></summary>
       <p>Network: {{ network }}.</p>
-      <p class="text-break" *ngIf="overview.current_observation_context as context">Observed genesis: {{ context.genesis_hash }}; block one: {{ context.block_one_hash }}; checkpoint: {{ context.checkpoint.height }} / {{ context.checkpoint.block_hash }}. Signet challenge: {{ context.signet_challenge || 'Not applicable' }}.</p>
+      <p class="text-break" *ngIf="overview.current_observation_context as context">Observed genesis: {{ context.genesis_hash }}; block one: {{ context.block_one_hash }}; checkpoint: {{ context.checkpoint.height }} / {{ context.checkpoint.block_hash }}. Signet challenge: {{ context.signet_challenge || txt.notApplicable }}.</p>
       <p *ngIf="!overview.current_observation_context" i18n="@@mempool.next-block.chain-off">Chain details are not available right now.</p>
       <!-- Sources Status Grid -->
       <section *ngIf="overview?.sources" class="row g-3 mb-4">
         <div *ngFor="let source of overview.sources" class="col-md-4">
           <div class="card p-3 bg-dark-subtle h-100">
             <div class="d-flex justify-content-between">
-              <span class="badge badge-primary">{{ source.source_type === 'core_gbt' ? 'Bitcoin Core' : 'Mempool estimate' }}</span>
-              <span class="badge" [ngClass]="{ 'badge-success': source.status === 'active', 'badge-warning': source.status === 'degraded', 'badge-danger': source.status === 'offline', 'badge-secondary': source.status === 'not_collected' }">{{ source.status === 'active' ? 'Live' : source.status === 'degraded' ? 'Limited' : stopped(source) ? (source.last_template_at ? 'Paused' : 'Off') : 'Starting' }}</span>
+              <span class="badge badge-primary">{{ source.source_type === 'core_gbt' ? say.core : say.guess }}</span>
+              <span class="badge" [ngClass]="{ 'badge-success': source.status === 'active', 'badge-warning': source.status === 'degraded', 'badge-danger': source.status === 'offline', 'badge-secondary': source.status === 'not_collected' }">{{ source.status === 'active' ? txt.live : source.status === 'degraded' ? txt.limited : stopped(source) ? (source.last_template_at ? txt.paused : txt.off) : txt.starting }}</span>
             </div>
             <h5 class="mt-2 mb-1">{{ source.name }}</h5>
             <div *ngIf="source.software_version && source.software_version !== 'unknown until first template'" class="small text-muted mt-2">{{ source.software_version }}</div>
-            <div class="small text-muted" [attr.title]="source.last_template_at || null">{{ source.last_template_at ? 'Updated ' + ago(source.last_template_at) : stopped(source) ? 'Not available right now.' : 'Not collected yet' }}</div>
+            <div class="small text-muted" [attr.title]="source.last_template_at || null">{{ source.last_template_at ? updated(ago(source.last_template_at)) : stopped(source) ? txt.error : txt.notCollectedYet }}</div>
             <p *ngIf="source.last_error && source.last_template_at" class="small text-muted" i18n="@@mempool.next-block.no-recent">No recent template.</p>
           </div>
         </div>
@@ -103,8 +103,8 @@ const COMPARE_WAIT_MS = 30_000;
       </details>
 
       <ng-template #compare>
-          <div class="tmpl-pick"><div><label for="templateA" class="form-label" i18n="@@mempool.next-block.moment-a">Moment A</label><select id="templateA" class="form-select" [(ngModel)]="selectedTemplateA" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ clock(t.observed_at_utc) }}, block {{ t.height }}{{ chartSources.length > 1 ? ', ' + (t.source_type === 'core_gbt' ? 'Core' : 'estimate') : '' }}</option></select></div>
-          <div><label for="templateB" class="form-label" i18n="@@mempool.next-block.moment-b">Moment B</label><select id="templateB" class="form-select" [(ngModel)]="selectedTemplateB" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ clock(t.observed_at_utc) }}, block {{ t.height }}{{ chartSources.length > 1 ? ', ' + (t.source_type === 'core_gbt' ? 'Core' : 'estimate') : '' }}</option></select></div></div>
+          <div class="tmpl-pick"><div><label for="templateA" class="form-label" i18n="@@mempool.next-block.moment-a">Moment A</label><select id="templateA" class="form-select" [(ngModel)]="selectedTemplateA" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ moment(clock(t.observed_at_utc), t.height, t.source_type) }}</option></select></div>
+          <div><label for="templateB" class="form-label" i18n="@@mempool.next-block.moment-b">Moment B</label><select id="templateB" class="form-select" [(ngModel)]="selectedTemplateB" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ moment(clock(t.observed_at_utc), t.height, t.source_type) }}</option></select></div></div>
           <button type="button" class="btn btn-primary mt-3 mb-3" [disabled]="loadingDiff || overview.latest_templates.length < 2" (click)="compareActiveTemplates()">{{ loadingDiff ? say.busy : say.compare }}</button>
           <p *ngIf="diffError" role="alert">{{ diffError }}</p>
           <ng-container *ngTemplateOutlet="differences"></ng-container>
@@ -128,7 +128,7 @@ const COMPARE_WAIT_MS = 30_000;
             <tbody>
               <ng-container *ngFor="let tmpl of overview.latest_templates">
               <tr>
-                <td class="fw-semibold"><span class="d-none d-sm-inline">{{ tmpl.source_name }}</span><span class="d-sm-none" [attr.title]="tmpl.source_name">{{ tmpl.source_type === 'core_gbt' ? 'Core' : 'Projection' }}</span></td>
+                <td class="fw-semibold"><span class="d-none d-sm-inline">{{ tmpl.source_name }}</span><span class="d-sm-none" [attr.title]="tmpl.source_name">{{ tmpl.source_type === 'core_gbt' ? 'Core' : say.guessShort }}</span></td>
                 <td class="col-wide">{{ tmpl.height | number }}</td>
                 <td class="col-count">{{ tmpl.tx_count | number }}</td>
                 <td class="col-wide">{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</td>
@@ -149,8 +149,8 @@ const COMPARE_WAIT_MS = 30_000;
                   <dt i18n="@@mempool.node-safe.print">Fingerprint</dt><dd class="font-monospace text-break">{{ tmpl.fingerprint_hash | slice:0:16 }}…</dd>
                   <dt i18n="@@mempool.doge-lab.parent-block">Parent block</dt><dd class="font-monospace text-break">{{ tmpl.prev_block_hash }}</dd>
                   <dt i18n="@@mempool.tmpl.seen-utc">Seen (UTC)</dt><dd>{{ tmpl.observed_at_utc }}</dd>
-                  <dt i18n="@@mempool.next-block.source">Source</dt><dd>{{ tmpl.observation_context?.provenance || 'Source not reported' }}</dd>
-                  <ng-container *ngIf="tmpl.source_type === 'mempool_projection'"><dt>Core template input</dt><dd>{{ tmpl.observation_context?.input_core_template_id || 'Not reported' }}</dd></ng-container>
+                  <dt i18n="@@mempool.next-block.source">Source</dt><dd>{{ tmpl.observation_context?.provenance || txt.sourceNotReported }}</dd>
+                  <ng-container *ngIf="tmpl.source_type === 'mempool_projection'"><dt>Core template input</dt><dd>{{ tmpl.observation_context?.input_core_template_id || txt.notReported }}</dd></ng-container>
                 </dl>
                 </td>
               </tr>
@@ -175,7 +175,7 @@ const COMPARE_WAIT_MS = 30_000;
             <div class="col-md-4">
               <div class="p-3 rounded bg-dark-subtle h-100">
                 <div class="small text-muted" i18n="@@mempool.next-block.fee-diff">Fee difference</div>
-                <div class="h3 my-1">{{ activeDiff.fee_delta_sats === null ? 'Unknown' : (activeDiff.fee_delta_sats | number) + ' sats' }}</div>
+                <div class="h3 my-1">{{ activeDiff.fee_delta_sats === null ? txt.unknown : (activeDiff.fee_delta_sats | number) + ' sats' }}</div>
                 <div class="small text-muted" i18n="@@mempool.next-block.b-a">B minus A</div>
               </div>
             </div>
@@ -260,9 +260,28 @@ const COMPARE_WAIT_MS = 30_000;
   `],
 })
 export class MiningTemplatesComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    notApplicable: $localize`:@@mempool.source.not-applicable:Not applicable`,
+    live: $localize`:@@mempool.next-block.live:Live`,
+    limited: $localize`:@@mempool.source.limited:Limited`,
+    paused: $localize`:@@mempool.reached.paused:Paused`,
+    off: $localize`:@@mempool.watch.off:Off`,
+    starting: $localize`:@@mempool.source.starting:Starting`,
+    error: $localize`:@@mempool.diagram.error:Not available right now.`,
+    notCollectedYet: $localize`:@@mempool.source.not-collected-yet:Not collected yet`,
+    sourceNotReported: $localize`:@@mempool.source.source-not-reported:Source not reported`,
+    notReported: $localize`:@@mempool.time.not-reported:Not reported`,
+    unknown: $localize`:@@mempool.common.unknown:Unknown`,
+  };
+  updated(ago: string): string { return $localize`:@@mempool.next-block.updated:Updated ${ago}:ago:`; }
+  moment(time: string, height: number, type: string): string {
+    const from = this.chartSources.length > 1 ? ', ' + (type === 'core_gbt' ? 'Core' : this.say.guessShort) : '';
+    return $localize`:@@mempool.next-block.moment:${time}:time:, block ${height}:height:` + from;
+  }
   overview: any = null;
   /** Words the template chooses between. */
-  readonly say = { live: $localize`:@@mempool.next-block.live:Live`, last: $localize`:@@mempool.next-block.last:Last seen`, core: 'Bitcoin Core', guess: $localize`:@@mempool.next-block.guess:Mempool estimate`, busy: $localize`:@@mempool.next-block.busy:Comparing…`, compare: $localize`:@@mempool.next-block.compare:Compare` };
+  readonly say = { guessShort: $localize`:@@mempool.next-block.short:Estimate`, live: $localize`:@@mempool.next-block.live:Live`, last: $localize`:@@mempool.next-block.last:Last seen`, core: 'Bitcoin Core', guess: $localize`:@@mempool.next-block.guess:Mempool estimate`, busy: $localize`:@@mempool.next-block.busy:Comparing…`, compare: $localize`:@@mempool.next-block.compare:Compare` };
   loadingOverview = false;
   /** The template whose details are open, one at a time. */
   opened = '';

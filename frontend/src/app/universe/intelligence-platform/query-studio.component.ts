@@ -83,7 +83,7 @@ const COLUMN: Record<string, string> = {
             </td></tr></tbody>
           </table>
         </div>
-        <button *ngIf="queryResult.next_cursor" type="button" class="btn btn-outline-primary" [disabled]="loading" (click)="loadMore()">{{ loading ? 'Loading…' : 'Show more' }}</button>
+        <button *ngIf="queryResult.next_cursor" type="button" class="btn btn-outline-primary" [disabled]="loading" (click)="loadMore()">{{ loading ? 'Loading…' : txt.more }}</button>
       </section>
 
       <details *ngIf="schemaInfo"><summary i18n="@@mempool.ask.write-your-own-sql">Write your own (SQL)</summary>
@@ -137,6 +137,10 @@ const COLUMN: Record<string, string> = {
   `],
 })
 export class QueryStudioComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    more: $localize`:@@mempool.absp.more:Show more`,
+  };
   schema: TableSchemaInfo[] = [];
   schemaInfo: QuerySchemaResult | null = null;
   schemaLoading = false;

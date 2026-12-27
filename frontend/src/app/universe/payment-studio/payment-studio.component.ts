@@ -104,6 +104,10 @@ const EXAMPLE = `bitcoin:${SAMPLE_ADDRESS}?amount=50&label=First%20Bitcoin%20blo
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaymentStudioComponent implements OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    check: $localize`:@@mempool.common.check:Check`,
+  };
   /** What is in the one box. A name has an @; anything else is a link. */
   entry = '';
   isExample = false;

@@ -49,7 +49,7 @@ import { sourceOff } from '@app/universe/page-state/source-off';
             <li *ngFor="let s of overview.featured_snapshots">
               <a [routerLink]="['/node/bootstrap/snapshot' | relativeUrl, s.height]">
                 <svg viewBox="0 0 24 24" aria-hidden="true" [class.good]="s.status === 'pinned_core'"><circle cx="12" cy="12" r="10" /><path [attr.d]="s.status === 'pinned_core' ? 'm7.500 12.500 3 3 6-7' : 'M8 12h8'" /></svg>
-                <span><b i18n="@@mempool.snapshot.block-n">Block {{ s.height | number }}</b>{{ s.status === 'pinned_core' ? 'Checked' : 'Not checked yet' }} · {{ size(s.file_size_bytes) }}</span>
+                <span><b i18n="@@mempool.snapshot.block-n">Block {{ s.height | number }}</b>{{ s.status === 'pinned_core' ? txt.checked : txt.unchecked }} · {{ size(s.file_size_bytes) }}</span>
               </a>
             </li>
           </ul>
@@ -59,7 +59,7 @@ import { sourceOff } from '@app/universe/page-state/source-off';
           <ul>
             <li *ngFor="let node of overview.observed_nodes" class="node">
               <b i18n="@@mempool.snapshot.block-n">Block {{ node.tip_height | number }}</b>
-              <span class="bar" role="img" [attr.aria-label]="(node.sync_percent | number:'1.0-1') + '% synced'"><i [style.width.%]="node.sync_percent"></i></span>
+              <span class="bar" role="img" [attr.aria-label]="synced(node.sync_percent)"><i [style.width.%]="node.sync_percent"></i></span>
               <span i18n="@@mempool.snapshot.n-synced">{{ node.sync_percent | number:'1.0-1' }}% synced</span>
             </li>
           </ul>
@@ -104,6 +104,12 @@ import { sourceOff } from '@app/universe/page-state/source-off';
   `],
 })
 export class BootstrapOverviewComponent implements OnInit, OnDestroy {
+  synced(percent: number): string { const n = Math.round(percent * 10) / 10; return $localize`:@@mempool.snap-home.synced:${n}:n:% synced`; }
+  /** Words the page switches between. */
+  readonly txt = {
+    checked: $localize`:@@mempool.stamp.checked:Checked`,
+    unchecked: $localize`:@@mempool.stamp.unchecked:Not checked yet`,
+  };
   readonly size = gigabytes;
   readonly tabs = [
     { name: $localize`:@@mempool.snap-say.t-start:Start`, path: '' }, { name: $localize`:@@mempool.snapshot.snapshots:Snapshots`, path: '/snapshots' }, { name: $localize`:@@mempool.common.check:Check`, path: '/verify' }, { name: $localize`:@@mempool.snap-say.t-plan:Plan`, path: '/planner' }, { name: $localize`:@@mempool.snap-say.t-progress:Progress`, path: '/chainstates' },

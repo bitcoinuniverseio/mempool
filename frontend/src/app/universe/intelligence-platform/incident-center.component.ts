@@ -48,7 +48,7 @@ import { StateService } from '@app/services/state.service';
           <dl>
             <dt i18n="@@mempool.inc-more.kind">Kind</dt><dd>{{ incident.incident_type }}</dd>
             <dt i18n="@@mempool.time.hash">Block hash</dt><dd>{{ incident.block_hash }}</dd>
-            <dt i18n="@@mempool.inc-more.resolved">Resolved</dt><dd>{{ incident.resolved_at_utc || 'Not resolved' }}<ng-container *ngIf="incident.duration_seconds !== null">, {{ incident.duration_seconds | number }} s</ng-container></dd>
+            <dt i18n="@@mempool.inc-more.resolved">Resolved</dt><dd>{{ incident.resolved_at_utc || txt.notResolved }}<ng-container *ngIf="incident.duration_seconds !== null">, {{ incident.duration_seconds | number }} s</ng-container></dd>
             <dt i18n="@@mempool.inc-more.seen-by">Seen by</dt><dd>{{ incident.source_ids.join(', ') }}</dd>
             <ng-container *ngFor="let event of incident.timeline"><dt>{{ event.stage }}</dt><dd>{{ event.observed_at_utc }} ({{ event.source_ids.join(', ') }})</dd></ng-container>
             <ng-container *ngFor="let header of incident.evidence.before"><dt i18n="@@mempool.inc-more.before-n">Before, {{ header.height }}</dt><dd>{{ header.hash }}</dd></ng-container>
@@ -94,6 +94,10 @@ import { StateService } from '@app/services/state.service';
   `],
 })
 export class IncidentCenterComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    notResolved: $localize`:@@mempool.inc-more.not-resolved:Not resolved`,
+  };
   incidents: IncidentRecord[] = [];
   response: IncidentResponse | null = null;
   loading = false;

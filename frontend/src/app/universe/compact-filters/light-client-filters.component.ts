@@ -21,7 +21,7 @@ import { verifyLocalFilter } from './local-filter-scan';
       <app-light-head heading="What your phone downloads" i18n-heading="@@mempool.light-file.what-your-phone-downloads"></app-light-head>
       <form class="panel ask" (ngSubmit)="fetchFilter()">
         <div class="field"><label for="light-client-filters-block" i18n="@@mempool.supply.block">Block</label><input type="text" class="form-control" id="light-client-filters-block" name="block" placeholder="Number or hash" i18n-placeholder="@@mempool.light-file.number-or-hash" autocomplete="off" spellcheck="false" [(ngModel)]="blockHash" (ngModelChange)="typed()"></div>
-        <button type="submit" class="btn btn-primary wide" [disabled]="fetching || !blockHash.trim()">{{ fetching ? 'Looking…' : 'Look' }}</button>
+        <button type="submit" class="btn btn-primary wide" [disabled]="fetching || !blockHash.trim()">{{ fetching ? 'Looking…' : txt.look }}</button>
         <p *ngIf="error" role="alert"><b>{{ error }}</b></p>
       </form>
       <section *ngIf="filter as f" class="panel" aria-live="polite">
@@ -37,6 +37,10 @@ import { verifyLocalFilter } from './local-filter-scan';
   styles: [LIGHT_STYLES, `.picture { max-width: 420px; }`],
 })
 export class LightClientFiltersComponent implements OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    look: $localize`:@@mempool.light-look.look:Look`,
+  };
   readonly size = sizeOf;
   blockHash = '';
   network = 'main';

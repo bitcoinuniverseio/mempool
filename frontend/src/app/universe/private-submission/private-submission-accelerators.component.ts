@@ -32,7 +32,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <h2 class="mid" i18n="@@mempool.paid-speed.paid-services">Paid services</h2>
         <ul class="cards">
           <li *ngFor="let p of providers"><h2>{{ p.name }}</h2><p>{{ healthLabel(p) }}</p>
-            <dl><dt i18n="@@mempool.stuck.lowest">Lowest fee</dt><dd>{{ p.minimum_fee_sats | number }} sats</dd><dt i18n="@@mempool.paid-speed.pay-with">Pay with</dt><dd>{{ p.payment_methods?.join(', ') || 'Not said' }}</dd><dt i18n="@@mempool.paid-speed.miners-it-names">Miners it names</dt><dd>{{ p.partner_mining_claims?.length ? p.partner_mining_claims.join(', ') : 'None' }}</dd></dl>
+            <dl><dt i18n="@@mempool.stuck.lowest">Lowest fee</dt><dd>{{ p.minimum_fee_sats | number }} sats</dd><dt i18n="@@mempool.paid-speed.pay-with">Pay with</dt><dd>{{ p.payment_methods?.join(', ') || txt.notSaid }}</dd><dt i18n="@@mempool.paid-speed.miners-it-names">Miners it names</dt><dd>{{ p.partner_mining_claims?.length ? p.partner_mining_claims.join(', ') : txt.none }}</dd></dl>
             <a [routerLink]="['/mempool/accelerator' | relativeUrl, p.provider_id]"><ng-container i18n="@@mempool.common.details">Details</ng-container><span class="visually-hidden"> of {{ p.name }}</span></a>
           </li>
         </ul>
@@ -55,6 +55,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 export class PrivateSubmissionAcceleratorsComponent
   implements OnInit, OnDestroy
 {
+  /** Words the page switches between. */
+  readonly txt = {
+    notSaid: $localize`:@@mempool.fast-list.not-said:Not said`,
+    none: $localize`:@@mempool.stuck.none:None`,
+  };
   private request?: Subscription;
   private networkSub?: Subscription;
   ngOnDestroy(): void {

@@ -23,7 +23,7 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, btc } 
         <li *ngFor="let lsp of lsps">
           <h2>{{ lsp.name }}</h2>
           <p><b>{{ amount(lsp.active_channel_capacity_sats) }}</b>&ngsp;<ng-container i18n="@@mempool.ln-sell.in-channels">in channels</ng-container></p>
-          <ul class="can"><li *ngFor="let c of can(lsp)" [class.no]="!c.yes"><span aria-hidden="true">{{ c.yes ? '✓' : '×' }}</span>{{ c.name }}<span class="visually-hidden">{{ c.yes ? ': yes' : ': no' }}</span></li></ul>
+          <ul class="can"><li *ngFor="let c of can(lsp)" [class.no]="!c.yes"><span aria-hidden="true">{{ c.yes ? '✓' : '×' }}</span>{{ c.name }}<span class="visually-hidden">{{ c.yes ? spoken.yes : spoken.no }}</span></li></ul>
           <a class="btn btn-outline-primary" [routerLink]="['/lightning/node' | relativeUrl, lsp.node_pubkey, 'reliability']"><ng-container i18n="@@mempool.ln-sell.is-it-reliable">Is it reliable?</ng-container><span class="visually-hidden"> {{ lsp.name }}</span></a>
         </li>
       </ul>
@@ -39,7 +39,9 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, btc } 
   `],
 })
 export class LightningLspComponent implements OnInit, OnDestroy {
-  lsps: LightningLspProvider[] = [];
+  /** Read aloud after each name. */
+  readonly spoken = { yes: $localize`:@@mempool.common.said-yes:, yes`, no: $localize`:@@mempool.common.said-no:, no` };
+lsps: LightningLspProvider[] = [];
   loading = true;
   error: string | null = null;
   off = false;

@@ -32,6 +32,26 @@ const SCOPE_NAMES: Record<string, string> = {
   styleUrls: ['./developer-platform.component.scss'],
 })
 export class DeveloperPlatformComponent implements OnInit, OnDestroy {
+  usedOn(day: string): string { return $localize`:@@mempool.dev-key.used:Used ${day}:day:`; }
+  stopKey(name: string): string { return $localize`:@@mempool.dev-key.stop:Stop key ${name}:name:`; }
+  sentTo(url: string): string { return $localize`:@@mempool.dev-key.sent:Show what was sent to ${url}:url:`; }
+  /** Words the page switches between. */
+  readonly txt = {
+    copied: $localize`:@@mempool.common.copied:Copied`,
+    copyKey: $localize`:@@mempool.dev-key.copy-key:Copy key`,
+    getAKey: $localize`:@@mempool.dev-key.get-a-key:Get a key`,
+    cancel: $localize`:@@mempool.dev-key.cancel:Cancel`,
+    newKey: $localize`:@@mempool.dev-key.new-key:New key`,
+    createKey: $localize`:@@mempool.dev-key.create-key:Create key`,
+    neverUsed: $localize`:@@mempool.dev-key.never-used:Never used`,
+    close: $localize`:@@mempool.dev-key.close:Close`,
+    add: $localize`:@@mempool.dev-key.add:Add`,
+    copySecret: $localize`:@@mempool.dev-key.copy-secret:Copy secret`,
+    on: $localize`:@@mempool.watch.on:On`,
+    off: $localize`:@@mempool.watch.off:Off`,
+    delivered: $localize`:@@mempool.dev-key.delivered:Delivered`,
+    failed: $localize`:@@mempool.dev-key.failed:Failed`,
+  };
   keys: any[] = [];
   webhooks: any[] = [];
   attempts: Record<string, any[]> = {};

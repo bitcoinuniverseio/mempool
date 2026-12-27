@@ -42,7 +42,7 @@
         <ul class="pools">
           <li *ngFor="let p of summary.pools">
             <span [class]="'key ' + p.id" aria-hidden="true"></span>
-            <span class="pool-name">{{ p.name }}<small>{{ p.shielded ? 'Private' : 'Public' }}</small></span>
+            <span class="pool-name">{{ p.name }}<small>{{ p.shielded ? txt.private : txt.public }}</small></span>
             <span class="pool-size">{{ p.percentageOfSupply }}%<small>{{ p.balanceZec | number: '1.0-0' }} ZEC</small></span>
           </li>
         </ul>

@@ -13,7 +13,7 @@
       <input id="paymentInput" aria-label="Payment link or name" i18n-aria-label="@@mempool.paylink.payment-link-or-name" name="payment" type="text" placeholder="Paste a link" i18n-placeholder="@@mempool.paylink.paste-a-link" autocomplete="off" autocapitalize="off"
         spellcheck="false" [ngModel]="entry" (ngModelChange)="edit($event)"
         [attr.aria-invalid]="!!(bip21Error || bip353Error)" [attr.aria-describedby]="bip21Error || bip353Error ? 'paymentError' : null">
-      <button type="submit" class="go" [disabled]="resolving || !entry.trim()">{{ resolving ? 'Checking…' : 'Check' }}</button>
+      <button type="submit" class="go" [disabled]="resolving || !entry.trim()">{{ resolving ? 'Checking…' : txt.check }}</button>
     </span>
     <button *ngIf="canTryExample && !entry" type="button" class="example" (click)="tryExample()" i18n="@@mempool.swap.example">Try an example</button>
   </form>

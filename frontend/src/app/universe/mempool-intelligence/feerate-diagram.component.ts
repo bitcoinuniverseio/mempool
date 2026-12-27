@@ -41,6 +41,7 @@ const TABLE_ROWS = 40;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FeerateDiagramComponent implements OnInit, OnDestroy {
+  chartName(fee: string, size: string): string { return $localize`:@@mempool.diagram.name:Fee chart: ${fee}:fee: satoshis over ${size}:size: virtual bytes`; }
   response: DiagramResponse | null = null;
   freshness: FreshnessView | null = null;
   layout: DiagramLayout | null = null;

@@ -25,7 +25,7 @@
     <header class="page-head">
       <div>
         <h1 i18n="mempool.cluster.heading">Linked payments</h1>
-        <p class="lede">{{ c.txCount === 1 ? 'This payment stands alone. Nothing else is waiting on it.' : c.txCount + ' waiting payments that depend on each other.' }}</p>
+        <p class="lede">{{ lede(c.txCount) }}</p>
       </div>
       <div class="freshness" *ngIf="freshness?.tone !== 'proven' && freshness as f" [attr.data-tone]="f.tone">
         <span class="freshness-label">{{ f.label }}</span>
@@ -75,7 +75,7 @@
 
       <article class="group" *ngFor="let group of groups; trackBy: trackByChunk">
         <h3>
-          <span>{{ c.txCount === 1 ? 'Fee rate' : c.chunks.length === 1 ? 'Mined together' : group.chunk.index === 0 ? '1. Goes first' : (group.chunk.index + 1) + '. Then' }}</span>
+          <span>{{ turn(c.txCount, c.chunks.length, group.chunk.index) }}</span>
           <span class="group-rate">
             {{ feerate(group.chunk.feerate) }}
             <span class="unit" i18n="mempool.cluster.unit-satvb">sat/vB</span>
@@ -86,7 +86,7 @@
           <a [routerLink]="['/tx' | relativeUrl, tx.txid]" [attr.aria-label]="nodeLabel(tx)"><code>{{ short(tx.txid) }}</code></a>
         </p>
         <details>
-        <summary>{{ group.transactions.length > 4 ? 'All ' + group.transactions.length + ' payments and numbers' : 'Numbers' }}</summary>
+        <summary>{{ numbers(group.transactions.length) }}</summary>
         <table class="table table-sm group-table">
           <caption class="sr-only" i18n="mempool.cluster.group-caption">
             Transactions in mining group {{ group.chunk.index + 1 }}, in the

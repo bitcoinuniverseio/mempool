@@ -2,7 +2,7 @@
   <app-wildkin-head heading="Wildkin"></app-wildkin-head>
   <ng-container *ngIf="vm$ | async as vm">
     <section class="card-box"><app-wildkin-picture [quiet]="vm.off === true"></app-wildkin-picture></section>
-    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'Wildkin is not loading right now.'" (retry)="retry()"></app-page-state>
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && txt.wildkinIsNotLoadingRightNow" (retry)="retry()"></app-page-state>
 
     <ng-container *ngIf="vm.kind === 'ready' && vm.status as s">
       <section class="card-box mid">

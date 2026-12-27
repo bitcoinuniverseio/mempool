@@ -84,7 +84,7 @@ export class GuardiansComponent {
   selector: 'app-mint-can', standalone: true, imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ul *ngIf="can as list; else none"><li *ngFor="let c of list" [class.no]="!c.yes"><span aria-hidden="true">{{ c.yes ? '✓' : '×' }}</span>{{ c.name }}<span class="visually-hidden">{{ c.yes ? ': yes' : ': no' }}</span></li></ul>
+    <ul *ngIf="can as list; else none"><li *ngFor="let c of list" [class.no]="!c.yes"><span aria-hidden="true">{{ c.yes ? '✓' : '×' }}</span>{{ c.name }}<span class="visually-hidden">{{ c.yes ? spoken.yes : spoken.no }}</span></li></ul>
     <ng-template #none><p i18n="@@mempool.ecash-tab.what-it-can-do-not-known">What it can do: Not known</p></ng-template>
   `,
   styles: [`
@@ -96,7 +96,9 @@ export class GuardiansComponent {
   `],
 })
 export class MintCanComponent {
-  @Input() nuts: CashuMint['nuts_supported'] = null;
+  /** Read aloud after each name. */
+  readonly spoken = { yes: $localize`:@@mempool.common.said-yes:, yes`, no: $localize`:@@mempool.common.said-no:, no` };
+@Input() nuts: CashuMint['nuts_supported'] = null;
   get can(): { name: string; yes: boolean }[] | null { return canOf(this.nuts); }
 }
 

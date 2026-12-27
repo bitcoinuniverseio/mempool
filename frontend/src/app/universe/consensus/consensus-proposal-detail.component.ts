@@ -39,7 +39,7 @@ import { plainSummary, rulesLabel } from './proposal-view';
           <div><dt i18n="@@mempool.upg-compare.rules">Rules</dt><dd>{{ rules(proposal) }}</dd></div>
           <div><dt i18n="@@mempool.upgrade.by">By</dt><dd>{{ proposal.author }}</dd></div>
           <div><dt i18n="@@mempool.upgrade.since">Since</dt><dd>{{ proposal.created_at | date:'mediumDate' }}</dd></div>
-          <div><dt i18n="@@mempool.upgrade.spec">Spec</dt><dd><a [href]="proposal.spec_url" target="_blank" rel="noopener">{{ proposal.bip_number ? 'BIP ' + proposal.bip_number : 'Read' }} ↗</a></dd></div>
+          <div><dt i18n="@@mempool.upgrade.spec">Spec</dt><dd><a [href]="proposal.spec_url" target="_blank" rel="noopener">{{ proposal.bip_number ? 'BIP ' + proposal.bip_number : txt.read }} ↗</a></dd></div>
         </dl>
 
         <details>
@@ -71,6 +71,10 @@ import { plainSummary, rulesLabel } from './proposal-view';
   `],
 })
 export class ConsensusProposalDetailComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    read: $localize`:@@mempool.offer.read:Read`,
+  };
   proposal: ConsensusProposal | null = null;
 
   get title(): string { return this.proposal?.title ?? $localize`:@@mempool.upg-compare.proposal:Proposal`; }
