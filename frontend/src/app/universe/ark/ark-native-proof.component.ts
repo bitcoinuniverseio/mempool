@@ -15,16 +15,16 @@ import { ArkNativeProofVerdict, ArkNativeProofInput, ArkNativeObservation, readA
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="panel" *ngIf="available || text || verdict">
-      <h2>Check an Ark proof</h2>
-      <p>Paste a proof file to check it was signed into a round.</p>
-      <label for="ark-native-proof-json">Proof file (JSON)</label>
+      <h2 i18n="@@mempool.ark-proof.check-an-ark-proof">Check an Ark proof</h2>
+      <p i18n="@@mempool.ark-proof.paste-a-proof-file-to-check-it-was">Paste a proof file to check it was signed into a round.</p>
+      <label for="ark-native-proof-json" i18n="@@mempool.ark-proof.proof-file-json">Proof file (JSON)</label>
       <textarea id="ark-native-proof-json" class="form-control" rows="8" [ngModel]="text" (ngModelChange)="edit($event)"
         [ngModelOptions]="{standalone:true}" placeholder="universe-ark-native-proof-v1"></textarea>
-      <p class="text-muted">Never paste private keys.</p>
-      <button class="btn btn-primary" (click)="verify()" [disabled]="pending || !text.trim() || !available">Check proof</button>
-      <button class="btn btn-outline-secondary" (click)="clear()" [disabled]="!text && !pending && !verdict && !error">Clear proof</button>
-      <p *ngIf="!available">Not available right now.</p>
-      <p *ngIf="pending" role="status" aria-live="polite">Checking…</p>
+      <p class="text-muted" i18n="@@mempool.ark-proof.never-paste-private-keys">Never paste private keys.</p>
+      <button class="btn btn-primary" (click)="verify()" [disabled]="pending || !text.trim() || !available" i18n="@@mempool.ark-proof.check-proof">Check proof</button>
+      <button class="btn btn-outline-secondary" (click)="clear()" [disabled]="!text && !pending && !verdict && !error" i18n="@@mempool.ark-proof.clear-proof">Clear proof</button>
+      <p *ngIf="!available" i18n="@@mempool.common.off">Not available right now.</p>
+      <p *ngIf="pending" role="status" aria-live="polite" i18n="@@mempool.common.checking">Checking…</p>
       <p *ngIf="error" class="alert alert-warning" role="alert">{{ error }}</p>
       <ng-container *ngIf="verdict">
         <h3>{{ verdict.valid === true ? 'Proof verified' : verdict.valid === false ? 'Proof not valid' : 'Not available right now.' }}</h3>

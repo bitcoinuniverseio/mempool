@@ -26562,6 +26562,750 @@
         <source>Upgrade pages</source>
         <target>升级页面</target>
       </trans-unit>
+      <trans-unit id="mempool.ark-proof.check-an-ark-proof" datatype="html">
+        <source>Check an Ark proof</source>
+        <target>检查 Ark 证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark-proof.paste-a-proof-file-to-check-it-was" datatype="html">
+        <source>Paste a proof file to check it was signed into a round.</source>
+        <target>粘贴证明文件，检查其是否已在某一轮中签名。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark-proof.proof-file-json" datatype="html">
+        <source>Proof file (JSON)</source>
+        <target>证明文件（JSON）</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark-proof.never-paste-private-keys" datatype="html">
+        <source>Never paste private keys.</source>
+        <target>切勿粘贴私钥。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark-proof.check-proof" datatype="html">
+        <source>Check proof</source>
+        <target>检查证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark-proof.clear-proof" datatype="html">
+        <source>Clear proof</source>
+        <target>清除</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.do-not-rely-on-this-answer" datatype="html">
+        <source>Do not rely on this answer.</source>
+        <target>请勿依赖此答案。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.the-judge-gave-two" datatype="html">
+        <source>The judge gave two.</source>
+        <target>裁判给出了两个答案。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.the-answer" datatype="html">
+        <source>The answer</source>
+        <target>答案</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.from-n-to-n" datatype="html">
+        <source>From <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> to <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target>从 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 到 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.answer-due-n" datatype="html">
+        <source>Answer due <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>预计公布：<x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.check-the-signature-myself" datatype="html">
+        <source>Check the signature myself</source>
+        <target>自行检查签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.see-the-judge" datatype="html">
+        <source>See the judge</source>
+        <target>查看裁判</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.name-of-the-question" datatype="html">
+        <source>Name of the question</source>
+        <target>问题名称</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.judge" datatype="html">
+        <source>Judge</source>
+        <target>裁判</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.signature-on-the-question" datatype="html">
+        <source>Signature on the question</source>
+        <target>问题的签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.one-time-keys" datatype="html">
+        <source>One-time keys</source>
+        <target>一次性密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.signature-on-the-answer" datatype="html">
+        <source>Signature on the answer</source>
+        <target>答案的签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-asks.what-judges-will-answer" datatype="html">
+        <source>What judges will answer</source>
+        <target>裁判将回答的问题</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-asks.no-question-yet" datatype="html">
+        <source>No question yet.</source>
+        <target>暂无问题。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.does-my-contract-add-up" datatype="html">
+        <source>Does my contract add up?</source>
+        <target>我的合约金额对得上吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.your-contract" datatype="html">
+        <source>Your contract</source>
+        <target>您的合约</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.paste-the-contract-file" datatype="html">
+        <source>Paste the contract file</source>
+        <target>粘贴合约文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.it-is-sent-to-our-server-never-pas" datatype="html">
+        <source>It is sent to our server. Never paste private keys.</source>
+        <target>内容会发送到我们的服务器，切勿粘贴私钥。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.example" datatype="html">
+        <source>Example</source>
+        <target>示例</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.locked-in-this-contract" datatype="html">
+        <source>locked in this contract</source>
+        <target>锁定在此合约中</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.first-person" datatype="html">
+        <source>First person</source>
+        <target>第一方</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.second-person" datatype="html">
+        <source>Second person</source>
+        <target>第二方</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.show-more" datatype="html">
+        <source>Show more</source>
+        <target>显示更多</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.this-checks-the-amounts-only" datatype="html">
+        <source>This checks the amounts only.</source>
+        <target>仅核对金额。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.not-the-signatures-the-judge-or-wh" datatype="html">
+        <source>Not the signatures, the judge or whether the bitcoin is there.</source>
+        <target>不核对签名、裁判，也不核对比特币是否存在。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.all-judges" datatype="html">
+        <source>All judges</source>
+        <target>全部裁判</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.do-not-rely-on-this-judge" datatype="html">
+        <source>Do not rely on this judge.</source>
+        <target>请勿依赖此裁判。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.it-signed-two-answers-to-the-same" datatype="html">
+        <source>It signed two answers to the same question.</source>
+        <target>它对同一问题签署了两个答案。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.questions" datatype="html">
+        <source>Questions</source>
+        <target>问题</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.answers" datatype="html">
+        <source>Answers</source>
+        <target>答案</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.last-seen" datatype="html">
+        <source>Last seen</source>
+        <target>最近出现</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.check-an-answer" datatype="html">
+        <source>Check an answer</source>
+        <target>检查答案</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.key-and-address" datatype="html">
+        <source>Key and address</source>
+        <target>密钥与地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.did-the-judge-really-sign-this" datatype="html">
+        <source>Did the judge really sign this?</source>
+        <target>这真是裁判签署的吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.the-question" datatype="html">
+        <source>The question</source>
+        <target>问题</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.paste-the-announcement" datatype="html">
+        <source>Paste the announcement</source>
+        <target>粘贴公告</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.the-answer-if-there-is-one" datatype="html">
+        <source>The answer, if there is one</source>
+        <target>答案（如有）</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.paste-the-signed-result" datatype="html">
+        <source>Paste the signed result</source>
+        <target>粘贴已签名的结果</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.the-judge-gave-two-answers" datatype="html">
+        <source>The judge gave two answers.</source>
+        <target>裁判给出了两个答案。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.we-did-not-look-for-a-second-answe" datatype="html">
+        <source>We did not look for a second answer.</source>
+        <target>我们未查找是否有第二个答案。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.problem" datatype="html">
+        <source>Problem</source>
+        <target>问题所在</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judges.can-i-trust-the-judge" datatype="html">
+        <source>Can I trust the judge?</source>
+        <target>裁判可信吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judges.we-do-not-watch-any-judge-yet" datatype="html">
+        <source>We do not watch any judge yet.</source>
+        <target>我们尚未关注任何裁判。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judges.no-judge-yet" datatype="html">
+        <source>No judge yet.</source>
+        <target>暂无裁判。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judges.gave-two-answers-to-one-question" datatype="html">
+        <source>Gave two answers to one question</source>
+        <target>对一个问题给出两个答案</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judges.n-answers-so-far" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> answers so far</source>
+        <target>迄今 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 个答案</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.a-bet-that-pays-itself" datatype="html">
+        <source>A bet that pays itself</source>
+        <target>自动兑付的对赌</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.check-my-contract" datatype="html">
+        <source>Check my contract</source>
+        <target>检查我的合约</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.the-judge-oracle-signs-the-result" datatype="html">
+        <source>The judge (oracle) signs the result. Bitcoin pays the winner.</source>
+        <target>裁判（预言机）签署结果，比特币付给赢家。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.judges-and-their-questions" datatype="html">
+        <source>Judges and their questions</source>
+        <target>裁判及其问题</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.n-of-n-judges-answer-now" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> judges answer now</source>
+        <target>目前 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> 位裁判中有 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 位在线</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.see-all-judges" datatype="html">
+        <source>See all judges</source>
+        <target>查看全部裁判</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.try-every-ending" datatype="html">
+        <source>Try every ending</source>
+        <target>试试每种结局</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.run-a-real-test" datatype="html">
+        <source>Run a real test</source>
+        <target>运行真实测试</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.what-happens" datatype="html">
+        <source>What happens</source>
+        <target>会发生什么</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.the-judge-answers" datatype="html">
+        <source>The judge answers</source>
+        <target>裁判作答</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.the-judge-is-gone" datatype="html">
+        <source>The judge is gone</source>
+        <target>裁判失联</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.the-judge-gives-two-answers" datatype="html">
+        <source>The judge gives two answers</source>
+        <target>裁判给出两个答案</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.time-runs-out" datatype="html">
+        <source>Time runs out</source>
+        <target>时间到期</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.bitcoin-replaces-a-block" datatype="html">
+        <source>Bitcoin replaces a block</source>
+        <target>比特币替换了一个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.contract-id" datatype="html">
+        <source>Contract ID</source>
+        <target>合约 ID</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.judge-ids-with-commas" datatype="html">
+        <source>Judge IDs, with commas</source>
+        <target>裁判 ID，用逗号分隔</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.answer-optional" datatype="html">
+        <source>Answer (optional)</source>
+        <target>答案（可选）</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.test-coins-only-we-did-not-check-t" datatype="html">
+        <source>Test coins only. We did not check the signatures.</source>
+        <target>仅用测试币，我们未核对签名。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.payment-that-locks" datatype="html">
+        <source>Payment that locks</source>
+        <target>锁定付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.payment-that-ends-it" datatype="html">
+        <source>Payment that ends it</source>
+        <target>结算付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.set-up-a-shared-wallet" datatype="html">
+        <source>Set up a shared wallet</source>
+        <target>创建共享钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.share" datatype="html">
+        <source>Share</source>
+        <target>分享</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.each-device-gives-its-public-key" datatype="html">
+        <source>Each device gives its public key.</source>
+        <target>每台设备提供自己的公钥。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.all-devices-must-show-the-same-cod" datatype="html">
+        <source>All devices must show the same code.</source>
+        <target>所有设备须显示相同代码。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.save" datatype="html">
+        <source>Save</source>
+        <target>保存</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.your-device-then-warns-you-of-a-wr" datatype="html">
+        <source>Your device then warns you of a wrong address.</source>
+        <target>之后设备会提醒您错误的地址。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.make-one-with-sparrow" datatype="html">
+        <source>Make one with Sparrow</source>
+        <target>用 Sparrow 创建</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.opens-sparrowwallet-com" datatype="html">
+        <source>Opens sparrowwallet.com</source>
+        <target>打开 sparrowwallet.com</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-devices.hardware-wallets" datatype="html">
+        <source>Hardware wallets</source>
+        <target>硬件钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-devices.check-again" datatype="html">
+        <source>Check again</source>
+        <target>重新检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-labels.name-your-payments" datatype="html">
+        <source>Name your payments</source>
+        <target>为付款命名</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-labels.one-small-file" datatype="html">
+        <source>One small file</source>
+        <target>一个小文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-labels.change-wallet-keep-the-names" datatype="html">
+        <source>Change wallet, keep the names.</source>
+        <target>更换钱包，名称保留。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-labels.works-in-sparrow" datatype="html">
+        <source>Works in Sparrow</source>
+        <target>适用于 Sparrow</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-labels.file-then-export-wallet" datatype="html">
+        <source>File, then Export Wallet</source>
+        <target>文件，然后导出钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.check-a-shared-signature" datatype="html">
+        <source>Check a shared signature</source>
+        <target>检查共享签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.shared-key" datatype="html">
+        <source>Shared key</source>
+        <target>共享密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.signers" datatype="html">
+        <source>Signers</source>
+        <target>签名者</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.signature" datatype="html">
+        <source>Signature</source>
+        <target>签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.signer-keys" datatype="html">
+        <source>Signer keys</source>
+        <target>签名者密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.one-per-line" datatype="html">
+        <source>One per line</source>
+        <target>每行一个</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.what-they-sign" datatype="html">
+        <source>What they sign</source>
+        <target>签署内容</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.message-hash" datatype="html">
+        <source>Message hash</source>
+        <target>消息哈希</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.add-the-signatures" datatype="html">
+        <source>Add the signatures</source>
+        <target>添加签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.public-nonces" datatype="html">
+        <source>Public nonces</source>
+        <target>公开随机数</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.one-per-line-same-order" datatype="html">
+        <source>One per line, same order</source>
+        <target>每行一个，顺序相同</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.each-signer-s-part" datatype="html">
+        <source>Each signer's part</source>
+        <target>每位签名者的部分</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.final-signature" datatype="html">
+        <source>Final signature</source>
+        <target>最终签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.if-you-have-it" datatype="html">
+        <source>If you have it</source>
+        <target>如有</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.shared-wallets" datatype="html">
+        <source>Shared wallets</source>
+        <target>共享钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.kind-of-wallet" datatype="html">
+        <source>Kind of wallet</source>
+        <target>钱包类型</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.n-of-n-keys" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> keys</source>
+        <target><x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> 把密钥中的 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 把</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.to-pay" datatype="html">
+        <source>To pay</source>
+        <target>付款时</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.any-n-keys-open-it" datatype="html">
+        <source>Any <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> keys open it</source>
+        <target>任意 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 把密钥即可打开</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.you-lose-a-key" datatype="html">
+        <source>You lose a key</source>
+        <target>丢失一把密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.a-thief-takes-a-key" datatype="html">
+        <source>A thief takes a key</source>
+        <target>窃贼拿走一把密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.your-money-is-safe" datatype="html">
+        <source>Your money is safe</source>
+        <target>您的钱是安全的</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.lose-a-key-wait-pay" datatype="html">
+        <source>Lose a key, wait, pay</source>
+        <target>丢失密钥，等待后付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.how-long-to-wait" datatype="html">
+        <source>How long to wait</source>
+        <target>等待多久</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.now" datatype="html">
+        <source>Now</source>
+        <target>现在</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.both-keys" datatype="html">
+        <source>Both keys</source>
+        <target>两把密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.without-a-payment" datatype="html">
+        <source>without a payment</source>
+        <target>期间没有付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.after-that" datatype="html">
+        <source>After that</source>
+        <target>之后</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.either-key" datatype="html">
+        <source>Either key</source>
+        <target>任一密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.rule-for-your-wallet-app" datatype="html">
+        <source>Rule for your wallet app</source>
+        <target>钱包应用的规则</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-session.signing-session" datatype="html">
+        <source>Signing session</source>
+        <target>签名会话</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-session.we-cannot-tell-if-this-session-exi" datatype="html">
+        <source>We cannot tell if this session exists.</source>
+        <target>我们无法确认此会话是否存在。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-session.not-verified" datatype="html">
+        <source>Not verified</source>
+        <target>未验证</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-session.check-a-signature-yourself" datatype="html">
+        <source>Check a signature yourself</source>
+        <target>自行检查签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-session.session-id" datatype="html">
+        <source>Session ID</source>
+        <target>会话 ID</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-all.all-contracts-on-liquid" datatype="html">
+        <source>All contracts on Liquid</source>
+        <target>Liquid 上的全部合约</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-all.the-list-is-not-here-yet" datatype="html">
+        <source>The list is not here yet</source>
+        <target>列表尚未提供</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-all.build-one" datatype="html">
+        <source>Build one</source>
+        <target>创建一个</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-all.none-seen-yet" datatype="html">
+        <source>None seen yet</source>
+        <target>尚未发现</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-home.smart-contracts-on-liquid" datatype="html">
+        <source>Smart contracts on Liquid</source>
+        <target>Liquid 上的智能合约</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-home.contracts" datatype="html">
+        <source>Contracts</source>
+        <target>合约</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-home.times-used" datatype="html">
+        <source>Times used</source>
+        <target>使用次数</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-home.proofs-checked" datatype="html">
+        <source>Proofs checked</source>
+        <target>已检查的证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-home.all-contracts" datatype="html">
+        <source>All contracts</source>
+        <target>全部合约</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.this-contract-is-not-here-yet" datatype="html">
+        <source>This contract is not here yet</source>
+        <target>此合约尚未提供</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.first-block" datatype="html">
+        <source>First block</source>
+        <target>首个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.commitment-root-cmr" datatype="html">
+        <source>Commitment root (CMR)</source>
+        <target>承诺根（CMR）</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.identity-root-imr" datatype="html">
+        <source>Identity root (IMR)</source>
+        <target>身份根（IMR）</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.annotated-root-amr" datatype="html">
+        <source>Annotated root (AMR)</source>
+        <target>注释根（AMR）</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.type" datatype="html">
+        <source>Type</source>
+        <target>类型</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.most-it-can-cost" datatype="html">
+        <source>Most it can cost</source>
+        <target>最高成本</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.most-memory" datatype="html">
+        <source>Most memory</source>
+        <target>最大内存</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.built-in-functions-jets" datatype="html">
+        <source>Built-in functions (jets)</source>
+        <target>内置函数（jets）</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.kind-of-proof" datatype="html">
+        <source>Kind of proof</source>
+        <target>证明类型</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.lock-coins-with-a-rule" datatype="html">
+        <source>Lock coins with a rule</source>
+        <target>用规则锁定币</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.examples" datatype="html">
+        <source>Examples</source>
+        <target>示例</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.your-own-rule" datatype="html">
+        <source>Your own rule</source>
+        <target>自定义规则</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.program" datatype="html">
+        <source>Program</source>
+        <target>程序</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.values" datatype="html">
+        <source>Values</source>
+        <target>数值</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.to-open-it-stays-on-this-device" datatype="html">
+        <source>To open it (stays on this device)</source>
+        <target>用于打开（留在此设备）</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.settings" datatype="html">
+        <source>Settings</source>
+        <target>设置</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.it-does-not-build-yet" datatype="html">
+        <source>It does not build yet</source>
+        <target>尚无法构建</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.it-builds" datatype="html">
+        <source>It builds</source>
+        <target>构建成功</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.n-bytes" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> bytes</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 字节</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.size" datatype="html">
+        <source>Size</source>
+        <target>大小</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.not-tested-with-real-coins" datatype="html">
+        <source>Not tested with real coins.</source>
+        <target>未用真实的币测试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.fingerprint-cmr" datatype="html">
+        <source>Fingerprint (CMR)</source>
+        <target>指纹（CMR）</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.program-base64" datatype="html">
+        <source>Program (base64)</source>
+        <target>程序（base64）</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.values-to-open-it-base64" datatype="html">
+        <source>Values to open it (base64)</source>
+        <target>用于打开的数值（base64）</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.cost" datatype="html">
+        <source>Cost</source>
+        <target>成本</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.memory" datatype="html">
+        <source>Memory</source>
+        <target>内存</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.built-with" datatype="html">
+        <source>Built with</source>
+        <target>构建工具</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.contracts-in-this-payment" datatype="html">
+        <source>Contracts in this payment</source>
+        <target>此付款中的合约</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.not-available-right-now" datatype="html">
+        <source>Not available right now</source>
+        <target>暂不可用</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.build-a-contract" datatype="html">
+        <source>Build a contract</source>
+        <target>创建合约</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.no-contract-ran-here" datatype="html">
+        <source>No contract ran here</source>
+        <target>此处未运行合约</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.see-the-contract" datatype="html">
+        <source>See the contract</source>
+        <target>查看合约</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.input" datatype="html">
+        <source>Input</source>
+        <target>输入</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.contract" datatype="html">
+        <source>Contract</source>
+        <target>合约</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.memory-cells" datatype="html">
+        <source>Memory cells</source>
+        <target>内存单元</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.ran-at" datatype="html">
+        <source>Ran at</source>
+        <target>运行时间</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.step-n-n" datatype="html">
+        <source>Step <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>: <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target>步骤 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>：<x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.n-cost-n-memory-n" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> (cost <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>, memory <x id="INTERPOLATION_2" equiv-text="INTERPOLATION"/>)</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>（成本 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>，内存 <x id="INTERPOLATION_2" equiv-text="INTERPOLATION"/>）</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.check-a-proof" datatype="html">
+        <source>Check a proof</source>
+        <target>检查证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.sent-to-our-server-leave-out-secre" datatype="html">
+        <source>Sent to our server. Leave out secrets.</source>
+        <target>内容会发送到我们的服务器，请勿包含机密。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.paste-or-edit" datatype="html">
+        <source>Paste or edit</source>
+        <target>粘贴或编辑</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.proof-json" datatype="html">
+        <source>Proof (JSON)</source>
+        <target>证明（JSON）</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.program-example" datatype="html">
+        <source>Program example</source>
+        <target>程序示例</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.lean-example" datatype="html">
+        <source>Lean example</source>
+        <target>Lean 示例</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.the-proof-holds" datatype="html">
+        <source>The proof holds</source>
+        <target>证明成立</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.it-covers-only-this-claim-not-the" datatype="html">
+        <source>It covers only this claim, not the safety of any coins.</source>
+        <target>仅证明此声明，不代表任何币的安全。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.this-proof-was-not-accepted" datatype="html">
+        <source>This proof was not accepted</source>
+        <target>此证明未被接受</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.we-could-not-check-it" datatype="html">
+        <source>We could not check it</source>
+        <target>我们无法检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.that-says-nothing-about-the-proof" datatype="html">
+        <source>That says nothing about the proof.</source>
+        <target>这并不说明证明有问题。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.answer" datatype="html">
+        <source>Answer</source>
+        <target>答案</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.claim" datatype="html">
+        <source>Claim</source>
+        <target>声明</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.program-fingerprint-cmr" datatype="html">
+        <source>Program fingerprint (CMR)</source>
+        <target>程序指纹（CMR）</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.checked-with" datatype="html">
+        <source>Checked with</source>
+        <target>检查工具</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.lean-file-sha-256" datatype="html">
+        <source>Lean file (SHA-256)</source>
+        <target>Lean 文件（SHA-256）</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

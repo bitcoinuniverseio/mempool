@@ -15,22 +15,22 @@ import { DLC_STYLES, DlcHeadComponent, Payout, payouts } from './dlc-look';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-dlc-head heading="Does my contract add up?"></app-dlc-head>
+      <app-dlc-head heading="Does my contract add up?" i18n-heading="@@mempool.dlc-check.does-my-contract-add-up"></app-dlc-head>
       <section class="panel">
-        <div class="field"><label for="dlc-package">Your contract</label><textarea id="dlc-package" class="form-control" rows="6" [(ngModel)]="packageInput" (ngModelChange)="edited()" maxlength="500000" placeholder="Paste the contract file" autocomplete="off" spellcheck="false" aria-describedby="dlc-sent"></textarea><p id="dlc-sent" class="quiet">It is sent to our server. Never paste private keys.</p></div>
-        <div class="go"><button type="button" class="btn btn-primary" (click)="verifyPackage()" [disabled]="verifying || !packageInput.trim()">{{ verifying ? 'Checking…' : 'Check' }}</button><button type="button" class="btn btn-outline-primary" (click)="loadSample()">Example</button></div>
+        <div class="field"><label for="dlc-package" i18n="@@mempool.dlc-check.your-contract">Your contract</label><textarea id="dlc-package" class="form-control" rows="6" [(ngModel)]="packageInput" (ngModelChange)="edited()" maxlength="500000" placeholder="Paste the contract file" i18n-placeholder="@@mempool.dlc-check.paste-the-contract-file" autocomplete="off" spellcheck="false" aria-describedby="dlc-sent"></textarea><p id="dlc-sent" class="quiet" i18n="@@mempool.dlc-check.it-is-sent-to-our-server-never-pas">It is sent to our server. Never paste private keys.</p></div>
+        <div class="go"><button type="button" class="btn btn-primary" (click)="verifyPackage()" [disabled]="verifying || !packageInput.trim()">{{ verifying ? 'Checking…' : 'Check' }}</button><button type="button" class="btn btn-outline-primary" (click)="loadSample()" i18n="@@mempool.dlc-check.example">Example</button></div>
         <p *ngIf="error" role="alert"><b>{{ error }}</b></p>
       </section>
       <div aria-live="polite">
         <section *ngIf="report as r" class="panel">
-          <span *ngIf="packageInput === sample" class="u-sample-badge">Sample data</span>
+          <span *ngIf="packageInput === sample" class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span>
           <h2 [class.bad]="r.valid === false">{{ r.valid === false ? 'The amounts do not add up' : 'The amounts add up' }}</h2>
           <ul *ngIf="r.valid === false" class="problems"><li *ngFor="let e of problems">{{ e }}</li></ul>
-          <ng-container *ngIf="r.total_collateral_sats !== null"><p class="big">{{ r.total_collateral_sats | number }} sats</p><p>locked in this contract</p></ng-container>
-          <div *ngIf="rows.length" class="rows"><div class="key"><span><i class="a" aria-hidden="true"></i>First person</span><span><i class="b" aria-hidden="true"></i>Second person</span></div>
-            <ul><li *ngFor="let row of rows.slice(0, shown)"><b>{{ row.name }}</b><span class="bar" aria-hidden="true"><i class="a" [style.flex-grow]="row.share"></i><i class="b" [style.flex-grow]="100 - row.share"></i></span><span class="sums"><span><span class="visually-hidden">First person </span>{{ row.first | number }}</span><span><span class="visually-hidden">Second person </span>{{ row.second | number }}</span></span></li></ul>
-            <button *ngIf="rows.length > shown" type="button" class="btn btn-outline-primary" (click)="shown = shown + 20">Show more</button></div>
-          <p class="note"><b>This checks the amounts only.</b><br>Not the signatures, the judge or whether the bitcoin is there.</p>
+          <ng-container *ngIf="r.total_collateral_sats !== null"><p class="big">{{ r.total_collateral_sats | number }} sats</p><p i18n="@@mempool.dlc-check.locked-in-this-contract">locked in this contract</p></ng-container>
+          <div *ngIf="rows.length" class="rows"><div class="key"><span><i class="a" aria-hidden="true"></i><ng-container i18n="@@mempool.dlc-check.first-person">First person</ng-container></span><span><i class="b" aria-hidden="true"></i><ng-container i18n="@@mempool.dlc-check.second-person">Second person</ng-container></span></div>
+            <ul><li *ngFor="let row of rows.slice(0, shown)"><b>{{ row.name }}</b><span class="bar" aria-hidden="true"><i class="a" [style.flex-grow]="row.share"></i><i class="b" [style.flex-grow]="100 - row.share"></i></span><span class="sums"><span><span class="visually-hidden" i18n="@@mempool.dlc-check.first-person">First person </span>{{ row.first | number }}</span><span><span class="visually-hidden" i18n="@@mempool.dlc-check.second-person">Second person </span>{{ row.second | number }}</span></span></li></ul>
+            <button *ngIf="rows.length > shown" type="button" class="btn btn-outline-primary" (click)="shown = shown + 20" i18n="@@mempool.dlc-check.show-more">Show more</button></div>
+          <p class="note"><b i18n="@@mempool.dlc-check.this-checks-the-amounts-only">This checks the amounts only.</b><br><ng-container i18n="@@mempool.dlc-check.not-the-signatures-the-judge-or-wh">Not the signatures, the judge or whether the bitcoin is there.</ng-container></p>
         </section>
       </div>
     </div>

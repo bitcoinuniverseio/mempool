@@ -17,16 +17,16 @@ import { DLC_STYLES, DlcHeadComponent, count, healthSays } from './dlc-look';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-dlc-head heading="Can I trust the judge?"></app-dlc-head>
+      <app-dlc-head heading="Can I trust the judge?" i18n-heading="@@mempool.dlc-judges.can-i-trust-the-judge"></app-dlc-head>
       <app-dlc-oracle-verify></app-dlc-oracle-verify>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
-      <p *ngIf="off" class="mid quiet" role="status">We do not watch any judge yet.</p>
-      <p *ngIf="!loading && !error && !oracles.length" class="mid quiet" role="status">No judge yet.</p>
+      <p *ngIf="off" class="mid quiet" role="status" i18n="@@mempool.dlc-judges.we-do-not-watch-any-judge-yet">We do not watch any judge yet.</p>
+      <p *ngIf="!loading && !error && !oracles.length" class="mid quiet" role="status" i18n="@@mempool.dlc-judges.no-judge-yet">No judge yet.</p>
       <ul *ngIf="!loading && oracles.length" class="cards">
         <li *ngFor="let o of oracles"><a [routerLink]="['/contracts/dlc/oracle' | relativeUrl, o.oracle_id]"><span>{{ o.display_name || o.oracle_id }}</span></a>
           <span [class.good]="o.health === 'healthy'" [class.bad]="o.health === 'inactive'">{{ healthSays(o.health) }}</span>
-          <b *ngIf="o.coverage?.active_conflicts > 0" class="bad">Gave two answers to one question</b>
-          <span class="quiet">{{ count(o.coverage?.total_attestations) }} answers so far</span></li>
+          <b *ngIf="o.coverage?.active_conflicts > 0" class="bad" i18n="@@mempool.dlc-judges.gave-two-answers-to-one-question">Gave two answers to one question</b>
+          <span class="quiet" i18n="@@mempool.dlc-judges.n-answers-so-far">{{ count(o.coverage?.total_attestations) }} answers so far</span></li>
       </ul>
     </div>
   `,

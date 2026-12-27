@@ -26561,6 +26561,750 @@
         <source>Upgrade pages</source>
         <target>Páginas de melhorias</target>
       </trans-unit>
+      <trans-unit id="mempool.ark-proof.check-an-ark-proof" datatype="html">
+        <source>Check an Ark proof</source>
+        <target>Conferir uma prova do Ark</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark-proof.paste-a-proof-file-to-check-it-was" datatype="html">
+        <source>Paste a proof file to check it was signed into a round.</source>
+        <target>Cole um arquivo de prova para ver se foi assinado em uma rodada.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark-proof.proof-file-json" datatype="html">
+        <source>Proof file (JSON)</source>
+        <target>Arquivo de prova (JSON)</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark-proof.never-paste-private-keys" datatype="html">
+        <source>Never paste private keys.</source>
+        <target>Nunca cole chaves privadas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark-proof.check-proof" datatype="html">
+        <source>Check proof</source>
+        <target>Conferir</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark-proof.clear-proof" datatype="html">
+        <source>Clear proof</source>
+        <target>Limpar</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.do-not-rely-on-this-answer" datatype="html">
+        <source>Do not rely on this answer.</source>
+        <target>Não confie nesta resposta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.the-judge-gave-two" datatype="html">
+        <source>The judge gave two.</source>
+        <target>O juiz deu duas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.the-answer" datatype="html">
+        <source>The answer</source>
+        <target>A resposta</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.from-n-to-n" datatype="html">
+        <source>From <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> to <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target>De <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> a <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.answer-due-n" datatype="html">
+        <source>Answer due <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Resposta prevista: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.check-the-signature-myself" datatype="html">
+        <source>Check the signature myself</source>
+        <target>Conferir a assinatura eu mesmo</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.see-the-judge" datatype="html">
+        <source>See the judge</source>
+        <target>Ver o juiz</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.name-of-the-question" datatype="html">
+        <source>Name of the question</source>
+        <target>Nome da pergunta</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.judge" datatype="html">
+        <source>Judge</source>
+        <target>Juiz</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.signature-on-the-question" datatype="html">
+        <source>Signature on the question</source>
+        <target>Assinatura da pergunta</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.one-time-keys" datatype="html">
+        <source>One-time keys</source>
+        <target>Chaves de uso único</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.signature-on-the-answer" datatype="html">
+        <source>Signature on the answer</source>
+        <target>Assinatura da resposta</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-asks.what-judges-will-answer" datatype="html">
+        <source>What judges will answer</source>
+        <target>O que os juízes vão responder</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-asks.no-question-yet" datatype="html">
+        <source>No question yet.</source>
+        <target>Ainda não há perguntas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.does-my-contract-add-up" datatype="html">
+        <source>Does my contract add up?</source>
+        <target>Meu contrato fecha a conta?</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.your-contract" datatype="html">
+        <source>Your contract</source>
+        <target>Seu contrato</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.paste-the-contract-file" datatype="html">
+        <source>Paste the contract file</source>
+        <target>Cole o arquivo do contrato</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.it-is-sent-to-our-server-never-pas" datatype="html">
+        <source>It is sent to our server. Never paste private keys.</source>
+        <target>É enviado ao nosso servidor. Nunca cole chaves privadas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.example" datatype="html">
+        <source>Example</source>
+        <target>Exemplo</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.locked-in-this-contract" datatype="html">
+        <source>locked in this contract</source>
+        <target>travados neste contrato</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.first-person" datatype="html">
+        <source>First person</source>
+        <target>Primeira pessoa</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.second-person" datatype="html">
+        <source>Second person</source>
+        <target>Segunda pessoa</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.show-more" datatype="html">
+        <source>Show more</source>
+        <target>Mostrar mais</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.this-checks-the-amounts-only" datatype="html">
+        <source>This checks the amounts only.</source>
+        <target>Isto confere só os valores.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.not-the-signatures-the-judge-or-wh" datatype="html">
+        <source>Not the signatures, the judge or whether the bitcoin is there.</source>
+        <target>Não as assinaturas, o juiz nem se os bitcoins estão lá.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.all-judges" datatype="html">
+        <source>All judges</source>
+        <target>Todos os juízes</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.do-not-rely-on-this-judge" datatype="html">
+        <source>Do not rely on this judge.</source>
+        <target>Não confie neste juiz.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.it-signed-two-answers-to-the-same" datatype="html">
+        <source>It signed two answers to the same question.</source>
+        <target>Assinou duas respostas para a mesma pergunta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.questions" datatype="html">
+        <source>Questions</source>
+        <target>Perguntas</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.answers" datatype="html">
+        <source>Answers</source>
+        <target>Respostas</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.last-seen" datatype="html">
+        <source>Last seen</source>
+        <target>Visto pela última vez</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.check-an-answer" datatype="html">
+        <source>Check an answer</source>
+        <target>Conferir uma resposta</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.key-and-address" datatype="html">
+        <source>Key and address</source>
+        <target>Chave e endereço</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.did-the-judge-really-sign-this" datatype="html">
+        <source>Did the judge really sign this?</source>
+        <target>O juiz assinou mesmo isto?</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.the-question" datatype="html">
+        <source>The question</source>
+        <target>A pergunta</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.paste-the-announcement" datatype="html">
+        <source>Paste the announcement</source>
+        <target>Cole o anúncio</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.the-answer-if-there-is-one" datatype="html">
+        <source>The answer, if there is one</source>
+        <target>A resposta, se houver</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.paste-the-signed-result" datatype="html">
+        <source>Paste the signed result</source>
+        <target>Cole o resultado assinado</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.the-judge-gave-two-answers" datatype="html">
+        <source>The judge gave two answers.</source>
+        <target>O juiz deu duas respostas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.we-did-not-look-for-a-second-answe" datatype="html">
+        <source>We did not look for a second answer.</source>
+        <target>Não procuramos uma segunda resposta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.problem" datatype="html">
+        <source>Problem</source>
+        <target>Problema</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judges.can-i-trust-the-judge" datatype="html">
+        <source>Can I trust the judge?</source>
+        <target>Posso confiar no juiz?</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judges.we-do-not-watch-any-judge-yet" datatype="html">
+        <source>We do not watch any judge yet.</source>
+        <target>Ainda não acompanhamos nenhum juiz.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judges.no-judge-yet" datatype="html">
+        <source>No judge yet.</source>
+        <target>Ainda não há juízes.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judges.gave-two-answers-to-one-question" datatype="html">
+        <source>Gave two answers to one question</source>
+        <target>Deu duas respostas a uma pergunta</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judges.n-answers-so-far" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> answers so far</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> respostas até agora</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.a-bet-that-pays-itself" datatype="html">
+        <source>A bet that pays itself</source>
+        <target>Uma aposta que se paga sozinha</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.check-my-contract" datatype="html">
+        <source>Check my contract</source>
+        <target>Conferir meu contrato</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.the-judge-oracle-signs-the-result" datatype="html">
+        <source>The judge (oracle) signs the result. Bitcoin pays the winner.</source>
+        <target>O juiz (oráculo) assina o resultado. O Bitcoin paga o vencedor.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.judges-and-their-questions" datatype="html">
+        <source>Judges and their questions</source>
+        <target>Os juízes e suas perguntas</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.n-of-n-judges-answer-now" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> judges answer now</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> juízes respondem agora</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.see-all-judges" datatype="html">
+        <source>See all judges</source>
+        <target>Ver todos os juízes</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.try-every-ending" datatype="html">
+        <source>Try every ending</source>
+        <target>Teste cada final</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.run-a-real-test" datatype="html">
+        <source>Run a real test</source>
+        <target>Fazer um teste real</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.what-happens" datatype="html">
+        <source>What happens</source>
+        <target>O que acontece</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.the-judge-answers" datatype="html">
+        <source>The judge answers</source>
+        <target>O juiz responde</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.the-judge-is-gone" datatype="html">
+        <source>The judge is gone</source>
+        <target>O juiz some</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.the-judge-gives-two-answers" datatype="html">
+        <source>The judge gives two answers</source>
+        <target>O juiz dá duas respostas</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.time-runs-out" datatype="html">
+        <source>Time runs out</source>
+        <target>O tempo acaba</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.bitcoin-replaces-a-block" datatype="html">
+        <source>Bitcoin replaces a block</source>
+        <target>O Bitcoin substitui um bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.contract-id" datatype="html">
+        <source>Contract ID</source>
+        <target>ID do contrato</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.judge-ids-with-commas" datatype="html">
+        <source>Judge IDs, with commas</source>
+        <target>IDs dos juízes, com vírgulas</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.answer-optional" datatype="html">
+        <source>Answer (optional)</source>
+        <target>Resposta (opcional)</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.test-coins-only-we-did-not-check-t" datatype="html">
+        <source>Test coins only. We did not check the signatures.</source>
+        <target>Só moedas de teste. Não conferimos as assinaturas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.payment-that-locks" datatype="html">
+        <source>Payment that locks</source>
+        <target>Pagamento que trava</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.payment-that-ends-it" datatype="html">
+        <source>Payment that ends it</source>
+        <target>Pagamento que encerra</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.set-up-a-shared-wallet" datatype="html">
+        <source>Set up a shared wallet</source>
+        <target>Criar uma carteira compartilhada</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.share" datatype="html">
+        <source>Share</source>
+        <target>Compartilhar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.each-device-gives-its-public-key" datatype="html">
+        <source>Each device gives its public key.</source>
+        <target>Cada dispositivo dá sua chave pública.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.all-devices-must-show-the-same-cod" datatype="html">
+        <source>All devices must show the same code.</source>
+        <target>Todos devem mostrar o mesmo código.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.save" datatype="html">
+        <source>Save</source>
+        <target>Salvar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.your-device-then-warns-you-of-a-wr" datatype="html">
+        <source>Your device then warns you of a wrong address.</source>
+        <target>Assim seu dispositivo avisa de um endereço errado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.make-one-with-sparrow" datatype="html">
+        <source>Make one with Sparrow</source>
+        <target>Criar uma com Sparrow</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-setup.opens-sparrowwallet-com" datatype="html">
+        <source>Opens sparrowwallet.com</source>
+        <target>Abre sparrowwallet.com</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-devices.hardware-wallets" datatype="html">
+        <source>Hardware wallets</source>
+        <target>Carteiras físicas</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-devices.check-again" datatype="html">
+        <source>Check again</source>
+        <target>Conferir de novo</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-labels.name-your-payments" datatype="html">
+        <source>Name your payments</source>
+        <target>Dê nome aos seus pagamentos</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-labels.one-small-file" datatype="html">
+        <source>One small file</source>
+        <target>Um arquivo pequeno</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-labels.change-wallet-keep-the-names" datatype="html">
+        <source>Change wallet, keep the names.</source>
+        <target>Troque de carteira e mantenha os nomes.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-labels.works-in-sparrow" datatype="html">
+        <source>Works in Sparrow</source>
+        <target>Funciona no Sparrow</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-labels.file-then-export-wallet" datatype="html">
+        <source>File, then Export Wallet</source>
+        <target>Arquivo e depois Exportar carteira</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.check-a-shared-signature" datatype="html">
+        <source>Check a shared signature</source>
+        <target>Conferir uma assinatura compartilhada</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.shared-key" datatype="html">
+        <source>Shared key</source>
+        <target>Chave compartilhada</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.signers" datatype="html">
+        <source>Signers</source>
+        <target>Signatários</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.signature" datatype="html">
+        <source>Signature</source>
+        <target>Assinatura</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.signer-keys" datatype="html">
+        <source>Signer keys</source>
+        <target>Chaves dos signatários</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.one-per-line" datatype="html">
+        <source>One per line</source>
+        <target>Uma por linha</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.what-they-sign" datatype="html">
+        <source>What they sign</source>
+        <target>O que assinam</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.message-hash" datatype="html">
+        <source>Message hash</source>
+        <target>Hash da mensagem</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.add-the-signatures" datatype="html">
+        <source>Add the signatures</source>
+        <target>Adicionar as assinaturas</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.public-nonces" datatype="html">
+        <source>Public nonces</source>
+        <target>Nonces públicos</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.one-per-line-same-order" datatype="html">
+        <source>One per line, same order</source>
+        <target>Um por linha, na mesma ordem</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.each-signer-s-part" datatype="html">
+        <source>Each signer's part</source>
+        <target>A parte de cada signatário</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.final-signature" datatype="html">
+        <source>Final signature</source>
+        <target>Assinatura final</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.if-you-have-it" datatype="html">
+        <source>If you have it</source>
+        <target>Se você tiver</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.shared-wallets" datatype="html">
+        <source>Shared wallets</source>
+        <target>Carteiras compartilhadas</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.kind-of-wallet" datatype="html">
+        <source>Kind of wallet</source>
+        <target>Tipo de carteira</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.n-of-n-keys" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> keys</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> chaves</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.to-pay" datatype="html">
+        <source>To pay</source>
+        <target>Para pagar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.any-n-keys-open-it" datatype="html">
+        <source>Any <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> keys open it</source>
+        <target>Abre com quaisquer <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> chaves</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.you-lose-a-key" datatype="html">
+        <source>You lose a key</source>
+        <target>Você perde uma chave</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.a-thief-takes-a-key" datatype="html">
+        <source>A thief takes a key</source>
+        <target>Um ladrão leva uma chave</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.your-money-is-safe" datatype="html">
+        <source>Your money is safe</source>
+        <target>Seu dinheiro está seguro</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.lose-a-key-wait-pay" datatype="html">
+        <source>Lose a key, wait, pay</source>
+        <target>Perca uma chave, espere e pague</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.how-long-to-wait" datatype="html">
+        <source>How long to wait</source>
+        <target>Quanto esperar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.now" datatype="html">
+        <source>Now</source>
+        <target>Agora</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.both-keys" datatype="html">
+        <source>Both keys</source>
+        <target>As duas chaves</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.without-a-payment" datatype="html">
+        <source>without a payment</source>
+        <target>sem nenhum pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.after-that" datatype="html">
+        <source>After that</source>
+        <target>Depois</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.either-key" datatype="html">
+        <source>Either key</source>
+        <target>Qualquer uma das duas</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.rule-for-your-wallet-app" datatype="html">
+        <source>Rule for your wallet app</source>
+        <target>Regra para sua carteira</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-session.signing-session" datatype="html">
+        <source>Signing session</source>
+        <target>Sessão de assinatura</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-session.we-cannot-tell-if-this-session-exi" datatype="html">
+        <source>We cannot tell if this session exists.</source>
+        <target>Não podemos saber se esta sessão existe.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-session.not-verified" datatype="html">
+        <source>Not verified</source>
+        <target>Não verificado</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-session.check-a-signature-yourself" datatype="html">
+        <source>Check a signature yourself</source>
+        <target>Confira você uma assinatura</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-session.session-id" datatype="html">
+        <source>Session ID</source>
+        <target>ID da sessão</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-all.all-contracts-on-liquid" datatype="html">
+        <source>All contracts on Liquid</source>
+        <target>Todos os contratos na Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-all.the-list-is-not-here-yet" datatype="html">
+        <source>The list is not here yet</source>
+        <target>A lista ainda não está aqui</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-all.build-one" datatype="html">
+        <source>Build one</source>
+        <target>Criar um</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-all.none-seen-yet" datatype="html">
+        <source>None seen yet</source>
+        <target>Nenhum visto ainda</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-home.smart-contracts-on-liquid" datatype="html">
+        <source>Smart contracts on Liquid</source>
+        <target>Contratos inteligentes na Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-home.contracts" datatype="html">
+        <source>Contracts</source>
+        <target>Contratos</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-home.times-used" datatype="html">
+        <source>Times used</source>
+        <target>Vezes usado</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-home.proofs-checked" datatype="html">
+        <source>Proofs checked</source>
+        <target>Provas conferidas</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-home.all-contracts" datatype="html">
+        <source>All contracts</source>
+        <target>Todos os contratos</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.this-contract-is-not-here-yet" datatype="html">
+        <source>This contract is not here yet</source>
+        <target>Este contrato ainda não está aqui</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.first-block" datatype="html">
+        <source>First block</source>
+        <target>Primeiro bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.commitment-root-cmr" datatype="html">
+        <source>Commitment root (CMR)</source>
+        <target>Raiz de compromisso (CMR)</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.identity-root-imr" datatype="html">
+        <source>Identity root (IMR)</source>
+        <target>Raiz de identidade (IMR)</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.annotated-root-amr" datatype="html">
+        <source>Annotated root (AMR)</source>
+        <target>Raiz anotada (AMR)</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.type" datatype="html">
+        <source>Type</source>
+        <target>Tipo</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.most-it-can-cost" datatype="html">
+        <source>Most it can cost</source>
+        <target>Custo máximo</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.most-memory" datatype="html">
+        <source>Most memory</source>
+        <target>Memória máxima</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.built-in-functions-jets" datatype="html">
+        <source>Built-in functions (jets)</source>
+        <target>Funções integradas (jets)</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.kind-of-proof" datatype="html">
+        <source>Kind of proof</source>
+        <target>Tipo de prova</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.lock-coins-with-a-rule" datatype="html">
+        <source>Lock coins with a rule</source>
+        <target>Trave moedas com uma regra</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.examples" datatype="html">
+        <source>Examples</source>
+        <target>Exemplos</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.your-own-rule" datatype="html">
+        <source>Your own rule</source>
+        <target>Sua própria regra</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.program" datatype="html">
+        <source>Program</source>
+        <target>Programa</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.values" datatype="html">
+        <source>Values</source>
+        <target>Valores</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.to-open-it-stays-on-this-device" datatype="html">
+        <source>To open it (stays on this device)</source>
+        <target>Para abrir (fica neste dispositivo)</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.settings" datatype="html">
+        <source>Settings</source>
+        <target>Ajustes</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.it-does-not-build-yet" datatype="html">
+        <source>It does not build yet</source>
+        <target>Ainda não pode ser criado</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.it-builds" datatype="html">
+        <source>It builds</source>
+        <target>Funciona</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.n-bytes" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> bytes</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> bytes</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.size" datatype="html">
+        <source>Size</source>
+        <target>Tamanho</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.not-tested-with-real-coins" datatype="html">
+        <source>Not tested with real coins.</source>
+        <target>Não testado com moedas reais.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.fingerprint-cmr" datatype="html">
+        <source>Fingerprint (CMR)</source>
+        <target>Impressão (CMR)</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.program-base64" datatype="html">
+        <source>Program (base64)</source>
+        <target>Programa (base64)</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.values-to-open-it-base64" datatype="html">
+        <source>Values to open it (base64)</source>
+        <target>Valores para abrir (base64)</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.cost" datatype="html">
+        <source>Cost</source>
+        <target>Custo</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.memory" datatype="html">
+        <source>Memory</source>
+        <target>Memória</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.built-with" datatype="html">
+        <source>Built with</source>
+        <target>Criado com</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.contracts-in-this-payment" datatype="html">
+        <source>Contracts in this payment</source>
+        <target>Contratos neste pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.not-available-right-now" datatype="html">
+        <source>Not available right now</source>
+        <target>Não disponível agora</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.build-a-contract" datatype="html">
+        <source>Build a contract</source>
+        <target>Criar um contrato</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.no-contract-ran-here" datatype="html">
+        <source>No contract ran here</source>
+        <target>Nenhum contrato rodou aqui</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.see-the-contract" datatype="html">
+        <source>See the contract</source>
+        <target>Ver o contrato</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.input" datatype="html">
+        <source>Input</source>
+        <target>Entrada</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.contract" datatype="html">
+        <source>Contract</source>
+        <target>Contrato</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.memory-cells" datatype="html">
+        <source>Memory cells</source>
+        <target>Células de memória</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.ran-at" datatype="html">
+        <source>Ran at</source>
+        <target>Executado em</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.step-n-n" datatype="html">
+        <source>Step <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>: <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target>Passo <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>: <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.n-cost-n-memory-n" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> (cost <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>, memory <x id="INTERPOLATION_2" equiv-text="INTERPOLATION"/>)</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> (custo <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>, memória <x id="INTERPOLATION_2" equiv-text="INTERPOLATION"/>)</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.check-a-proof" datatype="html">
+        <source>Check a proof</source>
+        <target>Conferir uma prova</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.sent-to-our-server-leave-out-secre" datatype="html">
+        <source>Sent to our server. Leave out secrets.</source>
+        <target>É enviado ao nosso servidor. Não inclua segredos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.paste-or-edit" datatype="html">
+        <source>Paste or edit</source>
+        <target>Colar ou editar</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.proof-json" datatype="html">
+        <source>Proof (JSON)</source>
+        <target>Prova (JSON)</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.program-example" datatype="html">
+        <source>Program example</source>
+        <target>Exemplo de programa</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.lean-example" datatype="html">
+        <source>Lean example</source>
+        <target>Exemplo de Lean</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.the-proof-holds" datatype="html">
+        <source>The proof holds</source>
+        <target>A prova é válida</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.it-covers-only-this-claim-not-the" datatype="html">
+        <source>It covers only this claim, not the safety of any coins.</source>
+        <target>Cobre só esta afirmação, não a segurança de nenhuma moeda.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.this-proof-was-not-accepted" datatype="html">
+        <source>This proof was not accepted</source>
+        <target>Esta prova não foi aceita</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.we-could-not-check-it" datatype="html">
+        <source>We could not check it</source>
+        <target>Não foi possível conferir</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.that-says-nothing-about-the-proof" datatype="html">
+        <source>That says nothing about the proof.</source>
+        <target>Isso não diz nada sobre a prova.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.answer" datatype="html">
+        <source>Answer</source>
+        <target>Resposta</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.claim" datatype="html">
+        <source>Claim</source>
+        <target>Afirmação</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.program-fingerprint-cmr" datatype="html">
+        <source>Program fingerprint (CMR)</source>
+        <target>Impressão do programa (CMR)</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.checked-with" datatype="html">
+        <source>Checked with</source>
+        <target>Conferida com</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.lean-file-sha-256" datatype="html">
+        <source>Lean file (SHA-256)</source>
+        <target>Arquivo Lean (SHA-256)</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

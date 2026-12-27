@@ -16,16 +16,16 @@ export function timeLockRule(days: number): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-shared-wallet-head heading="Lose a key, wait, pay"></app-shared-wallet-head>
-      <div class="picks" role="group" aria-label="How long to wait">
+      <app-shared-wallet-head heading="Lose a key, wait, pay" i18n-heading="@@mempool.ms-lock.lose-a-key-wait-pay"></app-shared-wallet-head>
+      <div class="picks" role="group" aria-label="How long to wait" i18n-aria-label="@@mempool.ms-lock.how-long-to-wait">
         <button *ngFor="let wait of waits" type="button" class="pick" [attr.aria-pressed]="wait === chosen" (click)="chosen = wait; copied = false">{{ wait.name }}</button>
       </div>
       <div class="line" aria-live="polite">
-        <section class="panel"><h2>Now</h2><app-key-row aria-hidden="true" [keys]="['used', 'used']" [open]="true"></app-key-row><p><b>Both keys</b></p></section>
-        <div class="wait"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" /><path d="M24 13v11l8 5" /></svg><b>{{ chosen.name }}</b><span>without a payment</span></div>
-        <section class="panel"><h2>After that</h2><app-key-row aria-hidden="true" [keys]="['used', 'lost']" [open]="true"></app-key-row><p><b>Either key</b></p></section>
+        <section class="panel"><h2 i18n="@@mempool.ms-lock.now">Now</h2><app-key-row aria-hidden="true" [keys]="['used', 'used']" [open]="true"></app-key-row><p><b i18n="@@mempool.ms-lock.both-keys">Both keys</b></p></section>
+        <div class="wait"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" /><path d="M24 13v11l8 5" /></svg><b>{{ chosen.name }}</b><span i18n="@@mempool.ms-lock.without-a-payment">without a payment</span></div>
+        <section class="panel"><h2 i18n="@@mempool.ms-lock.after-that">After that</h2><app-key-row aria-hidden="true" [keys]="['used', 'lost']" [open]="true"></app-key-row><p><b i18n="@@mempool.ms-lock.either-key">Either key</b></p></section>
       </div>
-      <details><summary>Rule for your wallet app</summary><div class="rule"><code>{{ rule }}</code><button type="button" class="btn btn-outline-primary" (click)="copy()">{{ copied ? 'Copied' : 'Copy' }}</button></div></details>
+      <details><summary i18n="@@mempool.ms-lock.rule-for-your-wallet-app">Rule for your wallet app</summary><div class="rule"><code>{{ rule }}</code><button type="button" class="btn btn-outline-primary" (click)="copy()">{{ copied ? 'Copied' : 'Copy' }}</button></div></details>
     </div>
   `,
   styles: [SHARED_WALLET_STYLES, `

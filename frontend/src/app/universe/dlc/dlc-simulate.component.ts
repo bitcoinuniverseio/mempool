@@ -15,17 +15,17 @@ import { sourceOff } from '@app/universe/page-state/source-off';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-dlc-head heading="Try every ending"></app-dlc-head>
+      <app-dlc-head heading="Try every ending" i18n-heading="@@mempool.dlc-try.try-every-ending"></app-dlc-head>
       <section class="panel"><app-dlc-try></app-dlc-try></section>
-      <details class="lab"><summary>Run a real test</summary>
+      <details class="lab"><summary i18n="@@mempool.dlc-try.run-a-real-test">Run a real test</summary>
         <section class="panel">
-          <div class="field"><label for="dlc-simulate-scenario">What happens</label><select id="dlc-simulate-scenario" class="form-select" [(ngModel)]="scenarioType" (ngModelChange)="edited()"><option value="settlement">The judge answers</option><option value="oracle_outage">The judge is gone</option><option value="conflicting_attestations">The judge gives two answers</option><option value="refund_timeout">Time runs out</option><option value="reorg">Bitcoin replaces a block</option></select></div>
-          <div class="field"><label for="dlc-simulate-contract">Contract ID</label><input id="dlc-simulate-contract" class="form-control" [(ngModel)]="contractId" (ngModelChange)="edited()" maxlength="128" autocomplete="off" spellcheck="false"></div>
-          <div class="field"><label for="dlc-simulate-oracle">Judge IDs, with commas</label><input id="dlc-simulate-oracle" class="form-control" [(ngModel)]="selectedOracle" (ngModelChange)="edited()" maxlength="2048" autocomplete="off" spellcheck="false"></div>
-          <div class="field"><label for="dlc-simulate-outcome">Answer (optional)</label><input id="dlc-simulate-outcome" class="form-control" [(ngModel)]="outcome" (ngModelChange)="edited()" maxlength="128" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="dlc-simulate-scenario" i18n="@@mempool.dlc-try.what-happens">What happens</label><select id="dlc-simulate-scenario" class="form-select" [(ngModel)]="scenarioType" (ngModelChange)="edited()"><option value="settlement" i18n="@@mempool.dlc-try.the-judge-answers">The judge answers</option><option value="oracle_outage" i18n="@@mempool.dlc-try.the-judge-is-gone">The judge is gone</option><option value="conflicting_attestations" i18n="@@mempool.dlc-try.the-judge-gives-two-answers">The judge gives two answers</option><option value="refund_timeout" i18n="@@mempool.dlc-try.time-runs-out">Time runs out</option><option value="reorg" i18n="@@mempool.dlc-try.bitcoin-replaces-a-block">Bitcoin replaces a block</option></select></div>
+          <div class="field"><label for="dlc-simulate-contract" i18n="@@mempool.dlc-try.contract-id">Contract ID</label><input id="dlc-simulate-contract" class="form-control" [(ngModel)]="contractId" (ngModelChange)="edited()" maxlength="128" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="dlc-simulate-oracle" i18n="@@mempool.dlc-try.judge-ids-with-commas">Judge IDs, with commas</label><input id="dlc-simulate-oracle" class="form-control" [(ngModel)]="selectedOracle" (ngModelChange)="edited()" maxlength="2048" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="dlc-simulate-outcome" i18n="@@mempool.dlc-try.answer-optional">Answer (optional)</label><input id="dlc-simulate-outcome" class="form-control" [(ngModel)]="outcome" (ngModelChange)="edited()" maxlength="128" autocomplete="off" spellcheck="false"></div>
           <button type="button" class="btn btn-primary wide" (click)="runSimulation()" [disabled]="simulating || !contractId.trim() || !selectedOracle.trim()">{{ simulating ? 'Running…' : 'Run the test' }}</button>
           <p *ngIf="error" role="alert"><b>{{ error }}</b></p>
-          <div *ngIf="result" class="field" aria-live="polite"><h2>{{ endings[result.status] }}</h2><p>{{ result.message }}</p><p class="note">Test coins only. We did not check the signatures.</p><dl class="more"><dt>Payment that locks</dt><dd>{{ fundingTxid }}</dd><dt>Payment that ends it</dt><dd>{{ closingTxid }}</dd></dl></div>
+          <div *ngIf="result" class="field" aria-live="polite"><h2>{{ endings[result.status] }}</h2><p>{{ result.message }}</p><p class="note" i18n="@@mempool.dlc-try.test-coins-only-we-did-not-check-t">Test coins only. We did not check the signatures.</p><dl class="more"><dt i18n="@@mempool.dlc-try.payment-that-locks">Payment that locks</dt><dd>{{ fundingTxid }}</dd><dt i18n="@@mempool.dlc-try.payment-that-ends-it">Payment that ends it</dt><dd>{{ closingTxid }}</dd></dl></div>
         </section>
       </details>
     </div>

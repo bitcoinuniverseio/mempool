@@ -20,25 +20,25 @@ export function withStolen(wallet: SharedWallet, stolen: number): { open: boolea
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-shared-wallet-head heading="Shared wallets"></app-shared-wallet-head>
-      <div class="picks" role="group" aria-label="Kind of wallet">
-        <button *ngFor="let wallet of wallets" type="button" class="pick" [attr.aria-pressed]="wallet === chosen" (click)="chosen = wallet">{{ wallet.name }}<small>{{ wallet.need }} of {{ wallet.keys }} keys</small></button>
+      <app-shared-wallet-head heading="Shared wallets" i18n-heading="@@mempool.ms-home.shared-wallets"></app-shared-wallet-head>
+      <div class="picks" role="group" aria-label="Kind of wallet" i18n-aria-label="@@mempool.ms-home.kind-of-wallet">
+        <button *ngFor="let wallet of wallets" type="button" class="pick" [attr.aria-pressed]="wallet === chosen" (click)="chosen = wallet">{{ wallet.name }}<small i18n="@@mempool.ms-home.n-of-n-keys">{{ wallet.need }} of {{ wallet.keys }} keys</small></button>
       </div>
       <div class="grid" aria-live="polite">
         <section class="panel">
-          <h2>To pay</h2>
+          <h2 i18n="@@mempool.ms-home.to-pay">To pay</h2>
           <app-key-row aria-hidden="true" [keys]="pay.keys" [open]="true"></app-key-row>
-          <p class="good"><b>Any {{ chosen.need }} keys open it</b></p>
+          <p class="good"><b i18n="@@mempool.ms-home.any-n-keys-open-it">Any {{ chosen.need }} keys open it</b></p>
         </section>
         <section class="panel">
-          <h2>You lose a key</h2>
+          <h2 i18n="@@mempool.ms-home.you-lose-a-key">You lose a key</h2>
           <app-key-row aria-hidden="true" [keys]="lost.keys" [open]="lost.open"></app-key-row>
           <p [class.good]="lost.open" [class.bad]="!lost.open"><b>{{ lost.open ? 'You can still pay' : 'Your money is stuck' }}</b></p>
         </section>
         <section class="panel">
-          <h2>A thief takes a key</h2>
+          <h2 i18n="@@mempool.ms-home.a-thief-takes-a-key">A thief takes a key</h2>
           <app-key-row aria-hidden="true" [keys]="stolen.keys" [open]="stolen.open"></app-key-row>
-          <p class="good"><b>Your money is safe</b></p>
+          <p class="good"><b i18n="@@mempool.ms-home.your-money-is-safe">Your money is safe</b></p>
         </section>
       </div>
     </div>

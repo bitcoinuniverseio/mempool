@@ -14,29 +14,29 @@ import { SimplicityHeadComponent, SimplicityPictureComponent, SimplicityPrograms
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl page">
-      <app-simplicity-head heading="Smart contracts on Liquid"></app-simplicity-head>
-      <p class="panel" *ngIf="loading" role="status">Loading…</p>
+      <app-simplicity-head heading="Smart contracts on Liquid" i18n-heading="@@mempool.sc-home.smart-contracts-on-liquid"></app-simplicity-head>
+      <p class="panel" *ngIf="loading" role="status" i18n="@@mempool.common.loading">Loading…</p>
       <section class="panel" *ngIf="error">
         <app-simplicity-picture kind="key"></app-simplicity-picture>
-        <h2>The list is not here yet</h2>
-        <a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl">Build one</a>
+        <h2 i18n="@@mempool.sc-all.the-list-is-not-here-yet">The list is not here yet</h2>
+        <a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl" i18n="@@mempool.sc-all.build-one">Build one</a>
       </section>
       <section class="panel" *ngIf="!loading && overview && !overview.recent_programs?.length">
         <app-simplicity-picture kind="key"></app-simplicity-picture>
-        <h2>None seen yet</h2>
-        <a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl">Build one</a>
+        <h2 i18n="@@mempool.sc-all.none-seen-yet">None seen yet</h2>
+        <a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl" i18n="@@mempool.sc-all.build-one">Build one</a>
       </section>
 
       <ng-container *ngIf="!loading && overview?.recent_programs?.length">
         <section class="panel">
           <ul class="facts">
-            <li><strong>{{ overview.total_programs | number }}</strong><span>Contracts</span></li>
-            <li><strong>{{ overview.total_occurrences | number }}</strong><span>Times used</span></li>
-            <li><strong>{{ overview.verified_proofs_count | number }}</strong><span>Proofs checked</span></li>
+            <li><strong>{{ overview.total_programs | number }}</strong><span i18n="@@mempool.sc-home.contracts">Contracts</span></li>
+            <li><strong>{{ overview.total_occurrences | number }}</strong><span i18n="@@mempool.sc-home.times-used">Times used</span></li>
+            <li><strong>{{ overview.verified_proofs_count | number }}</strong><span i18n="@@mempool.sc-home.proofs-checked">Proofs checked</span></li>
           </ul>
         </section>
         <app-simplicity-programs [programs]="overview.recent_programs"></app-simplicity-programs>
-        <div class="go"><a class="btn btn-outline-primary" [routerLink]="'/liquid/simplicity/contracts' | relativeUrl">All contracts</a><a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl">Build one</a></div>
+        <div class="go"><a class="btn btn-outline-primary" [routerLink]="'/liquid/simplicity/contracts' | relativeUrl" i18n="@@mempool.sc-home.all-contracts">All contracts</a><a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl" i18n="@@mempool.sc-all.build-one">Build one</a></div>
       </ng-container>
     </div>
   `,

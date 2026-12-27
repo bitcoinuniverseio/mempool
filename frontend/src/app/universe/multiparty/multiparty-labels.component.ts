@@ -9,17 +9,17 @@ import { SHARED_WALLET_STYLES, SharedWalletHeadComponent } from './shared-wallet
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-shared-wallet-head heading="Name your payments"></app-shared-wallet-head>
+      <app-shared-wallet-head heading="Name your payments" i18n-heading="@@mempool.ms-labels.name-your-payments"></app-shared-wallet-head>
       <section class="panel">
-        <span class="u-sample-badge">Sample data</span>
+        <span class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span>
         <div class="move">
           <ul><li *ngFor="let label of labels"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="label.icon" /></svg><b>{{ label.name }}</b><span>{{ label.amount }}</span></li></ul>
-          <div class="file"><svg viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h24M92 32h24M108 24l8 8-8 8" /><path class="page" d="M42 6h24l12 12v40H42zM66 6v12h12M50 32h20M50 42h20" /></svg><b>One small file</b></div>
+          <div class="file"><svg viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h24M92 32h24M108 24l8 8-8 8" /><path class="page" d="M42 6h24l12 12v40H42zM66 6v12h12M50 32h20M50 42h20" /></svg><b i18n="@@mempool.ms-labels.one-small-file">One small file</b></div>
           <ul><li *ngFor="let label of labels"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="label.icon" /></svg><b>{{ label.name }}</b><span>{{ label.amount }}</span></li></ul>
         </div>
-        <p>Change wallet, keep the names.</p>
+        <p i18n="@@mempool.ms-labels.change-wallet-keep-the-names">Change wallet, keep the names.</p>
       </section>
-      <a class="maker" href="https://sparrowwallet.com/" target="_blank" rel="noopener noreferrer"><img src="/resources/universe/brands/sparrow.png" alt="" width="56" height="56"><span><b>Works in Sparrow</b>File, then Export Wallet</span></a>
+      <a class="maker" href="https://sparrowwallet.com/" target="_blank" rel="noopener noreferrer"><img src="/resources/universe/brands/sparrow.png" alt="" width="56" height="56"><span><b i18n="@@mempool.ms-labels.works-in-sparrow">Works in Sparrow</b><ng-container i18n="@@mempool.ms-labels.file-then-export-wallet">File, then Export Wallet</ng-container></span></a>
     </div>
   `,
   styles: [SHARED_WALLET_STYLES, `

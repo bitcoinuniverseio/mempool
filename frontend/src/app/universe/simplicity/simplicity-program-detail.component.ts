@@ -16,32 +16,32 @@ import { SimplicityHeadComponent, SimplicityPictureComponent, SIMPLICITY_STYLES 
   template: `
     <div class="container-xl page">
       <app-simplicity-head [heading]="program ? program.program_name || 'Contract' : 'Contract'"></app-simplicity-head>
-      <p class="panel" *ngIf="loading" role="status">Loading…</p>
+      <p class="panel" *ngIf="loading" role="status" i18n="@@mempool.common.loading">Loading…</p>
       <section class="panel" *ngIf="error">
         <app-simplicity-picture kind="key"></app-simplicity-picture>
-        <h2>This contract is not here yet</h2>
-        <a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl">Build one</a>
+        <h2 i18n="@@mempool.sc-one.this-contract-is-not-here-yet">This contract is not here yet</h2>
+        <a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl" i18n="@@mempool.sc-all.build-one">Build one</a>
       </section>
 
       <section class="panel" *ngIf="!loading && program">
         <img src="/resources/liquid-bitcoin.png" width="72" height="72" alt="">
         <h2 [class.good]="program.formal_verification_state === 'proof_checked'">{{ program.formal_verification_state === 'proof_checked' ? 'Proof checked' : 'No proof yet' }}</h2>
         <ul class="facts">
-          <li><strong>{{ program.occurrences_count | number }}</strong><span>Times used</span></li>
-          <li *ngIf="program.first_seen_height"><strong>{{ program.first_seen_height | number }}</strong><span>First block</span></li>
+          <li><strong>{{ program.occurrences_count | number }}</strong><span i18n="@@mempool.sc-home.times-used">Times used</span></li>
+          <li *ngIf="program.first_seen_height"><strong>{{ program.first_seen_height | number }}</strong><span i18n="@@mempool.sc-one.first-block">First block</span></li>
         </ul>
         <details>
-          <summary>Details</summary>
+          <summary i18n="@@mempool.common.details">Details</summary>
           <dl>
             <dt>ID</dt><dd>{{ program.program_id }}</dd>
-            <dt>Commitment root (CMR)</dt><dd>{{ program.cmr }}</dd>
-            <dt>Identity root (IMR)</dt><dd>{{ program.imr }}</dd>
-            <dt>Annotated root (AMR)</dt><dd>{{ program.amr }}</dd>
-            <dt>Type</dt><dd>{{ program.program_type }}</dd>
-            <dt>Most it can cost</dt><dd>{{ program.resource_bounds?.max_cost_weight == null ? 'Not known' : (program.resource_bounds.max_cost_weight | number) + ' WU' }}</dd>
-            <dt>Most memory</dt><dd>{{ program.resource_bounds?.max_memory_cells == null ? 'Not known' : (program.resource_bounds.max_memory_cells | number) + ' cells' }}</dd>
-            <dt>Built-in functions (jets)</dt><dd>{{ program.jets.join(', ') || 'None' }}</dd>
-            <ng-container *ngIf="program.formal_verification_state === 'proof_checked' && program.provenance?.proof_system"><dt>Kind of proof</dt><dd>{{ program.provenance.proof_system }}</dd></ng-container>
+            <dt i18n="@@mempool.sc-one.commitment-root-cmr">Commitment root (CMR)</dt><dd>{{ program.cmr }}</dd>
+            <dt i18n="@@mempool.sc-one.identity-root-imr">Identity root (IMR)</dt><dd>{{ program.imr }}</dd>
+            <dt i18n="@@mempool.sc-one.annotated-root-amr">Annotated root (AMR)</dt><dd>{{ program.amr }}</dd>
+            <dt i18n="@@mempool.sc-one.type">Type</dt><dd>{{ program.program_type }}</dd>
+            <dt i18n="@@mempool.sc-one.most-it-can-cost">Most it can cost</dt><dd>{{ program.resource_bounds?.max_cost_weight == null ? 'Not known' : (program.resource_bounds.max_cost_weight | number) + ' WU' }}</dd>
+            <dt i18n="@@mempool.sc-one.most-memory">Most memory</dt><dd>{{ program.resource_bounds?.max_memory_cells == null ? 'Not known' : (program.resource_bounds.max_memory_cells | number) + ' cells' }}</dd>
+            <dt i18n="@@mempool.sc-one.built-in-functions-jets">Built-in functions (jets)</dt><dd>{{ program.jets.join(', ') || 'None' }}</dd>
+            <ng-container *ngIf="program.formal_verification_state === 'proof_checked' && program.provenance?.proof_system"><dt i18n="@@mempool.sc-one.kind-of-proof">Kind of proof</dt><dd>{{ program.provenance.proof_system }}</dd></ng-container>
           </dl>
         </details>
       </section>

@@ -16,19 +16,19 @@ import { DLC_STYLES, DlcHeadComponent, DlcTryComponent, count, questionOf, signe
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-dlc-head heading="A bet that pays itself"></app-dlc-head>
+      <app-dlc-head heading="A bet that pays itself" i18n-heading="@@mempool.dlc.a-bet-that-pays-itself"></app-dlc-head>
       <section class="panel">
         <app-dlc-try></app-dlc-try>
-        <a class="btn btn-primary" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check my contract</a>
-        <p class="quiet">The judge (oracle) signs the result. Bitcoin pays the winner.</p>
+        <a class="btn btn-primary" [routerLink]="'/contracts/dlc/inspect' | relativeUrl" i18n="@@mempool.dlc.check-my-contract">Check my contract</a>
+        <p class="quiet" i18n="@@mempool.dlc.the-judge-oracle-signs-the-result">The judge (oracle) signs the result. Bitcoin pays the winner.</p>
       </section>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <ng-container *ngIf="!loading && overview as o">
         <p *ngIf="o.verified_conflicts > 0" class="panel alarm" role="alert"><b>Watch out: {{ o.verified_conflicts | number }} {{ o.verified_conflicts === 1 ? 'judge gave' : 'judges gave' }} two answers to the same question.</b></p>
-        <h2 class="mid">Judges and their questions</h2>
-        <p class="mid">{{ count(o.healthy_oracles) }} of {{ count(o.total_oracles) }} judges answer now</p>
+        <h2 class="mid" i18n="@@mempool.dlc.judges-and-their-questions">Judges and their questions</h2>
+        <p class="mid" i18n="@@mempool.dlc.n-of-n-judges-answer-now">{{ count(o.healthy_oracles) }} of {{ count(o.total_oracles) }} judges answer now</p>
         <ul class="cards"><li *ngFor="let ev of o.recent_events" class="question"><a [routerLink]="['/contracts/dlc/event' | relativeUrl, ev.event_id]"><span>{{ questionOf(ev) }}</span></a><span class="code">{{ ev.event_id }}</span><span *ngIf="ev.maturity_formatted" class="quiet">{{ ev.maturity_formatted }}</span><span class="signed" [class.good]="ev.verified === true">{{ signedSays(ev.verified) }}</span></li></ul>
-        <p class="mid"><a class="btn btn-outline-primary" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">See all judges</a></p>
+        <p class="mid"><a class="btn btn-outline-primary" [routerLink]="'/contracts/dlc/oracles' | relativeUrl" i18n="@@mempool.dlc.see-all-judges">See all judges</a></p>
       </ng-container>
     </div>
   `,

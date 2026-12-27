@@ -21,9 +21,9 @@ const EXAMPLES: { kind: LockKind; name: string; says: string; source: string; wi
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl page">
-      <app-simplicity-head heading="Lock coins with a rule"></app-simplicity-head>
+      <app-simplicity-head heading="Lock coins with a rule" i18n-heading="@@mempool.sc-build.lock-coins-with-a-rule"></app-simplicity-head>
 
-      <div class="choices" role="group" aria-label="Examples">
+      <div class="choices" role="group" aria-label="Examples" i18n-aria-label="@@mempool.sc-build.examples">
         <button type="button" *ngFor="let e of examples" class="btn" [class.btn-primary]="kind === e.kind" [class.btn-outline-secondary]="kind !== e.kind" [attr.aria-pressed]="kind === e.kind" (click)="pickExample(e.kind)">{{ e.name }}</button>
       </div>
 
@@ -31,44 +31,44 @@ const EXAMPLES: { kind: LockKind; name: string; says: string; source: string; wi
         <ng-container *ngIf="shown as e">
           <app-simplicity-picture [kind]="e.kind"></app-simplicity-picture>
           <h2>{{ e.says }}</h2>
-          <span class="u-sample-badge">Sample data</span>
+          <span class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span>
         </ng-container>
-        <h2 *ngIf="!shown">Your own rule</h2>
-        <label class="visually-hidden" for="simplicity-tools-source">Program</label>
+        <h2 *ngIf="!shown" i18n="@@mempool.sc-build.your-own-rule">Your own rule</h2>
+        <label class="visually-hidden" for="simplicity-tools-source" i18n="@@mempool.sc-build.program">Program</label>
         <textarea id="simplicity-tools-source" class="code" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="sourceCode" (ngModelChange)="edited()"></textarea>
         <button type="button" class="btn btn-primary" (click)="compile()" [disabled]="compiling">{{ compiling ? 'Building…' : 'Build it' }}</button>
         <details>
-          <summary>Values</summary>
-          <label for="simplicity-witness">To open it (stays on this device)</label>
+          <summary i18n="@@mempool.sc-build.values">Values</summary>
+          <label for="simplicity-witness" i18n="@@mempool.sc-build.to-open-it-stays-on-this-device">To open it (stays on this device)</label>
           <textarea id="simplicity-witness" class="code" [(ngModel)]="witnessJson" (ngModelChange)="edited()" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-          <label for="simplicity-arguments">Settings</label>
+          <label for="simplicity-arguments" i18n="@@mempool.sc-build.settings">Settings</label>
           <textarea id="simplicity-arguments" class="code" [(ngModel)]="argumentsJson" (ngModelChange)="edited()" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
         </details>
       </section>
 
       <section class="panel" *ngIf="error" role="alert">
         <div class="verdict bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m8.500 8.500 7 7M15.500 8.500l-7 7" /></svg></div>
-        <h2>It does not build yet</h2>
+        <h2 i18n="@@mempool.sc-build.it-does-not-build-yet">It does not build yet</h2>
         <p class="why">{{ reason }}</p>
-        <details *ngIf="reason !== error"><summary>Details</summary><pre class="code" tabindex="0">{{ error }}</pre></details>
+        <details *ngIf="reason !== error"><summary i18n="@@mempool.common.details">Details</summary><pre class="code" tabindex="0">{{ error }}</pre></details>
       </section>
 
       <section class="panel" *ngIf="compiledOutput as out" role="status">
         <div class="verdict good"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg></div>
-        <h2>It builds</h2>
-        <ul class="facts"><li><strong>{{ size | number }} bytes</strong><span>Size</span></li></ul>
-        <p>Not tested with real coins.</p>
+        <h2 i18n="@@mempool.sc-build.it-builds">It builds</h2>
+        <ul class="facts"><li><strong i18n="@@mempool.sc-build.n-bytes">{{ size | number }} bytes</strong><span i18n="@@mempool.sc-build.size">Size</span></li></ul>
+        <p i18n="@@mempool.sc-build.not-tested-with-real-coins">Not tested with real coins.</p>
         <button type="button" class="btn btn-outline-primary" (click)="copy()">{{ copied ? 'Copied' : 'Copy the program' }}</button>
         <details>
-          <summary>Details</summary>
+          <summary i18n="@@mempool.common.details">Details</summary>
           <dl>
-            <dt>Fingerprint (CMR)</dt><dd>{{ out.cmr }}</dd>
-            <dt>Program (base64)</dt><dd>{{ out.program_base64 }}</dd>
-            <dt>Values to open it (base64)</dt><dd>{{ out.witness_base64 || 'None' }}</dd>
-            <dt>Cost</dt><dd>{{ out.static_cost | number }} milliweight units</dd>
-            <dt>Memory</dt><dd>{{ out.memory_bound | number }} bits, {{ out.extra_frames }} extra frames</dd>
-            <dt>Type</dt><dd>{{ out.program_type }}</dd>
-            <dt>Built with</dt><dd>{{ out.version }}</dd>
+            <dt i18n="@@mempool.sc-build.fingerprint-cmr">Fingerprint (CMR)</dt><dd>{{ out.cmr }}</dd>
+            <dt i18n="@@mempool.sc-build.program-base64">Program (base64)</dt><dd>{{ out.program_base64 }}</dd>
+            <dt i18n="@@mempool.sc-build.values-to-open-it-base64">Values to open it (base64)</dt><dd>{{ out.witness_base64 || 'None' }}</dd>
+            <dt i18n="@@mempool.sc-build.cost">Cost</dt><dd>{{ out.static_cost | number }} milliweight units</dd>
+            <dt i18n="@@mempool.sc-build.memory">Memory</dt><dd>{{ out.memory_bound | number }} bits, {{ out.extra_frames }} extra frames</dd>
+            <dt i18n="@@mempool.sc-one.type">Type</dt><dd>{{ out.program_type }}</dd>
+            <dt i18n="@@mempool.sc-build.built-with">Built with</dt><dd>{{ out.version }}</dd>
           </dl>
         </details>
       </section>

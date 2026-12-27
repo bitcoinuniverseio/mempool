@@ -31,39 +31,39 @@ const SAMPLE = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-shared-wallet-head heading="Check a shared signature"></app-shared-wallet-head>
+      <app-shared-wallet-head heading="Check a shared signature" i18n-heading="@@mempool.ms-sign.check-a-shared-signature"></app-shared-wallet-head>
       <section class="panel" aria-live="polite">
         <svg class="picture" viewBox="0 0 340 150" role="img" [attr.aria-label]="signers + ' signers make one signature'">
           <g *ngFor="let y of heights; let i = index" [class.ok]="report?.partial_signature_validity?.[i] === true"><path class="wire" [attr.d]="'M76 ' + y + 'C150 ' + y + ' 150 75 206 75'" /><circle cx="40" [attr.cy]="y" r="13" /><path [attr.d]="'M53 ' + y + 'h23m-8 0v8'" /></g>
           <g [class.ok]="report?.verified"><circle class="seal" cx="250" cy="75" r="42" /><path [attr.d]="report?.verified ? 'M230 76l14 14 27-30' : 'M228 86q10-34 16-10t10 0 6 2 12-2'" /></g>
         </svg>
-        <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
-        <h2 *ngIf="verifying">Checking…</h2>
+        <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span>
+        <h2 *ngIf="verifying" i18n="@@mempool.common.checking">Checking…</h2>
         <div *ngIf="failure" role="alert"><h2 class="bad">{{ failure }}</h2></div>
         <ng-container *ngIf="report">
           <div role="status"><h2 [class.good]="report.verified">{{ report.verified ? 'The signature is good' : 'Keys match. Signatures still missing.' }}</h2></div>
-          <details class="found"><summary>Details</summary><dl>
-            <dt>Shared key</dt><dd>{{ report.aggregate_public_key }}</dd>
-            <dt>Signers</dt><dd>{{ report.participant_count }}</dd>
-            <ng-container *ngIf="report.verified && report.final_signature"><dt>Signature</dt><dd>{{ report.final_signature }}</dd></ng-container>
+          <details class="found"><summary i18n="@@mempool.common.details">Details</summary><dl>
+            <dt i18n="@@mempool.ms-sign.shared-key">Shared key</dt><dd>{{ report.aggregate_public_key }}</dd>
+            <dt i18n="@@mempool.ms-sign.signers">Signers</dt><dd>{{ report.participant_count }}</dd>
+            <ng-container *ngIf="report.verified && report.final_signature"><dt i18n="@@mempool.ms-sign.signature">Signature</dt><dd>{{ report.final_signature }}</dd></ng-container>
           </dl></details>
         </ng-container>
 
         <form (ngSubmit)="verifySession()">
-          <button *ngIf="!cosignersText.trim()" class="btn btn-primary" type="button" (click)="loadSample(); verifySession()">Try an example</button>
-          <label for="musig2-keys">Signer keys</label>
-          <textarea id="musig2-keys" name="keys" class="form-control" rows="3" spellcheck="false" autocomplete="off" placeholder="One per line" [(ngModel)]="cosignersText" (ngModelChange)="clearVerification()"></textarea>
-          <label for="musig2-message">What they sign</label>
-          <input id="musig2-message" name="message" class="form-control" spellcheck="false" autocomplete="off" placeholder="Message hash" [(ngModel)]="messageDigest" (ngModelChange)="clearVerification()">
-          <details><summary>Add the signatures</summary><div class="more">
-            <label for="musig2-nonces">Public nonces</label>
-            <textarea id="musig2-nonces" name="nonces" class="form-control" rows="3" spellcheck="false" placeholder="One per line, same order" [(ngModel)]="publicNoncesText" (ngModelChange)="clearVerification()"></textarea>
-            <label for="musig2-partials">Each signer's part</label>
-            <textarea id="musig2-partials" name="partials" class="form-control" rows="3" spellcheck="false" placeholder="One per line, same order" [(ngModel)]="partialSignaturesText" (ngModelChange)="clearVerification()"></textarea>
-            <label for="musig2-final">Final signature</label>
-            <textarea id="musig2-final" name="final" class="form-control" rows="2" spellcheck="false" placeholder="If you have it" [(ngModel)]="finalSignature" (ngModelChange)="clearVerification()"></textarea>
+          <button *ngIf="!cosignersText.trim()" class="btn btn-primary" type="button" (click)="loadSample(); verifySession()" i18n="@@mempool.swap.example">Try an example</button>
+          <label for="musig2-keys" i18n="@@mempool.ms-sign.signer-keys">Signer keys</label>
+          <textarea id="musig2-keys" name="keys" class="form-control" rows="3" spellcheck="false" autocomplete="off" placeholder="One per line" i18n-placeholder="@@mempool.ms-sign.one-per-line" [(ngModel)]="cosignersText" (ngModelChange)="clearVerification()"></textarea>
+          <label for="musig2-message" i18n="@@mempool.ms-sign.what-they-sign">What they sign</label>
+          <input id="musig2-message" name="message" class="form-control" spellcheck="false" autocomplete="off" placeholder="Message hash" i18n-placeholder="@@mempool.ms-sign.message-hash" [(ngModel)]="messageDigest" (ngModelChange)="clearVerification()">
+          <details><summary i18n="@@mempool.ms-sign.add-the-signatures">Add the signatures</summary><div class="more">
+            <label for="musig2-nonces" i18n="@@mempool.ms-sign.public-nonces">Public nonces</label>
+            <textarea id="musig2-nonces" name="nonces" class="form-control" rows="3" spellcheck="false" placeholder="One per line, same order" i18n-placeholder="@@mempool.ms-sign.one-per-line-same-order" [(ngModel)]="publicNoncesText" (ngModelChange)="clearVerification()"></textarea>
+            <label for="musig2-partials" i18n="@@mempool.ms-sign.each-signer-s-part">Each signer's part</label>
+            <textarea id="musig2-partials" name="partials" class="form-control" rows="3" spellcheck="false" placeholder="One per line, same order" i18n-placeholder="@@mempool.ms-sign.one-per-line-same-order" [(ngModel)]="partialSignaturesText" (ngModelChange)="clearVerification()"></textarea>
+            <label for="musig2-final" i18n="@@mempool.ms-sign.final-signature">Final signature</label>
+            <textarea id="musig2-final" name="final" class="form-control" rows="2" spellcheck="false" placeholder="If you have it" i18n-placeholder="@@mempool.ms-sign.if-you-have-it" [(ngModel)]="finalSignature" (ngModelChange)="clearVerification()"></textarea>
           </div></details>
-          <button class="btn" [ngClass]="cosignersText.trim() ? 'btn-primary' : 'btn-outline-secondary'" type="submit" [disabled]="verifying || !cosignersText.trim() || !messageDigest.trim()">Check</button>
+          <button class="btn" [ngClass]="cosignersText.trim() ? 'btn-primary' : 'btn-outline-secondary'" type="submit" [disabled]="verifying || !cosignersText.trim() || !messageDigest.trim()" i18n="@@mempool.common.check">Check</button>
         </form>
       </section>
     </div>

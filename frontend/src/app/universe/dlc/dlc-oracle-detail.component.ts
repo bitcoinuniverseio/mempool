@@ -17,7 +17,7 @@ import { DlcOffComponent } from './dlc-look';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <a class="back" [routerLink]="'/contracts/dlc/oracles' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>All judges</a>
+      <a class="back" [routerLink]="'/contracts/dlc/oracles' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><ng-container i18n="@@mempool.dlc-judge.all-judges">All judges</ng-container></a>
       <app-page-state [loading]="loading" [error]="!off && error" (retry)="load()"></app-page-state>
       <app-dlc-off *ngIf="off"></app-dlc-off>
       <article *ngIf="!loading && oracle">
@@ -28,14 +28,14 @@ import { DlcOffComponent } from './dlc-look';
         </svg>
         <h1>{{ oracle.display_name }}</h1>
         <p class="state" [class.good]="oracle.health === 'healthy'" [class.bad]="oracle.health === 'inactive'"><span aria-hidden="true"></span>{{ health[oracle.health] ?? 'Not known' }}</p>
-        <p class="two" role="alert" *ngIf="oracle.coverage?.active_conflicts > 0"><b>Do not rely on this judge.</b> It signed two answers to the same question.</p>
+        <p class="two" role="alert" *ngIf="oracle.coverage?.active_conflicts > 0"><b i18n="@@mempool.dlc-judge.do-not-rely-on-this-judge">Do not rely on this judge.</b>&ngsp;<ng-container i18n="@@mempool.dlc-judge.it-signed-two-answers-to-the-same">It signed two answers to the same question.</ng-container></p>
         <dl>
-          <div *ngIf="oracle.coverage?.announced_events >= 0"><dt>Questions</dt><dd>{{ oracle.coverage.announced_events | number }}</dd></div>
-          <div *ngIf="oracle.coverage?.total_attestations >= 0"><dt>Answers</dt><dd>{{ oracle.coverage.total_attestations | number }}</dd></div>
-          <div *ngIf="oracle.last_success_at"><dt>Last seen</dt><dd>{{ oracle.last_success_at | date:'MMM d, y' }}</dd></div>
+          <div *ngIf="oracle.coverage?.announced_events >= 0"><dt i18n="@@mempool.dlc-judge.questions">Questions</dt><dd>{{ oracle.coverage.announced_events | number }}</dd></div>
+          <div *ngIf="oracle.coverage?.total_attestations >= 0"><dt i18n="@@mempool.dlc-judge.answers">Answers</dt><dd>{{ oracle.coverage.total_attestations | number }}</dd></div>
+          <div *ngIf="oracle.last_success_at"><dt i18n="@@mempool.dlc-judge.last-seen">Last seen</dt><dd>{{ oracle.last_success_at | date:'MMM d, y' }}</dd></div>
         </dl>
-        <a class="btn btn-primary" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Check an answer</a>
-        <details><summary>Key and address</summary><p>{{ oracle.oracle_public_key }}</p><p>{{ oracle.endpoint }}</p></details>
+        <a class="btn btn-primary" [routerLink]="'/contracts/dlc/oracles' | relativeUrl" i18n="@@mempool.dlc-judge.check-an-answer">Check an answer</a>
+        <details><summary i18n="@@mempool.dlc-judge.key-and-address">Key and address</summary><p>{{ oracle.oracle_public_key }}</p><p>{{ oracle.endpoint }}</p></details>
       </article>
     </div>
   `,

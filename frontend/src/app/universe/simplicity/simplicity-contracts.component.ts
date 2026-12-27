@@ -14,17 +14,17 @@ import { SimplicityHeadComponent, SimplicityPictureComponent, SimplicityPrograms
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl page">
-      <app-simplicity-head heading="All contracts on Liquid"></app-simplicity-head>
-      <p class="panel" *ngIf="loading" role="status">Loading…</p>
+      <app-simplicity-head heading="All contracts on Liquid" i18n-heading="@@mempool.sc-all.all-contracts-on-liquid"></app-simplicity-head>
+      <p class="panel" *ngIf="loading" role="status" i18n="@@mempool.common.loading">Loading…</p>
       <section class="panel" *ngIf="error">
         <app-simplicity-picture kind="key"></app-simplicity-picture>
-        <h2>The list is not here yet</h2>
-        <a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl">Build one</a>
+        <h2 i18n="@@mempool.sc-all.the-list-is-not-here-yet">The list is not here yet</h2>
+        <a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl" i18n="@@mempool.sc-all.build-one">Build one</a>
       </section>
       <section class="panel" *ngIf="!loading && !error && !programs.length">
         <app-simplicity-picture kind="key"></app-simplicity-picture>
-        <h2>None seen yet</h2>
-        <a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl">Build one</a>
+        <h2 i18n="@@mempool.sc-all.none-seen-yet">None seen yet</h2>
+        <a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl" i18n="@@mempool.sc-all.build-one">Build one</a>
       </section>
       <app-simplicity-programs *ngIf="!loading && programs.length" [programs]="programs"></app-simplicity-programs>
     </div>

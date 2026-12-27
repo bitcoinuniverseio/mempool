@@ -21,15 +21,15 @@ import { DLC_STYLES, DlcHeadComponent, DlcOffComponent, questionOf, signedSays }
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-dlc-off *ngIf="off"></app-dlc-off>
       <section *ngIf="!loading && event as ev" class="panel">
-        <p *ngIf="conflict" class="alarm" role="alert"><b>Do not rely on this answer.</b> The judge gave two.</p>
-        <ng-container *ngIf="answers?.length; else open"><p>The answer</p><p class="big">{{ answers![0].outcomes.join(', ') }}</p><p [class.good]="answers![0].verified === true && !conflict">{{ signedSays(answers![0].verified) }}</p></ng-container>
+        <p *ngIf="conflict" class="alarm" role="alert"><b i18n="@@mempool.dlc-event.do-not-rely-on-this-answer">Do not rely on this answer.</b>&ngsp;<ng-container i18n="@@mempool.dlc-event.the-judge-gave-two">The judge gave two.</ng-container></p>
+        <ng-container *ngIf="answers?.length; else open"><p i18n="@@mempool.dlc-event.the-answer">The answer</p><p class="big">{{ answers![0].outcomes.join(', ') }}</p><p [class.good]="answers![0].verified === true && !conflict">{{ signedSays(answers![0].verified) }}</p></ng-container>
         <ng-template #open><h2>{{ answers === null ? 'We do not know the answer' : 'No answer yet' }}</h2></ng-template>
-        <p *ngIf="ev.event_descriptor?.min_value !== undefined && ev.event_descriptor?.max_value !== undefined">From {{ ev.event_descriptor.min_value | number }} to {{ ev.event_descriptor.max_value | number }}</p>
+        <p *ngIf="ev.event_descriptor?.min_value !== undefined && ev.event_descriptor?.max_value !== undefined" i18n="@@mempool.dlc-event.from-n-to-n">From {{ ev.event_descriptor.min_value | number }} to {{ ev.event_descriptor.max_value | number }}</p>
         <ul *ngIf="ev.event_descriptor?.outcomes?.length > 3" class="chips"><li *ngFor="let out of ev.event_descriptor.outcomes">{{ out }}</li></ul>
-        <p *ngIf="ev.event_maturity_epoch">Answer due {{ ev.event_maturity_epoch * 1000 | date:'d MMM y, HH:mm' }}</p>
-        <a class="btn btn-primary" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Check the signature myself</a>
-        <a class="btn btn-outline-primary" [routerLink]="['/contracts/dlc/oracle' | relativeUrl, ev.oracle_id]">See the judge</a>
-        <details><summary>Details</summary><dl class="more"><dt>Name of the question</dt><dd>{{ ev.event_id }}</dd><dt>Judge</dt><dd>{{ ev.oracle_id }}</dd><dt>Signature on the question</dt><dd>{{ ev.announcement_signature || 'Not known' }}</dd><ng-container *ngIf="ev.nonces?.length"><dt>One-time keys</dt><dd *ngFor="let nonce of ev.nonces">{{ nonce }}</dd></ng-container><ng-container *ngFor="let a of answers"><dt>Signature on the answer</dt><dd *ngFor="let sig of a.signatures">{{ sig }}</dd></ng-container></dl></details>
+        <p *ngIf="ev.event_maturity_epoch" i18n="@@mempool.dlc-event.answer-due-n">Answer due {{ ev.event_maturity_epoch * 1000 | date:'d MMM y, HH:mm' }}</p>
+        <a class="btn btn-primary" [routerLink]="'/contracts/dlc/oracles' | relativeUrl" i18n="@@mempool.dlc-event.check-the-signature-myself">Check the signature myself</a>
+        <a class="btn btn-outline-primary" [routerLink]="['/contracts/dlc/oracle' | relativeUrl, ev.oracle_id]" i18n="@@mempool.dlc-event.see-the-judge">See the judge</a>
+        <details><summary i18n="@@mempool.common.details">Details</summary><dl class="more"><dt i18n="@@mempool.dlc-event.name-of-the-question">Name of the question</dt><dd>{{ ev.event_id }}</dd><dt i18n="@@mempool.dlc-event.judge">Judge</dt><dd>{{ ev.oracle_id }}</dd><dt i18n="@@mempool.dlc-event.signature-on-the-question">Signature on the question</dt><dd>{{ ev.announcement_signature || 'Not known' }}</dd><ng-container *ngIf="ev.nonces?.length"><dt i18n="@@mempool.dlc-event.one-time-keys">One-time keys</dt><dd *ngFor="let nonce of ev.nonces">{{ nonce }}</dd></ng-container><ng-container *ngFor="let a of answers"><dt i18n="@@mempool.dlc-event.signature-on-the-answer">Signature on the answer</dt><dd *ngFor="let sig of a.signatures">{{ sig }}</dd></ng-container></dl></details>
       </section>
     </div>
   `,

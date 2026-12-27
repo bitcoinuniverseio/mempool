@@ -12,30 +12,30 @@ import { SimplicityHeadComponent, SIMPLICITY_STYLES } from './simplicity-look';
   imports: [CommonModule, RouterModule, RelativeUrlPipe, SimplicityHeadComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl page">
-      <app-simplicity-head heading="Contracts in this payment"></app-simplicity-head>
-      <p class="panel" *ngIf="loading" role="status">Loading…</p>
+      <app-simplicity-head heading="Contracts in this payment" i18n-heading="@@mempool.sc-tx.contracts-in-this-payment"></app-simplicity-head>
+      <p class="panel" *ngIf="loading" role="status" i18n="@@mempool.common.loading">Loading…</p>
       <section class="panel" *ngIf="error">
         <div class="verdict quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg></div>
-        <h2>Not available right now</h2>
-        <a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl">Build a contract</a>
+        <h2 i18n="@@mempool.sc-tx.not-available-right-now">Not available right now</h2>
+        <a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl" i18n="@@mempool.sc-tx.build-a-contract">Build a contract</a>
       </section>
       <ng-container *ngIf="transaction">
-        <section class="panel" *ngIf="!transaction.has_simplicity"><h2>No contract ran here</h2></section>
+        <section class="panel" *ngIf="!transaction.has_simplicity"><h2 i18n="@@mempool.sc-tx.no-contract-ran-here">No contract ran here</h2></section>
         <section class="panel" *ngFor="let execution of transaction.executions">
           <ng-container *ngIf="execution.success"><div class="verdict good"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg></div></ng-container><ng-container *ngIf="!execution.success"><div class="verdict bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m8.500 8.500 7 7M15.500 8.500l-7 7" /></svg></div></ng-container>
           <h2>{{ execution.success ? 'It opened' : 'It stayed shut' }}</h2>
-          <a class="btn btn-outline-primary" [routerLink]="['/liquid/simplicity/program' | relativeUrl, execution.program_id]">See the contract</a>
+          <a class="btn btn-outline-primary" [routerLink]="['/liquid/simplicity/program' | relativeUrl, execution.program_id]" i18n="@@mempool.sc-tx.see-the-contract">See the contract</a>
           <details>
-            <summary>Details</summary>
+            <summary i18n="@@mempool.common.details">Details</summary>
             <dl>
-              <dt>Payment</dt><dd>{{ transaction.txid }}</dd>
-              <dt>Input</dt><dd>{{ execution.input_index ?? 'Not known' }}</dd>
-              <dt>Contract</dt><dd>{{ execution.program_id }}</dd>
-              <dt>Fingerprint (CMR)</dt><dd>{{ execution.cmr }}</dd>
-              <dt>Cost</dt><dd>{{ execution.total_cost | number }}</dd>
-              <dt>Memory cells</dt><dd>{{ execution.total_cells | number }}</dd>
-              <dt>Ran at</dt><dd>{{ execution.executed_at }}</dd>
-              <ng-container *ngFor="let step of execution.steps"><dt>Step {{ step.step }}: {{ step.node_name }}</dt><dd>{{ step.expression }} (cost {{ step.cost }}, memory {{ step.memory_delta }})</dd></ng-container>
+              <dt i18n="@@mempool.watch.kind-payment">Payment</dt><dd>{{ transaction.txid }}</dd>
+              <dt i18n="@@mempool.sc-tx.input">Input</dt><dd>{{ execution.input_index ?? 'Not known' }}</dd>
+              <dt i18n="@@mempool.sc-tx.contract">Contract</dt><dd>{{ execution.program_id }}</dd>
+              <dt i18n="@@mempool.sc-build.fingerprint-cmr">Fingerprint (CMR)</dt><dd>{{ execution.cmr }}</dd>
+              <dt i18n="@@mempool.sc-build.cost">Cost</dt><dd>{{ execution.total_cost | number }}</dd>
+              <dt i18n="@@mempool.sc-tx.memory-cells">Memory cells</dt><dd>{{ execution.total_cells | number }}</dd>
+              <dt i18n="@@mempool.sc-tx.ran-at">Ran at</dt><dd>{{ execution.executed_at }}</dd>
+              <ng-container *ngFor="let step of execution.steps"><dt i18n="@@mempool.sc-tx.step-n-n">Step {{ step.step }}: {{ step.node_name }}</dt><dd i18n="@@mempool.sc-tx.n-cost-n-memory-n">{{ step.expression }} (cost {{ step.cost }}, memory {{ step.memory_delta }})</dd></ng-container>
             </dl>
           </details>
         </section>

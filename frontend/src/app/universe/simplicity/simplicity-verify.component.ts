@@ -16,37 +16,37 @@ const SAMPLE_MANIFESTS = [JSON.stringify(FORMAL_PROOF_SAMPLE, null, 2), JSON.str
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl page">
-      <app-simplicity-head heading="Check a proof"></app-simplicity-head>
+      <app-simplicity-head heading="Check a proof" i18n-heading="@@mempool.sc-proof.check-a-proof"></app-simplicity-head>
 
       <section class="panel">
         <svg class="paper" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 14l2 2 4-5" /></svg>
         <h2>{{ isSample ? 'Proof that 42 equals 42' : 'Your proof' }}</h2>
-        <span class="u-sample-badge" *ngIf="isSample">Sample data</span>
+        <span class="u-sample-badge" *ngIf="isSample" i18n="@@mempool.swap.sample">Sample data</span>
         <div class="go">
           <button type="button" class="btn btn-primary" (click)="verifyProof()" [disabled]="verifying">{{ verifying ? 'Checking…' : 'Check it' }}</button>
-          <label class="btn btn-outline-secondary file">Open a file<input class="visually-hidden" type="file" accept=".json,application/json" (change)="openFile($event)"></label>
+          <label class="btn btn-outline-secondary file"><ng-container i18n="@@mempool.off-check.open-a-file">Open a file</ng-container><input class="visually-hidden" type="file" accept=".json,application/json" (change)="openFile($event)"></label>
         </div>
-        <p>Sent to our server. Leave out secrets.</p>
+        <p i18n="@@mempool.sc-proof.sent-to-our-server-leave-out-secre">Sent to our server. Leave out secrets.</p>
         <details>
-          <summary>Paste or edit</summary>
-          <label for="simplicity-verify-manifest">Proof (JSON)</label>
+          <summary i18n="@@mempool.sc-proof.paste-or-edit">Paste or edit</summary>
+          <label for="simplicity-verify-manifest" i18n="@@mempool.sc-proof.proof-json">Proof (JSON)</label>
           <textarea id="simplicity-verify-manifest" class="code" rows="10" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="manifestInput" (ngModelChange)="edited()"></textarea>
-          <div class="go more"><button type="button" class="btn btn-outline-secondary" (click)="loadSample()">Program example</button><button type="button" class="btn btn-outline-secondary" (click)="loadLeanSample()">Lean example</button></div>
+          <div class="go more"><button type="button" class="btn btn-outline-secondary" (click)="loadSample()" i18n="@@mempool.sc-proof.program-example">Program example</button><button type="button" class="btn btn-outline-secondary" (click)="loadLeanSample()" i18n="@@mempool.sc-proof.lean-example">Lean example</button></div>
         </details>
       </section>
 
       <section class="panel" *ngIf="result" role="status">
-        <ng-container *ngIf="answer === 'yes'"><div class="verdict good"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg></div><h2>The proof holds</h2><p>It covers only this claim, not the safety of any coins.</p></ng-container>
-        <ng-container *ngIf="answer === 'no'"><div class="verdict bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m8.500 8.500 7 7M15.500 8.500l-7 7" /></svg></div><h2>This proof was not accepted</h2></ng-container>
-        <ng-container *ngIf="answer === 'unknown'"><div class="verdict quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg></div><h2>We could not check it</h2><p>That says nothing about the proof.</p></ng-container>
+        <ng-container *ngIf="answer === 'yes'"><div class="verdict good"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg></div><h2 i18n="@@mempool.sc-proof.the-proof-holds">The proof holds</h2><p i18n="@@mempool.sc-proof.it-covers-only-this-claim-not-the">It covers only this claim, not the safety of any coins.</p></ng-container>
+        <ng-container *ngIf="answer === 'no'"><div class="verdict bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m8.500 8.500 7 7M15.500 8.500l-7 7" /></svg></div><h2 i18n="@@mempool.sc-proof.this-proof-was-not-accepted">This proof was not accepted</h2></ng-container>
+        <ng-container *ngIf="answer === 'unknown'"><div class="verdict quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg></div><h2 i18n="@@mempool.sc-proof.we-could-not-check-it">We could not check it</h2><p i18n="@@mempool.sc-proof.that-says-nothing-about-the-proof">That says nothing about the proof.</p></ng-container>
         <details *ngIf="result.message || result.program_cmr || result.statement">
-          <summary>Details</summary>
+          <summary i18n="@@mempool.common.details">Details</summary>
           <dl>
-            <ng-container *ngIf="result.message"><dt>Answer</dt><dd>{{ result.message }}</dd></ng-container>
-            <ng-container *ngIf="result.statement"><dt>Claim</dt><dd>{{ result.statement }}</dd></ng-container>
-            <ng-container *ngIf="result.program_cmr"><dt>Program fingerprint (CMR)</dt><dd>{{ result.program_cmr }}</dd></ng-container>
-            <ng-container *ngIf="result.proof_system"><dt>Kind of proof</dt><dd>{{ result.proof_system }}</dd></ng-container>
-            <ng-container *ngIf="result.kernel_revision"><dt>Checked with</dt><dd>{{ result.kernel_revision }}</dd><dt>Lean file (SHA-256)</dt><dd>{{ result.kernel_artifact_hash }}</dd></ng-container>
+            <ng-container *ngIf="result.message"><dt i18n="@@mempool.sc-proof.answer">Answer</dt><dd>{{ result.message }}</dd></ng-container>
+            <ng-container *ngIf="result.statement"><dt i18n="@@mempool.sc-proof.claim">Claim</dt><dd>{{ result.statement }}</dd></ng-container>
+            <ng-container *ngIf="result.program_cmr"><dt i18n="@@mempool.sc-proof.program-fingerprint-cmr">Program fingerprint (CMR)</dt><dd>{{ result.program_cmr }}</dd></ng-container>
+            <ng-container *ngIf="result.proof_system"><dt i18n="@@mempool.sc-one.kind-of-proof">Kind of proof</dt><dd>{{ result.proof_system }}</dd></ng-container>
+            <ng-container *ngIf="result.kernel_revision"><dt i18n="@@mempool.sc-proof.checked-with">Checked with</dt><dd>{{ result.kernel_revision }}</dd><dt i18n="@@mempool.sc-proof.lean-file-sha-256">Lean file (SHA-256)</dt><dd>{{ result.kernel_artifact_hash }}</dd></ng-container>
           </dl>
         </details>
       </section>

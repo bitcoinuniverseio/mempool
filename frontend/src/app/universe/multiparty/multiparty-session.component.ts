@@ -11,13 +11,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <h1>Signing session</h1>
+      <h1 i18n="@@mempool.ms-session.signing-session">Signing session</h1>
       <section class="panel">
         <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" /><path d="M18 19a6 6 0 1 1 9 5q-3 2-3 5M24 35v.500" /></svg>
-        <div role="alert"><h2>We cannot tell if this session exists.</h2></div>
-        <p>Not verified</p>
-        <a class="btn btn-primary" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">Check a signature yourself</a>
-        <details *ngIf="sessionId"><summary>Session ID</summary><p>{{ sessionId }}</p></details>
+        <div role="alert"><h2 i18n="@@mempool.ms-session.we-cannot-tell-if-this-session-exi">We cannot tell if this session exists.</h2></div>
+        <p i18n="@@mempool.ms-session.not-verified">Not verified</p>
+        <a class="btn btn-primary" [routerLink]="'/tools/multiparty/musig2' | relativeUrl" i18n="@@mempool.ms-session.check-a-signature-yourself">Check a signature yourself</a>
+        <details *ngIf="sessionId"><summary i18n="@@mempool.ms-session.session-id">Session ID</summary><p>{{ sessionId }}</p></details>
       </section>
     </div>
   `,

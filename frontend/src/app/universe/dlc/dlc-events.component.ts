@@ -16,10 +16,10 @@ import { DLC_STYLES, DlcHeadComponent, DlcOffComponent, questionOf, signedSays }
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-dlc-head heading="What judges will answer"></app-dlc-head>
+      <app-dlc-head heading="What judges will answer" i18n-heading="@@mempool.dlc-asks.what-judges-will-answer"></app-dlc-head>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-dlc-off *ngIf="off"></app-dlc-off>
-      <p *ngIf="!loading && !error && !events.length" class="mid quiet" role="status">No question yet.</p>
+      <p *ngIf="!loading && !error && !events.length" class="mid quiet" role="status" i18n="@@mempool.dlc-asks.no-question-yet">No question yet.</p>
       <ul *ngIf="!loading && events.length" class="cards">
         <li *ngFor="let ev of events"><a [routerLink]="['/contracts/dlc/event' | relativeUrl, ev.event_id]"><span>{{ questionOf(ev) }}</span></a><span class="code">{{ ev.event_id }}</span><span class="quiet">{{ ev.event_maturity_epoch ? (ev.event_maturity_epoch * 1000 | date:'d MMM y, HH:mm') : ev.maturity_formatted }}</span><span [class.good]="ev.verified === true">{{ signedSays(ev.verified) }}</span></li>
       </ul>
