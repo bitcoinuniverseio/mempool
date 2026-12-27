@@ -1,7 +1,9 @@
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { MultipartyApiService } from './multiparty.service';
 import { SHARED_WALLET_STYLES, SharedWalletHeadComponent } from './shared-wallet-look';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
@@ -9,7 +11,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
 @Component({
   selector: 'app-multiparty-compatibility',
   standalone: true,
-  imports: [PageStateComponent, CommonModule, SharedWalletHeadComponent],
+  imports: [PageStateComponent, CommonModule, RouterModule, RelativeUrlPipe, SharedWalletHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
@@ -18,7 +20,8 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
       <section *ngIf="error" class="panel" role="status">
         <svg viewBox="0 0 220 90" aria-hidden="true"><rect x="10" y="26" width="58" height="38" rx="8" /><path d="M20 36h28v18H20zM57 41v8" /><rect x="84" y="8" width="44" height="74" rx="8" /><path d="M93 18h26v26H93zM96 56h4m6 0h4m6 0h4M96 68h4m6 0h4m6 0h4" /><rect x="146" y="18" width="64" height="54" rx="8" /><path d="M156 28h44v24h-44zM172 62h12" /></svg>
         <h2>{{ untested ? 'No device tested yet' : error }}</h2>
-        <button type="button" class="btn btn-primary" (click)="load()">Check again</button>
+        <a *ngIf="untested" class="btn btn-primary" [routerLink]="'/tools/multiparty/bsms' | relativeUrl">Set up a shared wallet</a>
+        <button *ngIf="!untested" type="button" class="btn btn-primary" (click)="load()">Check again</button>
       </section>
     </div>
   `,

@@ -48,11 +48,11 @@ export function aboutHowLong(blocks: number): string {
             <h2 [class.good]="wait === 0">{{ wait === 0 ? 'The wait is over' : 'Wait ' + (wait | number) + (wait === 1 ? ' more block' : ' more blocks') }}</h2>
             <p>{{ wait === 0 ? 'You can send your backup, if the coins are still there.' : 'That is ' + howLong + '.' }}</p>
           </ng-container>
+          <p *ngIf="!locktimeHeight && tip !== null">Newest block: {{ tip | number }}</p>
           <p *ngIf="locktimeHeight && wait === null">{{ tip === null ? 'Finding the newest block…' : 'That is not a block number.' }}</p>
         </div>
         <a *ngIf="wait === 0" class="btn btn-primary" [routerLink]="'/tx/push' | relativeUrl">Go to the send page</a>
         <a class="btn" [class.btn-primary]="wait !== 0" [class.btn-outline-secondary]="wait === 0" [routerLink]="'/offchain/statechains/verify' | relativeUrl">Check my backup</a>
-        <p *ngIf="tip !== null">Newest block: {{ tip | number }}</p>
       </section>
     </div>
   `,
@@ -61,7 +61,7 @@ export function aboutHowLong(blocks: number): string {
     .hot { stroke: var(--u-brand); }
     .fill { fill: var(--u-brand-subtle); }
     ol { display: grid; font-weight: 600; grid-template-columns: repeat(3, 1fr); list-style: none; margin: -8px 0 0; max-width: 440px; padding: 0; width: 100%; }
-    .answer { display: grid; gap: 4px; min-height: 60px; }
+    .answer { align-content: center; display: grid; gap: 4px; min-height: 60px; }
   `],
 })
 export class OffchainRecoveryComponent implements OnDestroy {

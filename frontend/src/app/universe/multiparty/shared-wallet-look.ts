@@ -21,9 +21,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 })
 export class SharedWalletHeadComponent {
   @Input() heading = '';
+  /** No tab for devices: nobody has tested one yet, so it only led to an empty page. */
   readonly tabs = [
     { name: 'Keys', path: '' }, { name: 'Set up', path: '/bsms' }, { name: 'Time lock', path: '/policies' },
-    { name: 'Labels', path: '/labels' }, { name: 'Check', path: '/musig2' }, { name: 'Devices', path: '/compatibility' },
+    { name: 'Labels', path: '/labels' }, { name: 'Check', path: '/musig2' },
   ];
 }
 
