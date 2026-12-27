@@ -367,7 +367,7 @@ export class UniverseHubService {
             trades: null,
             change: null,
             progress: supply && minted !== null ? Math.min(1, minted / supply) : num(row.progress),
-            link: 'https://bitcoinuniverse.io/index/op20?tick=' + encodeURIComponent(String(row.ticker)),
+            link: 'https://bitcoinuniverse.io/trade/op_return/' + encodeURIComponent(String(row.ticker)),
             external: true,
           };
         });
