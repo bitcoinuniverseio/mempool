@@ -18,7 +18,7 @@ export const sats = (n: number): string => n.toLocaleString('en-US') + ' sats';
     </nav>
   `,
   styles: [`
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); font-weight: 700; margin: 0; min-width: 0; overflow-wrap: anywhere; }
     nav { gap: 2px; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 12px; }
   `],
@@ -71,8 +71,8 @@ export class ShareRingComponent {
     </section>
   `,
   styles: [`
-    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto; max-width: 720px; padding: 24px 16px; text-align: center; }
-    svg { color: var(--u-text-secondary); fill: none; max-width: 440px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
+    svg { color: var(--u-text-secondary); fill: none; max-width: clamp(440px, 41.9048vw, 616px); stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
     .hot { stroke: var(--u-brand); }
     .fill { fill: var(--u-brand); stroke-width: 1; }
     h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
@@ -84,11 +84,11 @@ export class LightningOffComponent { @Input() says = $localize`:@@mempool.ln-wor
 export const LIGHTNING_STYLES = `
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
   p { margin: 0; }
-  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 24px 16px; text-align: center; }
+  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
   .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; }
   .btn, .btn:hover { text-decoration: none; }
   .btn + .btn { margin-left: 0; }
-  .rows { display: grid; gap: 12px; list-style: none; margin: 0 auto; max-width: 720px; padding: 0; text-align: left; width: 100%; }
+  .rows { display: grid; gap: 12px; list-style: none; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 0; text-align: left; width: 100%; }
   .rows > li, .rows > li > a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; min-height: 60px; padding: 12px 16px; text-decoration: none; }
   .rows > li.link { background: none; border: 0; padding: 0; }
   .rows > li > a { flex: 1; }

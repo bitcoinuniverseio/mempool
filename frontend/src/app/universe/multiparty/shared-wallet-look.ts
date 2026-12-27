@@ -14,7 +14,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     </nav>
   `,
   styles: [`
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); }
     nav { gap: 2px; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 12px; }
   `],

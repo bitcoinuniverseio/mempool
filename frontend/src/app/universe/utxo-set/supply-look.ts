@@ -1,9 +1,9 @@
 /** What the two coin supply pages share: how they look, and their plain words. */
 export const SUPPLY_STYLES = `
     .supply { padding-block: 2rem 4rem; }
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0 0 24px; text-align: center; }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); font-weight: 700; margin: 0 0 24px; text-align: center; }
     h2 { font-size: 1.35rem; font-weight: 700; margin: 0 0 16px; text-align: center; }
-    .card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: block; margin: 0 auto 16px; max-width: 760px; padding: 24px 16px; }
+    .card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: block; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); margin: 0 auto 16px; max-width: clamp(760px, 66.5905vw, 1026px); padding: 24px 16px; }
     ul { list-style: none; margin: 0; padding: 0; }
     .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); text-align: center; }
     .tiles li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); overflow-wrap: anywhere; padding: 14px 8px; }
@@ -12,7 +12,7 @@ export const SUPPLY_STYLES = `
     .bars li { display: grid; gap: 4px 12px; grid-template-columns: 1fr auto; }
     .bars i { background: var(--u-surface-inset); border-radius: 999px; grid-column: 1 / -1; height: 14px; overflow: hidden; }
     .bars em { background: #f7931a; border-radius: 999px; display: block; height: 100%; min-width: 3px; }
-    .quiet { color: var(--u-text-secondary); margin: 12px auto 0; max-width: 760px; text-align: center; }
+    .quiet { color: var(--u-text-secondary); margin: 12px auto 0; max-width: clamp(760px, 66.5905vw, 1026px); text-align: center; }
     .from { margin: 8px 0 0; overflow-wrap: anywhere; }
     summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; justify-content: center; min-height: 44px; }
     /* Phones and tablets only: a desktop browser searches folded text and opens it. */

@@ -44,7 +44,7 @@ export function shareSays(s: Pick<MiningShare, 'is_valid' | 'states'>): { text: 
     </nav>
   `,
   styles: [`
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
     nav { gap: 2px; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 12px; }
   `],
@@ -79,7 +79,7 @@ const SCENES: Record<WayKind, Scene> = {
   `,
   styles: [`
     :host { display: block; width: 100%; }
-    svg { color: var(--u-text-secondary); display: block; fill: none; margin: 0 auto; max-width: 400px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.500; width: 100%; }
+    svg { color: var(--u-text-secondary); display: block; fill: none; margin: 0 auto; max-width: clamp(400px, 38.0952vw, 560px); stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.500; width: 100%; }
     rect { fill: var(--u-surface-raised); }
     .link { stroke-dasharray: 1 6; }
     .hot { color: var(--u-brand); }
@@ -95,14 +95,14 @@ export class MiningPictureComponent {
 export const MINING_STYLES = `
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
   p { margin: 0; }
-  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 24px 16px; text-align: center; }
+  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
   .btn, .btn:hover { text-decoration: none; }
   .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; }
   .btn + .btn { margin-left: 0; }
-  .lines { display: grid; gap: 10px 16px; grid-template-columns: auto 1fr; margin: 0; max-width: 440px; width: 100%; }
+  .lines { display: grid; gap: 10px 16px; grid-template-columns: auto 1fr; margin: 0; max-width: clamp(440px, 41.9048vw, 616px); width: 100%; }
   .lines dt { color: var(--u-text-secondary); font-weight: 400; text-align: left; }
   .lines dd { font-weight: 700; margin: 0; text-align: right; }
-  .rows { display: grid; gap: 12px; list-style: none; margin: 0 auto; max-width: 720px; padding: 0; text-align: left; width: 100%; }
+  .rows { display: grid; gap: 12px; list-style: none; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 0; text-align: left; width: 100%; }
   .rows a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 12px; min-height: 60px; padding: 12px 16px; text-decoration: none; }
   .rows a:hover { border-color: var(--u-brand); }
   .rows a > :last-child { font-weight: 700; margin-left: auto; text-align: right; }

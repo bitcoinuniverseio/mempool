@@ -53,7 +53,7 @@ export function payouts(contract: any): Payout[] {
     </nav>
   `,
   styles: [`
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
     nav { gap: 2px; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 12px; }
   `],
@@ -84,7 +84,7 @@ type Ending = 'open' | 'up' | 'down' | 'silent';
   `,
   styles: [`
     :host { display: grid; gap: 12px; justify-items: center; text-align: center; width: 100%; }
-    svg { color: var(--u-text-secondary); fill: none; max-width: 460px; overflow: visible; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+    svg { color: var(--u-text-secondary); fill: none; max-width: clamp(460px, 43.8095vw, 644px); overflow: visible; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
     .judge { stroke: var(--u-brand); }
     .talk { stroke-dasharray: 1 8; }
     text { fill: var(--u-text-primary); font-size: 19px; font-weight: 700; stroke: none; }
@@ -95,7 +95,7 @@ type Ending = 'open' | 'up' | 'down' | 'silent';
     .down .one { transform: translate(126px, 28px); } .down .two { transform: translate(122px, 28px); }
     .silent .one { transform: translate(-104px, 28px); } .silent .two { transform: translate(104px, 28px); }
     @media (prefers-reduced-motion: reduce) { .coin { transition: none; } }
-    .who { display: grid; grid-template-columns: 27% 46% 27%; margin-top: -8px; max-width: 460px; width: 100%; }
+    .who { display: grid; grid-template-columns: 27% 46% 27%; margin-top: -8px; max-width: clamp(460px, 43.8095vw, 644px); width: 100%; }
     p { font-size: 1.1rem; margin: 0; min-height: 1.6em; }
     .picks { display: grid; gap: 8px; grid-template-columns: 1fr 1fr 1.5fr; width: 100%; }
     .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 4px; white-space: nowrap; }
@@ -120,7 +120,7 @@ export class DlcTryComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<section class="panel"><div role="status"><h2 i18n="@@mempool.dlc-tab.we-do-not-watch-any-judge-yet">We do not watch any judge yet</h2></div><p i18n="@@mempool.dlc-tab.you-can-still-check-your-own-contr">You can still check your own contract.</p><a class="btn btn-primary" [routerLink]="'/contracts/dlc/inspect' | relativeUrl" i18n="@@mempool.dlc-tab.check-my-contract">Check my contract</a></section>`,
   styles: [`
-    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 32px 16px; text-align: center; }
+    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 32px 16px; text-align: center; }
     h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
     .btn { align-items: center; display: inline-flex; min-height: 52px; padding-inline: 24px; }
@@ -131,7 +131,7 @@ export class DlcOffComponent {}
 export const DLC_STYLES = `
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
   p { margin: 0; }
-  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 24px 16px; text-align: center; }
+  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
   .btn, .btn:hover { text-decoration: none; }
   .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; }
   .btn + .btn { margin-left: 0; }

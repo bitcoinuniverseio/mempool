@@ -74,7 +74,7 @@ const GIB = 1073741824;
     </div>
   `,
   styles: [`
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); }
     h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
     nav { gap: 2px; margin: 16px 0 24px; }
@@ -92,7 +92,7 @@ const GIB = 1073741824;
     input { margin-top: 6px; min-height: 48px; }
     .answer svg { fill: none; height: 64px; stroke: var(--u-text-muted); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 64px; }
     .answer svg.good { stroke: var(--u-state-proven); }
-    .disk { max-width: 480px; width: 100%; }
+    .disk { max-width: clamp(480px, 45.7143vw, 672px); width: 100%; }
     .disk p { display: flex; flex-wrap: wrap; font-size: 1.1rem; justify-content: space-between; }
     .bar { background: var(--u-surface-inset); border-radius: 999px; height: 16px; margin-top: 8px; overflow: hidden; }
     .bar i { background: var(--u-brand); border-radius: 999px; display: block; height: 100%; min-width: 8px; }

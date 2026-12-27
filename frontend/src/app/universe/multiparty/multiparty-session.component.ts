@@ -22,8 +22,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     </div>
   `,
   styles: [SHARED_WALLET_STYLES, `
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin: 0 auto 20px; max-width: 720px; }
-    .panel { align-items: center; margin: 0 auto; max-width: 720px; }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); margin: 0 auto 20px; max-width: clamp(720px, 63.0857vw, 972px); }
+    .panel { align-items: center; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); }
     svg { color: var(--u-text-muted); fill: none; height: 88px; stroke: currentColor; stroke-linecap: round; stroke-width: 3; width: 88px; }
     details p { overflow-wrap: anywhere; }
   `],

@@ -18,7 +18,7 @@ export type UpgradeTab = 'proposals' | 'compare' | 'vaults' | 'designer' | 'chec
   `,
   styles: [`
     :host { display: block; text-align: center; }
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
     p { color: var(--u-text-secondary); margin: 8px 0 0; }
     nav { gap: 2px; justify-content: center; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 10px; }

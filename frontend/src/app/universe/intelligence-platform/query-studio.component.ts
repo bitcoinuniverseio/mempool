@@ -99,7 +99,7 @@ const COLUMN: Record<string, string> = {
     </div>
   `,
   styles: [`
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin-bottom: 20px; }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); margin-bottom: 20px; }
     h2 { font-size: 1.2rem; font-weight: 700; margin: 24px 0 8px; }
     .asks { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); list-style: none; margin: 0 0 24px; padding: 0; }
     .ask { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: 1.1rem; font-weight: 700; gap: 14px; height: 100%; min-height: 80px; padding: 14px 16px; text-align: left; text-decoration: none; width: 100%; }

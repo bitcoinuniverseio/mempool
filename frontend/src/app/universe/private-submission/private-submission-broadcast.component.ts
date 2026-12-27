@@ -198,11 +198,11 @@ const STEPS = ['In line', 'Sending', 'In a block'];
     </div>
   `,
   styles: [`
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin: 0 auto 20px; max-width: 720px; }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); margin: 0 auto 20px; max-width: clamp(720px, 63.0857vw, 972px); }
     h2 { font-size: 1.4rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
-    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 20px; margin: 0 auto; max-width: 720px; padding: 28px 16px; text-align: center; }
-    .picture { color: var(--u-text-muted); fill: none; max-width: 440px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; width: 100%; }
+    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 20px; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 28px 16px; text-align: center; }
+    .picture { color: var(--u-text-muted); fill: none; max-width: clamp(440px, 41.9048vw, 616px); stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; width: 100%; }
     .wire, .layer, .lock { stroke: var(--u-brand); }
     .layer { fill: var(--u-brand); fill-opacity: .08; }
     .dash { stroke-dasharray: 3 7; }

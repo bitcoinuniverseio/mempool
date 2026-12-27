@@ -5,7 +5,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
 export const WILDKIN_STYLES = `
   .page { padding-block: 2rem 4rem; }
-  .card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin: 0 auto 16px; max-width: 760px; padding: 24px 16px; }
+  .card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin: 0 auto 16px; max-width: clamp(760px, 66.5905vw, 1026px); padding: 24px 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); }
   .mid { align-items: center; display: flex; flex-direction: column; gap: 14px; text-align: center; }
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; text-align: center; }
   p { margin: 0; overflow-wrap: anywhere; }
@@ -44,7 +44,7 @@ export const generationSays = (generation: number): string => generation === 0 ?
     </nav>
   `,
   styles: [`
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
     nav { gap: 2px; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 12px; }
   `],
@@ -70,7 +70,7 @@ export class WildkinHeadComponent { @Input() heading = ''; }
   `,
   styles: [WILDKIN_STYLES, `
     :host { align-items: center; display: flex; flex-direction: column; gap: 14px; text-align: center; width: 100%; }
-    svg { color: var(--u-text-primary); fill: none; max-width: 320px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; width: 100%; }
+    svg { color: var(--u-text-primary); fill: none; max-width: clamp(320px, 30.4762vw, 448px); stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; width: 100%; }
     .body { fill: var(--u-brand-subtle); stroke: var(--u-brand); }
     .two { stroke: var(--u-chart-2); }
     .kid { stroke: var(--u-chart-3); }

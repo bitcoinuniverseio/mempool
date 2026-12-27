@@ -52,7 +52,7 @@ export function splitAddress(input: string, port: number): { host: string; port:
     </nav>
   `,
   styles: [`
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
     nav { gap: 2px; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 12px; }
   `],
@@ -80,7 +80,7 @@ export class GlobalHeadComponent {
   `,
   styles: [`
     :host { display: block; width: 100%; }
-    svg { color: var(--u-text-secondary); display: block; fill: none; margin: 0 auto; max-width: 400px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+    svg { color: var(--u-text-secondary); display: block; fill: none; margin: 0 auto; max-width: clamp(400px, 38.0952vw, 560px); stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
     .way { stroke: var(--u-brand); }
     .seal { fill: var(--u-brand-subtle); }
     .yes .way { stroke: var(--u-state-proven); }
@@ -105,7 +105,7 @@ export class ReachPictureComponent { @Input() open: boolean | null = null; }
   `,
   styles: [`
     :host { display: grid; gap: 8px; justify-items: center; text-align: center; width: 100%; }
-    svg { max-width: 260px; stroke: var(--u-border-strong); stroke-width: 2; width: 100%; }
+    svg { max-width: clamp(260px, 24.7619vw, 364px); stroke: var(--u-border-strong); stroke-width: 2; width: 100%; }
     circle { fill: var(--u-surface-raised); stroke-width: 3; }
     .locked { stroke: var(--u-brand); }
     .locked circle { fill: var(--u-brand); }
@@ -137,7 +137,7 @@ export class PeerRingComponent {
 export const GLOBAL_STYLES = `
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
   p { margin: 0; }
-  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 24px 16px; text-align: center; }
+  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
   .btn, .btn:hover { text-decoration: none; }
   .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; }
   .btn + .btn { margin-left: 0; }

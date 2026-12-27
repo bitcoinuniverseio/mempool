@@ -17,7 +17,7 @@ import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
     </nav>
   `,
   styles: [`
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin: 0; }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); margin: 0; }
     nav { gap: 2px; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 10px; }
     @media (min-width: 480px) { nav { gap: 4px; } .nav-link { padding-inline: 16px; } }
@@ -117,7 +117,7 @@ export class ChannelRowsComponent {
   `,
   styles: [`
     section { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 16px; padding: 40px 16px; text-align: center; }
-    svg { max-width: 320px; width: 100%; }
+    svg { max-width: clamp(320px, 30.4762vw, 448px); width: 100%; }
     .pipe { stroke: var(--u-border-strong); stroke-width: 26; }
     .end { fill: var(--u-brand-subtle); stroke: var(--u-brand); stroke-width: 2.5; }
     .bolt { fill: var(--u-brand); }

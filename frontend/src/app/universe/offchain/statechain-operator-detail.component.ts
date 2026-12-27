@@ -31,7 +31,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
     </div>
   `,
   styles: [OFFCHAIN_STYLES, `
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0 0 24px; overflow-wrap: anywhere; text-align: center; }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); font-weight: 700; margin: 0 0 24px; overflow-wrap: anywhere; text-align: center; }
     .up a { align-items: center; color: var(--u-text-primary); display: inline-flex; min-height: 44px; }
     dl { margin: 0; }
     dt { color: var(--u-text-secondary); font-weight: 400; }

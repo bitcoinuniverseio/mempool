@@ -104,14 +104,14 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
     </div>
   `,
   styles: [`
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+    h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); }
     h2 { font-size: 1.35rem; font-weight: 700; margin: 24px 0 12px; }
     nav { gap: 4px; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; }
     .hero { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding: 32px 16px; text-align: center; }
     .hero h2 { font-size: 1.6rem; margin: 0; }
     .hero p { font-size: 1.1rem; margin: 0; text-wrap: balance; }
-    .hero > svg { max-width: 420px; width: 100%; }
+    .hero > svg { max-width: clamp(420px, 40vw, 588px); width: 100%; }
     .wire { fill: none; stroke: var(--u-border-strong); stroke-width: 3; }
     .block { fill: var(--u-brand); }
     .chain { stroke: var(--u-brand-contrast); stroke-linecap: round; stroke-width: 3; }
