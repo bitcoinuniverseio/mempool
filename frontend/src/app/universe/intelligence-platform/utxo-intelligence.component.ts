@@ -14,52 +14,52 @@ import { UtxoEvidenceService,UtxoEvidence } from '../utxo-set/utxo-evidence.serv
   selector:'app-utxo-intelligence',standalone:true,imports:[CommonModule,RouterModule,RelativeUrlPipe,CoinsMadeComponent],changeDetection:ChangeDetectionStrategy.OnPush,
   template:`
 <div class="container-xl supply">
-  <h1>Coin supply</h1>
+  <h1 i18n="@@mempool.coinset.coin-supply">Coin supply</h1>
   <app-coins-made *ngIf="bitcoin"></app-coins-made>
-  <p *ngIf="loading && !bitcoin" class="quiet" role="status">Loading…</p>
-  <p *ngIf="loadError && !bitcoin" class="quiet" role="alert">Not available right now.</p>
-  <p *ngIf="allUnavailable && bitcoin" class="quiet" role="status">The coin count is not available right now.</p>
+  <p *ngIf="loading && !bitcoin" class="quiet" role="status" i18n="@@mempool.common.loading">Loading…</p>
+  <p *ngIf="loadError && !bitcoin" class="quiet" role="alert" i18n="@@mempool.common.off">Not available right now.</p>
+  <p *ngIf="allUnavailable && bitcoin" class="quiet" role="status" i18n="@@mempool.coinset.the-coin-count-is-not-available-ri">The coin count is not available right now.</p>
 
   <ng-container *ngIf="!allUnavailable">
-    <section *ngFor="let name of missing" class="card-box"><h2>{{ name }}</h2><p class="quiet">Not available right now.</p></section>
+    <section *ngFor="let name of missing" class="card-box"><h2>{{ name }}</h2><p class="quiet" i18n="@@mempool.common.off">Not available right now.</p></section>
   </ng-container>
 
   <section *ngIf="cohorts" class="card-box">
-    <h2>How long coins have rested</h2>
+    <h2 i18n="@@mempool.coinset.how-long-coins-have-rested">How long coins have rested</h2>
     <ng-container *ngTemplateOutlet="bars; context: { $implicit: ages(cohorts) }"></ng-container>
-    <p class="quiet">Part of all bitcoins in this count, by when they last moved. {{ at(cohorts.block_height) }}</p>
-    <details><summary>By size and address</summary>
-      <h3>Size of the coins</h3>
+    <p class="quiet" i18n="@@mempool.coinset.part-of-all-bitcoins-in-this-count">Part of all bitcoins in this count, by when they last moved. {{ at(cohorts.block_height) }}</p>
+    <details><summary i18n="@@mempool.coinset.by-size-and-address">By size and address</summary>
+      <h3 i18n="@@mempool.supply.coin-size">Size of the coins</h3>
       <ng-container *ngTemplateOutlet="bars; context: { $implicit: sizes(cohorts) }"></ng-container>
-      <h3>Kind of address</h3>
+      <h3 i18n="@@mempool.supply.kind">Kind of address</h3>
       <ng-container *ngTemplateOutlet="bars; context: { $implicit: kinds(cohorts) }"></ng-container>
     </details>
   </section>
 
   <section *ngIf="thresholds.length" class="card-box">
-    <h2>Too small to spend</h2>
-    <ul class="bars"><li *ngFor="let t of thresholds"><span>At {{ t.feerate_sats_vb | number }} sat/vB</span><b>{{ t.uneconomical_utxo_count | number }} coins</b><i aria-hidden="true"><em [style.width]="wide(t.percent_of_utxos)"></em></i></li></ul>
-    <p class="quiet">Moving them costs more than they are worth. {{ at(thresholdsBlock ?? 0) }}</p>
-    <details><summary>Details</summary><p>{{ thresholds[0].unknown_spend_cost_utxo_count | number }} more coins have a cost we cannot tell.</p></details>
+    <h2 i18n="@@mempool.coinset.too-small-to-spend">Too small to spend</h2>
+    <ul class="bars"><li *ngFor="let t of thresholds"><span i18n="@@mempool.coinset.at-n-sat-vb">At {{ t.feerate_sats_vb | number }} sat/vB</span><b i18n="@@mempool.coinset.n-coins">{{ t.uneconomical_utxo_count | number }} coins</b><i aria-hidden="true"><em [style.width]="wide(t.percent_of_utxos)"></em></i></li></ul>
+    <p class="quiet" i18n="@@mempool.coinset.moving-them-costs-more-than-they-a">Moving them costs more than they are worth. {{ at(thresholdsBlock ?? 0) }}</p>
+    <details><summary i18n="@@mempool.common.details">Details</summary><p i18n="@@mempool.coinset.n-more-coins-have-a-cost-we-cannot">{{ thresholds[0].unknown_spend_cost_utxo_count | number }} more coins have a cost we cannot tell.</p></details>
   </section>
 
   <section *ngIf="transitions.length" class="card-box">
-    <h2>New and spent coins</h2>
-    <p class="key" aria-hidden="true"><i class="new"></i>New<i></i>Spent</p>
+    <h2 i18n="@@mempool.coinset.new-and-spent-coins">New and spent coins</h2>
+    <p class="key" aria-hidden="true"><i class="new"></i><ng-container i18n="@@mempool.coinset.new">New</ng-container><i></i><ng-container i18n="@@mempool.coinset.spent">Spent</ng-container></p>
     <ul class="flow"><li *ngFor="let t of transitions">
       <a [routerLink]="['/block' | relativeUrl, t.block_hash]">{{ t.height | number }}</a>
-      <span><i class="new" aria-hidden="true" [style.width]="flow(t.created_count)"></i><b>{{ t.created_count | number }}<span class="visually-hidden"> new</span></b></span>
-      <span><i aria-hidden="true" [style.width]="flow(t.spent_count)"></i><b>{{ t.spent_count | number }}<span class="visually-hidden"> spent</span></b></span>
+      <span><i class="new" aria-hidden="true" [style.width]="flow(t.created_count)"></i><b>{{ t.created_count | number }}<span class="visually-hidden" i18n="@@mempool.coinset.new2"> new</span></b></span>
+      <span><i aria-hidden="true" [style.width]="flow(t.spent_count)"></i><b>{{ t.spent_count | number }}<span class="visually-hidden" i18n="@@mempool.coinset.spent2"> spent</span></b></span>
     </li></ul>
   </section>
 
   <section *ngIf="overview" class="card-box">
-    <h2>Latest count</h2>
-    <ul class="tiles"><li><b>{{ btc(overview.total_amount_sats) }}</b>BTC</li><li><b>{{ overview.total_utxos | number }}</b>coins</li><li><b>{{ overview.block_height | number }}</b>block</li></ul>
+    <h2 i18n="@@mempool.coinset.latest-count">Latest count</h2>
+    <ul class="tiles"><li><b>{{ btc(overview.total_amount_sats) }}</b>BTC</li><li><b>{{ overview.total_utxos | number }}</b><ng-container i18n="@@mempool.supply.w-coins">coins</ng-container></li><li><b>{{ overview.block_height | number }}</b><ng-container i18n="@@mempool.supply.w-block">block</ng-container></li></ul>
     <p class="quiet">{{ at(overview.block_height) }}</p>
-    <details><summary>Details</summary>
+    <details><summary i18n="@@mempool.common.details">Details</summary>
       <p *ngIf="reconciliation">{{ reconciliation.reconciled === true ? 'Counted twice, with the same result.' : 'Not counted a second time yet.' }}</p>
-      <dl><dt>Block hash</dt><dd>{{ overview.block_hash }}</dd><dt>Fingerprint of all coins</dt><dd>{{ overview.muhash }}</dd><dt>Counted</dt><dd>{{ overview.observed_at_utc | date:'d MMM y, HH:mm':'UTC' }} UTC</dd></dl>
+      <dl><dt i18n="@@mempool.supply.hash">Block hash</dt><dd>{{ overview.block_hash }}</dd><dt i18n="@@mempool.supply.print-all">Fingerprint of all coins</dt><dd>{{ overview.muhash }}</dd><dt i18n="@@mempool.coinset.counted">Counted</dt><dd>{{ overview.observed_at_utc | date:'d MMM y, HH:mm':'UTC' }} UTC</dd></dl>
       <p *ngFor="let disclosure of sourceDisclosures" class="from">{{ disclosure }}</p>
     </details>
   </section>

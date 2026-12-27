@@ -38,26 +38,26 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-snapshot-head heading="Is my snapshot right?"></app-snapshot-head>
+      <app-snapshot-head heading="Is my snapshot right?" i18n-heading="@@mempool.check-snap.is-my-snapshot-right"></app-snapshot-head>
       <section class="panel">
-        <div class="field"><label for="bootstrap-verify-height">Taken at which block?</label><input type="number" inputmode="numeric" class="form-control" id="bootstrap-verify-height" placeholder="840000" [(ngModel)]="snapshotHeight" (ngModelChange)="clear()"></div>
-        <details><summary>I know its fingerprints</summary>
-          <div class="field"><label for="bootstrap-verify-checksum">File fingerprint (SHA-256)</label><input type="text" class="form-control" id="bootstrap-verify-checksum" [(ngModel)]="computedSha256" (ngModelChange)="clear()" autocomplete="off" spellcheck="false"></div>
-          <div class="field"><label for="bootstrap-verify-utxo-hash">Snapshot fingerprint</label><input type="text" class="form-control" id="bootstrap-verify-utxo-hash" [(ngModel)]="computedUtxoHash" (ngModelChange)="clear()" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="bootstrap-verify-height" i18n="@@mempool.check-snap.taken-at-which-block">Taken at which block?</label><input type="number" inputmode="numeric" class="form-control" id="bootstrap-verify-height" placeholder="840000" [(ngModel)]="snapshotHeight" (ngModelChange)="clear()"></div>
+        <details><summary i18n="@@mempool.check-snap.i-know-its-fingerprints">I know its fingerprints</summary>
+          <div class="field"><label for="bootstrap-verify-checksum" i18n="@@mempool.check-snap.file-fingerprint-sha-256">File fingerprint (SHA-256)</label><input type="text" class="form-control" id="bootstrap-verify-checksum" [(ngModel)]="computedSha256" (ngModelChange)="clear()" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="bootstrap-verify-utxo-hash" i18n="@@mempool.check-snap.snapshot-fingerprint">Snapshot fingerprint</label><input type="text" class="form-control" id="bootstrap-verify-utxo-hash" [(ngModel)]="computedUtxoHash" (ngModelChange)="clear()" autocomplete="off" spellcheck="false"></div>
         </details>
         <button type="button" class="btn btn-primary wide" (click)="verifyChecksum()" [disabled]="verifying || polling || snapshotHeight === null">{{ verifying || polling ? 'Checking…' : 'Check' }}</button>
-        <button *ngIf="polling" type="button" class="btn btn-outline-primary wide" (click)="clear()">Stop waiting</button>
+        <button *ngIf="polling" type="button" class="btn btn-outline-primary wide" (click)="clear()" i18n="@@mempool.check-snap.stop-waiting">Stop waiting</button>
         <p *ngIf="failure" role="alert"><b>{{ failureTitle(failure) }}</b></p>
       </section>
       <app-snapshot-off *ngIf="off"></app-snapshot-off>
       <section *ngIf="report as r" class="panel" aria-live="polite">
         <h2 [class.good]="r.state === 'valid'" [class.bad]="r.state === 'invalid'">{{ stateTitle(r.state) }}</h2>
-        <p *ngIf="polling" class="quiet">This can take some minutes.</p>
-        <p *ngIf="pollExhausted">We stopped waiting. It may still be running.</p>
-        <p *ngIf="r.caller_inputs.matched === false" class="bad">Your fingerprints are different from ours.</p>
-        <p *ngIf="r.caller_inputs.matched === true" class="good">Your fingerprints are the same as ours.</p>
+        <p *ngIf="polling" class="quiet" i18n="@@mempool.check-snap.this-can-take-some-minutes">This can take some minutes.</p>
+        <p *ngIf="pollExhausted" i18n="@@mempool.check-snap.we-stopped-waiting-it-may-still-be">We stopped waiting. It may still be running.</p>
+        <p *ngIf="r.caller_inputs.matched === false" class="bad" i18n="@@mempool.check-snap.your-fingerprints-are-different-fr">Your fingerprints are different from ours.</p>
+        <p *ngIf="r.caller_inputs.matched === true" class="good" i18n="@@mempool.check-snap.your-fingerprints-are-the-same-as">Your fingerprints are the same as ours.</p>
         <ul class="list"><li *ngFor="let c of checks(r)" [class.good]="c.check.status === 'valid'" [class.bad]="c.check.status === 'invalid'"><span aria-hidden="true">{{ c.check.status === 'valid' ? '✓' : c.check.status === 'invalid' ? '×' : c.check.status === 'pending' ? '…' : '?' }}</span><span>{{ names[c.name] }}<span class="visually-hidden">: {{ c.check.status === 'valid' ? 'right' : c.check.status === 'invalid' ? 'wrong' : c.check.status === 'pending' ? 'being checked' : 'not checked' }}</span></span></li></ul>
-        <details><summary>Details</summary><dl class="more"><dt>Report</dt><dd>{{ r.details }}</dd><ng-container *ngFor="let c of checks(r)"><ng-container *ngIf="c.check.reason || c.check.expected || c.check.observed"><dt>{{ names[c.name] }}</dt><dd><div *ngIf="c.check.expected">Expected {{ c.check.expected }}</div><div *ngIf="c.check.observed">Found {{ c.check.observed }}</div><div *ngIf="c.check.reason">{{ c.check.reason }}</div></dd></ng-container></ng-container><ng-container *ngIf="r.evidence"><dt>Read</dt><dd>{{ r.evidence.bytes_read | number }} bytes from {{ r.evidence.source_ref ?? 'an unknown place' }}</dd></ng-container><dt>Check number</dt><dd>{{ r.verification_id }}</dd></dl></details>
+        <details><summary i18n="@@mempool.common.details">Details</summary><dl class="more"><dt i18n="@@mempool.check-snap.report">Report</dt><dd>{{ r.details }}</dd><ng-container *ngFor="let c of checks(r)"><ng-container *ngIf="c.check.reason || c.check.expected || c.check.observed"><dt>{{ names[c.name] }}</dt><dd><div *ngIf="c.check.expected" i18n="@@mempool.check-snap.expected-n">Expected {{ c.check.expected }}</div><div *ngIf="c.check.observed" i18n="@@mempool.check-snap.found-n">Found {{ c.check.observed }}</div><div *ngIf="c.check.reason">{{ c.check.reason }}</div></dd></ng-container></ng-container><ng-container *ngIf="r.evidence"><dt i18n="@@mempool.check-snap.read">Read</dt><dd>{{ r.evidence.bytes_read | number }} bytes from {{ r.evidence.source_ref ?? 'an unknown place' }}</dd></ng-container><dt i18n="@@mempool.check-snap.check-number">Check number</dt><dd>{{ r.verification_id }}</dd></dl></details>
       </section>
     </div>
   `,
@@ -103,18 +103,18 @@ export class BootstrapVerifyComponent implements OnInit, OnDestroy {
   }
   stateTitle(state: NodeBootstrapVerification['state']): string {
     switch (state) {
-      case 'valid': return 'Yes, this snapshot is right';
-      case 'invalid': return 'No. Do not use this snapshot.';
-      case 'unavailable': return 'We could not finish the check';
-      default: return 'Checking the whole file';
+      case 'valid': return $localize`:@@mempool.snap-say.right:Yes, this snapshot is right`;
+      case 'invalid': return $localize`:@@mempool.snap-say.wrong:No. Do not use this snapshot.`;
+      case 'unavailable': return $localize`:@@mempool.snap-say.unfinished:We could not finish the check`;
+      default: return $localize`:@@mempool.snap-say.whole:Checking the whole file`;
     }
   }
   failureTitle(failure: BootstrapVerifyFailure): string {
     switch (failure.kind) {
-      case 'not-found': return failure.stage === 'snapshot-not-in-catalogue' ? 'We have no snapshot at that block.' : 'We lost this check. Start it again.';
-      case 'unavailable': return this.off ? 'We cannot check snapshots yet.' : $localize`:@@mempool.common.off:Not available right now.`;
-      case 'rejected': return failure.httpStatus === null ? failure.message : 'We could not use what you typed. Check it.';
-      default: return 'That did not work. Try again.';
+      case 'not-found': return failure.stage === 'snapshot-not-in-catalogue' ? $localize`:@@mempool.snap-say.no-block:We have no snapshot at that block.` : $localize`:@@mempool.snap-say.lost:We lost this check. Start it again.`;
+      case 'unavailable': return this.off ? $localize`:@@mempool.snap-say.not-yet:We cannot check snapshots yet.` : $localize`:@@mempool.common.off:Not available right now.`;
+      case 'rejected': return failure.httpStatus === null ? failure.message : $localize`:@@mempool.snap-say.typed:We could not use what you typed. Check it.`;
+      default: return $localize`:@@mempool.snap-say.again:That did not work. Try again.`;
     }
   }
 
@@ -122,7 +122,7 @@ export class BootstrapVerifyComponent implements OnInit, OnDestroy {
     this.clear();
     const height = this.snapshotHeight;
     if (typeof height !== 'number' || !Number.isSafeInteger(height) || height < 0) {
-      this.failure = { kind: 'rejected', stage: null, httpStatus: null, message: 'Type a block number.' };
+      this.failure = { kind: 'rejected', stage: null, httpStatus: null, message: $localize`:@@mempool.snap-say.type-block:Type a block number.` };
       this.cdr.markForCheck();
       return;
     }

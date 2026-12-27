@@ -1,7 +1,7 @@
 <div class="container-xl product-page pay">
   <header class="page-head">
-    <h1>Payment links</h1>
-    <p class="summary">See who a link pays, and how much, before you pay.</p>
+    <h1 i18n="@@mempool.paylink.payment-links">Payment links</h1>
+    <p class="summary" i18n="@@mempool.paylink.see-who-a-link-pays-and-how-much-b">See who a link pays, and how much, before you pay.</p>
   </header>
 
   <form class="reader" (ngSubmit)="read()" novalidate>
@@ -10,12 +10,12 @@
         <path *ngIf="!isName" d="M10 13.500a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1.300 1.300M14 10.500a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 19.200l1.300-1.300" />
         <path *ngIf="isName" d="M12 12.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.500 20a7.500 7.500 0 0 1 15 0" />
       </svg>
-      <input id="paymentInput" aria-label="Payment link or name" name="payment" type="text" placeholder="bitcoin:… or name@site" autocomplete="off" autocapitalize="off"
+      <input id="paymentInput" aria-label="Payment link or name" i18n-aria-label="@@mempool.paylink.payment-link-or-name" name="payment" type="text" placeholder="bitcoin:… or name@site" i18n-placeholder="@@mempool.paylink.bitcoin-or-name-site" autocomplete="off" autocapitalize="off"
         spellcheck="false" [ngModel]="entry" (ngModelChange)="edit($event)"
         [attr.aria-invalid]="!!(bip21Error || bip353Error)" [attr.aria-describedby]="bip21Error || bip353Error ? 'paymentError' : null">
       <button type="submit" class="go" [disabled]="resolving || !entry.trim()">{{ resolving ? 'Checking…' : 'Check' }}</button>
     </span>
-    <button *ngIf="canTryExample && !entry" type="button" class="example" (click)="tryExample()">Try an example</button>
+    <button *ngIf="canTryExample && !entry" type="button" class="example" (click)="tryExample()" i18n="@@mempool.swap.example">Try an example</button>
   </form>
 
   <p *ngIf="bip21Error || bip353Error as message" id="paymentError" class="problem" role="alert">
@@ -31,26 +31,26 @@
           <strong>{{ p.amountBtc }}</strong> BTC
           <span class="sats">{{ p.amountSats | number }} sats</span>
         </p>
-        <ng-template #anyAmount><p class="amount"><strong>Any amount</strong></p></ng-template>
-        <span class="sample" *ngIf="isExample">Example</span>
+        <ng-template #anyAmount><p class="amount"><strong i18n="@@mempool.paylink.any-amount">Any amount</strong></p></ng-template>
+        <span class="sample" *ngIf="isExample" i18n="@@mempool.paylink.example">Example</span>
       </header>
       <p class="note" *ngIf="p.label || p.message">{{ p.label }}<ng-container *ngIf="p.label && p.message">: </ng-container>{{ p.message }}</p>
       <div class="to">
-        <span class="to-label">To</span>
+        <span class="to-label" i18n="@@mempool.silent.to">To</span>
         <a class="address" [routerLink]="['/address' | relativeUrl, p.address]">{{ p.address }}</a>
       </div>
-      <ul class="ways" aria-label="Ways to pay">
+      <ul class="ways" aria-label="Ways to pay" i18n-aria-label="@@mempool.paylink.ways-to-pay">
         <li>Bitcoin</li>
         <li *ngIf="p.lightning">Lightning</li>
         <li *ngIf="p.pj">Payjoin</li>
-        <li *ngIf="p.silentPayment">Silent payment</li>
+        <li *ngIf="p.silentPayment" i18n="@@mempool.paylink.silent-payment">Silent payment</li>
       </ul>
       <details *ngIf="p.lightning || p.pj || p.silentPayment">
-        <summary>Codes</summary>
+        <summary i18n="@@mempool.paylink.codes">Codes</summary>
         <dl>
           <ng-container *ngIf="p.lightning"><dt>Lightning</dt><dd>{{ p.lightning }}</dd></ng-container>
           <ng-container *ngIf="p.pj"><dt>Payjoin</dt><dd>{{ p.pj }}</dd></ng-container>
-          <ng-container *ngIf="p.silentPayment"><dt>Silent payment</dt><dd>{{ p.silentPayment }}</dd></ng-container>
+          <ng-container *ngIf="p.silentPayment"><dt i18n="@@mempool.paylink.silent-payment">Silent payment</dt><dd>{{ p.silentPayment }}</dd></ng-container>
         </dl>
       </details>
     </article>
@@ -61,16 +61,16 @@
         <p class="amount"><strong class="name">{{ b.humanName }}</strong></p>
         <span class="verified" *ngIf="b.dnssecValid">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m5 12.500 4.500 4.500L19 7.500" /></svg>
-          Verified
+          <ng-container i18n="@@814efcc244d182cabfdcdf7754097cdd023514d9">Verified</ng-container>
         </span>
       </header>
       <div class="to" *ngIf="b.resolvedAddress">
-        <span class="to-label">To</span>
+        <span class="to-label" i18n="@@mempool.silent.to">To</span>
         <span class="address">{{ b.resolvedAddress }}</span>
       </div>
-      <ul class="ways" aria-label="Ways to pay"><li *ngFor="let method of b.paymentMethods">{{ method }}</li></ul>
+      <ul class="ways" aria-label="Ways to pay" i18n-aria-label="@@mempool.paylink.ways-to-pay"><li *ngFor="let method of b.paymentMethods">{{ method }}</li></ul>
       <details>
-        <summary>Signed record</summary>
+        <summary i18n="@@mempool.paylink.signed-record">Signed record</summary>
         <p class="record">{{ b.txtRecord }}</p>
       </details>
     </article>

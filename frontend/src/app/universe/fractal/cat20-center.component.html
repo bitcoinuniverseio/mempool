@@ -1,12 +1,12 @@
 <div class="container-xl page">
-  <app-fractal-head heading="CAT-20 tokens"></app-fractal-head>
+  <app-fractal-head heading="CAT-20 tokens" i18n-heading="@@mempool.cat20.cat-20-tokens"></app-fractal-head>
 
   <ng-container *ngIf="vm$ | async as vm">
     <section class="card-box mid" *ngIf="vm.kind === 'error' && vm.off">
       <span class="logos" aria-hidden="true"><img src="/resources/universe/brands/fractal.svg" alt="" width="72" height="72"><svg viewBox="0 0 48 24"><path d="M4 12h38M34 4l9 8-9 8" /></svg><img src="/resources/universe/protocols/cat20.svg" alt="" width="72" height="72"></span>
-      <h2>Tokens that live on Fractal</h2>
-      <p>We do not list them yet.</p>
-      <div class="go"><a class="btn btn-primary" [routerLink]="'/tokens' | relativeUrl">See tokens on Bitcoin</a></div>
+      <h2 i18n="@@mempool.cat20.tokens-that-live-on-fractal">Tokens that live on Fractal</h2>
+      <p i18n="@@mempool.cat20.we-do-not-list-them-yet">We do not list them yet.</p>
+      <div class="go"><a class="btn btn-primary" [routerLink]="'/tokens' | relativeUrl" i18n="@@mempool.fractal.see-tokens-on-bitcoin">See tokens on Bitcoin</a></div>
     </section>
 
     <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'The tokens are not loading right now.'" (retry)="restart()"></app-page-state>
@@ -16,38 +16,38 @@
         <span class="face" aria-hidden="true">{{ t.symbol.slice(0, 1) }}</span>
         <h2>{{ t.name }} <span class="quiet">{{ t.symbol }}</span></h2>
         <p class="big">{{ tokens(t.circulatingSupplyAtomic, t.decimals) }}</p>
-        <p>made so far</p>
-        <ng-container *ngIf="t.maxSupplyAtomic !== null && { part: minted(t.circulatingSupplyAtomic, t.maxSupplyAtomic) } as share"><span *ngIf="share.part !== null" class="bar" aria-hidden="true"><i [style.width.%]="share.part"></i></span><p *ngIf="share.part !== null">{{ share.part }}% of {{ tokens(t.maxSupplyAtomic, t.decimals) }}</p></ng-container>
-        <ul class="tiles full"><li><b>{{ t.holderCount | number }}</b>holders</li><li *ngIf="t.transferCount !== null"><b>{{ t.transferCount | number }}</b>sends</li><li *ngIf="t.state !== null"><b>{{ stateSays(t.state) }}</b></li></ul>
-        <details><summary>Details</summary><dl>
-          <dt>Most that can exist</dt><dd>{{ tokens(t.maxSupplyAtomic, t.decimals) }}</dd>
-          <dt>Most per mint</dt><dd>{{ tokens(t.mintLimitAtomic, t.decimals) }}</dd>
-          <dt>Token ID</dt><dd>{{ t.tokenId }}</dd>
-          <dt>Made in</dt><dd>{{ t.deployTxid }}</dd>
-          <dt>Block</dt><dd>{{ t.deployHeight | number }}</dd>
-          <dt>Minter key</dt><dd>{{ t.minterPubKey }}</dd>
+        <p i18n="@@mempool.cat20.made-so-far">made so far</p>
+        <ng-container *ngIf="t.maxSupplyAtomic !== null && { part: minted(t.circulatingSupplyAtomic, t.maxSupplyAtomic) } as share"><span *ngIf="share.part !== null" class="bar" aria-hidden="true"><i [style.width.%]="share.part"></i></span><p *ngIf="share.part !== null" i18n="@@mempool.cat20.n-of-n">{{ share.part }}% of {{ tokens(t.maxSupplyAtomic, t.decimals) }}</p></ng-container>
+        <ul class="tiles full"><li><b>{{ t.holderCount | number }}</b><ng-container i18n="@@mempool.absp.n-holders">holders</ng-container></li><li *ngIf="t.transferCount !== null"><b>{{ t.transferCount | number }}</b><ng-container i18n="@@mempool.cat20.sends">sends</ng-container></li><li *ngIf="t.state !== null"><b>{{ stateSays(t.state) }}</b></li></ul>
+        <details><summary i18n="@@mempool.common.details">Details</summary><dl>
+          <dt i18n="@@mempool.cat20.most-that-can-exist">Most that can exist</dt><dd>{{ tokens(t.maxSupplyAtomic, t.decimals) }}</dd>
+          <dt i18n="@@mempool.cat20.most-per-mint">Most per mint</dt><dd>{{ tokens(t.mintLimitAtomic, t.decimals) }}</dd>
+          <dt i18n="@@mempool.cat20.token-id">Token ID</dt><dd>{{ t.tokenId }}</dd>
+          <dt i18n="@@mempool.cat20.made-in">Made in</dt><dd>{{ t.deployTxid }}</dd>
+          <dt i18n="@@mempool.supply.block">Block</dt><dd>{{ t.deployHeight | number }}</dd>
+          <dt i18n="@@mempool.cat20.minter-key">Minter key</dt><dd>{{ t.minterPubKey }}</dd>
         </dl></details>
       </section>
       <section class="card-box" *ngIf="vm.holders?.length || vm.holderFailure">
-        <h2>Biggest holders</h2>
-        <p class="quiet mid note" *ngIf="vm.holderFailure" role="status">Not available right now.</p>
+        <h2 i18n="@@mempool.cat20.biggest-holders">Biggest holders</h2>
+        <p class="quiet mid note" *ngIf="vm.holderFailure" role="status" i18n="@@mempool.common.off">Not available right now.</p>
         <ol class="holders"><li *ngFor="let h of vm.holders"><span class="who">{{ h.ownerPubKeyHash.slice(0, 8) }}…{{ h.ownerPubKeyHash.slice(-6) }}</span><b>{{ tokens(h.balanceAtomic, t.decimals) }}</b><ng-container *ngIf="{ part: minted(h.balanceAtomic, t.circulatingSupplyAtomic) } as share"><ng-container *ngIf="share.part !== null"><span class="bar" aria-hidden="true"><i [style.width.%]="share.part"></i></span><span class="quiet">{{ share.part }}%</span></ng-container></ng-container></li></ol>
       </section>
     </ng-container>
 
     <section class="card-box" *ngIf="vm.kind === 'ready' && vm.tokens">
-      <p *ngIf="!vm.tokens.length" class="mid quiet">None yet.</p>
+      <p *ngIf="!vm.tokens.length" class="mid quiet" i18n="@@mempool.asset.none">None yet.</p>
       <ul class="list"><li *ngFor="let t of vm.tokens"><a [routerLink]="['/fractal/cat20/token' | relativeUrl, t.tokenId]">
         <span class="face small" aria-hidden="true">{{ t.symbol.slice(0, 1) }}</span>
         <span class="name"><b>{{ t.symbol }}</b><span class="quiet">{{ t.name }}</span></span>
-        <span class="count"><b>{{ t.holderCount | number }}</b><span class="quiet">holders</span></span>
+        <span class="count"><b>{{ t.holderCount | number }}</b><span class="quiet" i18n="@@mempool.absp.n-holders">holders</span></span>
       </a></li></ul>
     </section>
 
     <div class="mid end" *ngIf="vm.page as page">
-      <p class="quiet">{{ (vm.selected ? vm.holders?.length : vm.tokens?.length) | number }} of {{ page.total | number }}</p>
+      <p class="quiet" i18n="@@mempool.cat20.n-of-n2">{{ (vm.selected ? vm.holders?.length : vm.tokens?.length) | number }} of {{ page.total | number }}</p>
       <p role="alert" *ngIf="vm.pageFailure">{{ vm.restartRequired ? 'The list has changed.' : 'More is not loading right now.' }}</p>
-      <button type="button" class="btn btn-outline-primary" *ngIf="vm.restartRequired" (click)="restart()">Load it again</button>
+      <button type="button" class="btn btn-outline-primary" *ngIf="vm.restartRequired" (click)="restart()" i18n="@@mempool.cat20.load-it-again">Load it again</button>
       <button type="button" class="btn btn-outline-primary" *ngIf="!vm.restartRequired && page.nextCursor" (click)="more()" [disabled]="vm.pending">{{ vm.pending ? 'Loading…' : vm.pageFailure ? 'Retry' : 'Show more' }}</button>
     </div>
     <div class="mid end" *ngIf="vm.holderFailure"><button type="button" class="btn btn-outline-primary" (click)="more()" [disabled]="vm.pending">{{ vm.pending ? 'Loading…' : 'Retry' }}</button></div>

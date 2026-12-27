@@ -22,21 +22,21 @@ import { sourceOff } from '@app/universe/page-state/source-off';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <h1>Start a Bitcoin node faster</h1>
-      <nav class="nav nav-pills" aria-label="Node setup pages">
+      <h1 i18n="@@mempool.snapshot.start-a-bitcoin-node-faster">Start a Bitcoin node faster</h1>
+      <nav class="nav nav-pills" aria-label="Node setup pages" i18n-aria-label="@@mempool.snapshot.node-setup-pages">
         <a *ngFor="let tab of tabs" class="nav-link" [class.active]="!tab.path" [attr.aria-current]="tab.path ? null : 'page'" [routerLink]="'/node/bootstrap' + tab.path | relativeUrl">{{ tab.name }}</a>
       </nav>
 
       <section class="how">
         <ol>
-          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8v30M20 27l12 12 12-12M12 46v8h40v-8" /></svg><b>Get a snapshot</b><span>Who owns which coins, at one block.</span></li>
-          <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="12" width="44" height="16" rx="4" /><rect x="10" y="34" width="44" height="16" rx="4" /><path d="M18 20h12M18 42h12" /><circle cx="45" cy="20" r="2" /><circle cx="45" cy="42" r="2" /></svg><b>Use your node</b><span>It follows new blocks right away.</span></li>
-          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7 12 15v15c0 13 8 22 20 27 12-5 20-14 20-27V15zM22 32l7 7 13-15" /></svg><b>Old blocks get checked</b><span>All of them, while you use it.</span></li>
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8v30M20 27l12 12 12-12M12 46v8h40v-8" /></svg><b i18n="@@mempool.snapshot.get-a-snapshot">Get a snapshot</b><span i18n="@@mempool.snapshot.who-owns-which-coins-at-one-block">Who owns which coins, at one block.</span></li>
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="12" width="44" height="16" rx="4" /><rect x="10" y="34" width="44" height="16" rx="4" /><path d="M18 20h12M18 42h12" /><circle cx="45" cy="20" r="2" /><circle cx="45" cy="42" r="2" /></svg><b i18n="@@mempool.snapshot.use-your-node">Use your node</b><span i18n="@@mempool.snapshot.it-follows-new-blocks-right-away">It follows new blocks right away.</span></li>
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7 12 15v15c0 13 8 22 20 27 12-5 20-14 20-27V15zM22 32l7 7 13-15" /></svg><b i18n="@@mempool.snapshot.old-blocks-get-checked">Old blocks get checked</b><span i18n="@@mempool.snapshot.all-of-them-while-you-use-it">All of them, while you use it.</span></li>
         </ol>
         <div class="go">
-          <a *ngIf="ready('planning_status')" class="btn btn-primary" [routerLink]="'/node/bootstrap/planner' | relativeUrl">Plan my node</a>
-          <a *ngIf="ready('verification_store_status')" class="btn btn-outline-primary" [routerLink]="'/node/bootstrap/verify' | relativeUrl">Check a snapshot</a>
-          <a *ngIf="!ready('planning_status') && !ready('verification_store_status')" class="btn btn-primary" href="https://github.com/bitcoin/bitcoin/blob/master/doc/assumeutxo.md" target="_blank" rel="noopener noreferrer">See how in Bitcoin Core<span class="visually-hidden"> (opens a new tab)</span></a>
+          <a *ngIf="ready('planning_status')" class="btn btn-primary" [routerLink]="'/node/bootstrap/planner' | relativeUrl" i18n="@@mempool.snapshot.plan-my-node">Plan my node</a>
+          <a *ngIf="ready('verification_store_status')" class="btn btn-outline-primary" [routerLink]="'/node/bootstrap/verify' | relativeUrl" i18n="@@mempool.snapshot.check-a-snapshot">Check a snapshot</a>
+          <a *ngIf="!ready('planning_status') && !ready('verification_store_status')" class="btn btn-primary" href="https://github.com/bitcoin/bitcoin/blob/master/doc/assumeutxo.md" target="_blank" rel="noopener noreferrer"><ng-container i18n="@@mempool.snapshot.see-how-in-bitcoin-core">See how in Bitcoin Core</ng-container><span class="visually-hidden" i18n="@@mempool.snapshot.opens-a-new-tab"> (opens a new tab)</span></a>
         </div>
       </section>
 
@@ -44,23 +44,23 @@ import { sourceOff } from '@app/universe/page-state/source-off';
 
       <ng-container *ngIf="!loading && overview">
         <ng-container *ngIf="overview.featured_snapshots?.length">
-          <h2>Snapshots</h2>
+          <h2 i18n="@@mempool.snapshot.snapshots">Snapshots</h2>
           <ul>
             <li *ngFor="let s of overview.featured_snapshots">
               <a [routerLink]="['/node/bootstrap/snapshot' | relativeUrl, s.height]">
                 <svg viewBox="0 0 24 24" aria-hidden="true" [class.good]="s.status === 'pinned_core'"><circle cx="12" cy="12" r="10" /><path [attr.d]="s.status === 'pinned_core' ? 'm7.500 12.500 3 3 6-7' : 'M8 12h8'" /></svg>
-                <span><b>Block {{ s.height | number }}</b>{{ s.status === 'pinned_core' ? 'Checked' : 'Not checked yet' }} · {{ size(s.file_size_bytes) }}</span>
+                <span><b i18n="@@mempool.snapshot.block-n">Block {{ s.height | number }}</b>{{ s.status === 'pinned_core' ? 'Checked' : 'Not checked yet' }} · {{ size(s.file_size_bytes) }}</span>
               </a>
             </li>
           </ul>
         </ng-container>
         <ng-container *ngIf="overview.observed_nodes?.length">
-          <h2>Our node</h2>
+          <h2 i18n="@@mempool.snapshot.our-node">Our node</h2>
           <ul>
             <li *ngFor="let node of overview.observed_nodes" class="node">
-              <b>Block {{ node.tip_height | number }}</b>
+              <b i18n="@@mempool.snapshot.block-n">Block {{ node.tip_height | number }}</b>
               <span class="bar" role="img" [attr.aria-label]="(node.sync_percent | number:'1.0-1') + '% synced'"><i [style.width.%]="node.sync_percent"></i></span>
-              <span>{{ node.sync_percent | number:'1.0-1' }}% synced</span>
+              <span i18n="@@mempool.snapshot.n-synced">{{ node.sync_percent | number:'1.0-1' }}% synced</span>
             </li>
           </ul>
         </ng-container>
@@ -106,7 +106,7 @@ import { sourceOff } from '@app/universe/page-state/source-off';
 export class BootstrapOverviewComponent implements OnInit, OnDestroy {
   readonly size = gigabytes;
   readonly tabs = [
-    { name: 'Start', path: '' }, { name: 'Snapshots', path: '/snapshots' }, { name: 'Check', path: '/verify' }, { name: 'Plan', path: '/planner' }, { name: 'Progress', path: '/chainstates' },
+    { name: $localize`:@@mempool.snap-say.t-start:Start`, path: '' }, { name: $localize`:@@mempool.snapshot.snapshots:Snapshots`, path: '/snapshots' }, { name: $localize`:@@mempool.common.check:Check`, path: '/verify' }, { name: $localize`:@@mempool.snap-say.t-plan:Plan`, path: '/planner' }, { name: $localize`:@@mempool.snap-say.t-progress:Progress`, path: '/chainstates' },
   ];
   /** Hidden only when the server says this step cannot work yet. */
   ready(step: 'planning_status' | 'verification_store_status'): boolean { return !this.off && (!this.overview || this.overview[step] === 'available'); }

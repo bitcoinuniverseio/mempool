@@ -27,33 +27,33 @@ const A_RUNE = '2bb85f4b004be6da54f766c17c1e855187327112c231ef2ff35ebad0ea67c69e
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl wi-page">
-      <h1>What’s inside a payment?</h1>
-      <p class="wi-sub">Pictures, tokens and messages written in Bitcoin.</p>
+      <h1 i18n="@@mempool.written.what-s-inside-a-payment">What’s inside a payment?</h1>
+      <p class="wi-sub" i18n="@@mempool.written.pictures-tokens-and-messages-writt">Pictures, tokens and messages written in Bitcoin.</p>
 
       <form class="wi-ask" (ngSubmit)="look()">
-        <input type="text" name="input" placeholder="Payment ID" aria-label="Payment ID, or raw data in hex" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="decodeInput" [attr.aria-invalid]="unreadable || null" [attr.aria-describedby]="unreadable ? 'wi-hint' : null">
-        <button type="submit" class="wi-button main" [disabled]="decoding || !decodeInput.trim()">Look inside</button>
+        <input type="text" name="input" placeholder="Payment ID" i18n-placeholder="@@mempool.stuck.id" aria-label="Payment ID, or raw data in hex" i18n-aria-label="@@mempool.written.payment-id-or-raw-data-in-hex" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="decodeInput" [attr.aria-invalid]="unreadable || null" [attr.aria-describedby]="unreadable ? 'wi-hint' : null">
+        <button type="submit" class="wi-button main" [disabled]="decoding || !decodeInput.trim()" i18n="@@mempool.swap.look">Look inside</button>
       </form>
-      <p class="wi-hint" id="wi-hint" role="alert" *ngIf="unreadable">That is not a payment ID or raw data.</p>
+      <p class="wi-hint" id="wi-hint" role="alert" *ngIf="unreadable" i18n="@@mempool.written.that-is-not-a-payment-id-or-raw-da">That is not a payment ID or raw data.</p>
 
-      <ul class="wi-examples" *ngIf="!decoded && !decoding && !decodeError" aria-label="Examples">
+      <ul class="wi-examples" *ngIf="!decoded && !decoding && !decodeError" aria-label="Examples" i18n-aria-label="@@mempool.written.examples">
         <li *ngFor="let example of examples"><button type="button" (click)="open(example.txid)">
           <img [src]="example.image" alt="" width="64" height="64" [class]="example.tile" [class.pixel]="example.pixel"><b>{{ example.name }}</b>
         </button></li>
-        <li><button type="button" (click)="loadSamplePayload()"><span class="wi-hex" aria-hidden="true">6a5d<br>0800</span><b>Raw data</b><span class="u-sample-badge">Sample</span></button></li>
+        <li><button type="button" (click)="loadSamplePayload()"><span class="wi-hex" aria-hidden="true">6a5d<br>0800</span><b i18n="@@24f6712735b6a31f5d34e127ba96c0295fd4d3bd">Raw data</b><span class="u-sample-badge" i18n="@@mempool.written.sample">Sample</span></button></li>
       </ul>
 
-      <div class="wi-card wi-wait" *ngIf="decoding && !findings.length" role="status"><span class="wi-ring" aria-hidden="true"></span>Looking…</div>
+      <div class="wi-card wi-wait" *ngIf="decoding && !findings.length" role="status"><span class="wi-ring" aria-hidden="true"></span><ng-container i18n="@@mempool.written.looking">Looking…</ng-container></div>
       <div class="wi-card wi-wait" *ngIf="decodeError">
         <span role="alert">{{ decodeError }}</span>
-        <button type="button" class="wi-button" *ngIf="canRetry" (click)="look()">Try again</button>
-        <button type="button" class="wi-button" (click)="resetDecode()">Start again</button>
+        <button type="button" class="wi-button" *ngIf="canRetry" (click)="look()" i18n="@@mempool.common.try-again">Try again</button>
+        <button type="button" class="wi-button" (click)="resetDecode()" i18n="@@mempool.written.start-again">Start again</button>
       </div>
 
-      <section *ngIf="decoded || findings.length" aria-label="What is inside">
-        <div class="wi-bar"><a *ngIf="txid" [routerLink]="['/tx' | relativeUrl, txid]">Open the payment</a><span class="u-sample-badge" *ngIf="isSample">Sample data</span><button type="button" class="wi-button" (click)="resetDecode()">Start again</button></div>
+      <section *ngIf="decoded || findings.length" aria-label="What is inside" i18n-aria-label="@@mempool.written.what-is-inside">
+        <div class="wi-bar"><a *ngIf="txid" [routerLink]="['/tx' | relativeUrl, txid]" i18n="@@mempool.written.open-the-payment">Open the payment</a><span class="u-sample-badge" *ngIf="isSample" i18n="@@mempool.swap.sample">Sample data</span><button type="button" class="wi-button" (click)="resetDecode()" i18n="@@mempool.written.start-again">Start again</button></div>
         <p class="wi-card wi-wait" *ngIf="decoded && !findings.length && !partial" role="status">{{ txid ? 'Just a payment. Nothing written inside.' : 'Nothing we recognise.' }}</p>
-        <p class="wi-partial" *ngIf="partial" role="status">Some of it could not be read. <button type="button" class="wi-button" (click)="look()">Try again</button></p>
+        <p class="wi-partial" *ngIf="partial" role="status"><ng-container i18n="@@mempool.written.some-of-it-could-not-be-read">Some of it could not be read.</ng-container>&ngsp;<button type="button" class="wi-button" (click)="look()" i18n="@@mempool.common.try-again">Try again</button></p>
         <ul class="wi-found">
           <li *ngFor="let found of findings" class="wi-card" [class.wide]="found.text">
             <img class="wi-picture" *ngIf="found.image && !broken.has(found.image)" [src]="found.image" alt="" (error)="broken.add(found.image)">
@@ -66,12 +66,12 @@ const A_RUNE = '2bb85f4b004be6da54f766c17c1e855187327112c231ef2ff35ebad0ea67c69e
             </div>
           </li>
         </ul>
-        <p class="wi-sub" *ngIf="decoding" role="status">Still looking…</p>
-        <details class="wi-fold" *ngIf="decodedResults.length"><summary>All details</summary><pre tabindex="0">{{ decodedResults | json }}</pre></details>
+        <p class="wi-sub" *ngIf="decoding" role="status" i18n="@@mempool.written.still-looking">Still looking…</p>
+        <details class="wi-fold" *ngIf="decodedResults.length"><summary i18n="@@mempool.written.all-details">All details</summary><pre tabindex="0">{{ decodedResults | json }}</pre></details>
       </section>
 
       <section *ngIf="protocols.length" class="reads" aria-labelledby="decoder-reads">
-        <h2 id="decoder-reads">What it reads</h2>
+        <h2 id="decoder-reads" i18n="@@mempool.written.what-it-reads">What it reads</h2>
         <ul>
           <li *ngFor="let p of protocols">
             <a [href]="p.specification_url" target="_blank" rel="noopener" [attr.aria-label]="nameOf(p)">

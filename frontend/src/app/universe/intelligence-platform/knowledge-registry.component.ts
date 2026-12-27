@@ -20,27 +20,27 @@ const FIRST_SHOWN = 24;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl wn-page">
-      <h1>Who is who</h1>
-      <p class="wn-sub">Names we can recognise on Bitcoin.</p>
+      <h1 i18n="@@mempool.known.who-is-who">Who is who</h1>
+      <p class="wn-sub" i18n="@@mempool.known.names-we-can-recognise-on-bitcoin">Names we can recognise on Bitcoin.</p>
 
-      <div class="wn-card wn-wait" *ngIf="loading" role="status"><span class="wn-ring" aria-hidden="true"></span>Loading…</div>
+      <div class="wn-card wn-wait" *ngIf="loading" role="status"><span class="wn-ring" aria-hidden="true"></span><ng-container i18n="@@mempool.common.loading">Loading…</ng-container></div>
       <div class="wn-card wn-wait" *ngIf="loadError || auditError">
-        <span role="alert">Not available right now.</span>
-        <button type="button" class="wn-button" (click)="reload()">Try again</button>
+        <span role="alert" i18n="@@mempool.common.off">Not available right now.</span>
+        <button type="button" class="wn-button" (click)="reload()" i18n="@@mempool.common.try-again">Try again</button>
       </div>
 
       <ng-container *ngIf="labels.length">
-        <input class="wn-search" type="search" placeholder="Name or address" aria-label="Find a name or address" autocomplete="off" [ngModel]="searchFilter" (ngModelChange)="search($event)">
-        <p class="wn-card wn-wait" *ngIf="!now.length && !others.length" role="status">Nobody we know.</p>
+        <input class="wn-search" type="search" placeholder="Name or address" i18n-placeholder="@@mempool.known.name-or-address" aria-label="Find a name or address" i18n-aria-label="@@mempool.known.find-a-name-or-address" autocomplete="off" [ngModel]="searchFilter" (ngModelChange)="search($event)">
+        <p class="wn-card wn-wait" *ngIf="!now.length && !others.length" role="status" i18n="@@mempool.known.nobody-we-know">Nobody we know.</p>
 
         <section *ngIf="now.length">
-          <h2>Mining this week</h2>
+          <h2 i18n="@@mempool.known.mining-this-week">Mining this week</h2>
           <ul class="wn-grid big"><ng-container *ngTemplateOutlet="tiles; context: { $implicit: now }"></ng-container></ul>
         </section>
         <section *ngIf="others.length">
-          <h2 *ngIf="now.length">Others</h2>
+          <h2 *ngIf="now.length" i18n="@@mempool.known.others">Others</h2>
           <ul class="wn-grid"><ng-container *ngTemplateOutlet="tiles; context: { $implicit: others | slice:0:visibleCount }"></ng-container></ul>
-          <button type="button" class="wn-button wn-all" *ngIf="others.length > visibleCount" (click)="showMore()">Show all {{ others.length | number }}</button>
+          <button type="button" class="wn-button wn-all" *ngIf="others.length > visibleCount" (click)="showMore()" i18n="@@mempool.known.show-all-n">Show all {{ others.length | number }}</button>
         </section>
       </ng-container>
 
@@ -50,34 +50,34 @@ const FIRST_SHOWN = 24;
             <button type="button" class="wn-tile" [attr.id]="'name-' + label.label_id" [attr.aria-expanded]="selectedEvidence === label" (click)="toggle(label)">
               <span class="wn-logo"><img *ngIf="poolLogo(label) as logo; else letter" [src]="logo" alt="" width="40" height="40" loading="lazy" (error)="noLogo(label)"><ng-template #letter><b aria-hidden="true">{{ label.name.charAt(0) }}</b></ng-template></span>
               <span class="wn-name">{{ label.name }}</span>
-              <small *ngIf="shareOf(label) as share">{{ share }} of blocks</small>
+              <small *ngIf="shareOf(label) as share" i18n="@@mempool.known.n-of-blocks">{{ share }} of blocks</small>
               <small *ngIf="label.category !== 'mining_pool'">{{ humanise(label.category) }}</small>
               <small class="wn-unsure" *ngIf="label.status !== 'verified'">{{ humanise(label.status) }}</small>
             </button>
           </li>
           <li class="wn-open" *ngIf="selectedEvidence === label">
-            <div class="wn-top"><h3>{{ label.name }}</h3><button type="button" class="wn-close" aria-label="Close" (click)="close()"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
+            <div class="wn-top"><h3>{{ label.name }}</h3><button type="button" class="wn-close" aria-label="Close" i18n-aria-label="@@ngb.alert.close" (click)="close()"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
             <ng-container *ngIf="proof as known">
-              <ng-container *ngIf="known.marks.length"><h4>Signs its blocks</h4><p class="wn-chips"><code *ngFor="let mark of known.marks">{{ mark }}</code></p></ng-container>
-              <ng-container *ngIf="known.addresses.length"><h4>Gets paid at</h4>
+              <ng-container *ngIf="known.marks.length"><h4 i18n="@@mempool.known.signs-its-blocks">Signs its blocks</h4><p class="wn-chips"><code *ngFor="let mark of known.marks">{{ mark }}</code></p></ng-container>
+              <ng-container *ngIf="known.addresses.length"><h4 i18n="@@mempool.known.gets-paid-at">Gets paid at</h4>
                 <p class="wn-addresses"><a *ngFor="let address of known.addresses | slice:0:(allAddresses ? known.addresses.length : 4)" [routerLink]="['/address' | relativeUrl, address]">{{ address }}</a></p>
-                <button type="button" class="wn-button" *ngIf="!allAddresses && known.addresses.length > 4" (click)="allAddresses = true">Show all {{ known.addresses.length }}</button>
+                <button type="button" class="wn-button" *ngIf="!allAddresses && known.addresses.length > 4" (click)="allAddresses = true" i18n="@@mempool.known.show-all-n">Show all {{ known.addresses.length }}</button>
               </ng-container>
               <p *ngFor="let note of known.notes">{{ note }}</p>
               <p class="wn-actions">
-                <a class="wn-button main" *ngIf="blocksPage(label) as slug" [routerLink]="['/mining/pool' | relativeUrl, slug]">See its blocks</a>
+                <a class="wn-button main" *ngIf="blocksPage(label) as slug" [routerLink]="['/mining/pool' | relativeUrl, slug]" i18n="@@mempool.known.see-its-blocks">See its blocks</a>
                 <ng-container *ngFor="let reference of known.references">
                   <a class="wn-button" *ngIf="referenceHref(reference) as href; else plain" [href]="href" target="_blank" rel="noopener noreferrer">{{ siteOf(href) }} <span aria-hidden="true">↗</span></a>
                   <ng-template #plain><code>{{ reference }}</code></ng-template>
                 </ng-container>
-                <span class="wn-sub" *ngIf="!known.references.length">No public link.</span>
+                <span class="wn-sub" *ngIf="!known.references.length" i18n="@@mempool.known.no-public-link">No public link.</span>
               </p>
             </ng-container>
           </li>
         </ng-container>
       </ng-template>
 
-      <details class="wn-fold" *ngIf="auditLog.length"><summary>Changes</summary>
+      <details class="wn-fold" *ngIf="auditLog.length"><summary i18n="@@mempool.known.changes">Changes</summary>
         <ul><li *ngFor="let a of auditLog"><b>{{ humanise(a.action) }}</b> {{ a.evidence_summary }} <small>{{ a.timestamp_utc | date:'mediumDate' }}, {{ a.actor_id }}</small></li></ul>
       </details>
     </div>

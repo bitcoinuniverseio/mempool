@@ -36,7 +36,7 @@ export const gigabytes = (bytes: unknown): string => typeof bytes === 'number' &
 })
 export class SnapshotHeadComponent {
   @Input() heading = '';
-  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: 'Start', path: '' }, { name: 'Snapshots', path: '/snapshots', also: ['/node/bootstrap/snapshot'] }, { name: 'Check', path: '/verify' }, { name: 'Plan', path: '/planner' }, { name: 'Progress', path: '/chainstates' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: $localize`:@@mempool.snap-say.t-start:Start`, path: '' }, { name: $localize`:@@mempool.snapshot.snapshots:Snapshots`, path: '/snapshots', also: ['/node/bootstrap/snapshot'] }, { name: $localize`:@@mempool.common.check:Check`, path: '/verify' }, { name: $localize`:@@mempool.snap-say.t-plan:Plan`, path: '/planner' }, { name: $localize`:@@mempool.snap-say.t-progress:Progress`, path: '/chainstates' }];
 }
 
 /** What a page shows while we offer no snapshot or see no node. */

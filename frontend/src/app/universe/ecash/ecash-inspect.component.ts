@@ -12,34 +12,34 @@ import { ECASH_STYLES, EcashHeadComponent, hostOf, worth } from './ecash-look';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-ecash-head heading="Check my ecash"></app-ecash-head>
+      <app-ecash-head heading="Check my ecash" i18n-heading="@@mempool.ecash-check.check-my-ecash"></app-ecash-head>
       <section class="panel">
         <form (ngSubmit)="inspect()">
-          <label for="rawTokenInput">Paste your ecash or invitation</label>
+          <label for="rawTokenInput" i18n="@@mempool.ecash-check.paste-your-ecash-or-invitation">Paste your ecash or invitation</label>
           <textarea id="rawTokenInput" class="form-control" rows="4" name="rawInput" [(ngModel)]="rawInput" (ngModelChange)="clear()" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="65536" aria-describedby="rawTokenHelp"></textarea>
-          <p id="rawTokenHelp" class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.500" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>It never leaves this device.</p>
-          <div class="go"><button type="submit" class="btn btn-primary" [disabled]="!rawInput.trim()">Check</button><button *ngIf="rawInput" type="button" class="btn btn-outline-primary" (click)="reset()">Clear</button><button *ngIf="!rawInput" type="button" class="btn btn-outline-primary" (click)="loadDemoCashu()">Example</button></div>
+          <p id="rawTokenHelp" class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.500" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg><ng-container i18n="@@mempool.ecash-check.it-never-leaves-this-device">It never leaves this device.</ng-container></p>
+          <div class="go"><button type="submit" class="btn btn-primary" [disabled]="!rawInput.trim()" i18n="@@mempool.common.check">Check</button><button *ngIf="rawInput" type="button" class="btn btn-outline-primary" (click)="reset()" i18n="@@mempool.common.clear">Clear</button><button *ngIf="!rawInput" type="button" class="btn btn-outline-primary" (click)="loadDemoCashu()" i18n="@@mempool.paylink.example">Example</button></div>
         </form>
       </section>
       <section *ngIf="errorMessage" class="panel" role="alert"><p><b>{{ errorMessage }}</b></p></section>
       <div aria-live="polite">
         <section *ngIf="cashuResult as result" class="panel">
-          <span *ngIf="sample" class="u-sample-badge">Sample data</span>
+          <span *ngIf="sample" class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span>
           <div class="note"><img src="/resources/universe/brands/cashu.png" width="48" height="48" alt=""><strong>{{ worth(result.total_amount, result.unit) }}</strong></div>
-          <p>Kept by <b *ngFor="let mint of result.mints; let last = last">{{ host(mint) }}{{ last ? '' : ', ' }}</b></p>
-          <p class="warn"><b>It may already be spent.</b><br>Take it into your own wallet before you give anything for it.</p>
-          <details><summary>Details</summary><dl class="keys"><dt>Pieces</dt><dd>{{ result.proofs_count }}</dd><dt>Format</dt><dd>{{ result.version }}</dd><dt>Mint</dt><dd *ngFor="let mint of result.mints">{{ mint }}</dd><dt>Made with</dt><dd *ngFor="let id of result.keysets">{{ id }}</dd></dl></details>
+          <p><ng-container i18n="@@mempool.ecash-check.kept-by">Kept by</ng-container>&ngsp;<b *ngFor="let mint of result.mints; let last = last">{{ host(mint) }}{{ last ? '' : ', ' }}</b></p>
+          <p class="warn"><b i18n="@@mempool.ecash-check.it-may-already-be-spent">It may already be spent.</b><br><ng-container i18n="@@mempool.ecash-check.take-it-into-your-own-wallet-befor">Take it into your own wallet before you give anything for it.</ng-container></p>
+          <details><summary i18n="@@mempool.common.details">Details</summary><dl class="keys"><dt i18n="@@mempool.ecash-check.pieces">Pieces</dt><dd>{{ result.proofs_count }}</dd><dt i18n="@@mempool.ark.format">Format</dt><dd>{{ result.version }}</dd><dt i18n="@@mempool.ecash-check.mint">Mint</dt><dd *ngFor="let mint of result.mints">{{ mint }}</dd><dt i18n="@@mempool.ecash-check.made-with">Made with</dt><dd *ngFor="let id of result.keysets">{{ id }}</dd></dl></details>
         </section>
         <section *ngIf="fedimintResult as result" class="panel">
-          <span *ngIf="sample" class="u-sample-badge">Sample data</span>
+          <span *ngIf="sample" class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span>
           <img src="/resources/universe/brands/fedimint.png" width="64" height="64" alt="">
-          <h2>An invitation to a group</h2>
-          <p>From <b *ngFor="let endpoint of result.endpoints; let last = last">{{ host(endpoint) }}{{ last ? '' : ', ' }}</b></p>
-          <p class="warn"><b>The group will keep your bitcoin.</b><br>Join only if you trust it. We did not contact it.</p>
-          <details><summary>Details</summary><dl class="keys"><dt>Group</dt><dd>{{ result.federation_id }}</dd><dt>Servers in this invitation</dt><dd>{{ result.peers_count }}</dd></dl></details>
+          <h2 i18n="@@mempool.ecash-check.an-invitation-to-a-group">An invitation to a group</h2>
+          <p><ng-container i18n="@@mempool.silent.from">From</ng-container>&ngsp;<b *ngFor="let endpoint of result.endpoints; let last = last">{{ host(endpoint) }}{{ last ? '' : ', ' }}</b></p>
+          <p class="warn"><b i18n="@@mempool.ecash-check.the-group-will-keep-your-bitcoin">The group will keep your bitcoin.</b><br><ng-container i18n="@@mempool.ecash-check.join-only-if-you-trust-it-we-did-n">Join only if you trust it. We did not contact it.</ng-container></p>
+          <details><summary i18n="@@mempool.common.details">Details</summary><dl class="keys"><dt i18n="@@mempool.asset.group">Group</dt><dd>{{ result.federation_id }}</dd><dt i18n="@@mempool.ecash-check.servers-in-this-invitation">Servers in this invitation</dt><dd>{{ result.peers_count }}</dd></dl></details>
         </section>
       </div>
-      <p *ngIf="!rawInput" class="other"><button type="button" class="btn btn-link" (click)="loadDemoFedimint()">Try an invitation</button></p>
+      <p *ngIf="!rawInput" class="other"><button type="button" class="btn btn-link" (click)="loadDemoFedimint()" i18n="@@mempool.ecash-check.try-an-invitation">Try an invitation</button></p>
     </div>
   `,
   styles: [ECASH_STYLES, `

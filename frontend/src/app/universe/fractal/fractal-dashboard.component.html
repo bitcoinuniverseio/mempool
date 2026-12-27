@@ -4,29 +4,29 @@
   <ng-container *ngIf="vm$ | async as vm">
     <section class="card-box mid">
       <app-fractal-picture></app-fractal-picture>
-      <h2>Like Bitcoin, with more blocks</h2>
-      <p>Built for 20 blocks while Bitcoin makes one.</p>
-      <div *ngIf="vm.kind === 'error' && vm.off" class="go"><a class="btn btn-primary" [routerLink]="'/blocks' | relativeUrl">See Bitcoin blocks</a><a class="btn btn-outline-primary" [routerLink]="'/tokens' | relativeUrl">See tokens on Bitcoin</a></div>
+      <h2 i18n="@@mempool.fractal.like-bitcoin-with-more-blocks">Like Bitcoin, with more blocks</h2>
+      <p i18n="@@mempool.fractal.built-for-20-blocks-while-bitcoin">Built for 20 blocks while Bitcoin makes one.</p>
+      <div *ngIf="vm.kind === 'error' && vm.off" class="go"><a class="btn btn-primary" [routerLink]="'/blocks' | relativeUrl" i18n="@@mempool.fractal.see-bitcoin-blocks">See Bitcoin blocks</a><a class="btn btn-outline-primary" [routerLink]="'/tokens' | relativeUrl" i18n="@@mempool.fractal.see-tokens-on-bitcoin">See tokens on Bitcoin</a></div>
     </section>
 
     <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'The latest blocks are not loading right now.'" (retry)="retry()"></app-page-state>
 
     <section class="card-box" *ngIf="vm.kind === 'ready' && vm.tip as tip">
-      <h2>Latest block</h2>
+      <h2 i18n="@@mempool.fractal.latest-block">Latest block</h2>
       <p class="big mid">#{{ tip.height }}</p>
       <p class="mid quiet">{{ tip.observation.ready ? 'Up to date' : 'Still catching up' }} · {{ tip.network }}</p>
       <ul class="tiles">
         <li *ngIf="vm.latestBlock"><b>{{ vm.latestBlock.txCount | number }}</b>{{ vm.latestBlock.txCount === 1 ? 'payment' : 'payments' }}</li>
-        <li *ngIf="vm.mempool"><b>{{ vm.mempool.count | number }}</b>waiting</li>
-        <li *ngIf="vm.mempool && vm.mempool.medianFeeRate !== null"><b>{{ vm.mempool.medianFeeRate }} sat/vB</b>usual fee</li>
+        <li *ngIf="vm.mempool"><b>{{ vm.mempool.count | number }}</b><ng-container i18n="@@mempool.fractal.waiting">waiting</ng-container></li>
+        <li *ngIf="vm.mempool && vm.mempool.medianFeeRate !== null"><b>{{ vm.mempool.medianFeeRate }} sat/vB</b><ng-container i18n="@@mempool.fractal.usual-fee">usual fee</ng-container></li>
       </ul>
-      <p class="mid quiet note" role="status" *ngIf="vm.mempoolFailure">Pending payments: not available right now.</p>
-      <p class="mid note" role="alert" *ngIf="vm.blockFailure">What is in it: not available right now.</p>
-      <details><summary>Details</summary><dl>
-        <dt>Block hash</dt><dd>{{ tip.hash }}</dd>
-        <ng-container *ngIf="vm.latestBlock as b"><dt>Size</dt><dd>{{ b.size / 1e6 | number:'1.0-2' }} MB</dd><dt>Difficulty</dt><dd>{{ b.difficulty | number }}</dd><dt>Miner</dt><dd>{{ b.miner || 'Unknown' }}</dd></ng-container>
-        <ng-container *ngIf="vm.mempool as m"><dt>Tokens waiting</dt><dd>CAT-20 pending: {{ m.pendingCat20TxCount === null ? 'Unknown' : m.pendingCat20TxCount }}</dd></ng-container>
-        <dt>Seen</dt><dd>{{ tip.observation.observedAt | date:'medium' }}</dd>
+      <p class="mid quiet note" role="status" *ngIf="vm.mempoolFailure" i18n="@@mempool.fractal.pending-payments-not-available-rig">Pending payments: not available right now.</p>
+      <p class="mid note" role="alert" *ngIf="vm.blockFailure" i18n="@@mempool.fractal.what-is-in-it-not-available-right">What is in it: not available right now.</p>
+      <details><summary i18n="@@mempool.common.details">Details</summary><dl>
+        <dt i18n="@@mempool.supply.hash">Block hash</dt><dd>{{ tip.hash }}</dd>
+        <ng-container *ngIf="vm.latestBlock as b"><dt i18n="@@mempool.will-it.size">Size</dt><dd>{{ b.size / 1e6 | number:'1.0-2' }} MB</dd><dt i18n="@@25148835d92465353fc5fe8897c27d5369978e5a">Difficulty</dt><dd>{{ b.difficulty | number }}</dd><dt i18n="@@21f88da2fbe81e4dc893ce1df92bd0fe25bcecee">Miner</dt><dd>{{ b.miner || 'Unknown' }}</dd></ng-container>
+        <ng-container *ngIf="vm.mempool as m"><dt i18n="@@mempool.fractal.tokens-waiting">Tokens waiting</dt><dd i18n="@@mempool.fractal.cat-20-pending-n">CAT-20 pending: {{ m.pendingCat20TxCount === null ? 'Unknown' : m.pendingCat20TxCount }}</dd></ng-container>
+        <dt i18n="@@mempool.fractal.seen">Seen</dt><dd>{{ tip.observation.observedAt | date:'medium' }}</dd>
       </dl></details>
     </section>
   </ng-container>

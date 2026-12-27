@@ -1,40 +1,40 @@
 <div class="container-xl product-page">
   <header class="page-head">
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <a [routerLink]="['/' | relativeUrl]">Home</a>
+    <nav class="crumbs" aria-label="Breadcrumb" i18n-aria-label="@@mempool.common.crumbs">
+      <a [routerLink]="['/' | relativeUrl]" i18n="@@mempool.common.home">Home</a>
       <span class="divider">/</span>
       <a [routerLink]="['/zcash' | relativeUrl]">Zcash</a>
       <span class="divider">/</span>
-      <span>Privacy</span>
+      <span i18n="@@mempool.zpriv.privacy">Privacy</span>
     </nav>
-    <h1>Zcash privacy</h1>
-    <p class="summary">
+    <h1 i18n="@@mempool.zpriv.zcash-privacy">Zcash privacy</h1>
+    <p class="summary" i18n="@@mempool.zpriv.how-much-zcash-sits-in-each-privat">
       How much Zcash sits in each private pool.
     </p>
   </header>
 
-  <nav class="nav-tabs" aria-label="Section">
-    <a [routerLink]="['/zcash/privacy' | relativeUrl]" class="active">Pools</a>
-    <a [routerLink]="['/zcash/privacy/workspace' | relativeUrl]">Your payments</a>
+  <nav class="nav-tabs" aria-label="Section" i18n-aria-label="@@mempool.zpriv.section">
+    <a [routerLink]="['/zcash/privacy' | relativeUrl]" class="active" i18n="@@mempool.zpriv.pools">Pools</a>
+    <a [routerLink]="['/zcash/privacy/workspace' | relativeUrl]" i18n="@@mempool.zpriv.your-payments">Your payments</a>
   </nav>
 
   <ng-container *ngIf="vm$ | async as vm">
     <div *ngIf="vm.kind === 'loading'" class="panel hold" role="status">
-      <span class="visually-hidden">Loading…</span>
+      <span class="visually-hidden" i18n="@@mempool.common.loading">Loading…</span>
       <span class="hold-line wide"></span><span class="hold-line bar"></span><span class="hold-line"></span>
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel off" role="status">
       <img src="/resources/universe/chains/zcash.png" width="44" height="44" alt="">
-      <span>Not available right now.</span>
-      <button type="button" class="act" (click)="retry()">Try again</button>
+      <span i18n="@@mempool.common.off">Not available right now.</span>
+      <button type="button" class="act" (click)="retry()" i18n="@@mempool.common.try-again">Try again</button>
     </div>
 
     <ng-container *ngIf="vm.kind === 'ready' && vm.summary as summary">
-      <section class="panel" aria-label="Private share">
+      <section class="panel" aria-label="Private share" i18n-aria-label="@@mempool.zpriv.private-share">
         <div class="share">
           <img src="/resources/universe/chains/zcash.png" width="52" height="52" alt="">
-          <p><strong>{{ summary.shieldedPercentage }}%</strong> of all ZEC is private</p>
+          <p><strong>{{ summary.shieldedPercentage }}%</strong>&ngsp;<ng-container i18n="@@mempool.zpriv.of-all-zec-is-private">of all ZEC is private</ng-container></p>
         </div>
         <div class="split" aria-hidden="true">
           <span *ngFor="let p of summary.pools" [class]="'part ' + p.id" [style.flex-grow]="p.percentageOfSupply"></span>
@@ -46,15 +46,15 @@
             <span class="pool-size">{{ p.percentageOfSupply }}%<small>{{ p.balanceZec | number: '1.0-0' }} ZEC</small></span>
           </li>
         </ul>
-        <p class="asof">Block {{ summary.tipHeight | number }} · {{ summary.source.observedAt | date: 'medium' }}</p>
+        <p class="asof" i18n="@@mempool.zpriv.block-n-n">Block {{ summary.tipHeight | number }} · {{ summary.source.observedAt | date: 'medium' }}</p>
       </section>
 
       <section class="panel" *ngIf="summary.upgrades.length">
-        <h2>Upgrades</h2>
+        <h2 i18n="@@mempool.zpriv.upgrades">Upgrades</h2>
         <ol class="upgrades">
           <li *ngFor="let u of summary.upgrades">
             <strong>{{ u.name }}</strong>
-            <span class="when">{{ u.activatedAt }}<ng-container *ngIf="u.activationHeight !== null"> · Block {{ u.activationHeight | number }}</ng-container></span>
+            <span class="when">{{ u.activatedAt }}<ng-container *ngIf="u.activationHeight !== null" i18n="@@mempool.zpriv.block-n"> · Block {{ u.activationHeight | number }}</ng-container></span>
             <span class="what">{{ u.features.join(', ') }} <ng-container *ngIf="u.referenceStatus">({{ u.referenceStatus }})</ng-container></span>
           </li>
         </ol>

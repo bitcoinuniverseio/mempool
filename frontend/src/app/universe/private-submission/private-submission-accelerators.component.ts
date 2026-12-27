@@ -21,24 +21,24 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [SubmissionHeadComponent, RelativeUrlPipe, CommonModule, RouterModule],
   template: `
     <div class="container-xl py-4">
-      <app-submission-head heading="Speed up a payment"></app-submission-head>
+      <app-submission-head heading="Speed up a payment" i18n-heading="@@mempool.paid-speed.speed-up-a-payment"></app-submission-head>
       <div class="ways">
-        <section class="panel"><svg class="picture way" viewBox="0 0 120 80" aria-hidden="true"><rect x="22" y="8" width="38" height="64" rx="8" /><path d="M34 62h14" /><path class="hot" d="M88 66V22M72 38l16-16 16 16" /></svg><h2>You sent it</h2><p>Raise the fee in your wallet. Look for "bump fee" or "speed up".</p></section>
-        <section class="panel"><svg class="picture way" viewBox="0 0 120 80" aria-hidden="true"><circle cx="32" cy="40" r="20" /><circle class="hot fill" cx="88" cy="40" r="20" /><path class="hot" d="M52 40h16M78 40h20M88 30v20" /></svg><h2>You are getting it</h2><p>Spend it to yourself with a higher fee. Both go together.</p></section>
+        <section class="panel"><svg class="picture way" viewBox="0 0 120 80" aria-hidden="true"><rect x="22" y="8" width="38" height="64" rx="8" /><path d="M34 62h14" /><path class="hot" d="M88 66V22M72 38l16-16 16 16" /></svg><h2 i18n="@@mempool.paid-speed.you-sent-it">You sent it</h2><p i18n="@@mempool.paid-speed.raise-the-fee-in-your-wallet-look">Raise the fee in your wallet. Look for "bump fee" or "speed up".</p></section>
+        <section class="panel"><svg class="picture way" viewBox="0 0 120 80" aria-hidden="true"><circle cx="32" cy="40" r="20" /><circle class="hot fill" cx="88" cy="40" r="20" /><path class="hot" d="M52 40h16M78 40h20M88 30v20" /></svg><h2 i18n="@@mempool.paid-speed.you-are-getting-it">You are getting it</h2><p i18n="@@mempool.paid-speed.spend-it-to-yourself-with-a-higher">Spend it to yourself with a higher fee. Both go together.</p></section>
       </div>
-      <section class="panel"><a class="btn btn-primary" [routerLink]="'/mempool/submission' | relativeUrl">Is my payment stuck?</a><a class="btn btn-outline-secondary" [routerLink]="'/' | relativeUrl">See today's fees</a></section>
+      <section class="panel"><a class="btn btn-primary" [routerLink]="'/mempool/submission' | relativeUrl" i18n="@@mempool.stuck.title">Is my payment stuck?</a><a class="btn btn-outline-secondary" [routerLink]="'/' | relativeUrl" i18n="@@mempool.paid-speed.see-today-s-fees">See today's fees</a></section>
 
       <ng-container *ngIf="providers.length">
-        <h2 class="mid">Paid services</h2>
+        <h2 class="mid" i18n="@@mempool.paid-speed.paid-services">Paid services</h2>
         <ul class="cards">
           <li *ngFor="let p of providers"><h2>{{ p.name }}</h2><p>{{ healthLabel(p) }}</p>
-            <dl><dt>Lowest fee</dt><dd>{{ p.minimum_fee_sats | number }} sats</dd><dt>Pay with</dt><dd>{{ p.payment_methods?.join(', ') || 'Not said' }}</dd><dt>Miners it names</dt><dd>{{ p.partner_mining_claims?.length ? p.partner_mining_claims.join(', ') : 'None' }}</dd></dl>
-            <a [routerLink]="['/mempool/accelerator' | relativeUrl, p.provider_id]">Details<span class="visually-hidden"> of {{ p.name }}</span></a>
+            <dl><dt i18n="@@mempool.stuck.lowest">Lowest fee</dt><dd>{{ p.minimum_fee_sats | number }} sats</dd><dt i18n="@@mempool.paid-speed.pay-with">Pay with</dt><dd>{{ p.payment_methods?.join(', ') || 'Not said' }}</dd><dt i18n="@@mempool.paid-speed.miners-it-names">Miners it names</dt><dd>{{ p.partner_mining_claims?.length ? p.partner_mining_claims.join(', ') : 'None' }}</dd></dl>
+            <a [routerLink]="['/mempool/accelerator' | relativeUrl, p.provider_id]"><ng-container i18n="@@mempool.common.details">Details</ng-container><span class="visually-hidden"> of {{ p.name }}</span></a>
           </li>
         </ul>
-        <p class="mid">What each service says about itself. We have not checked it.</p>
+        <p class="mid" i18n="@@mempool.paid-speed.what-each-service-says-about-itsel">What each service says about itself. We have not checked it.</p>
       </ng-container>
-      <p *ngIf="loadError || (loaded && !providers.length)" class="mid" role="status">We do not list any paid service yet.</p>
+      <p *ngIf="loadError || (loaded && !providers.length)" class="mid" role="status" i18n="@@mempool.paid-speed.we-do-not-list-any-paid-service-ye">We do not list any paid service yet.</p>
     </div>
   `,
   styles: [SUBMISSION_STYLES, `
