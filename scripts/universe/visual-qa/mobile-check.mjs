@@ -43,6 +43,7 @@ import { fileURLToPath } from 'url';
 import { ROUTES, installFixtures } from './capture.mjs';
 import { readArgs, selectIds } from './qa-args.mjs';
 import { afterLostBrowser } from './lost-browser.mjs';
+import { allowPlainHttp } from './plain-http.mjs';
 import { handleStrayErrors, namedAfterCrash } from './stray-errors.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -687,6 +688,9 @@ async function mobileProbe(floors) {
     atBottom, insets, chrome, overflowingSurfaces, nav,
     innerHeight: window.innerHeight,
     docHeight: document.body.scrollHeight,
+    // The app never started if this is missing, and an empty page passes
+    // every check below.
+    drawn: Boolean(document.querySelector('main')?.innerText.trim()),
   };
 }
 
@@ -912,6 +916,7 @@ async function run() {
           ...(viewport.compact && CAN_EMULATE_MOBILE ? { userAgent: devices['Pixel 7']?.userAgent } : {}),
         });
         await installFixtures(context, 'populated');
+        if (ENGINE_NAME === 'webkit') await allowPlainHttp(context, BASE);
 
         // A cutout the browser cannot supply.
         //
@@ -1013,6 +1018,8 @@ async function run() {
             const m = await page.evaluate(mobileProbe, { touchFloor: TOUCH_FLOOR, fieldFloor: FIELD_FLOOR });
             report.push({ route: route.id, viewport: viewport.id, ...m });
             measurement.phase = 'assertions';
+
+            if (!m.drawn) fail(scope, 'the page shows nothing, so nothing on it was checked');
 
             // --- overflow ---
             if (m.overflowBy > 0) {
@@ -1167,11 +1174,13 @@ async function run() {
           }
         }
       } finally {
+        // A browser whose page has crashed may never answer a close.
+        const within = (closing) => Promise.race([closing, new Promise((done) => { setTimeout(done, 15_000).unref(); })]);
         try {
-          await page?.close();
+          await within(page?.close());
         } finally {
-          await context?.close().catch(() => undefined);
-          await browser?.close();
+          await within(context?.close().catch(() => undefined));
+          await within(browser?.close());
           writeReport();
         }
       }

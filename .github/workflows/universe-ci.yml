@@ -392,7 +392,7 @@ jobs:
 
       - name: The unfinished-page gate fires on the states that shipped
         working-directory: scripts/universe/visual-qa
-        run: node --test progress-gate.test.mjs mobile-session.test.mjs capture-gate.test.mjs capture-args.test.mjs
+        run: node --test progress-gate.test.mjs mobile-session.test.mjs capture-gate.test.mjs capture-args.test.mjs plain-http.test.mjs
 
       # A misspelt flag once measured every page for days instead of nine.
       - name: The checking tools refuse flags they do not know
@@ -900,6 +900,10 @@ jobs:
         working-directory: scripts/universe/visual-qa
         run: node mobile-probe-regression.mjs
 
+      - name: A page that shows nothing fails the phone check
+        working-directory: scripts/universe/visual-qa
+        run: node --test blank-page.ci.test.mjs
+
       - name: The address portfolio link retains its touch target
         working-directory: scripts/universe/visual-qa
         run: UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT node --test address-portfolio-target.ci.test.mjs
@@ -1065,6 +1069,11 @@ jobs:
           done
           kill -0 "$GATEWAY_PID"
           curl -fsS "http://127.0.0.1:$GATEWAY_PORT/__gateway/health"
+
+      # WebKit measured empty pages here and passed until 27 December 2026.
+      - name: WebKit draws pages, and an empty one fails
+        working-directory: scripts/universe/visual-qa
+        run: UNIVERSE_BROWSER_ENGINE=webkit node --test blank-page.ci.test.mjs
 
       # The full window set and the full route list, on the engine Safari is
       # built on. This is the closest an automated run gets to an iPhone, so it
