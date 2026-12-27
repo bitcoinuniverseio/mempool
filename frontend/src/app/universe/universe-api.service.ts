@@ -99,6 +99,7 @@ import {
 } from '@app/universe/node-console/node-console.types';
 import { FractalNotSetUp, fractalProfile, requireCatTokenId, requireFractal, validateFractalRead } from './fractal/fractal-evidence';
 import { Cat20Page, Cat20PageRequest, Cat20TokenDetail, FractalTip } from './universe.types';
+import { withShownNames } from './protocol-names';
 import { withoutRemovedProtocols } from './removed-protocols';
 import { OwnerKeyService } from '@app/universe/intelligence-platform/owner-key.service';
 
@@ -358,7 +359,7 @@ export class UniverseApiService {
             throw new Error('protocol-registry-context-mismatch');
           }
           return Array.isArray(response.protocols)
-            ? { ...response, protocols: withoutRemovedProtocols(response.protocols) }
+            ? { ...response, protocols: withShownNames(withoutRemovedProtocols(response.protocols)) }
             : response;
         }),
         catchError(error => {

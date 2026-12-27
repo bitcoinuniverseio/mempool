@@ -151,7 +151,7 @@ const PROTOCOL_NAMES: Readonly<Record<string, string>> = {
   drc20: 'DRC-20',
   tap_doge: 'TAP on Doge',
   dunes: 'Dunes',
-  zerdinals: 'Zerdinals',
+  zerdinals: 'Zordinals',
   zrunes: 'ZRunes',
   zrc20: 'ZRC-20',
 };

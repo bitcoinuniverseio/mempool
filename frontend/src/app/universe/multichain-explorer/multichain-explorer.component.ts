@@ -601,7 +601,7 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** The page's own title: "Dogecoin block", "Zerdinals on Zcash". */
+  /** The page's own title: "Dogecoin block", "Zordinals on Zcash". */
   pageTitleText(): string {
     const protocol = this.profile.protocols.find((tab) => tab.id === this.activeProtocolId())?.label;
     switch (this.page) {

@@ -95,7 +95,7 @@ const ZCASH: ChainProfile = {
   atomicUnit: 'zatoshi',
   precision: 8,
   protocols: [
-    { id: 'zerdinals', label: 'Zerdinals', registryIds: ['zerdinals', 'universe-zerdinals'] },
+    { id: 'zerdinals', label: 'Zordinals', registryIds: ['zerdinals', 'universe-zerdinals'] },
     { id: 'zrunes', label: 'ZRunes', registryIds: ['zrunes'] },
     { id: 'zrc20', label: 'ZRC-20', registryIds: ['zrc20'] },
   ],
@@ -1643,7 +1643,7 @@ export interface BlockReading {
   /**
    * Lists this payload carries that this page has no reading for yet, with
    * how many entries each holds. The generic fact reader drops every array
-   * without a word, so a Zcash block carrying Zerdinals inscriptions or ZRune
+   * without a word, so a Zcash block carrying Zordinals or ZRune
    * events showed nothing about them, which is the false zero this product
    * exists to avoid.
    */

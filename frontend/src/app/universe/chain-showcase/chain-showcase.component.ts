@@ -34,7 +34,7 @@ const LOOKS: Record<ShowcaseChain, ChainLook> = {
     accentSoft: '#fbe3a6',
     accentHover: '#ffc94d',
     protocols: [
-      { id: 'zerdinals', name: 'Zerdinals', logo: '/resources/universe/protocols/zerdinals.svg' },
+      { id: 'zerdinals', name: 'Zordinals', logo: '/resources/universe/protocols/zerdinals.svg' },
       { id: 'zrc20', name: 'ZRC-20', logo: '/resources/universe/protocols/zrc20.svg' },
       { id: 'zrunes', name: 'ZRunes', logo: '/resources/universe/protocols/zrunes.svg' },
     ],
