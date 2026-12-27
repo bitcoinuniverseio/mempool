@@ -16,7 +16,7 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
     <div class="container-xl py-4">
       <h1>{{ title }}</h1>
       <nav class="nav nav-pills" aria-label="Consensus test pages">
-        <a *ngFor="let link of links" class="nav-link" [class.active]="link.modes.includes(mode)" [attr.aria-current]="link.modes.includes(mode) ? 'page' : null" [routerLink]="link.path | relativeUrl">{{ link.label }}</a>
+        <a *ngFor="let link of links" class="nav-link" [class.active]="link.modes.includes(mode)" [attr.aria-current]="link.modes[0] === mode ? 'page' : link.modes.includes(mode) ? 'true' : null" [routerLink]="link.path | relativeUrl">{{ link.label }}</a>
       </nav>
       <app-page-state [loading]="loading" [error]="value ? null : error" (retry)="load()"></app-page-state>
       <p class="problem" role="alert" *ngIf="value && error">{{ error }}</p>
@@ -159,7 +159,7 @@ export class ConformanceEvidenceComponent implements OnInit, OnDestroy {
   readonly links = [
     { label: 'Results', path: '/labs/consensus/conformance', modes: ['overview', 'differential', 'corpora'] },
     { label: 'Tests', path: '/labs/consensus/cases', modes: ['cases', 'case'] },
-    { label: 'Rules', path: '/labs/consensus/specifications', modes: ['specifications'] },
+    { label: 'Rules', path: '/labs/consensus/specifications', modes: ['specifications', 'formal'] },
   ];
   readonly rules = [
     { bip: 141, file: '0141', name: 'SegWit' }, { bip: 340, file: '0340', name: 'Schnorr signatures' },
