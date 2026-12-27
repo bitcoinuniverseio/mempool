@@ -81,7 +81,7 @@ const COMPARE_WAIT_MS = 30_000;
       <details class="nb-fold" *ngIf="overview"><summary i18n="@@mempool.next-block.numbers">All numbers</summary>
         <ng-container *ngTemplateOutlet="numbers"></ng-container>
       </details>
-      <details class="nb-fold" *ngIf="overview"><summary><span i18n="@@mempool.next-block.sources">Sources</span> <span class="badge" [ngClass]="activeSourceCount > 0 ? 'badge-success' : 'badge-secondary'">{{ activeSourceCount }} of {{ overview.sources.length }} live</span></summary>
+      <details class="nb-fold" *ngIf="overview"><summary><span i18n="@@mempool.next-block.sources">Sources</span>&ngsp;<span class="badge" [ngClass]="activeSourceCount > 0 ? 'badge-success' : 'badge-secondary'">{{ activeSourceCount }} of {{ overview.sources.length }} live</span></summary>
       <p>Network: {{ network }}.</p>
       <p class="text-break" *ngIf="overview.current_observation_context as context">Observed genesis: {{ context.genesis_hash }}; block one: {{ context.block_one_hash }}; checkpoint: {{ context.checkpoint.height }} / {{ context.checkpoint.block_hash }}. Signet challenge: {{ context.signet_challenge || 'Not applicable' }}.</p>
       <p *ngIf="!overview.current_observation_context" i18n="@@mempool.next-block.chain-off">Chain details are not available right now.</p>

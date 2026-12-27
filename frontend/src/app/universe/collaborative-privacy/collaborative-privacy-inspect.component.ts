@@ -64,7 +64,7 @@ export const EXAMPLE = '323df21f0b0756f98336437aa3d2fb87e02b59f1946b714a7b09df04
     form, section, details { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); padding: 1.25rem; }
     form { display: grid; gap: .75rem; }
     label { font-size: 1.125rem; font-weight: 600; margin: 0; }
-    input, textarea { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font-family: monospace; min-height: 52px; min-width: 0; padding: .5rem .75rem; width: 100%; }
+    input, textarea { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font-family: monospace; min-height: 52px; min-width: 0; padding: .5rem .75rem; width: 100%; }
     button { background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); font-weight: 600; min-height: 52px; padding: .5rem 1.25rem; }
     .main { background: var(--u-brand); border-color: var(--u-brand); color: var(--u-brand-contrast); }
     button:disabled { background: var(--u-surface-inset); border-color: var(--u-border-strong); color: var(--u-text-secondary); }

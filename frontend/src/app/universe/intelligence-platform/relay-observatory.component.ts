@@ -124,9 +124,9 @@ export function peerDots(transport: any): PeerDot[] {
             </svg>
             <p class="rl-count" *ngIf="countOnly && peers.total_peers != null"><b>{{ peers.total_peers }}</b> {{ peers.total_peers === 1 ? say.link : say.links }}</p>
             <ul class="rl-key" *ngIf="!countOnly">
-              <li><i class="private" aria-hidden="true"></i><b>{{ peers.bip324_peers ?? '?' }}</b> <span i18n="@@mempool.reached.encrypted">encrypted</span></li>
-              <li><i class="open" aria-hidden="true"></i><b>{{ peers.legacy_peers ?? '?' }}</b> <span i18n="@@mempool.reached.not-encrypted">not encrypted</span></li>
-              <li *ngIf="peers.unknown_transport_peers"><i class="unknown" aria-hidden="true"></i><b>{{ peers.unknown_transport_peers }}</b> <span i18n="@@mempool.reached.not-known">not known</span></li>
+              <li><i class="private" aria-hidden="true"></i><b>{{ peers.bip324_peers ?? '?' }}</b>&ngsp;<span i18n="@@mempool.reached.encrypted">encrypted</span></li>
+              <li><i class="open" aria-hidden="true"></i><b>{{ peers.legacy_peers ?? '?' }}</b>&ngsp;<span i18n="@@mempool.reached.not-encrypted">not encrypted</span></li>
+              <li *ngIf="peers.unknown_transport_peers"><i class="unknown" aria-hidden="true"></i><b>{{ peers.unknown_transport_peers }}</b>&ngsp;<span i18n="@@mempool.reached.not-known">not known</span></li>
             </ul>
           </ng-container>
           <dl class="rl-facts" *ngFor="let node of overview?.sensors">

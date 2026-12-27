@@ -31,7 +31,7 @@ import { NODE_SAFE_STYLES, NodeSafeHeadComponent } from './node-security-look';
       </form>
       <section *ngIf="plan" class="panel" aria-live="polite">
         <h2 i18n="@@mempool.node-safe.from-to">{{ plan.from_version }} to {{ plan.target_version }}</h2>
-        <p *ngIf="plan.intermediate_versions_required.length"><span i18n="@@mempool.node-safe.first">Install these first:</span> <b>{{ plan.intermediate_versions_required.join(', ') }}</b></p>
+        <p *ngIf="plan.intermediate_versions_required.length"><span i18n="@@mempool.node-safe.first">Install these first:</span>&ngsp;<b>{{ plan.intermediate_versions_required.join(', ') }}</b></p>
         <p i18n="@@mempool.node-safe.offline">About {{ plan.estimated_downtime_seconds | number }} seconds offline</p>
         <ul *ngIf="plan.configuration_changes_required.length" class="cards"><li *ngFor="let c of plan.configuration_changes_required"><b>{{ c.option }}</b><span>{{ c.notes }}</span></li></ul>
         <ol class="cards"><li *ngFor="let s of plan.canary_stages"><b i18n="@@mempool.node-safe.step">Step {{ s.stage_number }}</b><span>{{ s.node_ids.join(', ') }}</span><span class="quiet" i18n="@@mempool.node-safe.wait">Then wait {{ s.verification_wait_minutes }} minutes</span></li></ol>

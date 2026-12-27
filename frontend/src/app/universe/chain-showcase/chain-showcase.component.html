@@ -19,9 +19,9 @@
         </a>
       </div>
       <ul class="stage-stats" *ngIf="data$ | async as data">
-        <li *ngIf="data.stats.collections"><b>{{ count(data.stats.collections) }}</b> <span i18n="@@mempool.show.n-collections">collections</span></li>
-        <li *ngIf="data.stats.tokens"><b>{{ count(data.stats.tokens) }}</b> <span i18n="@@mempool.show.n-tokens">tokens</span></li>
-        <li *ngIf="data.stats.inscriptions"><b>{{ count(data.stats.inscriptions) }}</b> <span i18n="@@mempool.show.n-inscriptions">inscriptions</span></li>
+        <li *ngIf="data.stats.collections"><b>{{ count(data.stats.collections) }}</b>&ngsp;<span i18n="@@mempool.show.n-collections">collections</span></li>
+        <li *ngIf="data.stats.tokens"><b>{{ count(data.stats.tokens) }}</b>&ngsp;<span i18n="@@mempool.show.n-tokens">tokens</span></li>
+        <li *ngIf="data.stats.inscriptions"><b>{{ count(data.stats.inscriptions) }}</b>&ngsp;<span i18n="@@mempool.show.n-inscriptions">inscriptions</span></li>
       </ul>
       <!-- Live block, fee and pending numbers from the dashboard. -->
       <ng-content></ng-content>
@@ -134,7 +134,7 @@
     <p class="cs-source">
       <ng-container *ngIf="data$ | async as data">
         <ng-container *ngIf="!data.source.ownNode">
-          <span i18n="@@mempool.show.floors-from">Floors and owners from</span> <a [href]="data.source.url" target="_blank" rel="noopener noreferrer">{{ data.source.name }}</a>.
+          <span i18n="@@mempool.show.floors-from">Floors and owners from</span>&ngsp;<a [href]="data.source.url" target="_blank" rel="noopener noreferrer">{{ data.source.name }}</a>.
           <ng-container *ngIf="data.source.artFromOwnNode" i18n="@@mempool.show.own-art">Artwork read from our own node.</ng-container>
         </ng-container>
       </ng-container>

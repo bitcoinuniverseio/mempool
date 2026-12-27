@@ -20,7 +20,7 @@
     <ng-container *ngIf="says(o) as s"><p class="state" [class.good]="s.good"><span aria-hidden="true">{{ s.good ? '✓' : '!' }}</span> {{ s.says }}</p></ng-container>
     <h2 class="price">{{ price(o) }}</h2>
     <p class="what" *ngIf="o.what">{{ o.what }}</p>
-    <p *ngIf="o.who"><ng-container i18n="@@mempool.offer.from">from</ng-container> <b>{{ o.who }}</b> <span class="quiet" i18n="@@mempool.offer.own-words">(their own words)</span></p>
+    <p *ngIf="o.who"><ng-container i18n="@@mempool.offer.from">from</ng-container> <b>{{ o.who }}</b>&ngsp;<span class="quiet" i18n="@@mempool.offer.own-words">(their own words)</span></p>
     <ng-container *ngIf="says(o).good">
       <img *ngIf="qr" class="qr" [src]="qr" width="232" height="232" alt="QR code of this offer" i18n-alt="@@mempool.offer.qr">
       <p *ngIf="qr" i18n="@@mempool.offer.scan">Scan it with a Lightning wallet</p>

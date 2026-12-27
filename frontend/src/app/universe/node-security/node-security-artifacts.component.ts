@@ -25,7 +25,7 @@ class Told extends Error {}
           <li [class.done]="list"><span class="num" aria-hidden="true">{{ list ? '✓' : '2' }}</span><div><b i18n="@@mempool.node-safe.official">The official list</b><span class="name">{{ listName || 'SHA256SUMS' }}</span></div>
             <label class="btn" [class.btn-primary]="file && !list" [class.btn-outline-primary]="!file || list">{{ list ? say.change : say.choose }}<span class="visually-hidden" i18n="@@mempool.node-safe.official-2"> the official list</span><input class="visually-hidden" type="file" (change)="pick($event, 'list')"></label></li>
         </ol>
-        <p><span i18n="@@mempool.node-safe.no-list">No list yet?</span> <a href="https://bitcoincore.org/en/download/" target="_blank" rel="noopener noreferrer"><span i18n="@@mempool.node-safe.get-list">Get it at bitcoincore.org</span><span class="visually-hidden" i18n="@@mempool.node-safe.tab"> (opens a new tab)</span></a></p>
+        <p><span i18n="@@mempool.node-safe.no-list">No list yet?</span>&ngsp;<a href="https://bitcoincore.org/en/download/" target="_blank" rel="noopener noreferrer"><span i18n="@@mempool.node-safe.get-list">Get it at bitcoincore.org</span><span class="visually-hidden" i18n="@@mempool.node-safe.tab"> (opens a new tab)</span></a></p>
         <p class="quiet" i18n="@@mempool.node-safe.stay">Your files stay on this device.</p>
         <p *ngIf="loading" role="status" i18n="@@mempool.real.busy">Checking…</p>
         <p *ngIf="error" role="alert"><b>{{ error }}</b></p>

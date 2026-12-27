@@ -60,7 +60,7 @@ const BAD = $localize`:@@mempool.silent.p-bad:This is not a valid PSBT.`;
     .head { align-items: center; display: flex; flex-wrap: wrap; gap: 0 1rem; justify-content: space-between; }
     label { font-size: 1rem; font-weight: 600; margin: 0; }
     .pick { align-items: center; cursor: pointer; display: inline-flex; min-height: 44px; position: relative; text-decoration: underline; }
-    textarea { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; padding: 8px 12px; width: 100%; }
+    textarea { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; padding: 8px 12px; width: 100%; }
     ::placeholder { color: var(--u-text-secondary); opacity: 1; }
     .note { color: var(--u-text-secondary); margin-top: .5rem; }
     .flow { display: block; margin: 1rem auto; max-width: 420px; width: 100%; }

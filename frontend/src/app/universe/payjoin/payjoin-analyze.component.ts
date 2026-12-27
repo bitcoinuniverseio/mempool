@@ -147,7 +147,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     .file { display: flex; flex-direction: column; min-width: 0; }
     .file > label:first-child { align-items: center; display: flex; font-size: 1.125rem; font-weight: 600; gap: 8px; margin: 0 0 8px; }
     .file > label svg { color: var(--u-brand); }
-    textarea, select, input[type=number] { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; min-width: 0; padding: 8px 12px; width: 100%; }
+    textarea, select, input[type=number] { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; min-width: 0; padding: 8px 12px; width: 100%; }
     textarea { font-family: monospace; }
     textarea::placeholder { color: var(--u-text-muted); opacity: 1; }
     textarea:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, button:focus-visible, .pick:focus-within { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }

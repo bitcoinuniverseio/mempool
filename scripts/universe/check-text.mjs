@@ -78,6 +78,12 @@ const HELD_ELSEWHERE = new Map([
 ]);
 const HIDDEN_DASH = new RegExp(`${String.fromCharCode(0x2013)}|&[mn]dash;|&#(?:821[12]|x201[34]);|\\\\u201[34]`, 'i');
 
+// Angular drops a space that stands alone between two tags, so "from</span> <b>one</b>"
+// reaches the reader as "fromone". `&ngsp;` is the space it keeps.
+const INLINE_TAG = 'span|b|strong|a|em|small|code|time';
+const LOST_SPACE = new RegExp(`</(?:${INLINE_TAG}|app-[\\w-]+)> +<(?:${INLINE_TAG})\\b`);
+const TEMPLATE = /^frontend\/src\/app\/.*(?:\.html|\.component\.ts)$/;
+
 // The word is only policed where we author the vocabulary. Built from a pattern
 // so this gate file, which must name the word to ban it, is not itself a hit.
 const UNIVERSE_SOURCE_PREFIX = 'frontend/src/app/universe/';
@@ -135,13 +141,17 @@ function findings(file) {
   const posix = relativePath.split(sep).join('/');
   const policeCanonical = posix.startsWith(UNIVERSE_SOURCE_PREFIX);
   const policeDashes = posix.startsWith(READER_PREFIX);
-  if (!contents.includes(EM_DASH) && !(policeDashes && HIDDEN_DASH.test(contents)) && !(policeCanonical && CANONICAL_WORD.test(contents))) {
+  const policeSpaces = TEMPLATE.test(posix) && LOST_SPACE.test(contents);
+  if (!policeSpaces && !contents.includes(EM_DASH) && !(policeDashes && HIDDEN_DASH.test(contents)) && !(policeCanonical && CANONICAL_WORD.test(contents))) {
     return [];
   }
   const hits = [];
   contents.split(/\r?\n/).forEach((line, index) => {
     if (line.includes(EM_DASH)) {
       hits.push({ kind: 'em dash', file: relativePath, line: index + 1, text: line.trim().slice(0, 120) });
+    }
+    if (policeSpaces && LOST_SPACE.test(line)) {
+      hits.push({ kind: 'lost space', file: relativePath, line: index + 1, text: line.trim().slice(0, 120) });
     }
     const held = HELD_ELSEWHERE.get(posix);
     if (policeDashes && HIDDEN_DASH.test(held ? line.replace(held, '') : line)) {
@@ -194,8 +204,8 @@ if (problems.length > 0) {
   if (problems.length > 50) {
     console.error(`  ... and ${problems.length - 50} more`);
   }
-  console.error('Replace a dash with a colon, a comma, two sentences, "1 to 10" for a range, or words for an empty value. Rename anything using "canonical".');
+  console.error('Replace a dash with a colon, a comma, two sentences, "1 to 10" for a range, or words for an empty value. Write a lost space between two tags as &ngsp;. Rename anything using "canonical".');
   process.exit(1);
 }
 
-console.log('Text gate passed: no em dash, no banned authored vocabulary.');
+console.log('Text gate passed: no em dash, no lost space, no banned authored vocabulary.');

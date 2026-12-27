@@ -315,8 +315,6 @@ svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linej
 
 .all {
   > summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; min-height: 2.75rem; }
-  > summary::before { content: '+'; display: inline-block; font-size: 1.5rem; width: 1.5rem; }
-  &[open] > summary::before { content: '-'; }
   > .btn { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); color: inherit; min-height: 2.75rem; }
 }
 

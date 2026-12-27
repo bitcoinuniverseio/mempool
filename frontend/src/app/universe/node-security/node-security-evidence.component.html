@@ -54,7 +54,7 @@
       <h2>{{ data.node_id }}</h2>
       <p>{{ data.software }} {{ data.version }}</p>
       <p class="big" [class.bad]="data.exposure_status === 'affected'">{{ exposureSays(data.exposure_status) }}</p>
-      <p><span i18n="@@mempool.node-safe.orders">Takes orders from:</span> <b>{{ ordersFrom(data.rpc_exposure_boundary) }}</b></p>
+      <p><span i18n="@@mempool.node-safe.orders">Takes orders from:</span>&ngsp;<b>{{ ordersFrom(data.rpc_exposure_boundary) }}</b></p>
       <details><summary i18n="@@mempool.common.details">Details</summary><app-fact-list [record]="data"></app-fact-list><app-fact-list *ngIf="exposures?.data" [record]="exposures.data"></app-fact-list></details>
     </section>
   </ng-container>

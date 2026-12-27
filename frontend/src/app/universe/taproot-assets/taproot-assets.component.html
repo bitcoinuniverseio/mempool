@@ -42,7 +42,7 @@
         <b aria-hidden="true" i18n="@@mempool.asset.file">Proof file</b>
         <input id="taprootProofFile" type="file" class="visually-hidden" aria-label="Proof file" i18n-aria-label="@@mempool.asset.file" (change)="readFile($event)">
         <label class="btn btn-outline-primary pick" for="taprootProofFile">{{ proofData ? words.another : words.choose }}</label>
-        <p *ngIf="proofData" class="state good" role="status"><span aria-hidden="true">✓</span> <span i18n="@@mempool.asset.added">File added</span></p>
+        <p *ngIf="proofData" class="state good" role="status"><span aria-hidden="true">✓</span>&ngsp;<span i18n="@@mempool.asset.added">File added</span></p>
         <ng-container *ngIf="proofState | async as proof">
           <button type="submit" class="btn btn-primary" [disabled]="proof.kind === 'loading' || !proofData || !proofAssetId.trim()">{{ proof.kind === 'loading' ? words.busy : words.check }}</button>
           <div *ngIf="proof.kind !== 'idle' && proof.kind !== 'loading'" role="status">

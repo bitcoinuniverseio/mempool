@@ -38,7 +38,7 @@
         <div><dt i18n="@@mempool.room.space">Space</dt><dd><span class="track"><i [style.width]="pct(p.space, 100)"></i></span><b>{{ percent(p.space) }}</b></dd></div>
         <div><dt i18n="@@mempool.room.fees">Fees</dt><dd><span class="track"><i [style.width]="pct(p.fees, 100)"></i></span><b>{{ percent(p.fees) }}</b></dd></div>
       </dl>
-      <p class="count"><b>{{ p.count | number }}</b> <span i18n="@@mempool.room.n-tx">transactions</span></p>
+      <p class="count"><b>{{ p.count | number }}</b>&ngsp;<span i18n="@@mempool.room.n-tx">transactions</span></p>
     </section>
 
     <section *ngIf="blocks.length" class="panel" aria-labelledby="bs-latest">

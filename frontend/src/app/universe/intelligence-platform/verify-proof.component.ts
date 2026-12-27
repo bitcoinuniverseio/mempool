@@ -96,7 +96,7 @@ import { EXAMPLE_MESSAGE, EXAMPLE_PAYMENT, formatOf, paymentIn, splitSigned, squ
     .modes button[aria-pressed=true] { background: var(--u-brand-subtle); border-color: var(--u-brand); }
     .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: block; margin-bottom: 1rem; padding: 1.25rem; }
     label { display: block; font-weight: 600; margin: 0 0 4px; }
-    input, textarea { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; margin-bottom: 1rem; min-height: 48px; padding: 8px 12px; width: 100%; }
+    input, textarea { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; margin-bottom: 1rem; min-height: 48px; padding: 8px 12px; width: 100%; }
     ::placeholder { color: var(--u-text-secondary); opacity: 1; }
     .go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
     .btn { align-items: center; display: inline-flex; flex: 1 1 10rem; justify-content: center; margin: 0; min-height: 48px; }

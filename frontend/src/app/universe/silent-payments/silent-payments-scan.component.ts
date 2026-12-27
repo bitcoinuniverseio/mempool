@@ -81,7 +81,7 @@ const MOST = 144;
     label, legend { display: block; font-size: 1rem; font-weight: 600; margin: 1rem 0 4px; }
     form > label:first-child, legend { margin-top: 0; }
     fieldset { border: 0; margin: 1rem 0 0; min-width: 0; padding: 0; }
-    textarea, input { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; padding: 8px 12px; width: 100%; }
+    textarea, input { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; padding: 8px 12px; width: 100%; }
     ::placeholder { color: var(--u-text-secondary); opacity: 1; }
     .note { align-items: center; color: var(--u-text-secondary); display: flex; gap: .5rem; margin-top: .5rem; }
     .note svg { fill: none; flex: none; height: 24px; stroke: currentColor; stroke-linejoin: round; stroke-width: 2; width: 24px; }

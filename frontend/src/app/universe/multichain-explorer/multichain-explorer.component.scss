@@ -889,7 +889,6 @@ details.ruleset-ledger > summary {
   font-weight: 700;
   min-height: 44px;
 
-  &::after { content: '+'; font-size: 1.4rem; margin-left: auto; }
+  &::after { margin-inline-start: auto; }
 }
 
-details.ruleset-ledger[open] > summary::after { content: '−'; }

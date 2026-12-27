@@ -23,7 +23,7 @@
         <header class="info">
           <span class="lift" *ngIf="feeChange(tree) as change">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h4v-5h5v-5h5V4h4" /></svg>
-            <b>{{ change }}</b> <span class="what" i18n="rbf.fee-change">fee rate</span>
+            <b>{{ change }}</b>&ngsp;<span class="what" i18n="rbf.fee-change">fee rate</span>
           </span>
           <span class="tags">
             <span *ngIf="tree.mined" class="badge badge-success" i18n="transaction.rbf.mined">Mined</span>

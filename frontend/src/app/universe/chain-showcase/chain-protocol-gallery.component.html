@@ -33,7 +33,7 @@
           </ng-container>
         </div>
         <p class="cs-source" *ngIf="!data.source.ownNode">
-          <span i18n="@@mempool.show.prices-from">Prices and owners from</span> <a [href]="data.source.url" target="_blank" rel="noopener noreferrer">{{ data.source.name }}</a>
+          <span i18n="@@mempool.show.prices-from">Prices and owners from</span>&ngsp;<a [href]="data.source.url" target="_blank" rel="noopener noreferrer">{{ data.source.name }}</a>
         </p>
       </section>
 
@@ -87,7 +87,7 @@
         </div>
         <ng-template #noTokens><div class="hub-state"><p i18n="@@mempool.show.no-tokens">No tokens yet.</p></div></ng-template>
         <p class="cs-source" *ngIf="total(data) || !data.source.ownNode">
-          <ng-container *ngIf="total(data) as all" i18n="@@mempool.show.top-of">Top {{ rows(data).length }} of {{ count(all) }}</ng-container><ng-container *ngIf="!data.source.ownNode"><ng-container *ngIf="total(data)">, </ng-container><span i18n="@@mempool.show.price-from">prices from</span> <a [href]="data.source.url" target="_blank" rel="noopener noreferrer">{{ data.source.name }}</a></ng-container>
+          <ng-container *ngIf="total(data) as all" i18n="@@mempool.show.top-of">Top {{ rows(data).length }} of {{ count(all) }}</ng-container><ng-container *ngIf="!data.source.ownNode"><ng-container *ngIf="total(data)">, </ng-container><span i18n="@@mempool.show.price-from">prices from</span>&ngsp;<a [href]="data.source.url" target="_blank" rel="noopener noreferrer">{{ data.source.name }}</a></ng-container>
         </p>
       </section>
     </ng-template>

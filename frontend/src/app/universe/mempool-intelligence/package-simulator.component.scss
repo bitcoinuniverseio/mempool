@@ -187,7 +187,5 @@ svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linej
 .all .facts { justify-content: flex-start; margin: 0 0 1rem; }
 
 .all > summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; min-height: 2.75rem; }
-.all > summary::before { content: '+'; display: inline-block; font-size: 1.5rem; width: 1.5rem; }
-.all[open] > summary::before { content: '-'; }
 .all h3 { font-size: 1.1rem; }
 .go { align-items: center; border-radius: 999px; display: inline-flex; margin-top: 1.25rem; min-height: 2.75rem; }

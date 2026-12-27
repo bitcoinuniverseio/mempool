@@ -14,7 +14,7 @@ path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin:
 .hello { align-items: center; display: flex; flex-direction: column; gap: 1.25rem; padding: 3rem 1.25rem; text-align: center; }
 .hello svg { color: var(--u-brand); height: 72px; width: 72px; }
 
-input:not([type='radio']), select { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); flex: 1 1 12rem; font-size: 1rem; min-height: 48px; min-width: 0; padding: 0 12px; }
+input:not([type='radio']), select { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); flex: 1 1 12rem; font-size: 1rem; min-height: 48px; min-width: 0; padding: 0 12px; }
 input::placeholder { color: var(--u-text-muted); opacity: 1; }
 input:focus-visible, select:focus-visible, summary:focus-visible, .act:focus-visible, .tiles input:focus-visible + svg { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
 

@@ -103,7 +103,7 @@ const FEE_RANGES: Record<string, string> = {
         </section>
 
         <section class="card" *ngIf="was.fee_distribution?.length && was.total_transactions">
-          <h2><span i18n="@@mempool.time.offered">Fees offered</span> <small class="soft">sat/vB</small></h2>
+          <h2><span i18n="@@mempool.time.offered">Fees offered</span>&ngsp;<small class="soft">sat/vB</small></h2>
           <ul class="fees">
             <li *ngFor="let h of was.fee_distribution"><span>{{ range(h.feerate_bucket) }}</span><span class="track" aria-hidden="true"><i *ngIf="h.count" [style.width.%]="h.count * 100 / was.total_transactions"></i></span><strong>{{ h.count | number }}</strong></li>
           </ul>
@@ -157,7 +157,7 @@ const FEE_RANGES: Record<string, string> = {
     summary { align-items: center; cursor: pointer; display: inline-flex; min-height: 44px; text-decoration: underline; }
     .exact { align-items: end; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
     .exact label { display: flex; flex-direction: column; gap: 4px; margin: 0; min-width: 0; }
-    .exact input { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; min-width: 0; padding: 8px 12px; width: 100%; }
+    .exact input { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; min-width: 0; padding: 8px 12px; width: 100%; }
     .line:focus-visible, .step:focus-visible, .btn:focus-visible, .exact input:focus-visible, summary:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     .blocks { align-items: center; display: flex; flex-wrap: wrap; gap: 6px; }
     .blocks i { animation: drop 240ms ease-out both; background: var(--u-brand-subtle); border: 2px solid var(--u-brand); border-radius: 6px; height: 28px; width: 28px; }

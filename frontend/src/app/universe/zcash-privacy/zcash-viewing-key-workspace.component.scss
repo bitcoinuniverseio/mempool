@@ -9,7 +9,7 @@
 .here { background: var(--u-brand-subtle); border-radius: var(--u-radius-md); padding: 12px 8px; }
 
 label.big { font-size: 1.125rem; font-weight: 600; margin-right: 8px; }
-input, select, textarea { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; min-width: 0; padding: 8px 12px; width: 100%; }
+input, select, textarea { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; min-width: 0; padding: 8px 12px; width: 100%; }
 input::placeholder { color: var(--u-text-muted); opacity: 1; }
 input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
 .panel p { font-size: 1rem; }

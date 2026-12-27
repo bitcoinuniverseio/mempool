@@ -108,7 +108,7 @@ const FIRST_PAYMENT = 'f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e98
     .ask { display: flex; flex-wrap: wrap; gap: 0.75rem; }
     .ask input { flex: 100 1 16rem; }
     .ask .btn { flex: 1 1 10rem; }
-    input, select { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; min-width: 0; padding: 8px 12px; width: 100%; }
+    input, select { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; min-width: 0; padding: 8px 12px; width: 100%; }
     input::placeholder { color: var(--u-text-muted); opacity: 1; }
     .example { gap: 10px; margin-top: 0.75rem; }
     summary { align-items: center; cursor: pointer; display: inline-flex; min-height: 44px; text-decoration: underline; }

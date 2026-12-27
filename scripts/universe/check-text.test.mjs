@@ -68,3 +68,12 @@ test('either dash is rejected in anything a reader sees, however it is written, 
   assert.equal(check(page, '<p>1 to 10, well-known, 5 \u2212 3</p>').status, 0);
   assert.equal(check('docs/note.md', `pages 1${en}10`).status, 0);
 });
+
+test('a space Angular would drop between two tags is rejected in templates', () => {
+  const lost = check('frontend/src/app/universe/x/x.component.html', '<p><span>Paid from</span> <b>one</b></p>');
+  assert.equal(lost.status, 1);
+  assert.match(lost.stderr, /lost space/);
+  assert.equal(check('frontend/src/app/universe/x/x.component.html', '<p><span>Paid from</span>&ngsp;<b>one</b></p>').status, 0);
+  assert.equal(check('frontend/src/app/universe/x/x.component.html', '<p><span>Paid from</span> one</p>').status, 0);
+  assert.equal(check('docs/x.html', '<p><span>Paid from</span> <b>one</b></p>').status, 0);
+});

@@ -11,7 +11,7 @@
         <span class="window"><ng-container i18n="universe.mining.window">Last</ng-container> {{ stats.window | number }} <ng-container i18n="universe.mining.blocks-word">blocks</ng-container></span>
       </header>
 
-      <p class="big"><b>{{ duration(stats.intervals.meanSeconds) }}</b> <span i18n="universe.mining.on-average">on average</span></p>
+      <p class="big"><b>{{ duration(stats.intervals.meanSeconds) }}</b>&ngsp;<span i18n="universe.mining.on-average">on average</span></p>
 
       <div class="chart" [style.--target-share]="stats.targetPercent / 100">
         <span class="target" aria-hidden="true"><span i18n="universe.mining.target">10 min</span></span>

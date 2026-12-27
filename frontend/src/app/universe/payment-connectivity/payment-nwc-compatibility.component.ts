@@ -17,7 +17,7 @@ import { CONNECT_STYLES, ConnectHeadComponent } from './connect-look';
         <ul class="tiles"><li class="spend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" /></svg><span i18n="@@mempool.connect.c-bill">Pay a bill</span></li></ul>
         <h2 i18n="@@mempool.connect.c-cannot">It cannot spend</h2>
         <ul class="tiles"><li *ngFor="let ask of looks"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ask.icon" /></svg>{{ ask.name }}</li></ul>
-        <p><b i18n="@@mempool.connect.c-decides">Your wallet decides.</b> <span i18n="@@mempool.connect.c-limit">Set a limit there before you connect.</span></p>
+        <p><b i18n="@@mempool.connect.c-decides">Your wallet decides.</b>&ngsp;<span i18n="@@mempool.connect.c-limit">Set a limit there before you connect.</span></p>
         <a class="btn btn-primary" [routerLink]="'/payments/nwc/inspect' | relativeUrl" i18n="@@mempool.connect.check-connection">Check a connection</a>
       </section>
     </div>

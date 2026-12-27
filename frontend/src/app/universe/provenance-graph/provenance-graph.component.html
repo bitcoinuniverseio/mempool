@@ -5,7 +5,7 @@
   <section class="card-box" *ngIf="result.state === 'invalid'" role="alert"><p i18n="@@mempool.came.bad">That is not a transaction id. It has 64 letters and numbers.</p></section>
 
   <ng-container *ngIf="flow$ | async as flow">
-    <p class="card-box now" role="status" *ngIf="flow.replacedBy as newer"><b i18n="@@mempool.came.was-replaced">This payment was replaced.</b> <a class="btn btn-primary" [href]="networkPath(newer.path)" (click)="follow($event, newer.path)" i18n="@@mempool.came.open-new">Open the new one</a></p>
+    <p class="card-box now" role="status" *ngIf="flow.replacedBy as newer"><b i18n="@@mempool.came.was-replaced">This payment was replaced.</b>&ngsp;<a class="btn btn-primary" [href]="networkPath(newer.path)" (click)="follow($event, newer.path)" i18n="@@mempool.came.open-new">Open the new one</a></p>
 
     <div class="flow">
       <section aria-labelledby="flow-from">
@@ -25,7 +25,7 @@
         <ul>
           <li *ngFor="let o of all ? flow.to : flow.to.slice(0, few)">
             <a class="node" [href]="networkPath(o.node.path)" (click)="follow($event, o.node.path)"><b>{{ btc(o.node.valueSat) }}</b><span class="bar" aria-hidden="true"><i [style.width.%]="share(o.node.valueSat, flow.most)"></i></span><span>{{ o.says }}</span></a>
-            <a *ngIf="o.next as next" class="next" [href]="networkPath(next.path)" (click)="follow($event, next.path)"><span i18n="@@mempool.came.next-pay">Next payment</span> <span aria-hidden="true">›</span></a>
+            <a *ngIf="o.next as next" class="next" [href]="networkPath(next.path)" (click)="follow($event, next.path)"><span i18n="@@mempool.came.next-pay">Next payment</span>&ngsp;<span aria-hidden="true">›</span></a>
           </li>
         </ul>
       </section>

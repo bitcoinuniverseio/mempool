@@ -46,8 +46,8 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
         <p *ngIf="view.status === 'PARTIAL' && !error && !pending" class="recon-hint">Press Next page to keep going.</p>
         <div *ngIf="view.result" class="recon-result">
           <div class="recon-total">
-            <div><span class="recon-total-n">{{ view.result.outputCount | number }}</span> <span class="recon-total-l">coins</span></div>
-            <div><span class="recon-total-n">{{ btc(view.result.balanceAtomic) }}</span> <span class="recon-total-l">BTC</span></div>
+            <div><span class="recon-total-n">{{ view.result.outputCount | number }}</span>&ngsp;<span class="recon-total-l">coins</span></div>
+            <div><span class="recon-total-n">{{ btc(view.result.balanceAtomic) }}</span>&ngsp;<span class="recon-total-l">BTC</span></div>
           </div>
           <p *ngIf="v5View as v5" class="recon-hint">{{ pendingNote(v5) }}</p>
           <div tabindex="0" role="region" aria-label="Coins held, scroll horizontally" class="table-responsive">

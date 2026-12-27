@@ -100,7 +100,7 @@ const DIGEST = /^[0-9a-f]{64}$/i;
     details p { margin: 0.25rem 0; overflow-wrap: anywhere; }
     summary { align-items: center; cursor: pointer; display: inline-flex; margin-top: 0.75rem; min-height: 44px; text-decoration: underline; }
     details label { display: flex; flex-direction: column; gap: 4px; margin: 0 0 1rem; }
-    textarea, #ots-digest { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; padding: 8px 12px; width: 100%; }
+    textarea, #ots-digest { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; padding: 8px 12px; width: 100%; }
     .verdict { align-items: center; display: flex; gap: 1rem; }
     .verdict svg { stroke: var(--u-text-secondary); }
     .verdict.verified svg { stroke: var(--u-state-proven); }
