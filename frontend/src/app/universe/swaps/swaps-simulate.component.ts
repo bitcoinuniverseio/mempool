@@ -76,7 +76,7 @@ export function waitFor(blocks: number): string {
     </div>
   `,
   styles: [`
-    .refund { max-width: 760px; padding-bottom: 4rem; padding-top: 2rem; }
+    .refund { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(760px, 66.5905vw, 1026px); padding-bottom: 4rem; padding-top: 2rem; }
     h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
     .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: block; margin-bottom: 1rem; padding: 1.25rem; }

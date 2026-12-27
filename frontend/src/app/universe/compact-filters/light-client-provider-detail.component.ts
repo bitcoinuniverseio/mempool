@@ -36,15 +36,15 @@ import { LightOffComponent, serverGood, serverSays } from './light-client-look';
     .back svg { height: 20px; width: 20px; }
     article { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 14px; margin-top: 8px; padding: 32px 16px; text-align: center; }
     svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
-    .picture { color: var(--u-text-muted); max-width: 380px; width: 100%; }
+    .picture { color: var(--u-text-muted); max-width: clamp(380px, 36.1905vw, 532px); width: 100%; }
     .wire { stroke: var(--u-brand); }
     .funnel { fill: var(--u-brand-subtle); stroke: var(--u-brand); }
-    h1 { font-size: clamp(1.3rem, 5vw, 2rem); margin: 0; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.3rem, 0.8rem + 1.9vw, 2.6rem); margin: 0; overflow-wrap: anywhere; }
     .state { align-items: center; display: inline-flex; font-size: 1.1rem; gap: 10px; margin: 0; }
     .state span { background: var(--u-state-pending); border-radius: 50%; height: 14px; width: 14px; }
     .state.wrong span { background: var(--u-state-unavailable); }
     .state.good span { background: var(--u-state-proven); }
-    dl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0; max-width: 720px; width: 100%; }
+    dl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0; max-width: clamp(720px, 63.0857vw, 972px); width: 100%; }
     @media (max-width: 575px) { dl { grid-template-columns: 1fr 1fr; } dl div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
     dl div { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 14px; }
     dt { color: var(--u-text-secondary); font-weight: 400; }

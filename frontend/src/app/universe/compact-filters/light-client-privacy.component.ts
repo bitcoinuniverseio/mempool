@@ -35,9 +35,9 @@ import { LIGHT_STYLES, LightHeadComponent } from './light-client-look';
     </div>
   `,
   styles: [LIGHT_STYLES, `
-    .ways { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin: 0 auto 16px; max-width: 720px; }
+    .ways { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); }
     .ways .panel { margin: 0; width: 100%; }
-    .picture { max-width: 340px; }
+    .picture { max-width: clamp(340px, 32.381vw, 476px); }
     .leak { stroke: var(--u-state-unavailable); }
     ul { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; width: 100%; }
     li { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: flex; gap: 16px; min-height: 68px; padding: 12px 16px; text-align: left; }

@@ -1,4 +1,4 @@
-.watch { max-width: 880px; padding-bottom: 4rem; padding-top: 2rem; }
+.watch { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(880px, 77.1047vw, 1188px); padding-bottom: 4rem; padding-top: 2rem; }
 .top, .head { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; }
 .top { margin-bottom: 1.25rem; }
 h1 { font-size: 1.75rem; margin: 0; }
@@ -13,7 +13,7 @@ path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin:
 
 .hello { align-items: center; display: flex; flex-direction: column; gap: 1.25rem; padding: 3rem 1.25rem; text-align: center; }
 .hello > svg { color: var(--u-brand); height: 72px; width: 72px; }
-.hello > *:not(svg) { max-width: 560px; width: 100%; }
+.hello > *:not(svg) { max-width: clamp(560px, 49.0667vw, 756px); width: 100%; }
 .hello details { margin: 0; }
 .first { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .wrong { color: var(--u-state-unavailable); font-weight: 600; margin: 0; overflow-wrap: anywhere; }

@@ -40,6 +40,15 @@
     @include u.universe-chip;
   }
 
+  // The open details sit on their own surface, so their text keeps clear of its edge.
+  .asset-details {
+    padding: var(--u-space-3);
+  }
+
+  .asset-details-row > td {
+    border-radius: var(--u-radius-sm);
+  }
+
   .summary-header {
     @include summary.asset-summary-header;
   }

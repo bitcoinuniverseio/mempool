@@ -1,6 +1,6 @@
 .page { padding-block: 2rem 4rem; }
-h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0 0 24px; }
-.card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin: 0 auto 16px; max-width: 760px; padding: 24px 16px; }
+h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); font-weight: 700; margin: 0 0 24px; }
+.card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(760px, 66.5905vw, 1026px); padding: 24px 16px; }
 .mid { align-items: center; display: flex; flex-direction: column; gap: 12px; text-align: center; }
 h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
 .card-box > h2 { text-align: center; }
@@ -11,7 +11,7 @@ p { margin: 0; overflow-wrap: anywhere; }
 .state.good { color: var(--u-state-proven); }
 .state.wait { color: var(--u-state-pending); }
 .state.bad { color: var(--u-state-unavailable); }
-.art { color: var(--u-text-secondary); fill: none; max-width: 440px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+.art { color: var(--u-text-secondary); fill: none; max-width: clamp(440px, 41.9048vw, 616px); stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
 .hot { stroke: var(--u-brand); stroke-width: 4; }
 .lock, .copy { fill: var(--u-brand-subtle); stroke: var(--u-brand); }
 .asks { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); list-style: none; margin: 16px 0 0; padding: 0; }

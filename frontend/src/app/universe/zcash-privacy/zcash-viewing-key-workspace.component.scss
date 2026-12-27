@@ -1,4 +1,4 @@
-.keys { max-width: 760px; }
+.keys { max-width: clamp(760px, 66.5905vw, 1026px); }
 .nav-tabs a { align-items: center; display: inline-flex; font-size: 1rem; min-height: 44px; }
 
 .path { align-items: center; color: var(--u-text-primary); display: flex; gap: 0.5rem; justify-content: center; padding-block: 1.75rem; }

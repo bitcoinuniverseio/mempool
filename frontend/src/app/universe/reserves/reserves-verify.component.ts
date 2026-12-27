@@ -78,7 +78,7 @@ const MAX_FILE = 1_000_000;
     </div>
   `,
   styles: [RESERVES_STYLES, `
-    .picks { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; margin: 0 auto 16px; max-width: 720px; }
+    .picks { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); }
     .pick { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; font-weight: 600; gap: 8px; min-height: 96px; padding: 14px 10px; text-align: center; }
     .pick[aria-pressed=true] { background: var(--u-brand-subtle); border-color: var(--u-brand); }
     .pick:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }

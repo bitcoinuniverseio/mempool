@@ -47,7 +47,7 @@ import { SilentPaymentsApiService } from './silent-payments.service';
     </div>
   `,
   styles: [`
-    .silent { max-width: 760px; padding-bottom: 4rem; padding-top: 2rem; }
+    .silent { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(760px, 66.5905vw, 1026px); padding-bottom: 4rem; padding-top: 2rem; }
     .top { align-items: center; display: flex; flex-wrap: wrap; gap: 0 1.5rem; justify-content: space-between; margin-bottom: 1rem; }
     .top a { align-items: center; color: inherit; display: inline-flex; min-height: 44px; text-decoration: underline; }
     h1 { font-weight: 700; margin: 0; }

@@ -1,4 +1,4 @@
-.developer { max-width: 880px; padding-bottom: 4rem; padding-top: 2rem; }
+.developer { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(880px, 77.1047vw, 1188px); padding-bottom: 4rem; padding-top: 2rem; }
 .top, .head { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; }
 .top { margin-bottom: 1.25rem; }
 h1 { font-size: 1.75rem; margin: 0; }

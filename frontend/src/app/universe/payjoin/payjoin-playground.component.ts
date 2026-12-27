@@ -66,7 +66,7 @@ export function sceneFor(step: PayjoinPlaygroundSession['step'], sats: number): 
     </div>
   `,
   styles: [`
-    .practice { max-width: 720px; padding-bottom: 4rem; padding-top: 2rem; text-align: center; }
+    .practice { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding-bottom: 4rem; padding-top: 2rem; text-align: center; }
     h1 { font-weight: 700; margin: 0; }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 0 0 .75rem; }
     .lead-in { font-size: 1.125rem; margin: .5rem 0 1.5rem; }

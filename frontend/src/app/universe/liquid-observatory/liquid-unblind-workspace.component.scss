@@ -1,8 +1,8 @@
 /* The heading starts where the card starts, on a wide screen too. */
-.page-head, .nav-tabs { margin-inline: auto; max-width: 720px; }
-.panel { align-items: center; border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 16px; margin-inline: auto; max-width: 720px; padding: 24px 16px; }
+.page-head, .nav-tabs { margin-inline: auto; max-width: clamp(720px, 63.0857vw, 972px); }
+.panel { align-items: center; border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 16px; margin-inline: auto; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; }
 .panel p { margin: 0; }
-.picture { color: var(--u-text-secondary); fill: none; max-width: 400px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+.picture { color: var(--u-text-secondary); fill: none; max-width: clamp(400px, 38.0952vw, 560px); stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
 .picture .hot { stroke: var(--u-brand); }
 .picture .dots { stroke-width: 8; }
 form { display: grid; gap: 12px; width: 100%; }

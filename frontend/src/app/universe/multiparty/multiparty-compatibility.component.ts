@@ -26,7 +26,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
     </div>
   `,
   styles: [SHARED_WALLET_STYLES, `
-    .panel { align-items: center; margin: 0 auto; max-width: 720px; }
+    .panel { align-items: center; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); }
     svg { color: var(--u-text-muted); fill: none; height: 120px; max-width: 100%; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
   `],
 })

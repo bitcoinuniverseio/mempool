@@ -43,7 +43,7 @@ const CHAIN_LOGO: Record<TrackChain, string> = {
 </p>
 `,
   styles: [`
-:host { display: block; width: 100%; max-width: 560px; margin: 0 auto; }
+:host { display: block; width: 100%; max-width: clamp(560px, 49.0667vw, 756px); margin: 0 auto; }
 
 .track {
   align-items: center;

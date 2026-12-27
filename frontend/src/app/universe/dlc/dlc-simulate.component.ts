@@ -31,7 +31,7 @@ import { sourceOff } from '@app/universe/page-state/source-off';
     </div>
   `,
   styles: [DLC_STYLES, `
-    .lab { display: block; margin: 0 auto; max-width: 720px; }
+    .lab { display: block; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); }
   `],
 })
 export class DlcSimulateComponent implements OnInit, OnDestroy {

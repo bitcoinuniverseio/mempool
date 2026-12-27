@@ -85,7 +85,7 @@ const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010
     </div>
   `,
   styles: [`
-    .will { color: var(--u-text-primary); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin: 0 auto; max-width: 760px; padding-bottom: 48px; padding-top: 24px; }
+    .will { color: var(--u-text-primary); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin: 0 auto; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(760px, 66.5905vw, 1026px); padding-bottom: 48px; padding-top: 24px; }
     h1, .lead { margin: 0; text-align: center; }
     .lead { color: var(--u-text-secondary); font-size: 1.1rem; }
     h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }

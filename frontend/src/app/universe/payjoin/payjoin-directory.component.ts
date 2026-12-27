@@ -46,9 +46,9 @@ import { sourceOff } from '@app/universe/page-state/source-off';
     </div>
   `,
   styles: [`
-    .relays-page { max-width: 960px; padding-bottom: 4rem; padding-top: 2rem; text-align: center; }
+    .relays-page { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(960px, 84.1143vw, 1296px); padding-bottom: 4rem; padding-top: 2rem; text-align: center; }
     h1 { font-weight: 700; margin: 0 0 1rem; }
-    .picture { color: var(--u-text-secondary); fill: none; max-width: 420px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+    .picture { color: var(--u-text-secondary); fill: none; max-width: clamp(420px, 40vw, 588px); stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
     .hot { stroke: var(--u-brand); }
     .fill { fill: var(--u-brand-subtle); }
     .lead-in { font-size: 1.125rem; margin: .75rem 0 1.5rem; }
@@ -61,7 +61,7 @@ import { sourceOff } from '@app/universe/page-state/source-off';
     dl { display: grid; gap: .25rem 1rem; grid-template-columns: auto 1fr; margin: 0; }
     dt { color: var(--u-text-secondary); font-weight: 400; }
     dd { margin: 0; overflow-wrap: anywhere; text-align: right; }
-    .none { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 1rem; justify-items: center; margin: 0 auto; max-width: 560px; padding: 1.5rem 1rem; }
+    .none { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 1rem; justify-items: center; margin: 0 auto; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(560px, 49.0667vw, 756px); padding: 1.5rem 1rem; }
     .none p { margin: 0; }
     .none .btn { align-items: center; display: inline-flex; min-height: 48px; }
     .back { margin: 1rem 0 0; }

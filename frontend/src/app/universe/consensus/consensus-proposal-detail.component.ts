@@ -60,13 +60,13 @@ import { plainSummary, rulesLabel } from './proposal-view';
     </div>
   `,
   styles: [`
-    .lead, .facts { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; margin: 0 auto 16px; max-width: 720px; padding: 16px; }
+    .lead, .facts { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 16px; }
     .lead p { font-size: 20px; margin: 16px 0; }
     .facts > div { align-items: center; display: flex; gap: 16px; justify-content: space-between; min-height: 44px; }
     .facts dt { color: var(--u-text-secondary); font-weight: 400; }
     .facts dd { font-weight: 600; margin: 0; text-align: end; }
     .facts a { align-items: center; display: inline-flex; min-height: 44px; }
-    details, .card { margin: 0 auto 16px; max-width: 720px; }
+    details, .card { margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); }
     summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-top: 10px; }
   `],
 })

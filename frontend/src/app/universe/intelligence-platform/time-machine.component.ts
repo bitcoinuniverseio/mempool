@@ -132,7 +132,7 @@ const FEE_RANGES: Record<string, string> = {
     </div>
   `,
   styles: [`
-    .machine { max-width: 820px; padding-bottom: 4rem; padding-top: 2rem; }
+    .machine { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(820px, 71.8476vw, 1107px); padding-bottom: 4rem; padding-top: 2rem; }
     h1 { font-weight: 700; margin-bottom: 1.5rem; }
     h2 { font-size: 1.25rem; font-weight: 700; margin: 0 0 1rem; }
     p { margin: 0; }

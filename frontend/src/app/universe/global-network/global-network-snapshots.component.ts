@@ -33,7 +33,7 @@ import { GLOBAL_STYLES, GlobalHeadComponent, softwareOf } from './global-look';
     </div>
   `,
   styles: [GLOBAL_STYLES, `
-    ol { list-style: none; margin: 0 auto; max-width: 720px; padding: 0; }
+    ol { list-style: none; margin: 0 auto; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 0; }
     li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin-bottom: 8px; }
     summary { align-items: center; display: grid; gap: 8px 12px; grid-template-columns: 1fr auto auto; min-height: 64px; padding: 12px 16px; }
     .bar { background: var(--u-surface-inset); border-radius: 6px; grid-column: 1 / -1; height: 14px; order: 1; overflow: hidden; }

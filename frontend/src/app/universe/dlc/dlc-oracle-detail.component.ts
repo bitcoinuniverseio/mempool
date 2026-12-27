@@ -44,19 +44,19 @@ import { DlcOffComponent } from './dlc-look';
     .back svg { height: 20px; width: 20px; }
     article { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 14px; margin-top: 8px; padding: 32px 16px; text-align: center; }
     svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
-    .picture { color: var(--u-text-muted); max-width: 400px; width: 100%; }
+    .picture { color: var(--u-text-muted); max-width: clamp(400px, 38.0952vw, 560px); width: 100%; }
     .wire, .eye { stroke: var(--u-brand); }
     circle.eye { fill: var(--u-brand-subtle); }
     .dot { fill: var(--u-brand); stroke: none; }
     svg .good { stroke: var(--u-state-proven); stroke-width: 5; }
-    h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); margin: 0; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.5rem, 1rem + 2.1vw, 3rem); margin: 0; overflow-wrap: anywhere; }
     p { margin: 0; }
     .state { align-items: center; display: inline-flex; font-size: 1.1rem; gap: 10px; }
     .state span { background: var(--u-state-pending); border-radius: 50%; height: 14px; width: 14px; }
     .state.good span { background: var(--u-state-proven); }
     .state.bad span { background: var(--u-state-unavailable); }
     .two { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); font-size: 1.1rem; padding: 14px 18px; }
-    dl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0; max-width: 640px; width: 100%; }
+    dl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0; max-width: clamp(640px, 56.0762vw, 864px); width: 100%; }
     @media (max-width: 575px) { dl { grid-template-columns: 1fr 1fr; } dl div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
     dl div { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 14px; }
     dt { color: var(--u-text-secondary); font-weight: 400; }

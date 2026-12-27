@@ -22,7 +22,7 @@ import { ARK_STYLES, ArkFileComponent, ArkHeadComponent } from './ark-look';
     </div>
   `,
   styles: [ARK_STYLES, `
-    .rebuild { display: block; margin: 0 auto; max-width: 720px; }
+    .rebuild { display: block; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); }
   `],
 })
 export class ArkVpackTranslateComponent {

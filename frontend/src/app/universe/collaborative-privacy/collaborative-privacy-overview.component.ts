@@ -46,11 +46,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     </div>
   `,
   styles: [`
-    .mixing { max-width: 720px; padding-bottom: 4rem; padding-top: 2rem; }
+    .mixing { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding-bottom: 4rem; padding-top: 2rem; }
     h1 { font-weight: 700; margin: 0; text-align: center; }
     .lead-in { font-size: 1.125rem; margin: .5rem 0 1.5rem; text-align: center; }
     figure { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); margin: 0; padding: 1rem; }
-    figure svg { display: block; margin: 0 auto; max-width: 480px; width: 100%; }
+    figure svg { display: block; margin: 0 auto; max-width: clamp(480px, 45.7143vw, 672px); width: 100%; }
     rect { fill: var(--u-surface-inset); stroke: var(--u-text-secondary); stroke-width: 2; }
     .you rect { fill: var(--u-brand-subtle); stroke: var(--u-brand); }
     .way { fill: none; stroke: var(--u-text-secondary); stroke-width: 2; }

@@ -82,7 +82,7 @@ const GIB = 1073741824;
     @media (min-width: 480px) { .nav-link { padding-inline: 14px; } }
     .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; padding: 28px 16px; text-align: center; }
     .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 48px; min-width: 180px; }
-    details { max-width: 640px; width: 100%; }
+    details { max-width: clamp(640px, 56.0762vw, 864px); width: 100%; }
     summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; gap: 8px; justify-content: center; list-style: none; min-height: 44px; }
     summary::-webkit-details-marker { display: none; }
     summary::after { border: solid var(--u-brand); border-width: 0 2.5px 2.5px 0; content: ''; height: 10px; transform: translateY(-3px) rotate(45deg); width: 10px; }

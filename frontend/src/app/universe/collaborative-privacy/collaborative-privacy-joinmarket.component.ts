@@ -19,7 +19,7 @@ import { JoinmarketWarningComponent } from './joinmarket-warning.component';
     </div>
   `,
   styles: [`
-    .joinmarket { max-width: 720px; padding-bottom: 4rem; padding-top: 2rem; }
+    .joinmarket { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding-bottom: 4rem; padding-top: 2rem; }
     h1 { font-weight: 700; margin: 0 0 1.5rem; text-align: center; }
     nav { display: grid; gap: .75rem; margin-top: 1.5rem; }
     nav a { align-items: center; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: flex; font-weight: 600; justify-content: center; min-height: 52px; padding: .5rem 1rem; text-decoration: none; }

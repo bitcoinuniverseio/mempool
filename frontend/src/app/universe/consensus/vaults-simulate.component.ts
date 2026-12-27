@@ -79,7 +79,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `,
   styles: [
     `
-      .check { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: grid; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 16px; }
+      .check { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: grid; gap: 16px; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 16px; }
       .check .u-sample-badge { justify-self: start; margin: 0; }
       .check h2 { font-size: 20px; font-weight: 700; margin: 0; text-align: center; }
       .check h2 + p { margin: 0; text-align: center; }

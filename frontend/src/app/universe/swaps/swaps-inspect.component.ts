@@ -15,7 +15,7 @@ import { failureText } from '@app/universe/page-state/failure-text';
   imports: [CommonModule, FormsModule, SwapHeadComponent, SwapMarkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
-    .box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: block; margin: 0 auto; max-width: 860px; padding: 20px 16px; }
+    .box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: block; margin: 0 auto; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(860px, 75.3524vw, 1161px); padding: 20px 16px; }
     label { font-weight: 700; }
     .btn { min-height: 52px; width: 100%; }
     .safe { margin: 0 0 12px; }

@@ -75,7 +75,7 @@ const EXAMPLES: { kind: LockKind; name: string; says: string; source: string; wi
     </div>
   `,
   styles: [SIMPLICITY_STYLES, `
-    .choices { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); margin: 0 auto 16px; max-width: 720px; }
+    .choices { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); }
     .choices .btn { padding-inline: 8px; white-space: normal; }
     .why { max-width: 100%; overflow-wrap: anywhere; }
     pre { margin: 0; overflow-x: auto; }

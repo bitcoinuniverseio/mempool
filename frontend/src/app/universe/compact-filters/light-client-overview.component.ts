@@ -50,7 +50,7 @@ import { LightHeadComponent, serverGood, serverSays } from './light-client-look'
     svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
     .how { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 14px; padding: 28px 16px; text-align: center; }
     .how p { color: var(--u-text-secondary); font-size: 1.1rem; margin: 0; }
-    .picture { color: var(--u-text-muted); max-width: 520px; width: 100%; }
+    .picture { color: var(--u-text-muted); max-width: clamp(520px, 49.5238vw, 728px); width: 100%; }
     .picture .mine { fill: #f7931a; stroke: #f7931a; }
     .wire { stroke: var(--u-brand); }
     .funnel { fill: var(--u-brand-subtle); stroke: var(--u-brand); }

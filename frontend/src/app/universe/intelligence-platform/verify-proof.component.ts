@@ -86,7 +86,7 @@ import { EXAMPLE_MESSAGE, EXAMPLE_PAYMENT, formatOf, paymentIn, splitSigned, squ
       </ng-container>
     </div>`,
   styles: [`
-    .proof { max-width: 760px; padding-bottom: 4rem; padding-top: 2rem; }
+    .proof { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(760px, 66.5905vw, 1026px); padding-bottom: 4rem; padding-top: 2rem; }
     h1 { font-weight: 700; margin: 0 0 1rem; }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
     p { margin: 0; overflow-wrap: anywhere; }

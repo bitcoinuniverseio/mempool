@@ -77,8 +77,8 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b
   `,
   styles: [
     `
-      .plan { background: var(--u-brand-subtle); border: 1px solid var(--u-brand-border); border-radius: 12px; font-weight: 600; margin: 0 auto 16px; max-width: 720px; padding: 12px 16px; text-align: center; }
-      .design { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: grid; gap: 20px; margin: 0 auto 16px; max-width: 720px; padding: 16px; }
+      .plan { background: var(--u-brand-subtle); border: 1px solid var(--u-brand-border); border-radius: 12px; font-weight: 600; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 12px 16px; text-align: center; }
+      .design { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: grid; gap: 20px; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 16px; }
       .design h2 { font-size: 20px; font-weight: 700; margin: 0; }
       .design h3 { font-size: 16px; }
       fieldset { border: 0; margin: 0; min-width: 0; padding: 0; }
