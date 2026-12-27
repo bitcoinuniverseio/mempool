@@ -721,6 +721,13 @@ async function run() {
   handleStrayErrors({ browser: () => browser, engine: BROWSER });
   const findings = [];
   const lostBrowsers = [];
+  // Playwright answers SIGTERM by closing the browser and leaves the process
+  // running, which then looks like a lost browser and starts another one.
+  // Whoever stops the run, for example because the disk is full, means all of it.
+  process.once('SIGTERM', () => {
+    console.log('stopped from outside, nothing after this was measured');
+    process.exit(143);
+  });
   /**
    * One browser serves the whole matrix, so losing it used to end a run that
    * was 44 minutes in. The rule is the phone check's: one more reading for a
