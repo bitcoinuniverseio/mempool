@@ -275,9 +275,10 @@ a.holding-name { text-decoration: none; }
 }
 
 @media (max-width: 575.98px) {
-  .record-hero:has(.block-nav) { flex-wrap: wrap; }
+  // Two arrows get a row of their own. A single one stays a small round button beside the number.
+  .record-hero:has(.block-nav a + a) { flex-wrap: wrap; }
 
-  .record-hero .block-nav {
+  .record-hero .block-nav:has(a + a) {
     flex: 1 1 100%;
 
     a { border-radius: var(--u-radius-pill); flex: 1 1 0; }

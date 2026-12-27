@@ -69,6 +69,7 @@ const SAMPLE = {
     </div>
   `,
   styles: [SHARED_WALLET_STYLES, `
+    app-shared-wallet-head { display: block; margin: 0 auto; max-width: 720px; }
     .panel { margin: 0 auto; max-width: 720px; }
     .picture { color: var(--u-text-muted); fill: none; margin: 0 auto; max-width: 400px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
     .wire { opacity: .5; }

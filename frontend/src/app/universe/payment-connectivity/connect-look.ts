@@ -44,7 +44,7 @@ export const CONNECT_STYLES = `
   dl { margin: 0; }
   dt { color: var(--u-text-secondary); font-weight: 400; }
   dd { overflow-wrap: anywhere; }
-  .seen { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); list-style: none; margin: 16px 0 0; padding: 0; }
+  .seen { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); list-style: none; margin: 16px auto 0; max-width: 720px; padding: 0; }
   .seen li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); padding: 16px; }
   .seen b { display: block; overflow-wrap: anywhere; }
 `;

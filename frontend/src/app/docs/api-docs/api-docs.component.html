@@ -46,7 +46,7 @@
       <div class="doc-content">
 
         <p class="doc-welcome-note">Below is a reference for the {{ network.val === '' ? 'Bitcoin' : network.val.charAt(0).toUpperCase() + network.val.slice(1) }} <ng-container i18n="api-docs.title">REST API service</ng-container>.</p>
-        <p class="doc-welcome-note api-note">Rate limits apply. Exceeding them returns HTTP 429; repeatedly exceeding them can get a client blocked. Cache what you can and keep request rates reasonable.</p>
+        <p class="doc-welcome-note api-note">Too many requests get HTTP 429, and repeated ones can be blocked. Keep answers you need again.</p>
         <div class="doc-welcome-note api-note" style="margin-bottom: 1rem;">
           <strong>Universe APIs &amp; Agent Access:</strong>&nbsp;
           <a [routerLink]="['/agents']">Agent &amp; MCP Hub</a> ·

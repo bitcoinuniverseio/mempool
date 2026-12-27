@@ -21,7 +21,7 @@ import { plainSummary, rulesLabel } from './proposal-view';
             &larr; Proposals
           </a>
         </div>
-        <h1 class="m-0">{{ proposal?.title ?? 'Proposal' }}</h1>
+        <h1 class="m-0"><ng-container *ngFor="let part of titleParts">{{ part }}<wbr></ng-container></h1>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
@@ -78,6 +78,12 @@ import { plainSummary, rulesLabel } from './proposal-view';
 })
 export class ConsensusProposalDetailComponent implements OnInit, OnDestroy {
   proposal: ConsensusProposal | null = null;
+
+  /** Long names such as CheckTemplateVerify may only break between their words. */
+  get titleParts(): string[] {
+    return (this.proposal?.title ?? 'Proposal').replace(/([a-z])([A-Z])/g, '$1\n$2').split('\n');
+  }
+
   loading = true;
   failed = false;
   readonly plain = plainSummary;
