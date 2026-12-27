@@ -378,6 +378,11 @@ a.holding-name { text-decoration: none; }
   font-size: var(--u-text-sm);
 }
 
+// The asset card brings no space below it, so the next card would touch it.
+app-universe-transaction-assets + .panel {
+  margin-top: var(--u-space-3);
+}
+
 .panel.warning {
   border-left: 3px solid var(--universe-state-partial);
 }
