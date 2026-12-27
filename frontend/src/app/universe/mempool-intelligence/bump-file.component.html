@@ -1,7 +1,7 @@
 <button *ngIf="step === 'closed'" type="button" class="open" (click)="open()" i18n="@@mempool.bump.file-open">No such button? Get a file for your wallet</button>
 
 <div *ngIf="step !== 'closed'" class="file" role="group" aria-label="File for your wallet" i18n-aria-label="@@mempool.bump.file-label">
-  <p *ngIf="step === 'reading'" class="wait" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> <ng-container i18n="@@mempool.bump.file-reading">Looking inside the payment…</ng-container></p>
+  <p *ngIf="step === 'reading'" class="wait" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span>&ngsp;<ng-container i18n="@@mempool.bump.file-reading">Looking inside the payment…</ng-container></p>
 
   <ng-container *ngIf="step === 'ready' || step === 'making'">
     <fieldset *ngIf="route === 'replace'">
@@ -32,7 +32,7 @@
       <label *ngIf="safety!.tier !== 'plain'" class="yes"><input type="checkbox" [checked]="acknowledged" (change)="acknowledged = $any($event.target).checked"> <span i18n="@@mempool.bump.file-anyway">I know, continue anyway</span></label>
     </div>
 
-    <button type="button" class="btn btn-primary" [disabled]="!canMake" (click)="make()"><span *ngIf="step === 'making'" class="spinner-border spinner-border-sm" aria-hidden="true"></span> <ng-container i18n="@@mempool.bump.file-make">Make the file</ng-container></button>
+    <button type="button" class="btn btn-primary" [disabled]="!canMake" (click)="make()"><span *ngIf="step === 'making'" class="spinner-border spinner-border-sm" aria-hidden="true"></span>&ngsp;<ng-container i18n="@@mempool.bump.file-make">Make the file</ng-container></button>
   </ng-container>
 
   <div *ngIf="problem" class="stop" role="alert"><p>{{ problem }}</p><button *ngIf="canRetry" type="button" class="btn btn-outline-secondary" (click)="open()" i18n="@@mempool.bump.file-retry">Try again</button></div>
@@ -47,7 +47,7 @@
     <ol>
       <li i18n="@@mempool.bump.file-step-1">Open it in your wallet (PSBT).</li>
       <li i18n="@@mempool.bump.file-step-2">Check the addresses and the fee, then sign.</li>
-      <li><ng-container i18n="@@mempool.bump.file-step-3">Send it from the wallet, or</ng-container> <a [routerLink]="['/tx/push' | relativeUrl]" i18n="@@mempool.bump.file-send">send it here</a>.</li>
+      <li><ng-container i18n="@@mempool.bump.file-step-3">Send it from the wallet, or</ng-container>&ngsp;<a [routerLink]="['/tx/push' | relativeUrl]" i18n="@@mempool.bump.file-send">send it here</a>.</li>
     </ol>
   </div>
 </div>
