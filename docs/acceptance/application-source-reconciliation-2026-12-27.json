@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "universe-application-source-reconciliation-v3",
+  "status": "SOURCE-PRESERVED / SEMANTIC-DENOMINATOR-UNRESOLVED",
+  "previous": {
+    "path": "docs/acceptance/application-source-reconciliation-2026-10-09.json",
+    "sha256": "3e590355d3df24553939292f2993ca49950f14270f890e36e1b209b6ff94e86c",
+    "list": "docs/acceptance/source-proof/source-ledger-v2-bound-0705.json.gz",
+    "listSha256": "7fa722a5873cf8f73ac4a5f3ab819c50ae2702d1e5d30bce2f817586fc982912",
+    "rowCount": 1617
+  },
+  "retirements": {
+    "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+    "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
+  },
+  "current": {
+    "path": "docs/acceptance/operation-matrix-source-successor-2026-10-09.json",
+    "rowCount": 1607,
+    "contractsSha256": "adcfc1c90c63a57b998cac4b33b201fcdc5857dd1abe2bca69f4591f6f3578ff",
+    "encoding": "UTF-8 JSON of id, status and contract of each row, sorted by id. The list itself is checked against the source by acceptance-matrix.mjs."
+  },
+  "retired": [
+    {
+      "id": "PRO-27/objects",
+      "protocol": "patina",
+      "lastStatus": "BLOCKED",
+      "recordSha256": "bdadd5007711eda4ecd0e3ad3f63bf79d86d7082b90362f5cbbf3c069300571a",
+      "functionalAcceptance": false
+    },
+    {
+      "id": "PRO-27/registry",
+      "protocol": "patina",
+      "lastStatus": "PASS LOCAL",
+      "recordSha256": "484d8426ff0ad0642b004a6117e70f0f35d6419661f5d815ffbbdff93c18025e",
+      "functionalAcceptance": false
+    },
+    {
+      "id": "PRO-29/objects",
+      "protocol": "tandem",
+      "lastStatus": "BLOCKED",
+      "recordSha256": "5765769fe9ec9646808c63b694b3b380b3b52ae027135d816fd8ce46fec17d89",
+      "functionalAcceptance": false
+    },
+    {
+      "id": "PRO-29/registry",
+      "protocol": "tandem",
+      "lastStatus": "PASS LOCAL",
+      "recordSha256": "7d41fb15bc62339492e8130896da166b225bd8927663f1e4e6a33d9362b3c9d4",
+      "functionalAcceptance": false
+    },
+    {
+      "id": "PRO-32/item",
+      "protocol": "anima",
+      "lastStatus": "BLOCKED",
+      "recordSha256": "23f76db2eb8fa7cc194c9cfe56e36a2711c84ea04300cdd063b43b53faca6cec",
+      "functionalAcceptance": false
+    },
+    {
+      "id": "PRO-32/item-history",
+      "protocol": "anima",
+      "lastStatus": "BLOCKED",
+      "recordSha256": "196c9647a0c5f596cf25bb0ac3883372231db3b4ae1b704d638aabff2847aa93",
+      "functionalAcceptance": false
+    },
+    {
+      "id": "PRO-32/items",
+      "protocol": "anima",
+      "lastStatus": "BLOCKED",
+      "recordSha256": "7ccd21bc2269db9fa54b96af45af8bd7f1c158e5368fe55f35ab57f988c287e1",
+      "functionalAcceptance": false
+    },
+    {
+      "id": "PRO-32/registry",
+      "protocol": "anima",
+      "lastStatus": "PASS LOCAL",
+      "recordSha256": "0cf52937fdc2f32c371e82ee6854bad2b2dbc7518a076b88acdf2971266a413a",
+      "functionalAcceptance": false
+    },
+    {
+      "id": "PRO-32/status",
+      "protocol": "anima",
+      "lastStatus": "BLOCKED",
+      "recordSha256": "d92e9b9f2a150dd8743925dc12d1859e5f7f12802a0d061bc584efc2ebbf9d9f",
+      "functionalAcceptance": false
+    },
+    {
+      "id": "PRO-32/transition",
+      "protocol": "anima",
+      "lastStatus": "BLOCKED",
+      "recordSha256": "6465a2b93bac40a08cf57269420ff0c1d53d8a134fd7146111e4c7831be7e2e2",
+      "functionalAcceptance": false
+    },
+    {
+      "id": "PRO-32/transitions",
+      "protocol": "anima",
+      "lastStatus": "BLOCKED",
+      "recordSha256": "674dd61e84dc54987a1d406109066043bbc9d3224e33e1338eb1f19b0aeb6996",
+      "functionalAcceptance": false
+    }
+  ],
+  "added": [
+    {
+      "id": "PRO-31/objects",
+      "status": "NOT TESTED",
+      "contract": {
+        "kind": "protocol-operation",
+        "operation": "objects",
+        "method": "GET",
+        "route": "/api/v1/universe/protocols/ordex/objects",
+        "role": "public read",
+        "network": "unverified",
+        "requiredServices": [
+          "ordex-journal"
+        ],
+        "assertions": [
+          "Use a genuinely supported network and exact authoritative public/test-owned reference.",
+          "Verify the source-to-consumer result and relevant checkpoint or cursor.",
+          "Reject malformed, unavailable and mismatched evidence distinctly."
+        ],
+        "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted."
+      },
+      "review": "The served list declares a read of imported Ordex orders. It has not been exercised here, so it counts as untested."
+    }
+  ],
+  "changed": [
+    {
+      "id": "PRO-31/registry",
+      "before": {
+        "kind": "protocol-operation",
+        "operation": "registry",
+        "method": "GET",
+        "route": "/api/v1/universe/protocols",
+        "role": "public read",
+        "network": "unverified",
+        "requiredServices": [
+          "index-ordinals"
+        ],
+        "assertions": [
+          "Use a genuinely supported network and exact authoritative public/test-owned reference.",
+          "Verify the source-to-consumer result and relevant checkpoint or cursor.",
+          "Reject malformed, unavailable and mismatched evidence distinctly."
+        ],
+        "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted."
+      },
+      "after": {
+        "kind": "protocol-operation",
+        "operation": "registry",
+        "method": "GET",
+        "route": "/api/v1/universe/protocols",
+        "role": "public read",
+        "network": "unverified",
+        "requiredServices": [
+          "ordex-journal"
+        ],
+        "assertions": [
+          "Use a genuinely supported network and exact authoritative public/test-owned reference.",
+          "Verify the source-to-consumer result and relevant checkpoint or cursor.",
+          "Reject malformed, unavailable and mismatched evidence distinctly."
+        ],
+        "remainingWork": "Per-authority supported-network/schema/reference and source-to-consumer result are unexecuted."
+      },
+      "review": "Ordex objects are read from the journal of imported orders. Listings of inscriptions were never proof of an Ordex order."
+    }
+  ],
+  "removedWithoutRecord": [],
+  "semanticOperationDenominatorReconciled": false,
+  "functionalAcceptance": false
+}

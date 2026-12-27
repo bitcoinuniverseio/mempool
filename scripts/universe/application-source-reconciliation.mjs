@@ -70,7 +70,7 @@ function stable(value) {
   return JSON.stringify(value);
 }
 
-function contract(row) {
+export function contract(row) {
   return Object.fromEntries(
     contractFields
       .filter((field) => Object.hasOwn(row, field))
@@ -152,10 +152,9 @@ function plainCurrentPath(value) {
 export function buildReconciliation({
   historicalPath,
   currentArtifact = currentMatrixFile,
+  currentBytes = readFileSync(path.resolve(root, plainCurrentPath(currentArtifact))),
 } = {}) {
   plainCurrentPath(currentArtifact);
-  const currentPath = path.resolve(root, currentArtifact);
-  const currentBytes = readFileSync(currentPath);
   const current = JSON.parse(currentBytes.toString("utf8"));
   assert(Array.isArray(current.rows), "Current operation matrix has no rows");
   const historical = loadHistorical(historicalPath);

@@ -13,9 +13,14 @@ const root = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../..",
 );
-const currentPath = path.resolve(
-  root,
-  "docs/acceptance/operation-matrix-source-successor-2026-10-09.json",
+// Version 2 is history. It stays bound to the list it was written for.
+const listBytes = gunzipSync(
+  readFileSync(
+    path.resolve(
+      root,
+      "docs/acceptance/source-proof/source-ledger-v2-bound-0705.json.gz",
+    ),
+  ),
 );
 const artifactPath = path.resolve(
   root,
@@ -23,10 +28,11 @@ const artifactPath = path.resolve(
 );
 
 test("application source reconciliation preserves the historical candidate set", () => {
-  const currentBytes = readFileSync(currentPath);
+  const currentBytes = listBytes;
   const document = buildReconciliation({
     currentArtifact:
       "docs/acceptance/operation-matrix-source-successor-2026-10-09.json",
+    currentBytes,
   });
   validateReconciliation(document, currentBytes);
   assert.equal(document.historicalRowCount, 1592);
@@ -58,8 +64,8 @@ test("application source reconciliation preserves the historical candidate set",
   assert.deepEqual(document.removed, []);
 });
 
-test("stored application source reconciliation is current", () => {
-  const currentBytes = readFileSync(currentPath);
+test("stored application source reconciliation matches the list it was written for", () => {
+  const currentBytes = listBytes;
   const stored = JSON.parse(readFileSync(artifactPath, "utf8"));
   assert.equal(validateReconciliation(stored, currentBytes), true);
   assert.deepEqual(
@@ -67,6 +73,7 @@ test("stored application source reconciliation is current", () => {
     buildReconciliation({
       currentArtifact:
         "docs/acceptance/operation-matrix-source-successor-2026-10-09.json",
+      currentBytes,
     }),
   );
 });
@@ -89,14 +96,15 @@ test("v1 keeps its exact historical raw binding and refuses changed current sour
     ),
   );
   assert.equal(validateReconciliation(old, priorBytes), true);
-  assert.throws(() => validateReconciliation(old, readFileSync(currentPath)));
+  assert.throws(() => validateReconciliation(old, listBytes));
 });
 
 test("v2 normalizes only source-ledger encoding and preserves strict raw archives", () => {
-  const currentBytes = readFileSync(currentPath);
+  const currentBytes = listBytes;
   const document = buildReconciliation({
     currentArtifact:
       "docs/acceptance/operation-matrix-source-successor-2026-10-09.json",
+    currentBytes,
   });
   const lf = currentBytes.toString("utf8").replaceAll("\r\n", "\n");
   assert.equal(validateReconciliation(document, Buffer.from(lf)), true);

@@ -419,6 +419,7 @@ export class SearchFormComponent implements OnInit {
       .map((identifier: UniverseIdentifier) => ({
         universeRoute: identifier.kind === 'protocol' ? protocolRoute(identifier.value, this.universeProtocols) : identifier.route,
         kind: identifier.kind,
+        exactProtocol: identifier.kind === 'protocol' && identifier.rank === 1,
         kindLabel: identifierKindLabel(identifier.kind),
         label: this.universeLabel(identifier),
         verified: false,
@@ -693,9 +694,10 @@ export class SearchFormComponent implements OnInit {
 
       // Universe identifiers that no base Bitcoin pattern can match are
       // resolved first, so submitting an outpoint or a rune name from the
-      // keyboard lands on the right page without a round trip.
+      // keyboard lands on the right page without a round trip. A protocol leads
+      // only by its full name; the start of one could also be a rune.
       const universe = this.universeMatches(searchText);
-      const exact = universe.find((candidate) => candidate.kind !== 'protocol');
+      const exact = universe.find((candidate) => candidate.kind !== 'protocol' || candidate.exactProtocol);
       if (exact) {
         this.navigateUniverse(exact.universeRoute);
         return;
@@ -756,6 +758,11 @@ export class SearchFormComponent implements OnInit {
         const intent = matchExplorerIntent(searchText)[0];
         if (intent) {
           this.navigateUniverse([...intent.route]);
+          return;
+        }
+        if (universe.length) {
+          // Nothing else fits, so the button opens what the list shows first.
+          this.navigateUniverse(universe[0].universeRoute);
           return;
         }
         this.searchFeedback$.next(`Nothing found for "${searchText}". Try a transaction ID, block number, address or asset name.`);

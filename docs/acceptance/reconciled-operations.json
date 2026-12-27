@@ -150451,20 +150451,20 @@
       "reason": "Current scoped Clock helper introduced after historical source inventory",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/bitcoin-clock-routes.ts",
-          "sha256": "973d0ceb939491ca39d141ac37df0368325f60f168eeec3427896bb7b63e6fd9"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/bitcoin-clock-routes.ts",
+          "sha256": "7af2f2a1a2f0b83422cb3db46bec9d03cda35335156c823289390ce83578b353"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/app-routing.module.ts",
-          "sha256": "66eb7953b99ead9f77ee0e6e26199ce9c729ea7944b21e900d18a450fbfbab5b"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/app-routing.module.ts",
+          "sha256": "b488707cec44948651667ad8a53ed4a533785b030ce7e0def7772bccab92d509"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         }
       ]
     },
@@ -150473,8 +150473,8 @@
       "reason": "Current whole-frame scope validation and owned lifecycle guards require distinct current source lineage",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/services/websocket-response-scope.ts",
@@ -150487,16 +150487,16 @@
       "reason": "Current repaired fee producer/shared state/consumer contract is separately reviewed; not a filename occurrence or historical PASS",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
@@ -150509,16 +150509,16 @@
       "reason": "Current repaired fee producer/shared state/consumer contract is separately reviewed; not a filename occurrence or historical PASS",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
@@ -150531,48 +150531,48 @@
       "reason": "Current repaired fee producer/shared state/consumer contract is separately reviewed; not a filename occurrence or historical PASS",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
           "sha256": "e577fefddab940111c939685e845f5a04cdd322930b49e665135692e5f9f5c31"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
-          "sha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/fee-estimate.ts",
+          "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.ts",
           "sha256": "733f2b32060701ab13969c160b0d12ee9995f9fd4900793a42a17b627fbb3d4d"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
-          "sha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/fees-box/fees-box.component.html",
+          "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         }
       ]
     },
@@ -150581,48 +150581,48 @@
       "reason": "Current repaired fee producer/shared state/consumer contract is separately reviewed; not a filename occurrence or historical PASS",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
           "sha256": "e577fefddab940111c939685e845f5a04cdd322930b49e665135692e5f9f5c31"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
-          "sha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/fee-estimate.ts",
+          "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.ts",
           "sha256": "733f2b32060701ab13969c160b0d12ee9995f9fd4900793a42a17b627fbb3d4d"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
-          "sha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/fees-box/fees-box.component.html",
+          "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         }
       ]
     },
@@ -150631,32 +150631,32 @@
       "reason": "Current repaired fee producer/shared state/consumer contract is separately reviewed; not a filename occurrence or historical PASS",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
-          "sha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/fee-estimate.ts",
+          "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.ts",
           "sha256": "733f2b32060701ab13969c160b0d12ee9995f9fd4900793a42a17b627fbb3d4d"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
-          "sha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/fees-box/fees-box.component.html",
+          "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         }
       ]
     },
@@ -150665,32 +150665,32 @@
       "reason": "Current repaired fee producer/shared state/consumer contract is separately reviewed; not a filename occurrence or historical PASS",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
-          "sha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/fee-estimate.ts",
+          "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.ts",
           "sha256": "733f2b32060701ab13969c160b0d12ee9995f9fd4900793a42a17b627fbb3d4d"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
-          "sha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/fees-box/fees-box.component.html",
+          "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         }
       ]
     },
@@ -150699,16 +150699,16 @@
       "reason": "Distinct current alias/history and safe window semantics after actual1501 failures; source checks do not establish functionality",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock-routing-history.spec.ts",
-          "sha256": "798d62b1332732aac99acfe0f20e83a7d78fe6745c56dbec9c095e354eb5d905"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock-routing-history.spec.ts",
+          "sha256": "31204ee0c125ee11c3d21b2a35e23d29deba7c429815518f963d0fb2e9b90026"
         }
       ]
     }
@@ -150739,6 +150739,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -150764,6 +150768,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -150789,6 +150797,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -150814,6 +150826,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -150839,6 +150855,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -150864,6 +150884,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -150889,6 +150913,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -150914,6 +150942,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -150939,6 +150971,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -150964,6 +151000,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -150989,6 +151029,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151014,6 +151058,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151039,6 +151087,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151064,6 +151116,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151089,6 +151145,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151114,6 +151174,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151139,6 +151203,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151164,6 +151232,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151189,6 +151261,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151214,6 +151290,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151239,6 +151319,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151264,6 +151348,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151289,6 +151377,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151314,6 +151406,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151339,6 +151435,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151364,6 +151464,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151389,6 +151493,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151414,6 +151522,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151439,6 +151551,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151464,6 +151580,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151489,6 +151609,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151514,6 +151638,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151539,6 +151667,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151564,6 +151696,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151589,6 +151725,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151614,6 +151754,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151639,6 +151783,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151664,6 +151812,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151689,6 +151841,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151714,6 +151870,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151739,6 +151899,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151764,6 +151928,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151789,6 +151957,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151814,6 +151986,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151839,6 +152015,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151864,6 +152044,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151889,6 +152073,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151914,6 +152102,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151939,6 +152131,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151964,6 +152160,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -151989,6 +152189,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152014,6 +152218,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152039,6 +152247,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152064,6 +152276,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152089,6 +152305,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152114,6 +152334,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152139,6 +152363,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152164,6 +152392,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152189,6 +152421,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152214,6 +152450,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152239,6 +152479,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152264,6 +152508,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152289,6 +152537,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152314,6 +152566,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152339,6 +152595,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152364,6 +152624,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152389,6 +152653,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152414,6 +152682,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152439,6 +152711,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152464,6 +152740,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152489,6 +152769,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152514,6 +152798,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152539,6 +152827,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152564,6 +152856,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152589,6 +152885,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152614,6 +152914,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152639,6 +152943,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152664,6 +152972,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ]
     },
@@ -152675,20 +152987,20 @@
       "reason": "Current exact network-parent helper and Clock/StateService define this selected-context UI operation, with remaining required variants blocked.",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/bitcoin-clock-routes.ts",
-          "sha256": "973d0ceb939491ca39d141ac37df0368325f60f168eeec3427896bb7b63e6fd9"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/bitcoin-clock-routes.ts",
+          "sha256": "7af2f2a1a2f0b83422cb3db46bec9d03cda35335156c823289390ce83578b353"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/app-routing.module.ts",
-          "sha256": "66eb7953b99ead9f77ee0e6e26199ce9c729ea7944b21e900d18a450fbfbab5b"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/app-routing.module.ts",
+          "sha256": "b488707cec44948651667ad8a53ed4a533785b030ce7e0def7772bccab92d509"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         }
       ]
     },
@@ -152700,8 +153012,8 @@
       "reason": "Current base socket ingress and lifecycle implementation define a separate WS operation; no source test becomes functional acceptance.",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/services/websocket-response-scope.ts",
@@ -152717,16 +153029,16 @@
       "reason": "Exact code path and typed data flow establish this definition; source presence/tests do not qualify functionality",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
@@ -152742,16 +153054,16 @@
       "reason": "Exact code path and typed data flow establish this definition; source presence/tests do not qualify functionality",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
@@ -152767,48 +153079,48 @@
       "reason": "Exact code path and typed data flow establish this definition; source presence/tests do not qualify functionality",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
           "sha256": "e577fefddab940111c939685e845f5a04cdd322930b49e665135692e5f9f5c31"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
-          "sha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/fee-estimate.ts",
+          "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.ts",
           "sha256": "733f2b32060701ab13969c160b0d12ee9995f9fd4900793a42a17b627fbb3d4d"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
-          "sha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/fees-box/fees-box.component.html",
+          "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         }
       ]
     },
@@ -152820,48 +153132,48 @@
       "reason": "Exact code path and typed data flow establish this definition; source presence/tests do not qualify functionality",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
           "sha256": "e577fefddab940111c939685e845f5a04cdd322930b49e665135692e5f9f5c31"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
-          "sha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/fee-estimate.ts",
+          "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.ts",
           "sha256": "733f2b32060701ab13969c160b0d12ee9995f9fd4900793a42a17b627fbb3d4d"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
-          "sha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/fees-box/fees-box.component.html",
+          "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         }
       ]
     },
@@ -152873,32 +153185,32 @@
       "reason": "Exact code path and typed data flow establish this definition; source presence/tests do not qualify functionality",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
-          "sha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/fee-estimate.ts",
+          "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.ts",
           "sha256": "733f2b32060701ab13969c160b0d12ee9995f9fd4900793a42a17b627fbb3d4d"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
-          "sha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/fees-box/fees-box.component.html",
+          "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         }
       ]
     },
@@ -152910,32 +153222,32 @@
       "reason": "Exact code path and typed data flow establish this definition; source presence/tests do not qualify functionality",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
-          "sha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/fee-estimate.ts",
+          "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.ts",
           "sha256": "733f2b32060701ab13969c160b0d12ee9995f9fd4900793a42a17b627fbb3d4d"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
-          "sha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/fees-box/fees-box.component.html",
+          "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         }
       ]
     },
@@ -152947,16 +153259,16 @@
       "reason": "Exact method/registered route/handler lineage; selected Signet qualification and remaining required variants are separate",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
@@ -152972,16 +153284,16 @@
       "reason": "Exact method/registered route/handler lineage; selected Signet qualification and remaining required variants are separate",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
@@ -152997,16 +153309,16 @@
       "reason": "Exact method/registered route/handler lineage; selected Signet qualification and remaining required variants are separate",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
@@ -153022,16 +153334,16 @@
       "reason": "Distinct current alias/history and safe window semantics after actual1501 failures; source checks do not establish functionality",
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock-routing-history.spec.ts",
-          "sha256": "798d62b1332732aac99acfe0f20e83a7d78fe6745c56dbec9c095e354eb5d905"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock-routing-history.spec.ts",
+          "sha256": "31204ee0c125ee11c3d21b2a35e23d29deba7c429815518f963d0fb2e9b90026"
         }
       ]
     }
@@ -153052,7 +153364,7 @@
       "method": "GET",
       "entryPoint": "/api/v1/universe/protocols?chain=bitcoin&network=signet",
       "inputContract": "Validated selected Bitcoin Signet query; no wallet, pagination or source data identifier",
-      "outputContract": "universe-explorer-protocol-manifest-v1: sourceSha, registry1.1.0, global39 identities and123 descriptors; declarations include other-chain/Mainnet networks and are not runtime availability",
+      "outputContract": "universe-explorer-protocol-manifest-v1: sourceSha, registry1.1.0, global identities and descriptors, 39 and123 at the October review and36 and113 since three protocols were removed for good; declarations include other-chain/Mainnet networks and are not runtime availability",
       "lifecycle": "Read global declared roster through same-origin selected-context query; compare each identity and descriptor pin; do not promote native readiness or consumer journeys",
       "expectedResult": "Exact global declaration roster, with every per-protocol requirement retained; no protocol data or functionality inferred",
       "inputs": [
@@ -153064,7 +153376,7 @@
         "Exercise each required consumer and lifecycle variant under its own required coverage row before functional acceptance"
       ],
       "assertions": [
-        "Global GET retains all39 identities/123 descriptors",
+        "Global GET retains every identity and descriptor except those with a retirement record, which are never accepted in place of a result",
         "Selected context validates without Mainnet data fallback",
         "Capability declarations do not establish availability",
         "All39 protocol-specific display, drift, recovery and context obligations remain separate required rows"
@@ -153085,6 +153397,10 @@
         {
           "path": "docs/acceptance/source-proof/registry-metadata-2026-10-09/mounted-signet-registry-protocols.json",
           "sha256": "cfb600c5e12dc1e4739ffe8a265fda299d40f9395c28138a0748fb509836d7a3"
+        },
+        {
+          "path": "docs/acceptance/protocol-retirements-2026-12-27.json",
+          "sha256": "67144e2a2ad10f2faf5e8cfa310d7b31f0d55008daddb24fbeee8224cf335cdd"
         }
       ],
       "status": "NOT TESTED",
@@ -153110,7 +153426,7 @@
       "entryPoint": "/signet/clock/:mode/:index",
       "inputContract": "Existing Clock modes/indexes under selected Signet parent; relative default clock/mempool/0; selected StateService network/unit",
       "outputContract": "Existing Clock block/mempool display and fee quality state inherited from selected-context shared state; unavailable source never establishes current fees",
-      "lifecycle": "Direct link, refresh, relative redirect, network switch and shared feed freshness; root and other offered network variants remain required",
+      "lifecycle": "Direct link, refresh, relative redirect, network switch and shared feed freshness; the page loads when it is opened and keeps mode and index from its link; root and other offered network variants remain required",
       "expectedResult": "Clock resolves within Signet context and inherits the existing selected unit and bounded availability state",
       "inputs": [
         "/signet/clock",
@@ -153129,20 +153445,20 @@
       ],
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/bitcoin-clock-routes.ts",
-          "sha256": "973d0ceb939491ca39d141ac37df0368325f60f168eeec3427896bb7b63e6fd9"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/bitcoin-clock-routes.ts",
+          "sha256": "7af2f2a1a2f0b83422cb3db46bec9d03cda35335156c823289390ce83578b353"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/app-routing.module.ts",
-          "sha256": "66eb7953b99ead9f77ee0e6e26199ce9c729ea7944b21e900d18a450fbfbab5b"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/app-routing.module.ts",
+          "sha256": "b488707cec44948651667ad8a53ed4a533785b030ce7e0def7772bccab92d509"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         }
       ],
       "status": "NOT TESTED",
@@ -153168,7 +153484,7 @@
       "entryPoint": "/signet/api/v1/ws",
       "inputContract": "Base WebsocketResponse in captured socket/context generation, explicit network and backendInfo.chainSync claims, live metadata and legitimate auxiliary messages",
       "outputContract": "Selected Signet block/mempool/address/shared state only after scope ingress validation; missing current-data proof remains bounded unavailable",
-      "lifecycle": "Bootstrap, subscribe, rapid A-B-A switch, reconnect, old callbacks, owned timers and HTTP closure cancellation",
+      "lifecycle": "Bootstrap, subscribe, rapid A-B-A switch, reconnect, old callbacks, owned timers and HTTP closure cancellation; a refused socket is bridged by bounded bootstrap reads over HTTP with the same scope check",
       "expectedResult": "Foreign explicit claims reject before any shared state mutation; replacements retain their own context; legitimate auxiliary messages remain usable",
       "inputs": [
         "Selected Signet socket",
@@ -153188,8 +153504,8 @@
       ],
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/services/websocket-response-scope.ts",
@@ -153219,7 +153535,7 @@
       "entryPoint": "/signet/api/v1/fees/recommended",
       "inputContract": "No query/body; effective backend Bitcoin Signet profile; public read",
       "outputContract": "Legacy five numeric sat/vB recommendations from cached rounded producer observation; HTTP503 when syncing, stale, unavailable or checkpoint-unverified; no versioned freshness in this legacy body alone",
-      "lifecycle": "Read cached producer observation only, never create a poll or refresh its timestamp; require complete shared poll/Core checkpoint agreement within120s",
+      "lifecycle": "Read cached producer observation only, never create a poll or refresh its timestamp; require complete shared poll/Core checkpoint agreement within120s, counted from when the node was asked for its mempool and not from when that answer was processed",
       "inputs": [
         "Ready owned Signet producer",
         "Unsynced/expired/missing/checkpoint-mismatched observation"
@@ -153231,20 +153547,21 @@
       "assertions": [
         "getRecommendedFees uses getObservedRecommendedFee(false)",
         "Neither reader nor new block alone renews mempool observation",
-        "No503 is converted to zero or current cached values"
+        "No503 is converted to zero or current cached values",
+        "A partial poll neither renews nor ends a complete estimate that is still current"
       ],
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
@@ -153291,16 +153608,16 @@
       ],
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
@@ -153330,7 +153647,7 @@
       "method": "GET",
       "entryPoint": "/signet/api/v1/init-data",
       "inputContract": "Selected Signet bootstrap request captured by the owning HTTP/socket context generation",
-      "outputContract": "Serialized init data with refreshed universe-fee-estimate-v1 observation and nullable legacy fees, plus useful blocks and independently dated liveObservation; unavailable fees do not fail the whole bootstrap",
+      "outputContract": "Serialized init data with refreshed universe-fee-estimate-v1 observation and nullable legacy fees, plus useful blocks and independently dated liveObservation; unavailable fees do not fail the whole bootstrap, and an estimate up to one hour old may accompany them only as lastKnown with its own date",
       "lifecycle": "Refresh cached fee validity at serialization, not producer poll time; client scope validation before all state writes, closure ignores replacement contexts",
       "inputs": [
         "Cached bootstrap after producer loses readiness",
@@ -153348,48 +153665,48 @@
       ],
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
           "sha256": "e577fefddab940111c939685e845f5a04cdd322930b49e665135692e5f9f5c31"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
-          "sha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/fee-estimate.ts",
+          "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.ts",
           "sha256": "733f2b32060701ab13969c160b0d12ee9995f9fd4900793a42a17b627fbb3d4d"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
-          "sha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/fees-box/fees-box.component.html",
+          "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         }
       ],
       "expectedResult": "Exact reviewed selected-context source behavior; original required consumer/context/lifecycle obligations and functional receipts remain unresolved",
@@ -153416,7 +153733,7 @@
       "entryPoint": "/signet/api/v1/ws#feeEstimate",
       "inputContract": "Existing shared producer complete/unchanged poll or block projection and scoped base websocket frame; universe-fee-estimate-v1 metadata",
       "outputContract": "Fee values/currentness only from schema/network/timestamp/tip-validated fee observation; chain-data liveObservation remains separately validated; legacy raw fees do not substitute for missing feeEstimate",
-      "lifecycle": "Shared poll publication, bootstrap and updates, socket generation changes and independent observation expiry; block-only projection retains original poll age",
+      "lifecycle": "Shared poll publication, bootstrap and updates, socket generation changes and independent observation expiry; block-only projection retains original poll age and is accepted for a higher block than the last one",
       "inputs": [
         "Ready fee observation",
         "Wrong network/invalid/future/expired observation",
@@ -153429,52 +153746,53 @@
       "assertions": [
         "One producer/shared state, no widget poll",
         "Incoming fee metadata cannot inherit prior ready state after invalid proof",
-        "Chain freshness does not itself renew fee source age"
+        "Chain freshness does not itself renew fee source age",
+        "A higher block brings fees back without a new poll, the same or a lower block does not"
       ],
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-          "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+          "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+          "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-          "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+          "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin-source-observation.ts",
           "sha256": "e577fefddab940111c939685e845f5a04cdd322930b49e665135692e5f9f5c31"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
-          "sha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/fee-estimate.ts",
+          "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.ts",
           "sha256": "733f2b32060701ab13969c160b0d12ee9995f9fd4900793a42a17b627fbb3d4d"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
-          "sha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/fees-box/fees-box.component.html",
+          "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         }
       ],
       "expectedResult": "Exact reviewed selected-context source behavior; original required consumer/context/lifecycle obligations and functional receipts remain unresolved",
@@ -153519,32 +153837,32 @@
       ],
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
-          "sha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/fee-estimate.ts",
+          "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.ts",
           "sha256": "733f2b32060701ab13969c160b0d12ee9995f9fd4900793a42a17b627fbb3d4d"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
-          "sha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/fees-box/fees-box.component.html",
+          "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         }
       ],
       "expectedResult": "Exact reviewed selected-context source behavior; original required consumer/context/lifecycle obligations and functional receipts remain unresolved",
@@ -153571,7 +153889,7 @@
       "entryPoint": "StateService.networkChanged$ / WebsocketService.reconnectWebsocket",
       "inputContract": "Selected network change, connectionState transition, observation replay and explicit retry",
       "outputContract": "Fee state reset on network change, bounded syncing->unavailable/stale at5s recovery or120s source age, onlyready snapshots feed legacy recommendedFees$",
-      "lifecycle": "A-B-A switching, disconnect/reconnect and timer ownership; reject pre-retry or non-monotonic ready observations, preserve original source age, require a newer valid observation for recovery",
+      "lifecycle": "A-B-A switching, disconnect/reconnect and timer ownership; reject pre-retry or non-monotonic ready observations, preserve original source age, require a newer valid observation or the same one for a higher block for recovery; while the socket is refused, bootstrap reads over HTTP feed the same state and failed reconnects do not end what they brought",
       "inputs": [
         "Signet->other network->Signet",
         "Disconnect and retry",
@@ -153586,37 +153904,38 @@
       "assertions": [
         "No prior-network values after reset",
         "Retry cannot relabel cached replay fresh",
+        "Fees read over HTTP expire at the same120s source age and end with the next lost connection once a socket has answered",
         "Legacy recommendedFees$ receives null outside ready",
         "All actual switch/consumer/phone/desktop variants remain required"
       ],
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
-          "sha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/fee-estimate.ts",
+          "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-          "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+          "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-          "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+          "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587"
         },
         {
           "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.ts",
           "sha256": "733f2b32060701ab13969c160b0d12ee9995f9fd4900793a42a17b627fbb3d4d"
         },
         {
-          "path": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
-          "sha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/fees-box/fees-box.component.html",
+          "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         }
       ],
       "expectedResult": "Exact reviewed selected-context source behavior; original required consumer/context/lifecycle obligations and functional receipts remain unresolved",
@@ -153643,7 +153962,7 @@
       "entryPoint": "/signet/clock/:mode/:index",
       "inputContract": "Offered block alias, mined/mempool modes, query/fragment, back/forward, malformed or positive safe integer index, observed mined window and configured projected window",
       "outputContract": "Replace alias/invalid index history entry while preserving selected network/query/fragment; valid out-of-window index retained with explicit unavailable UI when observed blocks exist; never invent block zero or dereference absent height/size/tx_count",
-      "lifecycle": "Direct navigation, alias normalization, back/back/forward/forward, refresh, observed block-window changes and existing shared fee availability; source revision ac8ec2a645520ac58e007f5a974561e12e65928d",
+      "lifecycle": "Direct navigation, alias normalization, back/back/forward/forward, refresh, observed block-window changes and existing shared fee availability; leaving the page ends its route, feed and idle subscriptions; history semantics from source revision ac8ec2a645520ac58e007f5a974561e12e65928d, loaded on opening since eeae2fa0d",
       "expectedResult": "Correct source semantics and controlled Router regression tests; separate actual bounded repair validation is PASS, while complete required APP-CLOCK acceptance remains NOT TESTED",
       "inputs": [
         "block/0?stats=false#clock",
@@ -153664,20 +153983,21 @@
         "Mined availability follows observed slice of at most16blocks",
         "Projected availability follows configured positive safe integer capacity, default8 only when invalid configuration",
         "No absent-block crash or valid out-of-window block0 fallback",
+        "Controls keep the selected network, can be switched off with controls=false, and the price corner appears only with a price above zero",
         "All original APP-CLOCK variants and candidate-bound functional proof remain unresolved"
       ],
       "sources": [
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-          "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+          "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-          "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+          "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88"
         },
         {
-          "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock-routing-history.spec.ts",
-          "sha256": "798d62b1332732aac99acfe0f20e83a7d78fe6745c56dbec9c095e354eb5d905"
+          "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock-routing-history.spec.ts",
+          "sha256": "31204ee0c125ee11c3d21b2a35e23d29deba7c429815518f963d0fb2e9b90026"
         }
       ],
       "status": "NOT TESTED",
@@ -166170,32 +166490,32 @@
   "currentSourceBindings": [
     {
       "path": "frontend/src/app/bitcoin-clock-routes.ts",
-      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/bitcoin-clock-routes.ts",
-      "sha256": "973d0ceb939491ca39d141ac37df0368325f60f168eeec3427896bb7b63e6fd9",
+      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/bitcoin-clock-routes.ts",
+      "sha256": "7af2f2a1a2f0b83422cb3db46bec9d03cda35335156c823289390ce83578b353",
       "encoding": "UTF-8 LF-normalized source, frozen snapshot bytes"
     },
     {
       "path": "frontend/src/app/app-routing.module.ts",
-      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/app-routing.module.ts",
-      "sha256": "66eb7953b99ead9f77ee0e6e26199ce9c729ea7944b21e900d18a450fbfbab5b",
+      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/app-routing.module.ts",
+      "sha256": "b488707cec44948651667ad8a53ed4a533785b030ce7e0def7772bccab92d509",
       "encoding": "UTF-8 LF-normalized source, frozen snapshot bytes"
     },
     {
       "path": "frontend/src/app/components/clock/clock.component.ts",
-      "snapshotPath": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
-      "sha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e",
+      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.ts",
+      "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442",
       "encoding": "UTF-8 LF-normalized source, frozen snapshot bytes"
     },
     {
       "path": "frontend/src/app/services/state.service.ts",
-      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
-      "sha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868",
+      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/state.service.ts",
+      "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80",
       "encoding": "UTF-8 LF-normalized source, frozen snapshot bytes"
     },
     {
       "path": "frontend/src/app/services/websocket.service.ts",
-      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
-      "sha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed",
+      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/websocket.service.ts",
+      "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587",
       "encoding": "UTF-8 LF-normalized source, frozen snapshot bytes"
     },
     {
@@ -166206,32 +166526,32 @@
     },
     {
       "path": "frontend/src/app/components/clock/clock.component.html",
-      "snapshotPath": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
-      "sha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086",
+      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock.component.html",
+      "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88",
       "encoding": "UTF-8 LF-normalized source, frozen snapshot bytes"
     },
     {
       "path": "frontend/src/app/components/clock/clock-routing-history.spec.ts",
-      "snapshotPath": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock-routing-history.spec.ts",
-      "sha256": "798d62b1332732aac99acfe0f20e83a7d78fe6745c56dbec9c095e354eb5d905",
+      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/clock/clock-routing-history.spec.ts",
+      "sha256": "31204ee0c125ee11c3d21b2a35e23d29deba7c429815518f963d0fb2e9b90026",
       "encoding": "UTF-8 LF-normalized source, frozen snapshot bytes"
     },
     {
       "path": "backend/src/api/fee-api.ts",
-      "snapshotPath": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
-      "sha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d",
+      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/fee-api.ts",
+      "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a",
       "encoding": "UTF-8 LF-normalized source, frozen snapshot bytes"
     },
     {
       "path": "backend/src/api/bitcoin/bitcoin.routes.ts",
-      "snapshotPath": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
-      "sha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4",
+      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/bitcoin/bitcoin.routes.ts",
+      "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb",
       "encoding": "UTF-8 LF-normalized source, frozen snapshot bytes"
     },
     {
       "path": "backend/src/api/websocket-handler.ts",
-      "snapshotPath": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
-      "sha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a",
+      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/backend/src/api/websocket-handler.ts",
+      "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005",
       "encoding": "UTF-8 LF-normalized source, frozen snapshot bytes"
     },
     {
@@ -166242,8 +166562,8 @@
     },
     {
       "path": "frontend/src/app/services/fee-estimate.ts",
-      "snapshotPath": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
-      "sha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff",
+      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/services/fee-estimate.ts",
+      "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1",
       "encoding": "UTF-8 LF-normalized source, frozen snapshot bytes"
     },
     {
@@ -166254,8 +166574,8 @@
     },
     {
       "path": "frontend/src/app/components/fees-box/fees-box.component.html",
-      "snapshotPath": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
-      "sha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3",
+      "snapshotPath": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/frontend/src/app/components/fees-box/fees-box.component.html",
+      "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3",
       "encoding": "UTF-8 LF-normalized source, frozen snapshot bytes"
     }
   ],
@@ -166293,6 +166613,31 @@
         "path": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/clock-ac8-actual-repair-readback.json",
         "sha256": "41e1d264a73416a64d8ff989e09d98e1f7bc5af1e52b0fe3589963f24e7bf955"
       }
+    },
+    "functionalAcceptance": false
+  },
+  "sourceSuccessorLineage": {
+    "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/review.json",
+    "sha256": "92be024ebae6f0e8c325e6ef6e2bd01d4030351617fa725185e34211b80d2389",
+    "reviewedFiles": [
+      "frontend/src/app/bitcoin-clock-routes.ts",
+      "frontend/src/app/app-routing.module.ts",
+      "frontend/src/app/components/clock/clock.component.ts",
+      "frontend/src/app/components/clock/clock.component.html",
+      "frontend/src/app/components/clock/clock-routing-history.spec.ts",
+      "frontend/src/app/services/state.service.ts",
+      "frontend/src/app/services/websocket.service.ts",
+      "frontend/src/app/services/fee-estimate.ts",
+      "frontend/src/app/components/fees-box/fees-box.component.html",
+      "backend/src/api/fee-api.ts",
+      "backend/src/api/websocket-handler.ts",
+      "backend/src/api/bitcoin/bitcoin.routes.ts"
+    ],
+    "previousRoster": {
+      "path": "docs/acceptance/source-proof/reconciled-operations-2026-10-09.json.gz",
+      "sha256": "2497a1709673ed5a5e30cf65e5fa56125f9a2fd0b66c5f54cf9fff60a407c74b",
+      "decompressedSha256": "a05aa3950b33989bfffd6560df93148e7887303d2b520dcf1d5d34e5f86c599e",
+      "reviewedDefinitionCount": 10
     },
     "functionalAcceptance": false
   },
@@ -188360,5 +188705,5 @@
     }
   ],
   "reviewedSelectedOperationDefinitions": 10,
-  "reviewVersion": "required-application-roster-2026-10-09-v1"
+  "reviewVersion": "required-application-roster-2026-12-27-v2"
 }

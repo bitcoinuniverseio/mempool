@@ -43,6 +43,7 @@ import { fileURLToPath } from 'url';
 import { ROUTES, installFixtures } from './capture.mjs';
 import { readArgs, selectIds } from './qa-args.mjs';
 import { afterLostBrowser } from './lost-browser.mjs';
+import { allowPlainHttp } from './plain-http.mjs';
 import { handleStrayErrors, namedAfterCrash } from './stray-errors.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -210,6 +211,13 @@ function pass(scope, message) {
 }
 
 /**
+ * The routes that are turned on their side and back. The transaction and
+ * address pages of every chain share one asset panel, and WebKit 18.2 crashed
+ * on a change of width wherever that panel was shown.
+ */
+const ROTATED_ROUTE_IDS = new Set(['tx', 'address', 'dogecoin-tx', 'zcash-tx']);
+
+/**
  * Turns the window on its side and back, and says how far the line being read
  * moved on the screen. The scroll offset alone cannot say that: when something
  * arrives above the reader the browser scrolls to keep their line in place, and
@@ -235,13 +243,18 @@ export async function rotateAndBack(page, { width, height }) {
   const before = await look();
   await page.setViewportSize({ width: height, height: width });
   await page.waitForTimeout(500);
+  // WebKit 18.2 emulating a phone changes its own zoom on the turn, to 1.77 or
+  // 0.46. The page is laid out as it should be, but the zoom moves the reader.
+  const rescaled = () => page.evaluate(() => Math.abs((window.visualViewport?.scale ?? 1) - 1) > 0.01);
+  const zoomedOnce = await rescaled();
   await page.setViewportSize({ width, height });
   await page.waitForTimeout(500);
   const after = await look();
+  const zoomed = zoomedOnce || await rescaled();
   // A line that has gone leaves only the offset to go by.
   const known = before.line !== null && after.line !== null;
   const moved = known ? Math.abs(after.line - before.line) : Math.abs(after.y - before.y);
-  return { before, after, moved };
+  return { before, after, moved, zoomed };
 }
 
 /**
@@ -687,6 +700,9 @@ async function mobileProbe(floors) {
     atBottom, insets, chrome, overflowingSurfaces, nav,
     innerHeight: window.innerHeight,
     docHeight: document.body.scrollHeight,
+    // The app never started if this is missing, and an empty page passes
+    // every check below.
+    drawn: Boolean(document.querySelector('main')?.innerText.trim()),
   };
 }
 
@@ -912,6 +928,7 @@ async function run() {
           ...(viewport.compact && CAN_EMULATE_MOBILE ? { userAgent: devices['Pixel 7']?.userAgent } : {}),
         });
         await installFixtures(context, 'populated');
+        if (ENGINE_NAME === 'webkit') await allowPlainHttp(context, BASE);
 
         // A cutout the browser cannot supply.
         //
@@ -1014,6 +1031,8 @@ async function run() {
             report.push({ route: route.id, viewport: viewport.id, ...m });
             measurement.phase = 'assertions';
 
+            if (!m.drawn) fail(scope, 'the page shows nothing, so nothing on it was checked');
+
             // --- overflow ---
             if (m.overflowBy > 0) {
               fail(scope, `the page scrolls sideways by ${m.overflowBy}px at ${m.viewportWidth}px`
@@ -1111,12 +1130,14 @@ async function run() {
             // the reading position all survived. A shell that rebuilds itself on
             // resize loses all three, and it is invisible in a screenshot because
             // every individual frame looks correct.
-            if (viewport.compact && route.id === 'tx') {
+            if (viewport.compact && ROTATED_ROUTE_IDS.has(route.id)) {
               await page.evaluate(() => window.scrollTo(0, Math.min(600, document.body.scrollHeight)));
               await page.waitForTimeout(250);
-              const { before, after, moved } = await rotateAndBack(page, viewport);
+              const { before, after, moved, zoomed } = await rotateAndBack(page, viewport);
               if (before.url !== after.url) {
                 fail(scope, `rotating the device navigated from ${before.url} to ${after.url}`);
+              } else if (zoomed) {
+                pass(scope, 'a rotation and a rotation back keep the route; the engine changed its zoom, so the reading position was not judged');
               } else if (moved > Math.max(200, viewport.height * 0.5)) {
                 fail(scope, `rotating the device moved the reading position by ${moved}px (scrolled from ${before.y} to ${after.y})`);
               } else {
@@ -1167,11 +1188,13 @@ async function run() {
           }
         }
       } finally {
+        // A browser whose page has crashed may never answer a close.
+        const within = (closing) => Promise.race([closing, new Promise((done) => { setTimeout(done, 15_000).unref(); })]);
         try {
-          await page?.close();
+          await within(page?.close());
         } finally {
-          await context?.close().catch(() => undefined);
-          await browser?.close();
+          await within(context?.close().catch(() => undefined));
+          await within(browser?.close());
           writeReport();
         }
       }
