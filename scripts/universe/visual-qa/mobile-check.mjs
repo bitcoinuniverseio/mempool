@@ -197,8 +197,14 @@ const FULL_SWEEP_ROUTE_IDS = new Set([
 /** The three window sizes every route is held to. */
 const NARROW_VIEWPORT_IDS = new Set(['phone-320', 'phone-390', 'phone-landscape']);
 
+/** Whether this route is measured at this window. A route that is turned runs wherever it is turned. */
+export const isMeasured = (route, viewport, all = Boolean(args.viewports)) => all
+  || FULL_SWEEP_ROUTE_IDS.has(route.id) || NARROW_VIEWPORT_IDS.has(viewport.id) || isTurned(route, viewport);
+
 const findings = [];
 const passes = [];
+/** Every turn that happened, and whether the reading position could be judged. */
+const turns = [];
 /** Focus landing partly under a fixed layer: the AAA rule, reported not gated. */
 const grazes = [];
 
@@ -211,11 +217,23 @@ function pass(scope, message) {
 }
 
 /**
- * The routes that are turned on their side and back. The transaction and
- * address pages of every chain share one asset panel, and WebKit 18.2 crashed
- * on a change of width wherever that panel was shown.
+ * The routes that are turned on their side and back, at every compact window.
+ * WebKit 18.2 crashed on a change of width on each of them: the first six in
+ * the release of 27 December 2026, the last two in the build that repaired it.
  */
-const ROTATED_ROUTE_IDS = new Set(['tx', 'address', 'dogecoin-tx', 'zcash-tx']);
+const ROTATED_ROUTE_IDS = new Set([
+  'tx', 'address', 'dogecoin-tx', 'dogecoin-address', 'zcash-tx', 'zcash-address',
+  'intelligence-mining-templates', 'blockspace-overview',
+]);
+
+/** Whether this route is turned at this window. */
+export const isTurned = (route, viewport) => viewport.compact && ROTATED_ROUTE_IDS.has(route.id);
+
+/** The turns that were due and did not happen. A page that was drawn but not turned is one. */
+export function missingTurns(due, turns) {
+  const done = new Set(turns.map((turn) => `${turn.route}@${turn.viewport}`));
+  return due.filter((scope) => !done.has(scope));
+}
 
 /**
  * Turns the window on its side and back, and says how far the line being read
@@ -886,11 +904,11 @@ async function run() {
 
   const report = [];
   const cases = viewports.flatMap((viewport) => routes
-    .filter((route) => args.viewports || FULL_SWEEP_ROUTE_IDS.has(route.id) || NARROW_VIEWPORT_IDS.has(viewport.id))
+    .filter((route) => isMeasured(route, viewport))
     .map((route) => ({ route: route.id, viewport: viewport.id, status: 'not-measured' })));
   const casesByScope = new Map(cases.map((entry) => [`${entry.route}@${entry.viewport}`, entry]));
   const writeReport = () => writeFileSync(join(OUT, 'mobile-report.json'), JSON.stringify({
-    base: BASE, browser: ENGINE_NAME, build, report, findings, grazes, passes,
+    base: BASE, browser: ENGINE_NAME, build, report, findings, grazes, passes, turns,
     executionComplete: cases.every((entry) => entry.status === 'measured'), cases,
   }, null, 2));
   writeReport();
@@ -960,7 +978,7 @@ async function run() {
           // three narrow windows only; asking for a viewport explicitly overrides
           // the tiering, because a run with --viewports is someone chasing one
           // thing and it should measure exactly what was asked for.
-          if (!args.viewports && !FULL_SWEEP_ROUTE_IDS.has(route.id) && !NARROW_VIEWPORT_IDS.has(viewport.id)) {
+          if (!isMeasured(route, viewport)) {
             continue;
           }
           const scope = `${route.id}@${viewport.id}`;
@@ -968,7 +986,7 @@ async function run() {
           measurement.status = 'incomplete';
           measurement.phase = page ? 'session-reset' : 'page-creation';
           console.log(`[${ENGINE_NAME}] Measuring ${scope}`);
-          const before = [findings.length, passes.length, grazes.length, report.length];
+          const before = [findings.length, passes.length, grazes.length, report.length, turns.length];
           // A document asked for after this page's own navigation finished means
           // the page threw itself away under whoever was reading it.
           const reloads = [];
@@ -1130,10 +1148,11 @@ async function run() {
             // the reading position all survived. A shell that rebuilds itself on
             // resize loses all three, and it is invisible in a screenshot because
             // every individual frame looks correct.
-            if (viewport.compact && ROTATED_ROUTE_IDS.has(route.id)) {
+            if (isTurned(route, viewport)) {
               await page.evaluate(() => window.scrollTo(0, Math.min(600, document.body.scrollHeight)));
               await page.waitForTimeout(250);
               const { before, after, moved, zoomed } = await rotateAndBack(page, viewport);
+              turns.push({ route: route.id, viewport: viewport.id, position: zoomed ? 'not judged' : 'judged' });
               if (before.url !== after.url) {
                 fail(scope, `rotating the device navigated from ${before.url} to ${after.url}`);
               } else if (zoomed) {
@@ -1161,7 +1180,7 @@ async function run() {
             const again = afterLostBrowser({ phase: measurement.phase, reloads: reloads.length, error, losses });
             if (again) {
               console.log(`[${ENGINE_NAME}] The browser was lost during ${measurement.phase} of ${scope}; measuring it again in a new one${again.wait ? ` in ${again.wait / 1000} s (empty tab lost ${again.losses.empty} of 3)` : ''}`);
-              [findings, passes, grazes, report].forEach((list, index) => { list.length = before[index]; });
+              [findings, passes, grazes, report, turns].forEach((list, index) => { list.length = before[index]; });
               queue.splice(queue.indexOf(entry) + 1, 0, { route, losses: again.losses });
               await browser.close().catch(() => undefined);
               await new Promise((done) => setTimeout(done, again.wait));
@@ -1206,11 +1225,22 @@ async function run() {
     writeReport();
   }
 
+  const due = viewports.flatMap((viewport) => routes
+    .filter((route) => isMeasured(route, viewport) && isTurned(route, viewport))
+    .map((route) => `${route.id}@${viewport.id}`));
+  for (const scope of missingTurns(due, turns)) fail(scope, 'the page was to be turned on its side and was not');
+  writeReport();
+
   console.log(`\nMobile gate, build ${build}`);
   console.log(`${routes.length} routes across ${viewports.length} window sizes, ${report.length} measured pages\n`);
-  if (passes.length) {
-    console.log(`-- ${passes.length} checks with something to say that passed --`);
-    for (const p of passes.slice(0, 12)) console.log(`  ${p}`);
+  if (due.length) {
+    const judged = turns.filter((turn) => turn.position === 'judged').length;
+    console.log(`-- ${turns.length} of ${due.length} turns made, reading position judged on ${judged}, NOT judged on ${turns.length - judged} --\n`);
+  }
+  const passed = passes.filter((p) => !p.endsWith('was not judged'));
+  if (passed.length) {
+    console.log(`-- ${passed.length} checks with something to say that passed --`);
+    for (const p of passed.slice(0, 12)) console.log(`  ${p}`);
     console.log('');
   }
   if (grazes.length) {
