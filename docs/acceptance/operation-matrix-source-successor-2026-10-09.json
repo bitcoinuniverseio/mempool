@@ -3730,9 +3730,9 @@
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-analyze.component.ts",
-      "sha256": "f48da6e71b5f6e55219b34eadee826fba012f288614336ad4a7d063b441e0306",
+      "sha256": "2479d9cf2bc6cafa948c2f59abf743a974358ef3d6b1a2f4dbcfd8a3f5a8e09e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 25810
+      "bytes": 25815
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-compatibility.component.ts",
@@ -10175,7 +10175,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-analyze.component.ts",
-          "sha256": "f48da6e71b5f6e55219b34eadee826fba012f288614336ad4a7d063b441e0306",
+          "sha256": "2479d9cf2bc6cafa948c2f59abf743a974358ef3d6b1a2f4dbcfd8a3f5a8e09e",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -58686,7 +58686,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-analyze.component.ts",
-          "sha256": "f48da6e71b5f6e55219b34eadee826fba012f288614336ad4a7d063b441e0306",
+          "sha256": "2479d9cf2bc6cafa948c2f59abf743a974358ef3d6b1a2f4dbcfd8a3f5a8e09e",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -58775,7 +58775,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-analyze.component.ts",
-          "sha256": "f48da6e71b5f6e55219b34eadee826fba012f288614336ad4a7d063b441e0306",
+          "sha256": "2479d9cf2bc6cafa948c2f59abf743a974358ef3d6b1a2f4dbcfd8a3f5a8e09e",
           "sha256Encoding": "utf8-lf"
         }
       ],
