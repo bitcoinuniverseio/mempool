@@ -43,20 +43,20 @@ export function chainHealth(section: Section<ChainSection> | null): HealthLine {
   if (!isReady(section)) {
     return {
       health: 'unavailable',
-      text: $localize`:@@node.health.nochain:Chain status is not available right now.`,
+      text: $localize`:@@node.health.nochain:Status not available right now.`,
     };
   }
   const chain = section.data;
   if (chain.initialBlockDownload) {
     return {
       health: 'catching-up',
-      text: $localize`:@@node.health.ibd:Still catching up. It has validated ${chain.blocks} of the ${chain.headers} blocks it knows about, so anything it says about recent history may change.`,
+      text: $localize`:@@node.health.ibd:Catching up: block ${chain.blocks} of ${chain.headers}.`,
     };
   }
   if (chain.blocksBehindHeaders > 0) {
     return {
       health: 'catching-up',
-      text: $localize`:@@node.health.behind:Validated to block ${chain.blocks}, which is ${chain.blocksBehindHeaders} behind the headers it has seen.`,
+      text: $localize`:@@node.health.behind:At block ${chain.blocks}, ${chain.blocksBehindHeaders} behind.`,
     };
   }
   // Below one, the node has not verified everything it holds, even though it
@@ -64,12 +64,12 @@ export function chainHealth(section: Section<ChainSection> | null): HealthLine {
   if (chain.verificationProgress < 0.9999) {
     return {
       health: 'degraded',
-      text: $localize`:@@node.health.unverified:At the tip, but verification is only ${percent(chain.verificationProgress)} complete.`,
+      text: $localize`:@@node.health.unverified:At the newest block. ${percent(chain.verificationProgress)} checked.`,
     };
   }
   return {
     health: 'ready',
-    text: $localize`:@@node.health.ready:At block ${chain.blocks}, fully verified, with nothing outstanding.`,
+    text: $localize`:@@node.health.ready:At block ${chain.blocks}. Everything checked.`,
   };
 }
 
@@ -116,18 +116,18 @@ export function policyLines(section: Section<MempoolSection> | null): string[] {
   if (!isReady(section)) { return []; }
   const policy = section.data;
   const lines: string[] = [
-    $localize`:@@node.policy.relay:It will not relay a transaction below ${round(policy.minRelayFeeSatPerVb)} sat/vB.`,
+    $localize`:@@node.policy.relay:Lowest fee it passes on: ${round(policy.minRelayFeeSatPerVb)} sat/vB.`,
   ];
   if (policy.mempoolMinFeeSatPerVb > policy.minRelayFeeSatPerVb) {
-    lines.push($localize`:@@node.policy.full:Its mempool is full enough that the floor has risen to ${round(policy.mempoolMinFeeSatPerVb)} sat/vB. Anything below that is being turned away right now.`);
+    lines.push($localize`:@@node.policy.full:The queue is full. Below ${round(policy.mempoolMinFeeSatPerVb)} sat/vB is turned away.`);
   }
-  lines.push($localize`:@@node.policy.incremental:A replacement pays ${round(policy.incrementalRelayFeeSatPerVb)} sat/vB of its own size on top of everything it evicts.`);
+  lines.push($localize`:@@node.policy.incremental:A replacement pays the fees it removes, plus ${round(policy.incrementalRelayFeeSatPerVb)} sat/vB for its own size.`);
   if (policy.fullReplacementReported) {
     lines.push(policy.fullReplacementEnabled
-      ? $localize`:@@node.policy.fullrbf-on:It replaces a transaction whether or not that transaction signalled for it.`
-      : $localize`:@@node.policy.fullrbf-off:It replaces only a transaction that signalled for replacement.`);
+      ? $localize`:@@node.policy.fullrbf-on:Any waiting transaction can be replaced.`
+      : $localize`:@@node.policy.fullrbf-off:Only transactions marked as replaceable can be replaced.`);
   } else {
-    lines.push($localize`:@@node.policy.fullrbf-unknown:This release does not report whether it replaces unsignalled transactions, so that is not known here rather than assumed either way.`);
+    lines.push($localize`:@@node.policy.fullrbf-unknown:It does not say which transactions can be replaced.`);
   }
   return lines;
 }
@@ -243,20 +243,20 @@ function checkOne(param: RpcParam, value: string): string | null {
     case 'blockhash':
       return /^[0-9a-fA-F]{64}$/.test(value)
         ? null
-        : $localize`:@@node.rpc.bad-hash:${param.name} is 64 hexadecimal characters.`;
+        : $localize`:@@node.rpc.bad-hash:${param.name} has 64 characters: 0 to 9 and a to f.`;
     case 'hex':
       if (!/^[0-9a-fA-F]+$/.test(value)) {
-        return $localize`:@@node.rpc.bad-hex:${param.name} is hexadecimal only.`;
+        return $localize`:@@node.rpc.bad-hex:${param.name} has only 0 to 9 and a to f.`;
       }
       return value.length % 2 === 0
         ? null
-        : $localize`:@@node.rpc.odd-hex:${param.name} has an odd number of characters.`;
+        : $localize`:@@node.rpc.odd-hex:One character is missing in ${param.name}.`;
     case 'height':
     case 'index': {
       const parsed = Number(value);
       return Number.isInteger(parsed) && parsed >= 0
         ? null
-        : $localize`:@@node.rpc.bad-whole:${param.name} is a whole number, zero or more.`;
+        : $localize`:@@node.rpc.bad-whole:${param.name} is a whole number, 0 or more.`;
     }
     case 'count': {
       const parsed = Number(value);
@@ -272,7 +272,7 @@ function checkOne(param: RpcParam, value: string): string | null {
     case 'address':
       return /^[0-9a-zA-Z]{14,110}$/.test(value)
         ? null
-        : $localize`:@@node.rpc.bad-address:${param.name} is not the shape of an address.`;
+        : $localize`:@@node.rpc.bad-address:${param.name} does not look like an address.`;
     default:
       return null;
   }

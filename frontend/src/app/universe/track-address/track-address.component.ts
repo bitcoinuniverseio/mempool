@@ -30,9 +30,9 @@ const CHAIN_LOGO: Record<TrackChain, string> = {
   </span>
   <label class="visually-hidden" for="track-address-field" i18n="track.label">Wallet address</label>
   <input #field id="track-address-field" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"
-    placeholder="Paste a wallet address" i18n-placeholder="track.placeholder"
+    placeholder="Your address" i18n-placeholder="@@mempool.track.your-address"
     [attr.aria-invalid]="error" aria-describedby="track-address-hint" (input)="onInput(field.value)">
-  <button type="submit" class="track-go"><span i18n="track.go">Look up</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <button type="submit" class="track-go"><span class="track-word" i18n="track.go">Look up</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </form>
 <p id="track-address-hint" class="track-hint" aria-live="polite">
   <ng-container *ngIf="error; else hint"><span class="track-error" i18n="track.error">That is not a Bitcoin, Dogecoin or Zcash address.</span></ng-container>
@@ -106,6 +106,12 @@ input {
 
   &:hover { background: var(--u-brand-hover); transform: translateY(-1px); }
   &:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
+}
+
+// On a phone the arrow alone leaves room for the hint. The word stays for screen readers.
+@media (max-width: 480px) {
+  .track-go { justify-content: center; padding: 0; width: 44px; }
+  .track-word { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
 }
 
 .track-hint {

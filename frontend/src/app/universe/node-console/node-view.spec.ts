@@ -121,7 +121,7 @@ describe('chainHealth', () => {
   it('shows a plain line instead of the raw reason when the node said nothing', () => {
     const line = chainHealth(down('Could not connect to the server'));
     expect(line.health).toBe('unavailable');
-    expect(line.text).toBe('Chain status is not available right now.');
+    expect(line.text).toBe('Status not available right now.');
   });
 
   it('still answers when a silent section gave no reason', () => {
@@ -184,25 +184,25 @@ describe('policyLines', () => {
     // The configured minimum and the current minimum are different things
     // and a reader will conflate them unless both are named.
     const lines = policyLines(policy({ minRelayFeeSatPerVb: 1, mempoolMinFeeSatPerVb: 4.2 }));
-    expect(lines.some((line) => line.includes('risen to 4.20'))).toBe(true);
+    expect(lines.some((line) => line.includes('Below 4.20'))).toBe(true);
   });
 
   it('stays quiet about a floor that has not risen', () => {
-    expect(policyLines(policy()).some((line) => line.includes('risen'))).toBe(false);
+    expect(policyLines(policy()).some((line) => line.includes('queue is full'))).toBe(false);
   });
 
   it('states the replacement setting when the node reports it', () => {
     expect(policyLines(policy({ fullReplacementEnabled: true })).some(
-      (line) => line.includes('whether or not'))).toBe(true);
+      (line) => line.includes('Any waiting transaction'))).toBe(true);
     expect(policyLines(policy({ fullReplacementEnabled: false })).some(
-      (line) => line.includes('only a transaction that signalled'))).toBe(true);
+      (line) => line.includes('Only transactions marked as replaceable'))).toBe(true);
   });
 
   it('says the setting is not known on a release that does not report it', () => {
     // Not the same as reporting it off, and saying so would be wrong.
     const lines = policyLines(policy({ fullReplacementReported: false, fullReplacementEnabled: false }));
-    expect(lines.some((line) => line.includes('not known here'))).toBe(true);
-    expect(lines.some((line) => line.includes('only a transaction that signalled'))).toBe(false);
+    expect(lines.some((line) => line.includes('does not say which'))).toBe(true);
+    expect(lines.some((line) => line.includes('Only transactions marked as replaceable'))).toBe(false);
   });
 
   it('says nothing at all for a section that did not answer', () => {
@@ -399,8 +399,8 @@ describe('firstArgumentProblem', () => {
   it('checks hexadecimal for an even length', () => {
     const hex: RpcParam = { name: 'hexstring', type: 'hex', required: true, description: '' };
     expect(firstArgumentProblem([hex], ['deadbeef'])).toBeNull();
-    expect(firstArgumentProblem([hex], ['abc'])?.message).toContain('odd');
-    expect(firstArgumentProblem([hex], ['nothex'])?.message).toContain('hexadecimal');
+    expect(firstArgumentProblem([hex], ['abc'])?.message).toContain('One character is missing');
+    expect(firstArgumentProblem([hex], ['nothex'])?.message).toContain('0 to 9 and a to f');
   });
 
   it('checks a count against its own maximum', () => {

@@ -42,7 +42,7 @@ describe('outpointEvidence', () => {
   it('treats an outage as unavailable, never as an empty result', () => {
     const view = outpointEvidence(enrichment({ status: 'unavailable' }));
     expect(view.tone).toBe('unavailable');
-    expect(view.detail.toLowerCase()).toContain('nothing is claimed');
+    expect(view.detail.toLowerCase()).toContain('do not know yet');
   });
 
   it('distinguishes an unconfigured deployment from an outage', () => {
@@ -54,7 +54,7 @@ describe('outpointEvidence', () => {
   it('describes a coverage boundary as a boundary, not a failure', () => {
     const view = outpointEvidence(enrichment({ status: 'not-indexed' }));
     expect(view.tone).toBe('partial');
-    expect(view.detail).toContain('keeps no inventory');
+    expect(view.detail).toContain('do not track');
   });
 
   it('says the chain moved when the read straddled a block', () => {

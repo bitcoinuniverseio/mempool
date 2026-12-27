@@ -44,46 +44,46 @@ export function outpointEvidence(result: OutpointEnrichment): EvidenceView {
       if (result.unknownAttachments) {
         return {
           tone: 'partial',
-          label: $localize`:@@universe.outpoint.partial:Partly proven`,
-          detail: $localize`:@@universe.outpoint.partial-detail:The asset authority answered, but could not account for every attachment on this output.`,
+          label: $localize`:@@universe.outpoint.partial:Partly checked`,
+          detail: $localize`:@@universe.outpoint.partial-detail:Something on this coin could not be read.`,
         };
       }
       return {
         tone: 'proven',
-        label: $localize`:@@universe.outpoint.proven:Proven`,
+        label: $localize`:@@universe.outpoint.proven:Checked`,
         detail: result.positions.length
-          ? $localize`:@@universe.outpoint.proven-detail:The asset authority confirmed exactly what this output carries at the block below.`
-          : $localize`:@@universe.outpoint.proven-empty-detail:The asset authority confirmed this output carries no supported assets at the block below.`,
+          ? $localize`:@@universe.outpoint.proven-detail:This is exactly what the coin carries at the block below.`
+          : $localize`:@@universe.outpoint.proven-empty-detail:The coin carries no supported assets at the block below.`,
       };
     case 'not-indexed':
       return {
         tone: 'partial',
-        label: $localize`:@@universe.outpoint.not-indexed:Outside coverage`,
-        detail: $localize`:@@universe.outpoint.not-indexed-detail:The asset authority keeps no inventory for this output, so what it carries is not proven here.`,
+        label: $localize`:@@universe.outpoint.not-indexed:Not checked`,
+        detail: $localize`:@@universe.outpoint.not-indexed-detail:We do not track what this coin carries.`,
       };
     case 'stale':
       return {
         tone: 'partial',
-        label: $localize`:@@universe.outpoint.stale:Chain moved`,
-        detail: $localize`:@@universe.outpoint.stale-detail:A new block arrived while this output was being read. Reload to get a single consistent answer.`,
+        label: $localize`:@@universe.outpoint.stale:New block`,
+        detail: $localize`:@@universe.outpoint.stale-detail:A new block arrived while we were reading. Reload the page.`,
       };
     case 'unconfigured':
       return {
         tone: 'unavailable',
         label: $localize`:@@universe.outpoint.unconfigured:Not configured`,
-        detail: $localize`:@@universe.outpoint.unconfigured-detail:This deployment has no asset authority configured, so protocol assets are not shown.`,
+        detail: $localize`:@@universe.outpoint.unconfigured-detail:Assets are not shown here.`,
       };
     case 'malformed':
       return {
         tone: 'unavailable',
-        label: $localize`:@@universe.outpoint.malformed:Unreadable answer`,
-        detail: $localize`:@@universe.outpoint.malformed-detail:The asset authority replied with something this explorer refuses to trust.`,
+        label: $localize`:@@universe.outpoint.malformed:Could not be read`,
+        detail: $localize`:@@universe.outpoint.malformed-detail:The answer made no sense, so we do not show it.`,
       };
     default:
       return {
         tone: 'unavailable',
-        label: $localize`:@@universe.outpoint.unavailable:Authority unavailable`,
-        detail: $localize`:@@universe.outpoint.unavailable-detail:The asset authority could not be reached. Nothing is claimed about this output while that is true.`,
+        label: $localize`:@@universe.outpoint.unavailable:Not available right now`,
+        detail: $localize`:@@universe.outpoint.unavailable-detail:We do not know yet what this coin carries. Try again in a moment.`,
       };
   }
 }

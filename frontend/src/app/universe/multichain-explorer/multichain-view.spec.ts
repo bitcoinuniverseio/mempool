@@ -395,7 +395,7 @@ describe('readSourceDetails', () => {
       (entry) => entry.id === 'release'
     );
     expect(detail?.exact).toBe('abc1234');
-    expect(detail?.note).toContain('overlay');
+    expect(detail?.note).toContain('data service, not of this site');
     expect(detail?.truncated).toBe(false);
   });
 
@@ -610,7 +610,7 @@ describe('readTransaction', () => {
     const tx = readTransaction(envelope, ZEC);
     expect(tx?.feeAmount?.display).toBe('0.00015');
     expect(tx?.feeEvidence?.crossChecked).toBe(true);
-    expect(tx?.feeEvidence?.sourceLabel).toContain('in agreement');
+    expect(tx?.feeEvidence?.sourceLabel).toContain('which agree');
     expect(tx?.feeEvidence?.unavailableLabel).toBeNull();
   });
 
@@ -631,7 +631,7 @@ describe('readTransaction', () => {
     const tx = readTransaction(unreadable, ZEC);
     expect(tx?.feeAmount).toBeNull();
     expect(tx?.feeEvidence?.unavailableLabel).toBe(
-      'a transparent input this transaction spends could not be read'
+      'one of the coins it spends could not be read'
     );
     expect(JSON.stringify(tx?.feeEvidence)).not.toMatch(/not public|private/i);
   });
@@ -654,7 +654,7 @@ describe('readTransaction', () => {
     expect(tx?.feeAmount).toBeNull();
     expect(tx?.feeEvidence?.nodeAmount?.display).toBe('0.00015');
     expect(tx?.feeEvidence?.valuePoolAmount?.display).toBe('0.00014');
-    expect(tx?.feeEvidence?.unavailableLabel).toContain('disagreed');
+    expect(tx?.feeEvidence?.unavailableLabel).toContain('did not agree');
   });
 
   it('states the fee rule with the upgrade that put it in force', () => {
@@ -692,7 +692,7 @@ describe('readTransaction', () => {
     };
     const tx = readTransaction(historical, ZEC);
     expect(tx?.feeRule?.supported).toBe(false);
-    expect(tx?.feeRule?.unsupportedLabel).toContain('not in force');
+    expect(tx?.feeRule?.unsupportedLabel).toContain('did not exist yet');
     expect(tx?.feeRule?.conventionalFee).toBeNull();
     // An unsupported rule never suppresses a fee that could be read.
     expect(tx?.feeAmount?.display).toBe('0.00015');

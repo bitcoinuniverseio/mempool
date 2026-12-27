@@ -99,7 +99,7 @@ export function headlineFor(simulation: PackageSimulation): Headline {
     return {
       kind: 'replacement-short',
       positive: false,
-      text: $localize`:@@mempool.simulate.short:This replaces ${replacement.evictedTxids.length} transaction${replacement.evictedTxids.length === 1 ? '' : 's'} and pays ${replacement.shortfallSats} satoshis less than the rules require. It needs ${replacement.requiredFeeSats} in total.`,
+      text: $localize`:@@mempool.simulate.short:It needs ${replacement.requiredFeeSats} sats in fees to replace what is waiting. ${replacement.shortfallSats} sats short.`,
     };
   }
   if (replacement && replacement.incompleteReason) {
@@ -114,7 +114,7 @@ export function headlineFor(simulation: PackageSimulation): Headline {
       kind: 'accepted',
       positive: true,
       text: replacement
-        ? $localize`:@@mempool.simulate.accept-replace:This node would accept this package, replacing ${replacement.evictedTxids.length} transaction${replacement.evictedTxids.length === 1 ? '' : 's'} already in its mempool.`
+        ? $localize`:@@mempool.simulate.accept-replace:This node would accept it. Waiting transactions it replaces: ${replacement.evictedTxids.length}.`
         : $localize`:@@mempool.simulate.accept:This node would accept this package as it stands.`,
     };
   }
