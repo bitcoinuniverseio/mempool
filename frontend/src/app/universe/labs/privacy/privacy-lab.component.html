@@ -7,7 +7,7 @@
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6l-7-3Z" /></svg>
       <input name="entry" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" [(ngModel)]="entry"
         i18n-aria-label="labs.privacy.entry" aria-label="Transaction ID or raw transaction"
-        i18n-placeholder="labs.privacy.placeholder" placeholder="Transaction ID or raw hex">
+        i18n-placeholder="@@mempool.privacy-lab.hint" placeholder="Paste a payment ID">
       <button type="submit" class="go" [disabled]="loading || !entry.trim()" i18n="labs.privacy.look">Check</button>
     </span>
     <button type="button" class="example" *ngIf="canTryExample && !report && !loading" (click)="lookup(example)"

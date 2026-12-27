@@ -30466,6 +30466,82 @@
         <source>See it</source>
         <target>Verlo</target>
       </trans-unit>
+      <trans-unit id="mempool.privacy-lab.hint" datatype="html">
+        <source>Paste a payment ID</source>
+        <target>Pega un ID de pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.not-complete" datatype="html">
+        <source>Not complete yet.</source>
+        <target>Aún no está completo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.raw" datatype="html">
+        <source>Raw data</source>
+        <target>Datos en bruto</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.f-state" datatype="html">
+        <source>State</source>
+        <target>Estado</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.f-block" datatype="html">
+        <source>Block</source>
+        <target>Bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.f-hash" datatype="html">
+        <source>Block hash</source>
+        <target>Hash del bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.f-read" datatype="html">
+        <source>Payments read</source>
+        <target>Pagos leídos</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.f-coins" datatype="html">
+        <source>Coins checked</source>
+        <target>Monedas comprobadas</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.f-wait" datatype="html">
+        <source>Waiting payments</source>
+        <target>Pagos en espera</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.f-apart" datatype="html">
+        <source>Counted separately</source>
+        <target>Se cuentan aparte</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.f-at" datatype="html">
+        <source>Read at</source>
+        <target>Leído el</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.not-read" datatype="html">
+        <source>Not read yet</source>
+        <target>Aún sin leer</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.part" datatype="html">
+        <source><x id="done" equiv-text="done"/> of <x id="all" equiv-text="all"/></source>
+        <target><x id="done" equiv-text="done"/> de <x id="all" equiv-text="all"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.held.hidden" datatype="html">
+        <source>Paused while this tab was hidden.</source>
+        <target>En pausa mientras la pestaña estaba oculta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.press" datatype="html">
+        <source>Press Continue to read on.</source>
+        <target>Pulsa Continuar para seguir.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.coin" datatype="html">
+        <source>1 coin</source>
+        <target>1 moneda</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.coins" datatype="html">
+        <source><x id="n" equiv-text="n"/> coins</source>
+        <target><x id="n" equiv-text="n"/> monedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.in-block" datatype="html">
+        <source>Block <x id="n" equiv-text="n"/></source>
+        <target>Bloque <x id="n" equiv-text="n"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.held.no-block" datatype="html">
+        <source>Not in a block yet</source>
+        <target>Aún sin bloque</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

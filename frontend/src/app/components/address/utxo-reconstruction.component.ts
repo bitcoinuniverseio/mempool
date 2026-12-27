@@ -24,7 +24,7 @@ const AUTO_PAGES = 50, AUTO_PAUSE_MS = 1000;
         <div class="progress recon-bar" role="progressbar" aria-label="Progress" i18n-aria-label="@@mempool.held.progress" [attr.aria-valuenow]="progressPct" aria-valuemin="0" aria-valuemax="100">
           <div class="progress-bar" [style.width.%]="progressPct"></div>
         </div>
-        <p class="recon-hint">Not complete yet.{{ auto || pending || error ? '' : wasHidden ? ' Paused while this tab was hidden.' : ' Press Continue to read on.' }}</p>
+        <p class="recon-hint"><ng-container i18n="@@mempool.held.not-complete">Not complete yet.</ng-container>{{ restNote }}</p>
       </div>
       <div *ngIf="error || stopReason" class="alert alert-warning recon-alert" role="alert">
         <strong>{{ plain(error || stopReason) }}</strong>
@@ -34,7 +34,7 @@ const AUTO_PAGES = 50, AUTO_PAUSE_MS = 1000;
         <div class="recon-total">
           <div class="recon-tile recon-held"><span class="recon-total-l" i18n="@@mempool.held.held">Held</span>
             <span class="recon-total-n">{{ btc(result.balanceAtomic) }} <small>BTC</small></span>
-            <span class="recon-total-l">{{ result.outputCount | number }} {{ result.outputCount === 1 ? 'coin' : 'coins' }}</span></div>
+            <span class="recon-total-l">{{ coins(result.outputCount) }}</span></div>
           <ng-container *ngIf="v5View && waiting(v5View) as wait">
             <div *ngIf="wait.leaving" class="recon-tile"><span class="recon-total-l" i18n="@@mempool.held.on-its-way-out">On its way out</span><span class="recon-total-n">{{ wait.leaving }} <small>BTC</small></span><span class="recon-total-l" i18n="@@mempool.held.still-in-held">Still in Held</span></div>
             <div *ngIf="wait.arriving" class="recon-tile"><span class="recon-total-l" i18n="@@mempool.held.on-its-way-in">On its way in</span><span class="recon-total-n">{{ wait.arriving }} <small>BTC</small></span><span class="recon-total-l" i18n="@@mempool.held.not-in-held-yet">Not in Held yet</span></div>
@@ -52,60 +52,17 @@ const AUTO_PAGES = 50, AUTO_PAUSE_MS = 1000;
         <ul class="recon-list" aria-label="Coins held" i18n-aria-label="@@mempool.held.coins-held">
           <li *ngFor="let output of visibleOutputs">
             <span class="recon-coin"><a [routerLink]="txPath(output.txid)" [title]="output.txid + ':' + output.vout">{{ output.txid.slice(0, 8) }}…{{ output.txid.slice(-6) }}:{{ output.vout }}</a>
-              <small>{{ output.status.confirmed ? 'Block ' + (output.status.block_height | number) : 'Not in a block yet' }}</small></span>
+              <small>{{ place(output.status) }}</small></span>
             <span class="recon-amount">{{ btc(output.valueAtomic) }} BTC<small *ngIf="leaving(output)" i18n="@@mempool.held.on-its-way-out">On its way out</small></span>
           </li>
         </ul>
         <button class="btn btn-outline-secondary" *ngIf="visibleOutputs.length < result.outputCount" (click)="showMore()" i18n="@@mempool.held.show-more-n-of-n">Show more ({{ visibleOutputs.length | number }} of {{ result.outputCount | number }})</button>
       </ng-container>
       <div *ngIf="view" class="recon-body">
-        <details class="recon-proof small text-break"><summary i18n="@@mempool.held.proof-details">Proof details</summary>
-        <p><strong>{{ view.status }}</strong> {{ view.reason }}</p>
-        <p>Phase: {{ view.progress.phase }}. Confirmed transactions: {{ view.progress.confirmedTransactionsProcessed | number }} / {{ view.progress.confirmedTransactionsExpected | number }}.
-          <ng-container *ngIf="exactView as exact">Mempool transactions: {{ exact.progress.mempoolTransactionsProcessed | number }} / {{ exact.progress.mempoolTransactionsExpected === null ? 'not acquired' : (exact.progress.mempoolTransactionsExpected | number) }}.</ng-container>
-          Verified outputs: {{ view.progress.verifiedOutputs | number }} / {{ view.progress.candidateOutputs | number }}.</p>
-        <p *ngIf="v3View as v3">{{ version.toUpperCase() }} page limit: {{ v3.progress.pageLimit }} transactions. Confirmed epoch: {{ v3.progress.confirmedEpoch }}.
-          Confirmed tail: {{ v3.progress.confirmedTailTransactionsProcessed }} / {{ v3.progress.confirmedTailTransactionsExpected === null ? 'not acquired' : v3.progress.confirmedTailTransactionsExpected }}.
-          Mempool epoch: {{ v3.progress.mempoolEpoch }}. Closed live tail checkpoint: {{ v3.confirmedTailAnchor?.checkpoint?.blockHash || 'not closed' }}.
-          Latest observed shared tip: {{ v3.latestObservedTip.blockHeight }} / {{ v3.latestObservedTip.blockHash }}. Final mempool checkpoint: {{ v3.mempoolAnchor?.checkpoint?.blockHash || 'not acquired' }}.</p>
-        <div *ngIf="v4View as v4" class="small text-break">
-          <p>Global mempool proof: {{ v4.globalMempoolProof.mode }}. {{ v4.globalMempoolProof.fallbackReason }}
-            Verified unrelated transitions: {{ v4.globalMempoolProof.transitionCount }} / {{ v4.globalMempoolProof.maximumTransitions }}.
-            Observed global mempool: {{ v4.globalMempoolProof.transactionCount === null ? 'not acquired' : v4.globalMempoolProof.transactionCount }} transactions.
-            Transaction proof capacity: {{ v4.globalMempoolProof.maximumTransactions }} transactions.</p>
-          <p *ngIf="v4.globalMempoolProof.mode === 'strict-global-fallback'">Retained transaction proofs: none.
-            Retained fallback metadata: {{ v4.globalMempoolProof.retainedBytes }} bytes.</p>
-          <p *ngIf="v4.globalMempoolProof.mode === 'irrelevant-delta-proof'">Retained transaction proofs: {{ v4.globalMempoolProof.transactionCount }}.
-            Retained proof state includes transaction proofs and metadata.</p>
-          <p *ngIf="v4.globalMempoolProof.mode === 'uninitialized'">Transaction proofs have not been acquired.</p>
-          <p>Global state accounting: {{ v4.globalMempoolProof.retainedBytes }} / {{ v4.globalMempoolProof.maximumRetainedBytes }} bytes.</p>
-          <p>Only independently proved unrelated global changes can retain output verification. Relevant, unknown or over-bound changes reset final progress; strict fallback may remain partial under churn.</p>
-          <p *ngIf="v4.globalMempoolProof.verifiedOutputContext as proof">Current verified output context: {{ proof.identity }};
-            {{ proof.outputCount }} checked outputs; ordered output digest {{ proof.outpointsSha256 }}.</p>
-        </div>
-        <p *ngIf="v3View?.confirmedTailAnchor as tail">Closed live confirmed observation: {{ tail.chainStats.tx_count }} transactions;
-          {{ tail.chainStats.funded_txo_count }} funded outputs / {{ tail.chainStats.spent_txo_count }} spent outputs;
-          exact funded {{ tail.chainStats.funded_txo_sum }} sat / spent {{ tail.chainStats.spent_txo_sum }} sat.
-          This includes the original prefix and the closed tail; mempool and output verification remain separate.</p>
-        <p *ngIf="view.reason === 'CONFIRMED_TAIL_CHANGED'">The live confirmed tail changed. The closed original prefix is retained; tail, mempool verification and eligible outputs were cleared. Continue explicitly to reconcile the new confirmed head.</p>
-        <p *ngIf="v2View">V2 page limit: {{ v2View.progress.pageLimit }} transactions. Mempool epoch: {{ v2View.progress.mempoolEpoch }}.</p>
-        <p *ngIf="view.reason === 'MEMPOOL_CHANGED'">Mempool changed. Confirmed progress is retained; mempool verification and eligible outputs were cleared. Continue explicitly to acquire a new mempool anchor.</p>
-        <p *ngIf="view.reason === 'FINAL_TIP_CHANGED'">The final shared tip changed. Confirmed progress is retained; final verification and eligible outputs were cleared. Continue explicitly to acquire a new tip and mempool anchor.</p>
-        <p *ngIf="v2View as v2">Original confirmed anchor: {{ v2.confirmedAnchor.blockHeight }} · {{ v2.confirmedAnchor.blockHash }}. Latest observed shared tip: {{ v2.latestObservedTip.blockHeight }} · {{ v2.latestObservedTip.blockHash }}. Final mempool checkpoint: {{ v2.mempoolAnchor?.checkpoint?.blockHash || 'not acquired' }}. Continuity of the original anchor is verified by the selected source; tip growth alone does not prove final output closure.</p>
-        <p class="small text-break">Selected network: {{ view.network }}. Observed block {{ confirmedSource.blockHeight }}: <code>{{ confirmedSource.blockHash }}</code>.
-          Source: <code>{{ confirmedSource.sourceId }}</code>. Mempool identity: <code>{{ mempoolIdentity }}</code>.
-          Observed {{ view.observedAt }}; session expires {{ view.expiresAt }}.</p>
-        <details class="small text-break mb-3"><summary>Source identity</summary>
-          <p>Genesis: <code>{{ confirmedSource.genesisHash }}</code>. Script: <code>{{ confirmedSource.scriptPubKey }}</code>.
-            Verified {{ confirmedSource.verifiedAt }}.</p><p *ngIf="confirmedSource.signetChallenge">Signet challenge: <code>{{ confirmedSource.signetChallenge }}</code>.</p>
-        </details>
-        <p *ngIf="view.status === 'PARTIAL'">Partial reconstruction. No eligible output list or complete balance has been established.</p>
-        <p *ngIf="view.status === 'INVALIDATED' || view.status === 'BLOCKED'">Restart explicitly after the source is stable and available. Prior progress does not establish eligible outputs.</p>
-          <div *ngIf="view.result">
-          <p *ngIf="!v5View">Complete at the observed source tip and mempool identity; subsequent blocks or mempool changes require a new read.</p>
-          <p *ngIf="v5View as v5">Complete for confirmed transactions at block {{ v5.latestObservedTip.blockHeight }}. Waiting transactions: {{ v5.pending?.state }}, never proven complete.</p>
-          <p>{{ view.result.outputCount | number }} outputs. Exact balance: {{ view.result.balanceAtomic }} sat ({{ btc(view.result.balanceAtomic) }} BTC).</p>
-          </div>
+        <details class="recon-proof small"><summary i18n="@@mempool.held.proof-details">Proof details</summary>
+          <dl class="recon-facts"><ng-container *ngFor="let fact of facts"><dt>{{ fact[0] }}</dt><dd>{{ fact[1] }}</dd></ng-container></dl>
+          <details (toggle)="rawOpen = $any($event.target).open"><summary i18n="@@mempool.held.raw">Raw data</summary>
+            <pre *ngIf="rawOpen" class="recon-raw" tabindex="0">{{ raw | json }}</pre></details>
         </details>
       </div>
       <details class="recon-proof small"><summary i18n="@@mempool.held.other-ways-to-count">Other ways to count</summary>
@@ -225,6 +182,33 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
     if (/requires a supported public address/i.test(m)) { return $localize`:@@mempool.held.type:This address type cannot be listed here.`; }
     return $localize`:@@mempool.held.unfinished:This list could not be finished.`;
   }
+  rawOpen = false;
+  /** The few facts a reader can check. Everything the source sent stays under Raw data. */
+  get facts(): [string, string][] {
+    const { progress: p, observedAt } = this.view, tip = (this.v5View || this.v3View || this.v2View)?.latestObservedTip ?? this.confirmedSource, exact = this.exactView?.progress;
+    return [
+      [$localize`:@@mempool.held.f-state:State`, this.statusLabel],
+      [$localize`:@@mempool.held.f-block:Block`, tip.blockHeight.toLocaleString('en-US')],
+      [$localize`:@@mempool.held.f-hash:Block hash`, tip.blockHash],
+      [$localize`:@@mempool.held.f-read:Payments read`, this.part(p.confirmedTransactionsProcessed, p.confirmedTransactionsExpected)],
+      [$localize`:@@mempool.held.f-coins:Coins checked`, this.part(p.verifiedOutputs, p.candidateOutputs)],
+      [$localize`:@@mempool.held.f-wait:Waiting payments`, exact ? this.part(exact.mempoolTransactionsProcessed, exact.mempoolTransactionsExpected) : $localize`:@@mempool.held.f-apart:Counted separately`],
+      [$localize`:@@mempool.held.f-at:Read at`, observedAt],
+    ];
+  }
+  get raw(): object {
+    const { result, ...rest } = this.view;
+    return result ? { ...rest, result: { ...result, items: undefined } } : rest;
+  }
+  private part(done: number, all: number | null): string {
+    return all === null ? $localize`:@@mempool.held.not-read:Not read yet` : $localize`:@@mempool.held.part:${done.toLocaleString('en-US')}:done: of ${all.toLocaleString('en-US')}:all:`;
+  }
+  get restNote(): string {
+    if (this.auto || this.pending || this.error) { return ''; }
+    return ' ' + (this.wasHidden ? $localize`:@@mempool.held.hidden:Paused while this tab was hidden.` : $localize`:@@mempool.held.press:Press Continue to read on.`);
+  }
+  coins(count: number): string { return count === 1 ? $localize`:@@mempool.held.coin:1 coin` : $localize`:@@mempool.held.coins:${count.toLocaleString('en-US')}:n: coins`; }
+  place(status: { confirmed: boolean, block_height?: number }): string { return status.confirmed ? $localize`:@@mempool.held.in-block:Block ${status.block_height.toLocaleString('en-US')}:n:` : $localize`:@@mempool.held.no-block:Not in a block yet`; }
   get visibleOutputs():NonNullable<UtxoReconstructionView['result']>['items'] { return this.view?.result?.items.slice(0, this.shown) || []; }
   private prefix(network = this.network): string { return network === 'mainnet' || network === this.state.env.ROOT_NETWORK ? '' : '/' + network; }
   txPath(txid: string): string { return `${this.prefix()}/tx/${txid}`; }

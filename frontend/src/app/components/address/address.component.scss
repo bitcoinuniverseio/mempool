@@ -332,6 +332,12 @@ h1 {
   ::ng-deep .recon-coin a { font-family: var(--u-font-data); white-space: nowrap; }
   ::ng-deep .recon-amount { margin-left: auto; font-variant-numeric: tabular-nums; text-align: right; }
 
+  ::ng-deep .recon-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0.75rem 0;
+    dt { color: var(--u-text-secondary, inherit); font-weight: 400; }
+    dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  }
+  ::ng-deep .recon-raw { margin: 0.5rem 0 0; max-height: 20rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
   ::ng-deep .recon-proof {
     margin-top: 0.75rem;
     color: var(--u-text-secondary, inherit);
