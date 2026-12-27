@@ -105,8 +105,11 @@ for (const target of targets) {
       for (const one of (/\sclass="([^"]*)"/.exec(tag)?.[1] ?? '').split(/\s+/).filter(Boolean)) fields.add(`.${one}`);
     }
     if (!fields.size) continue;
-    const sheet = file.replace(/\.(?:ts|html)$/, '.scss');
-    const css = (file.endsWith('.ts') ? markup : '') + (existsSync(sheet) ? readFileSync(sheet, 'utf8') : '');
+    // A component can borrow the sheet of another folder, so its own list decides.
+    const component = readFileSync(file.replace(/\.html$/, '.ts'), 'utf8');
+    const listed = /styleUrls?\s*:\s*(\[[^\]]*\]|'[^']*')/.exec(component)?.[1] ?? '';
+    const sheets = [...listed.matchAll(/'([^']+)'/g)].map(([, sheet]) => join(file, '..', sheet)).filter((sheet) => existsSync(sheet));
+    const css = component + sheets.map((sheet) => readFileSync(sheet, 'utf8')).join('\n');
     for (const [, selectors] of css.matchAll(/([^{}`;]+)\{[^{}]*background(?:-color)?:\s*var\(--u-surface-(?:inset|sunken)\)/g)) {
       for (const selector of selectors.split(',')) {
         const last = selector.trim().split(/[\s>+~]+/).at(-1);
