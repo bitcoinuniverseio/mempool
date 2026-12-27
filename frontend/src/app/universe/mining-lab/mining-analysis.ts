@@ -154,12 +154,12 @@ export function intervalBars(
   };
 }
 
-/** Seconds the way a person says them: 45s, 9m 30s, 1h 4m. */
+/** Seconds the way a person says them: 45 s, 9 min 30 s, 1 h 4 min. A number never leaves its unit behind on the line above. */
 export function formatDuration(seconds: number | null): string {
   if (seconds === null || !Number.isFinite(seconds)) { return '-'; }
   const whole = Math.round(seconds);
-  if (whole < 60) { return `${whole} s`; }
+  if (whole < 60) { return `${whole}\u00a0s`; }
   const minutes = Math.floor(whole / 60);
-  if (minutes < 60) { return whole % 60 ? `${minutes} min ${whole % 60} s` : `${minutes} min`; }
-  return minutes % 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${Math.floor(minutes / 60)} h`;
+  if (minutes < 60) { return whole % 60 ? `${minutes}\u00a0min ${whole % 60}\u00a0s` : `${minutes}\u00a0min`; }
+  return minutes % 60 ? `${Math.floor(minutes / 60)}\u00a0h ${minutes % 60}\u00a0min` : `${Math.floor(minutes / 60)}\u00a0h`;
 }

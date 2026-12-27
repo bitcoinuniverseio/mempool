@@ -180,9 +180,6 @@
 
   dd { overflow-wrap: anywhere; text-transform: none; }
   dd small { color: var(--u-text-secondary); display: inline-block; font-weight: 600; }
-
-  // Two tiles stand side by side on a phone. A third one takes the whole row.
-  @media (max-width: 639.98px) { > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 }
 
 .flow-grid {
@@ -868,8 +865,9 @@ a.holding-name { text-decoration: none; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0;
 
-  @media (min-width: 640px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  @media (min-width: 992px) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  // Two side by side on a phone, and a last single one takes the whole row. Wider screens fill the row.
+  @media (max-width: 639.98px) { > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+  @media (min-width: 640px) { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 
   > div {
     background: var(--u-surface-sunken);

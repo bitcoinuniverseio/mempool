@@ -23,7 +23,8 @@ describe('interval bars', () => {
 
 describe('durations', () => {
   it('reads the way a person says them', () => {
-    expect([19, 60, 570, 3600, 3840].map(formatDuration)).toEqual(['19 s', '1 min', '9 min 30 s', '1 h', '1 h 4 min']);
+    expect([19, 60, 570, 3600, 3840].map(formatDuration)).toEqual(['19\u00a0s', '1\u00a0min', '9\u00a0min 30\u00a0s', '1\u00a0h', '1\u00a0h 4\u00a0min']);
     expect(formatDuration(null)).toBe('-');
+    expect(formatDuration(71)).toBe('1\u00a0min 11\u00a0s');
   });
 });

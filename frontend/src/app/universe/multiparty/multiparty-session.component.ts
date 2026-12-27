@@ -22,7 +22,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     </div>
   `,
   styles: [SHARED_WALLET_STYLES, `
-    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin-bottom: 20px; }
+    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin: 0 auto 20px; max-width: 720px; }
     .panel { align-items: center; margin: 0 auto; max-width: 720px; }
     svg { color: var(--u-text-muted); fill: none; height: 88px; stroke: currentColor; stroke-linecap: round; stroke-width: 3; width: 88px; }
     details p { overflow-wrap: anywhere; }
