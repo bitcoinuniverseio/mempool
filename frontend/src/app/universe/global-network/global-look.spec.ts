@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { PeerRingComponent, programs, softwareOf, splitAddress, usualPort } from './global-look';
 
@@ -22,5 +23,15 @@ describe('node pages in plain words', () => {
     ring.locked = null; expect(ring.dots.some(d => d.locked)).toBe(false);
     ring.total = 0; expect(ring.dots).toEqual([]); expect(ring.says).toBe('Talking to no one right now');
     ring.total = 1; expect(ring.says).toBe('Talking to 1 other node');
+  });
+  it('gives the size and colour of the dot to the dot alone, never to the words beside it', () => {
+    const source = readFileSync('src/app/universe/global-network/global-look.ts', 'utf8');
+    const line = source.match(/<p class="key"[^>]*>(.*?)<\/p>/)?.[1] ?? '';
+    const rule = source.match(/^\s*(\.key\b[^{]*span[^{]*)\{[^}]*width: 14px/m)?.[1].trim() ?? '';
+    const spans = Array.from(line.matchAll(/<span([^>]*)>([^<]*)<\/span>/g), m => ({ dot: m[1].includes('aria-hidden="true"'), words: m[2].trim() }));
+    expect(spans.map(span => span.dot)).toEqual([true, false]);
+    expect(spans[0].words).toBe('');
+    expect(spans[1].words).toContain('encrypted');
+    expect(rule).toBe('.key > span[aria-hidden="true"]');
   });
 });
