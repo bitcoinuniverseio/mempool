@@ -24066,6 +24066,50 @@
         <source>We could not open this file.</source>
         <target>我们无法打开此文件。</target>
       </trans-unit>
+      <trans-unit id="mempool.watch.not-address" datatype="html">
+        <source>This is not a Bitcoin address or payment. Check it and paste it again.</source>
+        <target>这不是比特币地址或付款。请核对后重新粘贴。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.my-list" datatype="html">
+        <source>My list</source>
+        <target>我的列表</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.bad-key" datatype="html">
+        <source>This is not a watch list key.</source>
+        <target>这不是观察列表的密钥。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.saved" datatype="html">
+        <source>Your saved addresses</source>
+        <target>您保存的地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.have-key" datatype="html">
+        <source>I have lists on another device</source>
+        <target>我在另一台设备上有列表</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.open-lists" datatype="html">
+        <source>Open my lists</source>
+        <target>打开我的列表</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.elsewhere" datatype="html">
+        <source>Open these on another device</source>
+        <target>在另一台设备上打开</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.copied" datatype="html">
+        <source>Copied</source>
+        <target>已复制</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.copy-key" datatype="html">
+        <source>Copy my key</source>
+        <target>复制我的密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.key-text" datatype="html">
+        <source>Keep it private and safe. If this browser is cleared, the key is the only way back.</source>
+        <target>请妥善保密。如果清除此浏览器的数据，只有密钥能找回列表。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.new-list" datatype="html">
+        <source>New list</source>
+        <target>新建列表</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

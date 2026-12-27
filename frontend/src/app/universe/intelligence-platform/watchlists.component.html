@@ -4,16 +4,31 @@
     <span class="live" *ngIf="hasKey" role="status">{{ liveStatus }}</span>
   </header>
 
-  <section class="card-box hello" *ngIf="!hasKey">
+  <form class="card-box hello" *ngIf="isStart" (ngSubmit)="start()">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2.500H4zM10 21h4" /></svg>
-    <h2 i18n="universe.watch.hello">Know when your Bitcoin moves</h2>
-    <a class="act main" [routerLink]="'/developers' | relativeUrl" i18n="universe.watch.start">Get started</a>
-  </section>
+    <h2 id="watch-hello" i18n="universe.watch.hello">Know when your Bitcoin moves</h2>
+    <div class="first">
+      <input type="text" name="first" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="startRaw" (ngModelChange)="startError = null" [attr.aria-invalid]="!!(startError || refusal(startRaw))" placeholder="Paste an address or payment" i18n-placeholder="universe.watch.paste" aria-labelledby="watch-hello" aria-describedby="watch-first-problem" />
+      <button type="submit" class="act main" [disabled]="busy || !startRaw.trim() || !!refusal(startRaw)" i18n="universe.watch.watch">Watch it</button>
+    </div>
+    <p id="watch-first-problem" class="wrong" role="alert">{{ startError || refusal(startRaw) }}</p>
+    <div *ngIf="saved.length" class="saved" role="group" aria-label="Your saved addresses" i18n-aria-label="@@mempool.watch.saved">
+      <button *ngFor="let entry of saved" type="button" class="act" [disabled]="busy" (click)="startRaw = entry.value; start()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg>{{ entry.label }}</button>
+    </div>
+    <details *ngIf="!hasKey"><summary i18n="@@mempool.watch.have-key">I have lists on another device</summary>
+      <div class="first">
+        <input type="password" name="key" autocomplete="off" [(ngModel)]="pastedKey" (keydown.enter)="$event.preventDefault(); useKey()" placeholder="uip_live_…" aria-label="Key" i18n-aria-label="universe.developer.key" />
+        <button type="button" class="act" [disabled]="!pastedKey.trim()" (click)="useKey()" i18n="@@mempool.watch.open-lists">Open my lists</button>
+      </div>
+    </details>
+  </form>
 
   <p class="problem" *ngIf="loadError" role="alert">{{ loadError }}<button *ngIf="hasKey" type="button" class="act" (click)="load()" i18n="universe.watch.retry">Retry</button></p>
 
+  <p class="problem" *ngIf="startError && !isStart" role="alert">{{ startError }}</p>
+
   <ng-container *ngIf="hasKey">
-    <section class="card-box" aria-labelledby="watch-news">
+    <section *ngIf="watchlists.length || notifications.length" class="card-box" aria-labelledby="watch-news">
       <div class="head">
         <h2 id="watch-news" i18n="universe.watch.news">What happened</h2>
         <button type="button" class="act" (click)="loadNotifications()" [disabled]="loadingNotifications" i18n="universe.watch.refresh">Refresh</button>
@@ -102,8 +117,15 @@
       </details>
     </section>
 
-    <form class="card-box new" *ngIf="!loading && !(loadError && !watchlists.length)" (ngSubmit)="create()">
-      <label for="newWatchlistName">{{ watchlists.length ? 'New list' : 'Name your first list' }}</label>
+    <section class="card-box" *ngIf="watchlists.length" aria-labelledby="watch-elsewhere">
+      <div class="head"><h2 id="watch-elsewhere" i18n="@@mempool.watch.elsewhere">Open these on another device</h2>
+        <button type="button" class="act" (click)="copyKey()"><ng-container *ngIf="keyCopied; else copyWord" i18n="@@mempool.watch.copied">Copied</ng-container><ng-template #copyWord><ng-container i18n="@@mempool.watch.copy-key">Copy my key</ng-container></ng-template></button></div>
+      <p class="soft" i18n="@@mempool.watch.key-text">Keep it private and safe. If this browser is cleared, the key is the only way back.</p>
+      <span class="visually-hidden" role="status"><ng-container *ngIf="keyCopied" i18n="@@mempool.watch.copied">Copied</ng-container></span>
+    </section>
+
+    <form class="card-box new" *ngIf="watchlists.length" (ngSubmit)="create()">
+      <label for="newWatchlistName" i18n="@@mempool.watch.new-list">New list</label>
       <div class="line"><input id="newWatchlistName" name="newName" type="text" autocomplete="off" [(ngModel)]="newName" placeholder="Savings" />
       <button type="submit" class="act main" [disabled]="!newName.trim() || busy" i18n="universe.watch.create">Create</button></div>
     </form>

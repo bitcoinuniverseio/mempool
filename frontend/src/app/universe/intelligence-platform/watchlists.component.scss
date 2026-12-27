@@ -12,7 +12,16 @@ path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin:
 .live { border: 1px solid var(--u-border-strong); border-radius: 999px; padding: 6px 14px; }
 
 .hello { align-items: center; display: flex; flex-direction: column; gap: 1.25rem; padding: 3rem 1.25rem; text-align: center; }
-.hello svg { color: var(--u-brand); height: 72px; width: 72px; }
+.hello > svg { color: var(--u-brand); height: 72px; width: 72px; }
+.hello > *:not(svg) { max-width: 560px; width: 100%; }
+.hello details { margin: 0; }
+.first { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.wrong { color: var(--u-state-unavailable); font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.wrong:empty { display: none; }
+.saved { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.saved .act { gap: 8px; max-width: 100%; overflow-wrap: anywhere; }
+.saved svg { color: var(--u-brand); flex: none; height: 20px; width: 20px; }
+@media (max-width: 575.98px) { .first .act { flex: 1 0 100%; min-height: 48px; } }
 
 input:not([type='radio']), select { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); flex: 1 1 12rem; font-size: 1rem; min-height: 48px; min-width: 0; padding: 0 12px; }
 input::placeholder { color: var(--u-text-muted); opacity: 1; }

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { of, throwError, Subject } from 'rxjs';
 import { IntelligenceApiService } from './intelligence-api.service';

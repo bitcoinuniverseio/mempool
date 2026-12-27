@@ -1,15 +1,15 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, Optional } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, Inject, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
-import { Subscription, Observable } from 'rxjs';
+import { Subscription, Observable, switchMap, tap } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { IntelligenceApiService } from './intelligence-api.service';
 import { OwnerKeyService } from './owner-key.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { descriptorScripts } from './watchlist-descriptor';
 import { WatchlistLiveService } from './watchlist-live.service';
 import { looksSecretLike } from '@app/universe/command-center/command-candidates';
+import { UniverseEntry, UniverseLocalService } from '@app/universe/universe-local.service';
+import { addressToScriptPubKey, scriptPubKeyToAddress } from '@app/shared/transaction-codec.utils';
 
 export const ENTITY_TYPES = ['address', 'txid', 'outpoint', 'descriptor'] as const;
 export const CONDITION_TYPES = ['confirmation', 'value_transfer', 'rbf_replacement', 'feerate_cross', 'reorg_displaced'] as const;
@@ -34,6 +34,20 @@ export function detectKind(text: string): typeof ENTITY_TYPES[number] {
   return 'address';
 }
 
+/** Capital letters are the same Bitcoin address, but the server compares the text itself. */
+export function tidyWatch(text: string): string {
+  const value = text.trim();
+  return /^(bc|tb|bcrt)1[0-9a-z]+$/i.test(value) ? value.toLowerCase() : value;
+}
+
+/** Writes the address again from the script it stands for. One wrong character gives another address. */
+export function isRealAddress(address: string, network: string): boolean {
+  try {
+    const { scriptPubKey } = addressToScriptPubKey(address, network);
+    return !!scriptPubKey && scriptPubKeyToAddress(scriptPubKey, network).address === address;
+  } catch { return false; }
+}
+
 /**
  * Watchlists for the owner whose key this browser holds. Everything shown
  * comes from the backend: the earlier revision offered a "sample watchlist"
@@ -42,7 +56,7 @@ export function detectKind(text: string): typeof ENTITY_TYPES[number] {
 @Component({
   selector: 'app-watchlists',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
+  imports: [CommonModule, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './watchlists.component.html',
   styleUrls: ['./watchlists.component.scss'],
@@ -70,7 +84,7 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
 
   private requests=new Map<string,Subscription>();private context=new Subscription();private revision=0;private destroyed=false;
   webhookError:string|null=null;notificationError:string|null=null;loadingNotifications=false;
-  private reset():void {this.confirming=null;this.descriptorStart={};this.descriptorCount={};this.liveStatus='Live alerts off';this.revision++;for(const s of this.requests.values())s.unsubscribe();this.requests.clear();this.watchlists=[];this.webhooks=[];this.notifications=[];this.entityType={};this.entityRaw={};this.entityLabel={};this.ruleCondition={};this.ruleThreshold={};this.ruleChannel={};this.ruleWebhook={};this.newName='';this.loading=false;this.loadingNotifications=false;this.busy=false;this.loadError=null;this.webhookError=null;this.notificationError=null;}
+  private reset():void {this.starting?.unsubscribe();this.startRaw='';this.startError=null;this.pastedKey='';this.keyCopied=false;this.confirming=null;this.descriptorStart={};this.descriptorCount={};this.liveStatus='Live alerts off';this.revision++;for(const s of this.requests.values())s.unsubscribe();this.requests.clear();this.watchlists=[];this.webhooks=[];this.notifications=[];this.entityType={};this.entityRaw={};this.entityLabel={};this.ruleCondition={};this.ruleThreshold={};this.ruleChannel={};this.ruleWebhook={};this.newName='';this.loading=false;this.loadingNotifications=false;this.busy=false;this.loadError=null;this.webhookError=null;this.notificationError=null;}
   private track(slot:string,source:Observable<any>,observer:any):void {
     if(this.destroyed||!this.hasKey)return;this.requests.get(slot)?.unsubscribe();const revision=this.revision,key=this.ownerKey.key,network=this.state?.network;
     const current=()=>!this.destroyed&&revision===this.revision&&key===this.ownerKey.key&&network===this.state?.network;
@@ -80,11 +94,12 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
   private reload():void {if(this.hasKey&&!this.destroyed){this.load();this.loadWebhooks();this.loadNotifications();}}
 
   constructor(
-    private api: IntelligenceApiService,
-    private ownerKey: OwnerKeyService,
-    private cdr: ChangeDetectorRef,
-    @Optional() private state:StateService=null,
-    @Optional() private live: WatchlistLiveService = null
+    @Inject(IntelligenceApiService) private api: IntelligenceApiService,
+    @Inject(OwnerKeyService) private ownerKey: OwnerKeyService,
+    @Inject(ChangeDetectorRef) private cdr: ChangeDetectorRef,
+    @Optional() @Inject(StateService) private state:StateService=null,
+    @Optional() @Inject(WatchlistLiveService) private live: WatchlistLiveService = null,
+    @Optional() @Inject(UniverseLocalService) private local: UniverseLocalService = null
   ) {}
 
   get hasKey(): boolean {
@@ -92,6 +107,7 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.context.add(this.local?.bookmarks$.subscribe(entries => this.offer(entries)));
     let key=this.ownerKey.key;this.context.add(this.ownerKey.key$?.subscribe(value=>{if(value!==key){key=value;this.reset();this.reload();this.cdr.markForCheck();}}));
     this.context.add(this.state?.networkChanged$.subscribe(()=>{this.reset();this.reload();this.cdr.markForCheck();}));this.reload();
     this.context.add(this.live?.stream().subscribe(update => {
@@ -102,6 +118,98 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
       }
       this.cdr.markForCheck();
     }));
+  }
+
+  /** The first item. One press makes the account, the list and the alert behind it. */
+  startRaw = '';
+  startError: string | null = null;
+  pastedKey = '';
+  keyCopied = false;
+  private starting?: Subscription;
+
+  /** Nothing is watched yet, so the page asks for the first thing and for nothing else. */
+  get isStart(): boolean { return !this.hasKey || (!this.watchlists.length && !this.loadError && (!this.loading || (this.busy && !!this.startRaw))); }
+
+  /** Addresses this person already saved here. They need no typing. */
+  saved: { value: string; label: string }[] = [];
+  private offer(entries: readonly UniverseEntry[]): void {
+    const network = this.state?.network || 'mainnet';
+    this.saved = entries.filter(entry => entry.chain === 'bitcoin' && entry.network === network && entry.kind === 'address')
+      .slice(0, 3).map(({ value, label }) => ({ value, label: label && label !== value ? label : value.slice(0, 8) + '…' + value.slice(-6) }));
+    this.cdr.markForCheck();
+  }
+
+  /** Why this cannot be watched, or null. A wrong address would be watched for ever and never move. */
+  private unusable(value: string, type: string): string | null {
+    const network = this.state?.network || this.state?.env?.ROOT_NETWORK || 'mainnet';
+    if (type === 'address' && !isRealAddress(value, network === 'mainnet' ? '' : network)) {
+      return $localize`:@@mempool.watch.not-address:This is not a Bitcoin address or payment. Check it and paste it again.`;
+    }
+    return null;
+  }
+
+  start(): void {
+    const raw = tidyWatch(this.startRaw);
+    if (this.destroyed || this.busy || !raw || this.refusal(raw)) { return; }
+    const type = detectKind(raw);
+    let scripts;
+    this.startError = this.unusable(raw, type);
+    if (this.startError) { return; }
+    try {
+      if (type === 'descriptor') { scripts = descriptorScripts(raw, this.state?.network || this.state?.env?.ROOT_NETWORK || 'mainnet', 0, 20); }
+    } catch (error) {
+      this.startError = error instanceof Error ? error.message : 'Invalid watch input';
+      return;
+    }
+    const label = this.saved.find(entry => entry.value === raw)?.label || this.kindName(type);
+    const fail = (err: any) => { this.busy = false; this.startError = this.failure(err, ''); this.cdr.markForCheck(); };
+    const watch = () => {
+      this.busy = true;
+      let made = '', added = false;
+      this.track('start', this.api.createWatchlist$($localize`:@@mempool.watch.my-list:My list`).pipe(
+        switchMap(list => {
+          made = list?.watchlist_id ?? '';
+          if (!made) { throw new Error('no list'); }
+          return this.api.addWatchlistEntity$(made, type, raw, label, scripts);
+        }),
+        // Money moves for an address. A payment has no more money to move, so it is watched until it is in a block.
+        tap(() => { added = true; }),
+        switchMap(() => this.api.addWatchlistRule$(made, type === 'txid' ? 'confirmation' : 'value_transfer', 'in_app')),
+      ), {
+        next: () => { this.busy = false; this.startRaw = ''; this.load(); },
+        error: (err: any) => {
+          fail(err);
+          if (!made) { return; }
+          // The list exists. What was pasted waits in its own field, so nothing is typed twice.
+          this.startRaw = ''; this.load();
+          if (!added) { this.entityRaw[made] = raw; this.entityType[made] = type; }
+        },
+      });
+    };
+    if (this.hasKey) { watch(); return; }
+    this.busy = true;
+    this.starting = this.api.createOwner$('Watch lists').subscribe({
+      next: (res) => {
+        if (this.destroyed) { return; }
+        this.busy = false;
+        if (typeof res?.secret_key !== 'string' || typeof res.network !== 'string' || !this.ownerKey.set(res.secret_key, res.network)) { fail(null); return; }
+        this.startRaw = raw;
+        watch();
+      },
+      error: fail,
+    });
+  }
+
+  /** Lists made on another device open here with their key. */
+  useKey(): void {
+    const key = this.pastedKey.trim();
+    this.pastedKey = '';
+    if (!this.ownerKey.set(key)) { this.startError = $localize`:@@mempool.watch.bad-key:This is not a watch list key.`; }
+  }
+
+  async copyKey(): Promise<void> {
+    try { await navigator.clipboard.writeText(this.ownerKey.key ?? ''); this.keyCopied = true; } catch { this.keyCopied = false; }
+    this.cdr.markForCheck();
   }
 
   /** The list about to be deleted; its hashed addresses cannot be read back. */
@@ -228,10 +336,13 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
    *    preserves parent/child registration metadata; never discard stored watches.
    */
   addEntity(watchlistId: string): void {
-    const raw = (this.entityRaw[watchlistId] || '').trim();
+    this.startError = null;
+    const raw = tidyWatch(this.entityRaw[watchlistId] || '');
     if (!raw) { return; }
     if (this.refusal(raw)) { return; }
     const type = this.entityType[watchlistId] || 'address';
+    const wrong = this.unusable(raw, type);
+    if (wrong) { this.loadError = wrong; return; }
     let scripts;
     try {
       if (type === 'descriptor') scripts = descriptorScripts(raw, this.state?.network || this.state?.env?.ROOT_NETWORK || 'mainnet', this.descriptorStart[watchlistId] ?? 0, this.descriptorCount[watchlistId] ?? 20);
