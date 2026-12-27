@@ -86,7 +86,7 @@ export class SlotGridComponent {
     </ul>
   `,
   styles: [`
-    ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); list-style: none; margin: 0; padding: 0; }
+    ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); list-style: none; margin: 0; padding: 0; }
     a { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 8px 12px; grid-template-columns: 1fr auto; padding: 16px; text-decoration: none; }
     a:hover { border-color: var(--u-brand); }
     .id { font-weight: 700; }

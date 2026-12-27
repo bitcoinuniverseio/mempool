@@ -122,7 +122,7 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
     .answer.no { stroke: var(--u-state-unavailable); }
     .bad { border-color: var(--u-state-unavailable); }
     .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 48px; }
-    .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); list-style: none; margin: 0 0 16px; padding: 0; }
+    .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); list-style: none; margin: 0 0 16px; padding: 0; }
     .cards li:not(.case), .cards a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 14px; height: 100%; min-height: 76px; padding: 14px 16px; text-decoration: none; }
     .cards a:hover { border-color: var(--u-brand); }
     .cards span { min-width: 0; overflow-wrap: anywhere; }

@@ -83,7 +83,7 @@ import { sourceOff } from '@app/universe/page-state/source-off';
     .go { display: grid; gap: 12px; margin-top: 24px; }
     .go p { color: var(--u-text-secondary); font-size: 1.1rem; margin: 0; text-align: center; }
     .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 48px; padding-inline: 24px; }
-    ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); list-style: none; margin: 0; padding: 0; }
+    ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); list-style: none; margin: 0; padding: 0; }
     ul a, .node { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 14px; padding: 16px; text-decoration: none; }
     ul a { align-items: center; }
     ul a:hover { border-color: var(--u-brand); }

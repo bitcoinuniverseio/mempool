@@ -124,7 +124,7 @@ export const DLC_STYLES = `
   .big { font-size: clamp(1.7rem, 8vw, 2.6rem); font-weight: 700; line-height: 1.15; }
   .note { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 16px; width: 100%; }
   .alarm { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); padding: 14px 16px; width: 100%; }
-  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); list-style: none; margin: 0 0 16px; padding: 0; width: 100%; }
+  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); list-style: none; margin: 0 0 16px; padding: 0; width: 100%; }
   .cards > li { align-content: start; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; padding: 16px; position: relative; text-align: left; }
   .cards > li:hover { border-color: var(--u-brand); }
   .cards a { align-items: center; color: inherit; display: flex; font-size: 1.1rem; font-weight: 700; gap: 8px; justify-content: space-between; min-height: 44px; text-decoration: none; }

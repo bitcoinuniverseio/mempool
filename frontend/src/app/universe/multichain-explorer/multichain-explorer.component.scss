@@ -180,6 +180,9 @@
 
   dd { overflow-wrap: anywhere; text-transform: none; }
   dd small { color: var(--u-text-secondary); display: inline-block; font-weight: 600; }
+
+  // Two tiles stand side by side on a phone. A third one takes the whole row.
+  @media (max-width: 639.98px) { > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 }
 
 .flow-grid {
@@ -351,6 +354,8 @@ a.holding-name { text-decoration: none; }
 }
 
 .holding-quantity { font-variant-numeric: tabular-nums; }
+
+.holding-list + .secondary { margin: var(--u-space-3) 0 0; }
 
 .action-list li,
 .conflict-list li {

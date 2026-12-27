@@ -76,7 +76,7 @@ export const SNAPSHOT_STYLES = `
   .field { display: grid; gap: 8px; text-align: left; width: 100%; }
   .field label { font-size: 1.1rem; font-weight: 700; margin: 0; }
   .field input { min-height: 52px; }
-  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); list-style: none; margin: 0 0 16px; padding: 0; width: 100%; }
+  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); list-style: none; margin: 0 0 16px; padding: 0; width: 100%; }
   .cards > li { align-content: start; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; padding: 16px; position: relative; }
   .pair { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); width: 100%; }
   .pair > div { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 14px 8px; }

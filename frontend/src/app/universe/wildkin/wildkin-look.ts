@@ -17,7 +17,7 @@ export const WILDKIN_STYLES = `
   .tiles { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); list-style: none; margin: 0; padding: 0; text-align: center; width: 100%; }
   .tiles li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); overflow-wrap: anywhere; padding: 14px 4px; }
   .tiles b { display: block; font-size: 1.25rem; }
-  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); list-style: none; margin: 16px 0 0; padding: 0; }
+  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); list-style: none; margin: 16px 0 0; padding: 0; }
   .cards:first-child { margin-top: 0; }
   .item { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: flex; gap: 12px; min-height: 72px; padding: 12px; text-decoration: none; }
   .item > span:last-child { display: grid; min-width: 0; overflow-wrap: anywhere; }

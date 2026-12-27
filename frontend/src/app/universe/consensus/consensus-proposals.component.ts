@@ -87,7 +87,7 @@ import { plainSummary } from './proposal-view';
   `,
   styles: [
     `
-      .proposals { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); list-style: none; margin: 0; padding: 0; }
+      .proposals { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); list-style: none; margin: 0; padding: 0; }
       .proposals li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: flex; flex-direction: column; padding: 16px; }
       .proposals h2 { font-size: 18px; font-weight: 700; margin: 16px 0 6px; overflow-wrap: anywhere; }
       .proposals p { color: var(--u-text-secondary); margin: 0 0 16px; }
