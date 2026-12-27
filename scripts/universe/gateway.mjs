@@ -746,8 +746,14 @@ const HUB_SAVE_EVERY_MS = 5 * 60_000;
  * hundred at a time. UNIVERSE_GATEWAY_WARM_HUB=1 or 0 decides it by hand.
  */
 export function hubWarmWanted(env = process.env) {
-  if (env.UNIVERSE_GATEWAY_WARM_TIP === '0' || env.UNIVERSE_GATEWAY_WARM_HUB === '0') return false;
-  return env.UNIVERSE_GATEWAY_WARM_HUB === '1' || Boolean(env.STATE_DIRECTORY);
+  return warmWanted('HUB', env);
+}
+
+/** One rule for every read-ahead (HUB, ART, SHOWCASE): '0' stops it, '1' asks for it, else only an installed gateway. */
+export function warmWanted(kind, env = process.env) {
+  const own = env[`UNIVERSE_GATEWAY_WARM_${kind}`];
+  if (env.UNIVERSE_GATEWAY_WARM_TIP === '0' || own === '0') return false;
+  return own === '1' || Boolean(env.STATE_DIRECTORY);
 }
 
 /** Seeds the home page's reads and keeps every wanted read warm; with a file, survives restarts. */
@@ -2279,7 +2285,7 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   setTimeout(() => mediaCache.trim(), 10 * 60_000).unref();
   setInterval(() => mediaCache.trim(), 12 * 3600_000).unref();
   routeMapFor(ROOT);
-  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_ART !== '0') art.warm();
-  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_SHOWCASE !== '0') showcase.warm();
+  if (warmWanted('ART')) art.warm();
+  if (warmWanted('SHOWCASE')) showcase.warm();
   if (hubWarmWanted()) startHubWarm(Date.now, process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json') : null);
 }
