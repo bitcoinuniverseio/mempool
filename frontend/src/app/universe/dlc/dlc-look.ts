@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 
 const whole = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
 export const count = (n: unknown): string => whole(n) ? n.toLocaleString('en-US') : 'Not known';
@@ -44,12 +45,12 @@ export function payouts(contract: any): Payout[] {
 
 /** The heading and tabs of the contract pages. */
 @Component({
-  selector: 'app-dlc-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  selector: 'app-dlc-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe, TabLightDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Contract pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/contracts/dlc' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/contracts/dlc' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
@@ -60,7 +61,7 @@ export function payouts(contract: any): Payout[] {
 })
 export class DlcHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Contracts', path: '' }, { name: 'Check mine', path: '/inspect' }, { name: 'Judges', path: '/oracles' }, { name: 'Questions', path: '/events' }, { name: 'Test', path: '/simulate' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: 'Contracts', path: '' }, { name: 'Check mine', path: '/inspect' }, { name: 'Judges', path: '/oracles', also: ['/contracts/dlc/oracle'] }, { name: 'Questions', path: '/events', also: ['/contracts/dlc/event'] }, { name: 'Test', path: '/simulate' }];
 }
 
 type Ending = 'open' | 'up' | 'down' | 'silent';

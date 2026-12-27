@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 
 export const plural = (n: number, one: string, many: string): string => n.toLocaleString('en-US') + ' ' + (n === 1 ? one : many);
 
@@ -42,12 +43,12 @@ export function splitAddress(input: string, port: number): { host: string; port:
 
 /** The heading and tabs of the node pages. */
 @Component({
-  selector: 'app-global-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  selector: 'app-global-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe, TabLightDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Node pages" i18n-aria-label="@@mempool.nodes.pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/network/global' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/network/global' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
@@ -58,7 +59,7 @@ export function splitAddress(input: string, port: number): { host: string; port:
 })
 export class GlobalHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: $localize`:@@mempool.nodes.t-nodes:Nodes`, path: '' }, { name: $localize`:@@mempool.nodes.t-mine:Check mine`, path: '/self-check' }, { name: $localize`:@@mempool.nodes.t-connected:Connected`, path: '/nodes' }, { name: $localize`:@@mempool.nodes.t-first:First contact`, path: '/seeds' }, { name: $localize`:@@mempool.nodes.t-history:History`, path: '/snapshots' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: $localize`:@@mempool.nodes.t-nodes:Nodes`, path: '' }, { name: $localize`:@@mempool.nodes.t-mine:Check mine`, path: '/self-check' }, { name: $localize`:@@mempool.nodes.t-connected:Connected`, path: '/nodes', also: ['/network/global/node'] }, { name: $localize`:@@mempool.nodes.t-first:First contact`, path: '/seeds' }, { name: $localize`:@@mempool.nodes.t-history:History`, path: '/snapshots' }];
 }
 
 /** The way from the internet to a node: not tried, open or closed. */

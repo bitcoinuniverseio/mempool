@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 import { CompactFilterProvider } from './compact-filters.service';
 
 /** The name the filter server uses for the network this page is on. */
@@ -19,12 +20,12 @@ export const serverSays = (p: CompactFilterProvider): string => p.has_conflictin
 
 /** The heading and tabs of the light wallet pages. */
 @Component({
-  selector: 'app-light-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  selector: 'app-light-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe, TabLightDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Light wallet pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/network/light-client' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/network/light-client' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
@@ -35,7 +36,7 @@ export const serverSays = (p: CompactFilterProvider): string => p.has_conflictin
 })
 export class LightHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Start', path: '' }, { name: 'Find', path: '/scan' }, { name: 'Filters', path: '/filters' }, { name: 'Check', path: '/verify' }, { name: 'Servers', path: '/providers' }, { name: 'Privacy', path: '/privacy' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: 'Start', path: '' }, { name: 'Find', path: '/scan' }, { name: 'Filters', path: '/filters' }, { name: 'Check', path: '/verify' }, { name: 'Servers', path: '/providers', also: ['/network/light-client/provider'] }, { name: 'Privacy', path: '/privacy' }];
 }
 
 /** What the server pages show while nobody watches filter servers for us. */

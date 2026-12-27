@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 
 const B = '/resources/universe/brands/';
 export interface Kind { name: string; logo: string; }
@@ -15,12 +16,12 @@ export const LOOP: Service = { name: 'Lightning Loop', logo: B + 'lightninglabs-
 
 /** The heading and tabs of every swap page. */
 @Component({
-  selector: 'app-swap-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  selector: 'app-swap-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe, TabLightDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Swap pages" i18n-aria-label="@@mempool.swap.pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/swaps' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/swaps' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
@@ -31,7 +32,7 @@ export const LOOP: Service = { name: 'Lightning Loop', logo: B + 'lightninglabs-
 })
 export class SwapHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: $localize`:@@mempool.swap.t-swap:Swap`, path: '' }, { name: $localize`:@@mempool.swap.t-services:Services`, path: '/providers' }, { name: $localize`:@@mempool.swap.t-check:Check`, path: '/inspect' }, { name: $localize`:@@mempool.swap.t-refund:Refund`, path: '/recover' }, { name: $localize`:@@mempool.swap.t-time:Refund time`, path: '/simulate' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: $localize`:@@mempool.swap.t-swap:Swap`, path: '', also: ['/swaps/submarine', '/swaps/reverse', '/swaps/chain'] }, { name: $localize`:@@mempool.swap.t-services:Services`, path: '/providers', also: ['/swaps/provider'] }, { name: $localize`:@@mempool.swap.t-check:Check`, path: '/inspect' }, { name: $localize`:@@mempool.swap.t-refund:Refund`, path: '/recover' }, { name: $localize`:@@mempool.swap.t-time:Refund time`, path: '/simulate' }];
 }
 
 /** Real services, opened on their own sites. */

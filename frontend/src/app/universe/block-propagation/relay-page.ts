@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { ForkRaceBranch, ForkRaceRecord } from './block-propagation.models';
 import { branchVerdict } from './block-propagation.service';
@@ -28,12 +29,12 @@ const REGION: Record<string, string> = { 'us-east': 'US East', 'us-west': 'US We
 export function regionWord(region: string): string { return REGION[region] ?? region; }
 
 @Component({
-  selector: 'app-relay-page', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe, PageStateComponent],
+  selector: 'app-relay-page', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe, PageStateComponent, TabLightDirective],
   template: `
     <div class="container-xl py-4">
       <h1>{{ heading }}</h1>
       <nav class="nav nav-pills" aria-label="Block relay pages">
-        <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="tab.path | relativeUrl">{{ tab.name }}</a>
+        <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="tab.path | relativeUrl">{{ tab.name }}</a>
       </nav>
       <app-page-state [loading]="loading" [error]="!off && error" (retry)="retry.emit()"></app-page-state>
       <section *ngIf="off" class="off">
@@ -62,8 +63,8 @@ export class RelayPageComponent {
   @Input() off = false;
   @Output() retry = new EventEmitter<void>();
   /** New and orphaned blocks have real pages of their own. */
-  readonly tabs = [
-    { name: 'Speed', path: '/network/blocks' }, { name: 'New blocks', path: '/blocks' }, { name: 'Compact', path: '/network/compact-blocks' },
-    { name: 'Races', path: '/network/fork-races' }, { name: 'Orphans', path: '/blocks/stale' }, { name: 'Fast relay', path: '/network/fibre' },
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [
+    { name: 'Speed', path: '/network/blocks', also: ['/network/blocks'] }, { name: 'New blocks', path: '/blocks' }, { name: 'Compact', path: '/network/compact-blocks' },
+    { name: 'Races', path: '/network/fork-races', also: ['/network/fork-races'] }, { name: 'Orphans', path: '/blocks/stale' }, { name: 'Fast relay', path: '/network/fibre' },
   ];
 }

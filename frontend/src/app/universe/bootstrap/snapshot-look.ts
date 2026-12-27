@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 import { NodeBootstrapCheckName } from './bootstrap.service';
 
 const from = (words: Record<string, string>, key: unknown, otherwise: string): string => new Map(Object.entries(words)).get(String(key)) ?? otherwise;
@@ -19,12 +20,12 @@ export const gigabytes = (bytes: unknown): string => typeof bytes === 'number' &
 
 /** The heading and tabs of the snapshot pages. */
 @Component({
-  selector: 'app-snapshot-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  selector: 'app-snapshot-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe, TabLightDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Node setup pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/node/bootstrap' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/node/bootstrap' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
@@ -35,7 +36,7 @@ export const gigabytes = (bytes: unknown): string => typeof bytes === 'number' &
 })
 export class SnapshotHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Start', path: '' }, { name: 'Snapshots', path: '/snapshots' }, { name: 'Check', path: '/verify' }, { name: 'Plan', path: '/planner' }, { name: 'Progress', path: '/chainstates' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: 'Start', path: '' }, { name: 'Snapshots', path: '/snapshots', also: ['/node/bootstrap/snapshot'] }, { name: 'Check', path: '/verify' }, { name: 'Plan', path: '/planner' }, { name: 'Progress', path: '/chainstates' }];
 }
 
 /** What a page shows while we offer no snapshot or see no node. */

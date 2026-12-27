@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 
 const pick = (words: Record<string, string>, key: unknown): string => new Map(Object.entries(words)).get(String(key)) ?? $localize`:@@mempool.node-safe.unknown:Not known`;
 export const seriousSays = (severity: unknown): string => pick({ low: $localize`:@@mempool.node-safe.small:Small problem`, medium: $localize`:@@mempool.node-safe.problem:Problem`, high: $localize`:@@mempool.node-safe.serious:Serious problem`, critical: $localize`:@@mempool.node-safe.very:Very serious problem` }, severity);
@@ -29,12 +30,12 @@ export function compareFile(hash: string, name: string, list: ListedFile[]): Fil
 
 /** The heading and tabs of the node safety pages. */
 @Component({
-  selector: 'app-node-safe-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  selector: 'app-node-safe-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe, TabLightDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Node safety pages" i18n-aria-label="@@mempool.node-safe.pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/node/security' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/node/security' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
@@ -45,7 +46,7 @@ export function compareFile(hash: string, name: string, list: ListedFile[]): Fil
 })
 export class NodeSafeHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: $localize`:@@mempool.node-safe.t-start:Start`, path: '' }, { name: $localize`:@@mempool.node-safe.t-download:My download`, path: '/artifacts' }, { name: $localize`:@@mempool.node-safe.t-problems:Problems`, path: '/advisories' }, { name: $localize`:@@mempool.node-safe.t-versions:Versions`, path: '/releases' }, { name: $localize`:@@mempool.node-safe.t-lock:Lock it`, path: '/configuration' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: $localize`:@@mempool.node-safe.t-start:Start`, path: '', also: ['/node/security/fleet', '/node/security/node'] }, { name: $localize`:@@mempool.node-safe.t-download:My download`, path: '/artifacts' }, { name: $localize`:@@mempool.node-safe.t-problems:Problems`, path: '/advisories', also: ['/node/security/advisory'] }, { name: $localize`:@@mempool.node-safe.t-versions:Versions`, path: '/releases', also: ['/node/security/upgrade'] }, { name: $localize`:@@mempool.node-safe.t-lock:Lock it`, path: '/configuration' }];
 }
 
 /** Where to look while we keep no list ourselves. */

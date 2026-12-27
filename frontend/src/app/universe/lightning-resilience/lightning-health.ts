@@ -2,17 +2,18 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 
 /** Name and tabs shared by every Lightning health page. */
 @Component({
   selector: 'app-lightning-head',
   standalone: true,
-  imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  imports: [CommonModule, RouterModule, RelativeUrlPipe, TabLightDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ title }}</h1>
     <nav class="nav nav-pills" aria-label="Lightning health pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="('/lightning/resilience' + tab.path) | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="('/lightning/resilience' + tab.path) | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
@@ -24,8 +25,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 })
 export class LightningHeadComponent {
   @Input() title = 'Lightning health';
-  readonly tabs = [
-    { name: 'Try it', path: '/simulate' }, { name: 'Channels', path: '' }, { name: 'Protection', path: '/mitigations' }, { name: 'Messages', path: '/onion-messages' },
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [
+    { name: 'Try it', path: '/simulate' }, { name: 'Channels', path: '', also: ['/lightning/resilience/htlcs', '/lightning/resilience/channel', '/lightning/resilience/node'] }, { name: 'Protection', path: '/mitigations' }, { name: 'Messages', path: '/onion-messages' },
   ];
 }
 

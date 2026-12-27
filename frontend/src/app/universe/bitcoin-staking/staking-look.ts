@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 import { StateService } from '@app/services/state.service';
 
 export const btc = (sats: number | null | undefined): string =>
@@ -37,12 +38,12 @@ export function phases(summary: Record<string, number> | null | undefined): { ph
 
 /** The heading and tabs of the staking pages. */
 @Component({
-  selector: 'app-staking-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  selector: 'app-staking-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe, TabLightDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Staking pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/protocols/bitcoin-staking' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/protocols/bitcoin-staking' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
@@ -53,7 +54,7 @@ export function phases(summary: Record<string, number> | null | undefined): { ph
 })
 export class StakingHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Staking', path: '' }, { name: 'Stakes', path: '/delegations' }, { name: 'Providers', path: '/finality-providers' }, { name: 'Rules', path: '/parameters' }, { name: 'Penalties', path: '/evidence' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: 'Staking', path: '', also: ['/protocols/bitcoin-staking/reconciliation'] }, { name: 'Stakes', path: '/delegations', also: ['/protocols/bitcoin-staking/delegation'] }, { name: 'Providers', path: '/finality-providers', also: ['/protocols/bitcoin-staking/finality-provider'] }, { name: 'Rules', path: '/parameters' }, { name: 'Penalties', path: '/evidence' }];
 }
 
 /** Your bitcoin stays on Bitcoin, locked, while it helps another chain. */

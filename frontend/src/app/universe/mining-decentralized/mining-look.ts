@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 import { DecentralizedMiningApiService, MiningShare } from './decentralized-mining.service';
 
 export type WayKind = 'pool' | 'datum' | 'p2pool' | 'braidpool';
@@ -30,12 +31,12 @@ export function shareSays(s: Pick<MiningShare, 'is_valid' | 'states'>): { text: 
 
 /** The heading and tabs of the mining pages. */
 @Component({
-  selector: 'app-mining-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  selector: 'app-mining-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe, TabLightDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Mining pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/mining/decentralized' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/mining/decentralized' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
@@ -46,7 +47,7 @@ export function shareSays(s: Pick<MiningShare, 'is_valid' | 'states'>): { text: 
 })
 export class MiningHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Who decides?', path: '' }, { name: 'DATUM', path: '/datum' }, { name: 'P2Pool', path: '/p2pool' }, { name: 'Braidpool', path: '/braidpool' }, { name: 'Compare', path: '/compare' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: 'Who decides?', path: '' }, { name: 'DATUM', path: '/datum' }, { name: 'P2Pool', path: '/p2pool', also: ['/mining/decentralized/share'] }, { name: 'Braidpool', path: '/braidpool' }, { name: 'Compare', path: '/compare' }];
 }
 
 interface Scene { miners: number[][]; blocks: number[][]; links: string[]; pool?: number[]; alt: string; }

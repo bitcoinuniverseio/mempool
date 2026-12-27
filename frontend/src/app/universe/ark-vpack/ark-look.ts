@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 
 const known = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
 export const sats = (n: unknown): string => known(n) ? n.toLocaleString('en-US') + (n === 1 ? ' sat' : ' sats') : $localize`:@@mempool.ark.unknown:Not known`;
@@ -37,12 +38,12 @@ export function saveFile(name: string, content: BlobPart, type = 'application/js
 
 /** The heading and tabs of the Ark safety pages. */
 @Component({
-  selector: 'app-ark-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  selector: 'app-ark-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe, TabLightDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Ark pages" i18n-aria-label="@@mempool.ark.pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: tab.path === '/exit' ? 'subset' : 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/ark' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/ark' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
@@ -53,7 +54,7 @@ export function saveFile(name: string, content: BlobPart, type = 'application/js
 })
 export class ArkHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: $localize`:@@mempool.ark.t-start:Start`, path: '' }, { name: $localize`:@@mempool.ark.t-safety:Safety`, path: '/vpack' }, { name: $localize`:@@mempool.ark.t-out:Get out`, path: '/exit' }, { name: $localize`:@@mempool.ark.t-backup:Back up`, path: '/backups' }, { name: $localize`:@@mempool.ark.t-check:Check a coin`, path: '/vpack/verify' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: $localize`:@@mempool.ark.t-start:Start`, path: '', also: ['/ark/providers'] }, { name: $localize`:@@mempool.ark.t-safety:Safety`, path: '/vpack', also: ['/ark/vpack/translate'] }, { name: $localize`:@@mempool.ark.t-out:Get out`, path: '/exit', also: ['/ark/exit/simulate'] }, { name: $localize`:@@mempool.ark.t-backup:Back up`, path: '/backups' }, { name: $localize`:@@mempool.ark.t-check:Check a coin`, path: '/vpack/verify' }];
 }
 
 /** From Ark, past a provider that is gone, back to Bitcoin. */

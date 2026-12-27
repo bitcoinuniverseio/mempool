@@ -2,18 +2,19 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 
 export const btc = (sats: number): string => (sats / 100_000_000).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' BTC';
 export const sats = (n: number): string => n.toLocaleString('en-US') + ' sats';
 
 /** The heading and tabs of the Lightning reliability pages. The mark in front comes with every page title: see page-brand. */
 @Component({
-  selector: 'app-lightning-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  selector: 'app-lightning-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe, TabLightDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Lightning pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/lightning/' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/lightning/' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
@@ -24,7 +25,7 @@ export const sats = (n: number): string => n.toLocaleString('en-US') + ' sats';
 })
 export class LightningHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Nodes', path: 'reliability' }, { name: 'Will it arrive?', path: 'liquidity' }, { name: 'Sellers', path: 'lsp' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: 'Nodes', path: 'reliability', also: ['/lightning/node', '/lightning/channel', '/lightning/closure'] }, { name: 'Will it arrive?', path: 'liquidity' }, { name: 'Sellers', path: 'lsp' }];
 }
 
 /** One share of a hundred, as a ring. */
