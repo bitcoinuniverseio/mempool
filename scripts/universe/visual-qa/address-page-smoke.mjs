@@ -83,6 +83,27 @@ async function readJson(path) {
 async function openAddress(context, address) {
   const page = await context.newPage();
   const consoleErrors = [];
+  // Emit only fixed labels so that a failed artifact upload still leaves a
+  // useful diagnosis in CI. Do not include URLs, account data or payloads.
+  const origin = new URL(ORIGIN).origin;
+  const endpoint = (request) => {
+    const url = new URL(request.url());
+    if (url.origin !== origin || !url.pathname.startsWith('/api/')) return;
+    const root = '/api/address/' + address;
+    if (url.pathname === root) return 'summary';
+    if (url.pathname === root + '/txs') return 'history';
+    if (url.pathname.startsWith(root + '/txs/')) return 'history-page';
+    if (url.pathname.startsWith(root + '/')) return 'other-address-read';
+    return 'other-api';
+  };
+  const report = (request, status) => {
+    const label = endpoint(request);
+    if (label) console.log('[address-smoke]', label, status);
+  };
+  page.on('response', (response) => {
+    if (response.status() >= 400) report(response.request(), response.status());
+  });
+  page.on('requestfailed', (request) => report(request, 'transport-failure'));
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text());
   });

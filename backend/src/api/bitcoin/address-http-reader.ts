@@ -11,6 +11,11 @@ type BalanceReader = (signal: AbortSignal) => Promise<{ confirmed: number; uncon
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
 const cancelled = (): Error => Object.assign(new Error('Address HTTP timeout or cancellation'), { code: 'ETIMEDOUT' });
 const mismatch = (): Error => Object.assign(new Error('Address source disagreement'), { code: 'EADDRESSSOURCE' });
+/** A block or a transaction arrived while we were reading. The answer is not used, but nothing is wrong either. */
+class MovedDuringRead extends Error {
+  readonly code = 'EADDRESSSOURCE';
+  constructor() { super('Address source disagreement'); }
+}
 
 /** Bound lag using the Core observations already made by the existing proof. */
 export function verifyAddressHttpSource(height: number, readHash: (height: number, signal?: AbortSignal) => Promise<unknown>,
@@ -147,15 +152,23 @@ export class AddressHttpReader {
       if (controller.signal.aborted) {fail();} else {controller.signal.addEventListener('abort', fail, { once: true });}
     });
     try {
-      return await Promise.race([aborted, Promise.resolve().then(async () => {
+      const checkedRead = async (): Promise<T> => {
         if (controller.signal.aborted) {throw new Error('Address HTTP timeout or cancellation');}
         trace?.mark('checkpoint-before');
         const before = await this.sharedCheckpoint(controller.signal);
         const value = await read(controller.signal, before, phase => trace?.mark(phase));
         trace?.mark('checkpoint-after');
         const after = await this.sharedCheckpoint(controller.signal, Date.now());
-        if (controller.signal.aborted || ['network', 'genesisHash', 'blockHeight', 'blockHash', 'signetChallenge'].some(key => before[key] !== after[key])) {throw mismatch();}
+        if (controller.signal.aborted || ['network', 'genesisHash', 'signetChallenge'].some(key => before[key] !== after[key])) {throw mismatch();}
+        if (after.blockHeight > before.blockHeight) {throw new MovedDuringRead();}
+        if (after.blockHeight !== before.blockHeight || after.blockHash !== before.blockHash) {throw mismatch();}
         return value;
+      };
+      // Once more, with every check from the start and within the same deadline.
+      // Whoever still disagrees then is refused as before.
+      return await Promise.race([aborted, Promise.resolve().then(checkedRead).catch(/** @asyncUnsafe */ error => {
+        if (!(error instanceof MovedDuringRead) || controller.signal.aborted) {throw error;}
+        return checkedRead();
       })]);
     } catch (error) {
       trace?.failure(cancellation ?? addressReadFailure(error));
@@ -191,7 +204,7 @@ export class AddressHttpReader {
           || BigInt(value.mempool_stats.funded_txo_sum) - BigInt(value.mempool_stats.spent_txo_sum) !== BigInt(observed.unconfirmed)) {throw mismatch();}
         if (round === 0) {
           phase('http-summary-repeat');
-          if (JSON.stringify((await this.readSummary(path, active, answered)).value) !== JSON.stringify(first)) {throw mismatch();}
+          if (JSON.stringify((await this.readSummary(path, active, answered)).value) !== JSON.stringify(first)) {throw new MovedDuringRead();}
           phase('balance-repeat');
           observed = await balance(active);
         }
@@ -231,7 +244,7 @@ export class AddressHttpReader {
         const previous = rows[index - 1].status, current = rows[index].status;
         if (previous.confirmed && (!current.confirmed || (current.block_height ?? Infinity) > (previous.block_height ?? -Infinity))) {throw mismatch();}
       }
-      if (JSON.stringify(JSON.parse((await this.histories.read(path, active, answered)).text)) !== JSON.stringify(first)) {throw mismatch();}
+      if (JSON.stringify(JSON.parse((await this.histories.read(path, active, answered)).text)) !== JSON.stringify(first)) {throw new MovedDuringRead();}
       return rows;
     }, signal);
   }
