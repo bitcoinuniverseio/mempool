@@ -1,6 +1,8 @@
 <div class="container-xl">
   <h1 class="text-left" i18n="shared.broadcast-transaction|Broadcast Transaction">Send a transaction</h1>
 
+  <app-send-preview *ngIf="!txId && !network.startsWith('liquid')" [hex]="pushTxForm.get('txHash')?.value" [network]="network" (loaded)="pushTxForm.get('txHash')?.setValue($event)"></app-send-preview>
+
   <form [formGroup]="pushTxForm" (submit)="pushTxForm.valid && postTx()" novalidate>
     <div class="mb-3">
       <textarea formControlName="txHash" aria-label="Signed transaction" class="form-control" rows="5" i18n-placeholder="transaction.hex" placeholder="Transaction hex"></textarea>
