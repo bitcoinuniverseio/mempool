@@ -272,7 +272,27 @@ class BitcoinApi implements AbstractBitcoinApi {
     return this.bitcoindClient.getBestBlockHash();
   }
 
+  /**
+   * Transaction IDs that came with a block read, for the caller that asks for them next.
+   *
+   * Reading a block's data and then its IDs is the same answer of the node twice, about
+   * 300 kB each. The IDs under one hash never change. Each list is handed out once.
+   */
+  private blockTxIds = new Map<string, { at: number; txids: string[] }>();
+
+  private keepBlockTxIds(hash: string, block: IBitcoinApi.Block): void {
+    if (block?.hash !== hash || !Array.isArray(block.tx) || !block.tx.length || block.tx.length !== block.nTx) { return; }
+    this.blockTxIds.delete(hash);
+    this.blockTxIds.set(hash, { at: Date.now(), txids: block.tx as unknown as string[] });
+    while (this.blockTxIds.size > 8) {
+      this.blockTxIds.delete(this.blockTxIds.keys().next().value as string);
+    }
+  }
+
   $getTxIdsForBlock(hash: string, fallbackToCore = false): Promise<string[]> {
+    const kept = this.blockTxIds.get(hash);
+    this.blockTxIds.delete(hash);
+    if (kept && Date.now() - kept.at < 30_000) { return Promise.resolve(kept.txids); }
     return this.bitcoindClient.getBlock(hash, 1)
       .then((rpcBlock: IBitcoinApi.Block) => rpcBlock.tx);
   }
@@ -416,7 +436,11 @@ class BitcoinApi implements AbstractBitcoinApi {
     }
 
     return this.bitcoindClient.getBlock(hash)
-      .then((block: IBitcoinApi.Block) => BitcoinApi.convertBlock(block));
+      .then((block: IBitcoinApi.Block) => {
+        const converted = BitcoinApi.convertBlock(block);
+        this.keepBlockTxIds(hash, block);
+        return converted;
+      });
   }
 
   $getAddress(address: string): Promise<IEsploraApi.Address> {

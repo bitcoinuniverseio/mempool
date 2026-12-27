@@ -5,6 +5,7 @@ import { HistoryStore, historyPathForRole } from './history-store';
 import { HistoryJsonArray } from './history-json';
 import { validateHistorySnapshot, validUtc } from './history-validation';
 import { canonicalObservedFee } from './history-fee-migration';
+import logger from '../../../logger';
 import config from '../../../config';
 import mempool from '../../mempool';
 import { BlockExtended, MempoolTransactionExtended, TransactionExtended } from '../../../mempool.interfaces';
@@ -244,6 +245,13 @@ export class TimeMachineService {
   }
 
   public async closeHistory(): Promise<void> {
+    // A history that could not be opened was never this process's to write: nothing is lost by
+    // leaving it as it is, while a refusal here held the whole shutdown until its deadline.
+    if (this.loadFailed) {
+      logger.warn('Time machine history stays as it was found: ' + this.storageError);
+      const store = this.store; this.store = null; store?.close();
+      return;
+    }
     try { await this.flushHistory(); } finally { const store = this.store; this.store = null; store?.close(); }
   }
 
