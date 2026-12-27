@@ -75,6 +75,17 @@ jobs:
       - name: The committed operation matrix is current
         run: node scripts/universe/acceptance-matrix.mjs --check
 
+      # These two bind the matrix to its history and to the reviewed source.
+      # Until 2026-12-27 nothing ran them here, and both had been out of date
+      # for weeks before anybody noticed.
+      - name: The acceptance history accounts for every row and reviewed source
+        run: |
+          node scripts/universe/application-source-successor.mjs --check
+          node scripts/universe/required-application-roster.mjs --check
+
+      - name: The acceptance history refuses lost, invented and promoted rows
+        run: node --test scripts/universe/application-source-successor.test.mjs scripts/universe/application-source-reconciliation.test.mjs scripts/universe/required-application-roster.test.mjs scripts/universe/reconciled-operations.test.mjs scripts/universe/reconciled-release.test.mjs scripts/universe/acceptance-contexts.test.mjs scripts/universe/acceptance-preflight.test.mjs scripts/universe/protocol-functional-projection.test.mjs
+
       - name: The protocol roster gate fires on the states it exists for
         run: node --test scripts/universe/protocol-contract.test.mjs
 

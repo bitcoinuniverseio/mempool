@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
+import { currentSnapshotPath } from "./source-successor.mjs";
 const hash = (b) => createHash("sha256").update(b).digest("hex");
 export const CLOCK_HISTORY_PREFIX =
   "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/";
@@ -9,13 +10,17 @@ const clockPaths = [
   "frontend/src/app/components/clock/clock.component.html",
   "frontend/src/app/components/clock/clock-routing-history.spec.ts",
 ];
-export const clockSnapshotPath = (path, fallback) =>
-  clockPaths.includes(path) ? CLOCK_HISTORY_PREFIX + path : fallback;
+export const clockSnapshotPath = (path, fallback, readProof) =>
+  currentSnapshotPath(
+    path,
+    clockPaths.includes(path) ? CLOCK_HISTORY_PREFIX + path : fallback,
+    readProof,
+  );
 
 /** Source semantics only. Historical actual failures remain failures. */
 export function clockHistorySemanticReview(historical, common, readProof) {
   const bindings = clockPaths.map((path) => {
-    const snapshotPath = CLOCK_HISTORY_PREFIX + path;
+    const snapshotPath = clockSnapshotPath(path, null, readProof);
     const sha256 = hash(
       Buffer.from(readProof(path).toString("utf8").replaceAll("\r\n", "\n")),
     );
@@ -79,7 +84,7 @@ export function clockHistorySemanticReview(historical, common, readProof) {
     outputContract:
       "Replace alias/invalid index history entry while preserving selected network/query/fragment; valid out-of-window index retained with explicit unavailable UI when observed blocks exist; never invent block zero or dereference absent height/size/tx_count",
     lifecycle:
-      "Direct navigation, alias normalization, back/back/forward/forward, refresh, observed block-window changes and existing shared fee availability; source revision ac8ec2a645520ac58e007f5a974561e12e65928d",
+      "Direct navigation, alias normalization, back/back/forward/forward, refresh, observed block-window changes and existing shared fee availability; leaving the page ends its route, feed and idle subscriptions; history semantics from source revision ac8ec2a645520ac58e007f5a974561e12e65928d, loaded on opening since eeae2fa0d",
     expectedResult:
       "Correct source semantics and controlled Router regression tests; separate actual bounded repair validation is PASS, while complete required APP-CLOCK acceptance remains NOT TESTED",
     inputs: [
@@ -101,6 +106,7 @@ export function clockHistorySemanticReview(historical, common, readProof) {
       "Mined availability follows observed slice of at most16blocks",
       "Projected availability follows configured positive safe integer capacity, default8 only when invalid configuration",
       "No absent-block crash or valid out-of-window block0 fallback",
+      "Controls keep the selected network, can be switched off with controls=false, and the price corner appears only with a price above zero",
       "All original APP-CLOCK variants and candidate-bound functional proof remain unresolved",
     ],
     sources,
