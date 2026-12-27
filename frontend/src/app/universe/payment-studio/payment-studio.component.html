@@ -10,7 +10,7 @@
         <path *ngIf="!isName" d="M10 13.500a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1.300 1.300M14 10.500a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 19.200l1.300-1.300" />
         <path *ngIf="isName" d="M12 12.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.500 20a7.500 7.500 0 0 1 15 0" />
       </svg>
-      <input id="paymentInput" aria-label="Payment link or name" i18n-aria-label="@@mempool.paylink.payment-link-or-name" name="payment" type="text" placeholder="bitcoin:… or name@site" i18n-placeholder="@@mempool.paylink.bitcoin-or-name-site" autocomplete="off" autocapitalize="off"
+      <input id="paymentInput" aria-label="Payment link or name" i18n-aria-label="@@mempool.paylink.payment-link-or-name" name="payment" type="text" placeholder="Paste a link" i18n-placeholder="@@mempool.paylink.paste-a-link" autocomplete="off" autocapitalize="off"
         spellcheck="false" [ngModel]="entry" (ngModelChange)="edit($event)"
         [attr.aria-invalid]="!!(bip21Error || bip353Error)" [attr.aria-describedby]="bip21Error || bip353Error ? 'paymentError' : null">
       <button type="submit" class="go" [disabled]="resolving || !entry.trim()">{{ resolving ? 'Checking…' : 'Check' }}</button>

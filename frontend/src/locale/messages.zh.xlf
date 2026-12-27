@@ -24534,9 +24534,9 @@
         <source>See who a link pays, and how much, before you pay.</source>
         <target>付款前先看清链接付给谁、付多少。</target>
       </trans-unit>
-      <trans-unit id="mempool.paylink.bitcoin-or-name-site" datatype="html">
-        <source>bitcoin:… or name@site</source>
-        <target>bitcoin:… 或 name@site</target>
+      <trans-unit id="mempool.paylink.paste-a-link" datatype="html">
+        <source>Paste a link</source>
+        <target>粘贴链接</target>
       </trans-unit>
       <trans-unit id="mempool.paylink.payment-link-or-name" datatype="html">
         <source>Payment link or name</source>
@@ -27577,6 +27577,22 @@
       <trans-unit id="mempool.sc-proof.check-it" datatype="html">
         <source>Check it</source>
         <target>检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.send.bare" datatype="html">
+        <source>Not every coin carries a signature. Some need none.</source>
+        <target>并非每个币都带签名，有些不需要。</target>
+      </trans-unit>
+      <trans-unit id="mempool.send.fee-none" datatype="html">
+        <source>We could not find the fee.</source>
+        <target>无法查到手续费。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.quiet" datatype="html">
+        <source>No alert is on, so nothing tells you.</source>
+        <target>未开启提醒，因此不会通知您。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.alert-on" datatype="html">
+        <source>Turn on the alert</source>
+        <target>开启提醒</target>
       </trans-unit>
     </body>
   </file>

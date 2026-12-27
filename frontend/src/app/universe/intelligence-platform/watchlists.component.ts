@@ -189,6 +189,8 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
         error: (err: any) => {
           fail(err);
           if (!made) { return; }
+          // Saved without its alert: the list says so itself and offers to turn it on.
+          if (added) { this.startError = null; }
           // The list exists. What was pasted waits in its own field, so nothing is typed twice.
           this.startRaw = ''; this.load();
           if (!added) { this.entityRaw[made] = raw; this.entityType[made] = type; }
@@ -366,6 +368,12 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
       this.entityLabel[watchlistId] = '';
       this.load();
     });
+  }
+
+  /** The usual alert for what is on this list: money for an address, a block for a payment. */
+  alertOn(list: { watchlist_id: string; entities: { entity_type: string }[] }): void {
+    const payments = list.entities.every(item => item.entity_type === 'txid');
+    this.run(this.api.addWatchlistRule$(list.watchlist_id, payments ? 'confirmation' : 'value_transfer', 'in_app'), () => this.load());
   }
 
   addRule(watchlistId: string): void {

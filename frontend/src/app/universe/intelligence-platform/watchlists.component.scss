@@ -33,6 +33,7 @@ input:focus-visible, select:focus-visible, summary:focus-visible, .act:focus-vis
 .act.danger { border-color: var(--u-state-unavailable); color: var(--u-state-unavailable); }
 .act:disabled { background: var(--u-surface-inset); border-color: var(--u-border); color: var(--u-text-secondary); cursor: not-allowed; }
 
+.quiet { align-items: center; background: var(--u-surface-inset); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; margin: 0 0 1rem; padding: 0.75rem 1rem; }
 .problem { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 1rem; }
 
 .add { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }

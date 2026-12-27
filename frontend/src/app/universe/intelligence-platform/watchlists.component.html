@@ -82,6 +82,7 @@
       </form>
 
       <h3 i18n="@@mempool.watch.alerts">Alert me when</h3>
+      <div class="quiet" *ngIf="wl.entities.length && !wl.rules.length" role="status"><strong i18n="@@mempool.watch.quiet">No alert is on, so nothing tells you.</strong><button type="button" class="act main" [disabled]="busy" (click)="alertOn(wl)" i18n="@@mempool.watch.alert-on">Turn on the alert</button></div>
       <ul class="list" *ngIf="wl.rules.length">
         <li *ngFor="let r of wl.rules">
           <span class="mark-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="conditionIcon(r.condition_type)" /></svg></span>

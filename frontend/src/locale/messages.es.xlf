@@ -24534,9 +24534,9 @@
         <source>See who a link pays, and how much, before you pay.</source>
         <target>Mira a quién paga un enlace, y cuánto, antes de pagar.</target>
       </trans-unit>
-      <trans-unit id="mempool.paylink.bitcoin-or-name-site" datatype="html">
-        <source>bitcoin:… or name@site</source>
-        <target>bitcoin:… o nombre@sitio</target>
+      <trans-unit id="mempool.paylink.paste-a-link" datatype="html">
+        <source>Paste a link</source>
+        <target>Pega un enlace</target>
       </trans-unit>
       <trans-unit id="mempool.paylink.payment-link-or-name" datatype="html">
         <source>Payment link or name</source>
@@ -27577,6 +27577,22 @@
       <trans-unit id="mempool.sc-proof.check-it" datatype="html">
         <source>Check it</source>
         <target>Comprobarla</target>
+      </trans-unit>
+      <trans-unit id="mempool.send.bare" datatype="html">
+        <source>Not every coin carries a signature. Some need none.</source>
+        <target>No todas las monedas llevan firma. Algunas no la necesitan.</target>
+      </trans-unit>
+      <trans-unit id="mempool.send.fee-none" datatype="html">
+        <source>We could not find the fee.</source>
+        <target>No encontramos la comisión.</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.quiet" datatype="html">
+        <source>No alert is on, so nothing tells you.</source>
+        <target>No hay ningún aviso activo, así que nada te avisa.</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.alert-on" datatype="html">
+        <source>Turn on the alert</source>
+        <target>Activar el aviso</target>
       </trans-unit>
     </body>
   </file>

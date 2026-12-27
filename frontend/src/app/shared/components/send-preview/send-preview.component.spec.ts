@@ -19,6 +19,8 @@ const out = (sats: number, script: string) => le(sats, 8) + le(script.length / 2
 /** One coin in, the given outputs, a signature that is only there to be counted. */
 const signed = (...outs: string[]) => '02000000' + '0001' + '01' + 'ab'.repeat(32) + '01000000' + '00' + 'ffffffff' + le(outs.length, 1) + outs.join('') + '01' + '02aabb' + '00000000';
 const unsigned = '02000000' + '01' + 'ab'.repeat(32) + '01000000' + '00' + 'ffffffff' + '01' + out(5_000_000, key('11')) + '00000000';
+/** One signed coin and one open output, which is spent with nothing on it. */
+const mixed = '02000000' + '0001' + '02' + 'ab'.repeat(32) + '01000000' + '00' + 'ffffffff' + 'cd'.repeat(32) + '00000000' + '00' + 'ffffffff' + '01' + out(5_000_000, key('11')) + '01' + '02aabb' + '00' + '00000000';
 const two = signed(out(5_000_000, key('11')), out(1_000_000, key('22')));
 
 function render(hex: string, prevouts: () => unknown = () => of([])) {
@@ -45,6 +47,29 @@ describe('who gets the money, before it is sent', () => {
     const draft = readDraft(` ${two}\n`, '');
     expect(draft.kind === 'payment' && draft.payment.targets.map(t => t.sats)).toEqual([5_000_000, 1_000_000]);
     expect(draft.kind === 'payment' && draft.payment.targets[0].address).toMatch(/^bc1q/);
+  });
+
+  it('draws a finished payment that also spends a coin needing no signature', () => {
+    const { text } = render(mixed);
+    expect(text()).toContain('0.05 BTC'); expect(text()).toContain('Some need none');
+    expect(text()).not.toContain('Not signed yet');
+  });
+
+  it('asks for many coins in groups the server accepts', () => {
+    const many = '02000000' + '0001' + le(101, 1) + Array.from({ length: 101 }, (_, i) => 'ab'.repeat(32) + le(i, 4) + '00' + 'ffffffff').join('') + '01' + out(5_000_000, key('11')) + ('01' + '02aabb').repeat(101) + '00000000';
+    const { press, getPrevouts$, text } = render(many);
+    getPrevouts$.mockImplementation(((coins: unknown[]) => of(coins.map(() => ({ prevout: { value: 50_000 } })))) as never);
+    press('Show the fee');
+    expect(getPrevouts$.mock.calls.map(call => (call as unknown[][])[0].length)).toEqual([100, 1]);
+    expect(text()).toContain('0.0005 BTC');
+  });
+
+  it('speaks of a spent coin only when the server looked and did not find it', () => {
+    const gone = render(two, () => of([null])); gone.press('Show the fee');
+    expect(gone.text()).toContain('may already be spent');
+    TestBed.resetTestingModule();
+    const down = render(two, () => throwError(() => ({ status: 503 }))); down.press('Show the fee');
+    expect(down.text()).toContain('We could not find the fee.'); expect(down.text()).not.toContain('spent');
   });
 
   it('writes amounts without rounding', () => {

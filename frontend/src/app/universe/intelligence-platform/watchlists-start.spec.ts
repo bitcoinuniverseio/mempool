@@ -95,6 +95,20 @@ describe('the first thing a person watches', () => {
     expect(text()).toContain('Not available right now');
   });
 
+  it('says when an address is saved without its alert, and turns on only that', async () => {
+    const saved = { ...LIST, entities: [{ entity_id: 'e1', entity_type: 'address', label: 'Address', blinded_hash: 'x', added_at_utc: '2026-12-27T00:00:00Z' }] };
+    const rule = vi.fn().mockReturnValueOnce(throwError(() => ({ status: 503 }))).mockReturnValue(of({}));
+    let lists: unknown[] = [];
+    const { api, paste, root, settle, text } = await page({ addWatchlistRule$: rule, addWatchlistEntity$: vi.fn(() => { lists = [saved]; return of({}); }), getWatchlists$: () => of({ watchlists: lists }) });
+    await paste(ADDRESS);
+    expect(text()).toContain('No alert is on'); expect(text()).not.toContain('Not available right now');
+    lists = [{ ...saved, rules: [{ rule_id: 'r1', condition_type: 'value_transfer', delivery_channel: 'in_app' }] }];
+    [...root.querySelectorAll('button')].find(b => b.textContent!.includes('Turn on the alert'))!.click(); await settle();
+    expect(rule).toHaveBeenCalledTimes(2); expect(rule).toHaveBeenLastCalledWith('w1', 'value_transfer', 'in_app');
+    expect(api.addWatchlistEntity$).toHaveBeenCalledTimes(1);
+    expect(text()).not.toContain('No alert is on');
+  });
+
   it('keeps the field when no account could be made', async () => {
     const { paste, view, root } = await page({ createOwner$: () => throwError(() => ({ status: 503 })) });
     await paste(ADDRESS);

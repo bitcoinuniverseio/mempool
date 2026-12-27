@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnDestroy, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subscription, concatMap, from, reduce } from 'rxjs';
 import { ApiService } from '@app/services/api.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
-import { SendDraft, SendFee, SendPayment, SendTarget, asCoins, feeOf, readDraft } from './send-preview';
+import { SendDraft, SendFee, SendPayment, SendTarget, asCoins, coinMissing, feeOf, readDraft } from './send-preview';
 
 const MAX_FILE = 1_000_000;
 const SHOWN = 4;
+/** The server answers for at most this many coins at a time. */
+const COINS_A_TIME = 100;
 
 /** Who gets the money, before it is sent. Drawn on this device; only the fee button asks our server. */
 @Component({
@@ -53,13 +55,14 @@ const SHOWN = 4;
         </li>
         <li *ngIf="pay.targets.length > shown.length" class="all"><button type="button" class="btn btn-link" (click)="all = true">{{ more(pay.targets.length - shown.length) }}</button></li>
       </ul>
+      <p *ngIf="pay.bare" class="hint" i18n="@@mempool.send.bare">Not every coin carries a signature. Some need none.</p>
       <p *ngIf="people > 1" class="hint" i18n="@@mempool.send.change">One of these can be your own change.</p>
       <div class="fee" aria-live="polite">
         <ng-container [ngSwitch]="feeState">
           <button *ngSwitchCase="'ask'" type="button" class="btn btn-outline-primary" (click)="askFee(pay)" i18n="@@mempool.send.show-fee">Show the fee</button>
           <span *ngSwitchCase="'busy'" i18n="@@mempool.send.fee-busy">Looking up the fee</span>
           <ng-container *ngSwitchCase="'known'"><span i18n="@@mempool.send.fee">Fee</span><b>{{ asCoins(fee!.sats) }} <small>{{ unit }}</small></b><span class="rate">{{ fee!.rate }} sat/vB</span></ng-container>
-          <ng-container *ngSwitchDefault><span i18n="@@mempool.send.fee-unknown">We could not find the fee. A coin may already be spent.</span><button type="button" class="btn btn-outline-primary" (click)="askFee(pay)" i18n="@@mempool.send.again">Try again</button></ng-container>
+          <ng-container *ngSwitchDefault><span *ngIf="feeState === 'spent'" i18n="@@mempool.send.fee-unknown">We could not find the fee. A coin may already be spent.</span><span *ngIf="feeState !== 'spent'" i18n="@@mempool.send.fee-none">We could not find the fee.</span><button type="button" class="btn btn-outline-primary" (click)="askFee(pay)" i18n="@@mempool.send.again">Try again</button></ng-container>
         </ng-container>
       </div>
       <p *ngIf="fee?.high" class="stop" role="alert" i18n="@@mempool.send.fee-high">This fee is high for this amount. Check it in your wallet first.</p>
@@ -82,7 +85,7 @@ export class SendPreviewComponent implements OnDestroy {
   draft: SendDraft = { kind: 'empty' };
   all = false;
   fee: SendFee | null = null;
-  feeState: 'ask' | 'busy' | 'known' | 'unknown' = 'ask';
+  feeState: 'ask' | 'busy' | 'known' | 'spent' | 'unknown' = 'ask';
   fileProblem = '';
   private text = '';
   private net = '';
@@ -106,8 +109,13 @@ export class SendPreviewComponent implements OnDestroy {
   askFee(payment: SendPayment): void {
     this.asking?.unsubscribe();
     this.feeState = 'busy';
-    this.asking = this.api.getPrevouts$([...payment.coins]).subscribe({
-      next: found => { this.fee = feeOf(payment, found); this.feeState = this.fee ? 'known' : 'unknown'; this.cdr.markForCheck(); },
+    const groups: SendPayment['coins'][] = [];
+    for (let i = 0; i < payment.coins.length; i += COINS_A_TIME) { groups.push(payment.coins.slice(i, i + COINS_A_TIME)); }
+    this.asking = from(groups).pipe(
+      concatMap(group => this.api.getPrevouts$([...group])),
+      reduce((all, some) => all.concat(some), [] as unknown[]),
+    ).subscribe({
+      next: found => { this.fee = feeOf(payment, found); this.feeState = this.fee ? 'known' : coinMissing(payment, found) ? 'spent' : 'unknown'; this.cdr.markForCheck(); },
       error: () => { this.fee = null; this.feeState = 'unknown'; this.cdr.markForCheck(); },
     });
   }
