@@ -2854,9 +2854,9 @@
     },
     {
       "path": "frontend/src/app/universe/blockspace/blockspace-overview.component.ts",
-      "sha256": "22545c129ff23fd02488f4b8604c27c97f029113b1430485831db70853dc7777",
+      "sha256": "38db24185b4f74c00a124edd30ecad720e84460ce5ebcac9682848fef3a7e06a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4998
+      "bytes": 6104
     },
     {
       "path": "frontend/src/app/universe/blockspace/blockspace-regimes.component.ts",
@@ -3262,9 +3262,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/mining-templates.component.ts",
-      "sha256": "291e2e117310e3f453fae56e9bc7b99872c31b0720fe6fa4547b05784a0d2f76",
+      "sha256": "b81243d1e32cb61d4ddef3aa2b53f44a52c8f342362f4bd19f74821a91b05780",
       "sha256Encoding": "utf8-lf",
-      "bytes": 36467
+      "bytes": 37154
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/policy-lab.component.ts",
@@ -8223,7 +8223,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/mining-templates.component.ts",
-          "sha256": "291e2e117310e3f453fae56e9bc7b99872c31b0720fe6fa4547b05784a0d2f76",
+          "sha256": "b81243d1e32cb61d4ddef3aa2b53f44a52c8f342362f4bd19f74821a91b05780",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11517,7 +11517,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/blockspace/blockspace-overview.component.ts",
-          "sha256": "22545c129ff23fd02488f4b8604c27c97f029113b1430485831db70853dc7777",
+          "sha256": "38db24185b4f74c00a124edd30ecad720e84460ce5ebcac9682848fef3a7e06a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -56106,7 +56106,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/mining-templates.component.ts",
-          "sha256": "291e2e117310e3f453fae56e9bc7b99872c31b0720fe6fa4547b05784a0d2f76",
+          "sha256": "b81243d1e32cb61d4ddef3aa2b53f44a52c8f342362f4bd19f74821a91b05780",
           "sha256Encoding": "utf8-lf"
         }
       ],
