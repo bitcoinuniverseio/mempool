@@ -2542,9 +2542,9 @@
     },
     {
       "path": "frontend/src/app/components/master-page/master-page.component.ts",
-      "sha256": "35cb0b004b6cf95d06e325e2f4f4bab2eccbe8b94776e463db6c8d65577e7951",
+      "sha256": "59d76e9d4ecb1e713cd553b5ba394e92c1ffe5841846ef9a6efbba680ef176ed",
       "sha256Encoding": "utf8-lf",
-      "bytes": 15966
+      "bytes": 16569
     },
     {
       "path": "frontend/src/app/components/mempool-block-view/mempool-block-view.component.ts",
@@ -5027,7 +5027,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/master-page/master-page.component.ts",
-          "sha256": "35cb0b004b6cf95d06e325e2f4f4bab2eccbe8b94776e463db6c8d65577e7951",
+          "sha256": "59d76e9d4ecb1e713cd553b5ba394e92c1ffe5841846ef9a6efbba680ef176ed",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -49314,7 +49314,7 @@
         },
         {
           "artifact": "frontend/src/app/components/master-page/master-page.component.ts",
-          "sha256": "35cb0b004b6cf95d06e325e2f4f4bab2eccbe8b94776e463db6c8d65577e7951",
+          "sha256": "59d76e9d4ecb1e713cd553b5ba394e92c1ffe5841846ef9a6efbba680ef176ed",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -49435,7 +49435,7 @@
         },
         {
           "artifact": "frontend/src/app/components/master-page/master-page.component.ts",
-          "sha256": "35cb0b004b6cf95d06e325e2f4f4bab2eccbe8b94776e463db6c8d65577e7951",
+          "sha256": "59d76e9d4ecb1e713cd553b5ba394e92c1ffe5841846ef9a6efbba680ef176ed",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -49556,7 +49556,7 @@
         },
         {
           "artifact": "frontend/src/app/components/master-page/master-page.component.ts",
-          "sha256": "35cb0b004b6cf95d06e325e2f4f4bab2eccbe8b94776e463db6c8d65577e7951",
+          "sha256": "59d76e9d4ecb1e713cd553b5ba394e92c1ffe5841846ef9a6efbba680ef176ed",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -49677,7 +49677,7 @@
         },
         {
           "artifact": "frontend/src/app/components/master-page/master-page.component.ts",
-          "sha256": "35cb0b004b6cf95d06e325e2f4f4bab2eccbe8b94776e463db6c8d65577e7951",
+          "sha256": "59d76e9d4ecb1e713cd553b5ba394e92c1ffe5841846ef9a6efbba680ef176ed",
           "sha256Encoding": "utf8-lf"
         }
       ],
