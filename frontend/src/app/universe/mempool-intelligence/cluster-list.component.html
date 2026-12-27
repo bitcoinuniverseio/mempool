@@ -28,8 +28,8 @@
 
   <ng-container *ngIf="response as data">
     <p class="summary" role="status">
-      <span><b>{{ data.total | number }}</b> <ng-container *ngIf="!packagesOnly" i18n="mempool.clusters.count">groups</ng-container><ng-container *ngIf="packagesOnly" i18n="mempool.packages.count">packages</ng-container></span>
-      <span><b>{{ data.freshness.mempoolSize | number }}</b> <ng-container i18n="mempool.clusters.waiting">waiting transactions</ng-container></span>
+      <span><b>{{ data.total | number }}</b>&ngsp;<ng-container *ngIf="!packagesOnly" i18n="mempool.clusters.count">groups</ng-container><ng-container *ngIf="packagesOnly" i18n="mempool.packages.count">packages</ng-container></span>
+      <span><b>{{ data.freshness.mempoolSize | number }}</b>&ngsp;<ng-container i18n="mempool.clusters.waiting">waiting transactions</ng-container></span>
     </p>
 
     <p class="empty" *ngIf="!data.clusters.length && !data.total && !packagesOnly"

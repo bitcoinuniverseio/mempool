@@ -75,5 +75,9 @@ test('a space Angular would drop between two tags is rejected in templates', () 
   assert.match(lost.stderr, /lost space/);
   assert.equal(check('frontend/src/app/universe/x/x.component.html', '<p><span>Paid from</span>&ngsp;<b>one</b></p>').status, 0);
   assert.equal(check('frontend/src/app/universe/x/x.component.html', '<p><span>Paid from</span> one</p>').status, 0);
+  for (const line of ['<b>Art?</b> <ng-container>Check first</ng-container>', '<ng-container>Hidden</ng-container> <b>3</b>', '<ng-container><span>Too small:</span> </ng-container>']) {
+    assert.equal(check('frontend/src/app/universe/x/x.component.html', line).status, 1, line);
+    assert.equal(check('frontend/src/app/universe/x/x.component.html', line.replace('> <', '>&ngsp;<')).status, 0, line);
+  }
   assert.equal(check('docs/x.html', '<p><span>Paid from</span> <b>one</b></p>').status, 0);
 });

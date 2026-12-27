@@ -29,7 +29,7 @@
     <ng-container *ngIf="data.chunkCount">
       <figure class="chart">
         <div class="totals">
-          <span><b>{{ sats(data.totalFeeSats) }}</b> <ng-container i18n="mempool.diagram.unit-sats">sats</ng-container></span>
+          <span><b>{{ sats(data.totalFeeSats) }}</b>&ngsp;<ng-container i18n="mempool.diagram.unit-sats">sats</ng-container></span>
           <span class="muted" i18n="mempool.diagram.total-fees">in fees waiting</span>
         </div>
         <svg class="diagram" role="img" [attr.viewBox]="'0 0 ' + width + ' ' + height"

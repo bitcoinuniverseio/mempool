@@ -110,7 +110,7 @@
 
       <div class="check" *ngIf="p.outputsToCheckForAssets as outputs">
         <ng-container *ngIf="outputs.length">
-          <span><strong i18n="@@mempool.bump.holding">Holding art or tokens?</strong> <ng-container i18n="@@mempool.bump.check-first">Check first:</ng-container></span>
+          <span><strong i18n="@@mempool.bump.holding">Holding art or tokens?</strong>&ngsp;<ng-container i18n="@@mempool.bump.check-first">Check first:</ng-container></span>
           <ng-container *ngTemplateOutlet="links; context: { $implicit: outputs.slice(0, 4) }"></ng-container>
           <details *ngIf="outputs.length > 4">
             <summary>+{{ outputs.length - 4 }}</summary>

@@ -71,10 +71,10 @@
       </ng-template>
     </span>
     <span class="facts">
-      <span class="fact" *ngIf="block.tx_count"><b>{{ block.tx_count | number }}</b> <ng-container i18n="chain-tips.payments">payments</ng-container></span>
+      <span class="fact" *ngIf="block.tx_count"><b>{{ block.tx_count | number }}</b>&ngsp;<ng-container i18n="chain-tips.payments">payments</ng-container></span>
       <span class="fact" *ngIf="block.size"><b [innerHTML]="block.size | bytes: 2"></b></span>
       <span class="fact" *ngIf="block.extras?.reward as reward"><b>{{ reward / 100000000 | number: '1.2-2' }}</b> BTC</span>
-      <span class="fact deep" *ngIf="!won && tip.branchlen > 0"><b>{{ tip.branchlen + 1 }}</b> <ng-container i18n="chain-tips.deep">blocks lost</ng-container></span>
+      <span class="fact deep" *ngIf="!won && tip.branchlen > 0"><b>{{ tip.branchlen + 1 }}</b>&ngsp;<ng-container i18n="chain-tips.deep">blocks lost</ng-container></span>
     </span>
   </a>
 </ng-template>

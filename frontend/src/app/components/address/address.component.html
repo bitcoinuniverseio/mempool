@@ -34,7 +34,7 @@
         <span class="address-hero-label" i18n="address.balance">Balance</span>
         <span class="address-hero-amount"><app-amount [satoshis]="chainStats.balance" [noFiat]="true"></app-amount></span>
         <span class="address-hero-fiat" *ngIf="chainStats.balance"><app-fiat [value]="chainStats.balance"></app-fiat></span>
-        <span class="address-hero-pending" *ngIf="mempoolStats.balance"><app-amount [satoshis]="mempoolStats.balance" [noFiat]="true" [addPlus]="true"></app-amount> <ng-container i18n="address.pending-short">pending</ng-container></span>
+        <span class="address-hero-pending" *ngIf="mempoolStats.balance"><app-amount [satoshis]="mempoolStats.balance" [noFiat]="true" [addPlus]="true"></app-amount>&ngsp;<ng-container i18n="address.pending-short">pending</ng-container></span>
       </div>
       <dl class="address-hero-facts">
         <div><dt i18n="address.transactions">Transactions</dt><dd>{{ (chainStats.tx_count + mempoolStats.tx_count) | number }}</dd></div>
