@@ -29,6 +29,9 @@ beforeEach(async () => {
       if (path.includes('/txs/mempool') !== (mode === 'otherPart')) rows = rows.map(row => ({ ...row, status: { confirmed: false } as typeof row.status }));
       if (mode === 'oversized') rows.push(transaction(30));
       if (mode === 'duplicate') rows[1] = rows[0];
+      if (mode === 'badRepeat' && histories === 2) rows[1] = rows[0];
+      if (mode === 'nextBlock' && histories === 2) rows[0].status.block_height = 21;
+      if (mode === 'aheadOnce' && histories === 1 || mode === 'aheadAlways') rows[0].status.block_height = 21;
       if (mode === 'order') rows[1].status.block_height = 21;
       if (mode === 'cursor') rows[0] = transaction(10);
       if (mode === 'inexact') rows[0].vout[0].value = Number.MAX_SAFE_INTEGER + 1;
@@ -40,6 +43,7 @@ beforeEach(async () => {
     summaries++; const value = summary();
     if (mode === 'changedSummary' && summaries % 2 === 0 || mode === 'movedSummary' && summaries >= 2) value.chain_stats.tx_count++;
     if (mode === 'inexactSummary') value.chain_stats.funded_txo_sum = Number.MAX_SAFE_INTEGER + 1;
+    if (mode === 'badRepeat' && summaries === 2) value.address = 'wrong';
     res.end(mode === 'largeBody' ? 'x'.repeat(4 * 1024 * 1024 + 1) : JSON.stringify(value));
   });
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -449,4 +453,30 @@ describe('slow summaries', () => {
     expect(most).toBe(4); expect(asked.size).toBe(4); expect(busy).toBe(0);
     expect(await wide('small', r)).toBe(13500);
   });
+});
+
+it('refuses a duplicate in the second history response immediately', async () => {
+  mode = 'badRepeat';
+  await expect(reader().history(address, '')).rejects.toMatchObject({ code: 'EADDRESSSOURCE' });
+  expect(histories).toBe(2);
+});
+it('refuses a different address in the second summary immediately', async () => {
+  mode = 'badRepeat';
+  await expect(reader().summary(address, balance)).rejects.toMatchObject({ code: 'EADDRESSSOURCE' });
+  expect(summaries).toBe(2);
+});
+it('rechecks from scratch if the first answer is already one block newer than the check', async () => {
+  mode = 'aheadOnce';
+  await expect(reader().history(address, '')).resolves.toHaveLength(10);
+  expect(histories).toBe(3);
+});
+it('never serves a block that no check of the chain has seen', async () => {
+  mode = 'aheadAlways';
+  await expect(reader().history(address, '')).rejects.toMatchObject({ code: 'EADDRESSSOURCE' });
+  expect(histories).toBe(2);
+});
+it('rechecks from scratch if a new block appears on the repeat', async () => {
+  mode = 'nextBlock';
+  await expect(reader().history(address, '')).resolves.toHaveLength(10);
+  expect(histories).toBe(4);
 });

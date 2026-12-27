@@ -194,17 +194,21 @@ export class AddressHttpReader {
       phase('http-summary-first');
       // The repeat must be asked for after this answer, never shared with it.
       const { value: first, answered } = await this.readSummary(path, active);
-      if (addressSummaryProblems(first, address).length) {throw mismatch();}
-      const value = first as IEsploraApi.Address;
-      if (value.chain_stats.funded_txo_count < value.chain_stats.spent_txo_count
-        || value.chain_stats.funded_txo_sum < value.chain_stats.spent_txo_sum) {throw mismatch();}
+      const checked = (candidate: unknown): IEsploraApi.Address => {
+        if (addressSummaryProblems(candidate, address).length) {throw mismatch();}
+        const value = candidate as IEsploraApi.Address;
+        if (value.chain_stats.funded_txo_count < value.chain_stats.spent_txo_count
+          || value.chain_stats.funded_txo_sum < value.chain_stats.spent_txo_sum) {throw mismatch();}
+        return value;
+      };
+      const value = checked(first);
       for (let round = 0; round < 2; round++) {
         if (!Number.isSafeInteger(observed?.confirmed) || observed.confirmed < 0 || !Number.isSafeInteger(observed?.unconfirmed)
           || BigInt(value.chain_stats.funded_txo_sum) - BigInt(value.chain_stats.spent_txo_sum) !== BigInt(observed.confirmed)
           || BigInt(value.mempool_stats.funded_txo_sum) - BigInt(value.mempool_stats.spent_txo_sum) !== BigInt(observed.unconfirmed)) {throw mismatch();}
         if (round === 0) {
           phase('http-summary-repeat');
-          if (JSON.stringify((await this.readSummary(path, active, answered)).value) !== JSON.stringify(first)) {throw new MovedDuringRead();}
+          if (JSON.stringify(checked((await this.readSummary(path, active, answered)).value)) !== JSON.stringify(first)) {throw new MovedDuringRead();}
           phase('balance-repeat');
           observed = await balance(active);
         }
@@ -232,19 +236,25 @@ export class AddressHttpReader {
       if (validate) {await validate(active);}
       // The repeat must be asked for after this answer, never shared with it.
       const { text, answered } = await this.histories.read(path, active), first = JSON.parse(text) as unknown;
-      if (addressHistoryProblems(first, HISTORY_PAGE[part]).length) {throw mismatch();}
-      const rows = first as IEsploraApi.Transaction[];
-      if (new Set(rows.map(row => row.txid)).size !== rows.length || rows.some(row => row.txid === cursor
-        || part !== 'all' && row.status.confirmed !== (part === 'chain')
-        || row.status.confirmed && (row.status.block_height ?? Infinity) > checkpoint.blockHeight
-        || !Number.isSafeInteger(row.fee) || row.fee < 0 || !Number.isSafeInteger(row.weight) || row.weight < 1
-        || row.vout.some(output => !Number.isSafeInteger(output.value) || output.value < 0 || output.value > 21000000 * 100000000)
-        || row.vin.some(input => input.prevout && (!Number.isSafeInteger(input.prevout.value) || input.prevout.value < 0 || input.prevout.value > 21000000 * 100000000)))) {throw mismatch();}
-      for (let index = 1; index < rows.length; index++) {
-        const previous = rows[index - 1].status, current = rows[index].status;
-        if (previous.confirmed && (!current.confirmed || (current.block_height ?? Infinity) > (previous.block_height ?? -Infinity))) {throw mismatch();}
-      }
-      if (JSON.stringify(JSON.parse((await this.histories.read(path, active, answered)).text)) !== JSON.stringify(first)) {throw new MovedDuringRead();}
+      const checked = (candidate: unknown): IEsploraApi.Transaction[] => {
+        if (addressHistoryProblems(candidate, HISTORY_PAGE[part]).length) {throw mismatch();}
+        const rows = candidate as IEsploraApi.Transaction[];
+        if (new Set(rows.map(row => row.txid)).size !== rows.length || rows.some(row => row.txid === cursor
+          || part !== 'all' && row.status.confirmed !== (part === 'chain')
+          || row.status.confirmed && !Number.isSafeInteger(row.status.block_height)
+          || !Number.isSafeInteger(row.fee) || row.fee < 0 || !Number.isSafeInteger(row.weight) || row.weight < 1
+          || row.vout.some(output => !Number.isSafeInteger(output.value) || output.value < 0 || output.value > 21000000 * 100000000)
+          || row.vin.some(input => input.prevout && (!Number.isSafeInteger(input.prevout.value) || input.prevout.value < 0 || input.prevout.value > 21000000 * 100000000)))) {throw mismatch();}
+        for (let index = 1; index < rows.length; index++) {
+          const previous = rows[index - 1].status, current = rows[index].status;
+          if (previous.confirmed && (!current.confirmed || (current.block_height ?? Infinity) > (previous.block_height ?? -Infinity))) {throw mismatch();}
+        }
+        return rows;
+      };
+      const rows = checked(first);
+      // A sound page that holds a block above the one just checked: that block is newer than the check.
+      if (rows.some(row => row.status.confirmed && (row.status.block_height ?? Infinity) > checkpoint.blockHeight)) {throw new MovedDuringRead();}
+      if (JSON.stringify(checked(JSON.parse((await this.histories.read(path, active, answered)).text))) !== JSON.stringify(first)) {throw new MovedDuringRead();}
       return rows;
     }, signal);
   }
