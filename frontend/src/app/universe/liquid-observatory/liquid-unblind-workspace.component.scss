@@ -1,3 +1,5 @@
+/* The heading starts where the card starts, on a wide screen too. */
+.page-head, .nav-tabs { margin-inline: auto; max-width: 720px; }
 .panel { align-items: center; border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 16px; margin-inline: auto; max-width: 720px; padding: 24px 16px; }
 .panel p { margin: 0; }
 .picture { color: var(--u-text-secondary); fill: none; max-width: 400px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }

@@ -1,5 +1,5 @@
 .page { padding-block: 2rem 4rem; }
-h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0 0 24px; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0 auto 24px; max-width: 760px; }
 .card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin: 0 auto 16px; max-width: 760px; padding: 24px 16px; }
 .mid { align-items: center; display: flex; flex-direction: column; gap: 14px; text-align: center; }
 h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
