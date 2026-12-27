@@ -56,8 +56,8 @@ describe('actual reconstruction template version and source disclosure', () => {
     const press=(label:string):void=>{[...element.querySelectorAll('button')].find(button=>button.textContent.trim()===label).click();fixture.detectChanges();};
     expect(labels()).toEqual(['List every coin']);expect(element.querySelector('select').closest('details').open).toBe(false);
     press('List every coin');
-    for(let i=0;i<4;i++){expect(labels()).toEqual(['Continue','Stop']);expect(element.querySelector('.recon-list')).toBeNull();press('Continue');}
-    expect(labels()).toEqual(['Check waiting payments','Count again']);
+    for(let i=0;i<4;i++){expect(labels()).toEqual(['Pause','Stop']);expect(element.textContent).toContain('Not complete yet.');expect(element.querySelector('.recon-list')).toBeNull();press('Pause');press('Continue');}
+    expect(labels()).toEqual(['Count again','Check waiting payments']);
     expect(element.querySelector('.recon-held').textContent).toContain('0.00000110');
     expect([...element.querySelectorAll('.recon-tile')].map(tile=>tile.firstElementChild.textContent)).toEqual(['Held','On its way out','On its way in']);
     expect(element.querySelectorAll('.recon-list li')).toHaveLength(2);

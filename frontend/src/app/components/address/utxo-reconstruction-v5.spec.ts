@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { UtxoReconstructionComponent } from './utxo-reconstruction.component';
 import { checkedReconstructionV5, UtxoReconstructionV5View } from './utxo-reconstruction-v5-view';
 /** Real answers of the backend reader, in order: a full list, a second look while waiting payments cannot be read, a new block, a cancel. */
@@ -13,6 +14,9 @@ const check = (n: number, mutate: (view: any) => void = () => {}): UtxoReconstru
 };
 
 describe('confirmed coins', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+
   it('accepts every answer of a real run', () => {
     for (let n = 0; n < journey.length; n++) { expect(() => check(n), `step ${n}`).not.toThrow(); }
   });
@@ -65,5 +69,78 @@ describe('confirmed coins', () => {
     component.advance(); component.advance();
     expect(component.waiting(component.v5View!)).toEqual({ leaving: null, arriving: null, note: 'No waiting payments seen.' }); expect(component.view!.result!.balanceAtomic).toBe('95');
     component.ngOnDestroy(); expect(http.delete).toHaveBeenCalledWith(`/api/v1/address/address/utxo-reconstruction/v5/${step(0).sessionId}`);
+  });
+
+  describe('reads on by itself', () => {
+    const hide = (hidden: boolean): void => { vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden); document.dispatchEvent(new Event('visibilitychange')); };
+
+    it('one request at a time, one second after each answer, until every coin is counted', () => {
+      const { component, http } = setup(); component.start(); expect(http.post).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(999); expect(http.post).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(1); expect(http.post).toHaveBeenCalledTimes(2);
+      vi.advanceTimersByTime(3000); expect(http.post).toHaveBeenCalledTimes(5);
+      expect(component.view!.status).toBe('COMPLETE_CONFIRMED'); expect(component.auto).toBe(false);
+      vi.advanceTimersByTime(60000); expect(http.post).toHaveBeenCalledTimes(5);
+    });
+
+    it('waits for a slow answer before it asks again', () => {
+      const { component, http } = setup(), slow = new Subject<any>(); component.start(); http.post.mockReturnValueOnce(slow as any);
+      vi.advanceTimersByTime(20000); expect(http.post).toHaveBeenCalledTimes(2);
+      slow.next(step(1)); slow.complete(); vi.advanceTimersByTime(999); expect(http.post).toHaveBeenCalledTimes(2);
+      component.ngOnDestroy();
+    });
+
+    it.each([409, 429, 500, 503, 0])('stops on error %i and does not repeat by itself', status => {
+      const { component, http } = setup(); component.start(); http.post.mockReturnValueOnce(throwError(() => ({ status, error: {} })));
+      vi.advanceTimersByTime(60000); expect(http.post).toHaveBeenCalledTimes(2);
+      expect([component.auto, component.mainLabel, component.view!.status]).toEqual([false, 'Try again', 'PARTIAL']);
+    });
+
+    it('stops on an answer that does not check out', () => {
+      const { component, http } = setup(); component.start(); http.post.mockReturnValueOnce(of({ ...step(1), address: 'other' } as any));
+      vi.advanceTimersByTime(60000); expect(http.post).toHaveBeenCalledTimes(2); expect(component.auto).toBe(false); expect(component.error).toContain('address');
+    });
+
+    it('stops on Pause, keeps what was read, and goes on with Continue', () => {
+      const { component, http } = setup(); component.start(); vi.advanceTimersByTime(1000); component.press();
+      vi.advanceTimersByTime(60000); expect(http.post).toHaveBeenCalledTimes(2); expect(component.view!.cursor).toBe(1); expect(component.mainLabel).toBe('Continue');
+      component.press(); expect(http.post).toHaveBeenCalledTimes(3); component.ngOnDestroy();
+    });
+
+    it('takes the answer that was on its way when the reader pressed Pause, and asks for nothing more', () => {
+      const { component, http } = setup(), slow = new Subject<any>(); component.start(); http.post.mockReturnValueOnce(slow as any);
+      vi.advanceTimersByTime(1000); component.press(); slow.next(step(1)); slow.complete();
+      vi.advanceTimersByTime(60000); expect(component.view!.cursor).toBe(1); expect(http.post).toHaveBeenCalledTimes(2);
+    });
+
+    it('stops on Stop', () => {
+      const { component, http } = setup(); component.start(); component.cancel();
+      vi.advanceTimersByTime(60000); expect(http.post).toHaveBeenCalledTimes(1); expect(http.delete).toHaveBeenCalledTimes(1);
+    });
+
+    it('stops when the reader leaves the page or opens another address', () => {
+      const left = setup(); left.component.start(); left.component.ngOnDestroy();
+      const moved = setup(); moved.component.start(); moved.component.address = 'other'; moved.component.ngOnChanges();
+      vi.advanceTimersByTime(60000); expect(left.http.post).toHaveBeenCalledTimes(1); expect(moved.http.post).toHaveBeenCalledTimes(1);
+    });
+
+    it('stops when the tab is hidden, and waits for a press after that', () => {
+      const { component, http } = setup(); component.start(); hide(true); hide(false);
+      vi.advanceTimersByTime(60000); expect(http.post).toHaveBeenCalledTimes(1); expect([component.wasHidden, component.mainLabel]).toEqual([true, 'Continue']);
+      component.press(); expect(component.wasHidden).toBe(false); expect(http.post).toHaveBeenCalledTimes(2); component.ngOnDestroy();
+    });
+
+    it('stops after 50 pages, and the next press reads up to 50 more', () => {
+      const { component, http } = setup(), many = (cursor: number): any => { const view = step(1) as any; view.cursor = cursor; view.progress.confirmedTransactionsProcessed = 0; view.progress.phase = 'confirmed';
+        view.status = 'PARTIAL'; view.confirmedTailAnchor = null; view.progress.candidateOutputs = view.progress.verifiedOutputs = 0; delete view.result; delete view.pending; return view; };
+      let cursor = 0; component.start(); http.post.mockImplementation(() => of(many(++cursor)));
+      vi.advanceTimersByTime(200000); expect(component.error).toBeNull(); expect(cursor).toBe(50); expect([component.auto, component.mainLabel]).toEqual([false, 'Continue']);
+      component.press(); vi.advanceTimersByTime(200000); expect(cursor).toBe(100); component.ngOnDestroy();
+    });
+
+    it('leaves the other methods to the reader', () => {
+      const { component, http } = setup(); component.selectVersion('v3'); http.post.mockReturnValue(of({} as any)); component.start();
+      expect(component.auto).toBe(false); vi.advanceTimersByTime(60000); expect(http.post).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -10,6 +10,9 @@ import { checkedReconstructionV4, UtxoReconstructionV4View } from './utxo-recons
 import { checkedReconstructionV3, UtxoReconstructionV3View } from './utxo-reconstruction-v3-view';
 import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-reconstruction-v2-view';
 
+/** At most 50 pages of 100 payments for one press, and one second after each answer. */
+const AUTO_PAGES = 50, AUTO_PAUSE_MS = 1000;
+
 @Component({
   selector: 'app-utxo-reconstruction', standalone: true, imports: [CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,6 +24,7 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
         <div class="progress recon-bar" role="progressbar" aria-label="Progress" [attr.aria-valuenow]="progressPct" aria-valuemin="0" aria-valuemax="100">
           <div class="progress-bar" [style.width.%]="progressPct"></div>
         </div>
+        <p class="recon-hint">Not complete yet.{{ auto || pending || error ? '' : wasHidden ? ' Paused while this tab was hidden.' : ' Press Continue to read on.' }}</p>
       </div>
       <div *ngIf="error || stopReason" class="alert alert-warning recon-alert" role="alert">
         <strong>{{ plain(error || stopReason) }}</strong>
@@ -39,12 +43,10 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
         <p class="recon-hint">{{ stepLabel }}<ng-container *ngIf="v5View as v5"> at block {{ v5.latestObservedTip.blockHeight | number }}. {{ waiting(v5).note }}</ng-container></p>
       </div>
       <div class="recon-controls">
-        <button *ngIf="!view || view.status !== 'PARTIAL' && !view.result" class="btn btn-primary" (click)="start()" [disabled]="pending">{{ error || stopReason ? 'Try again' : 'List every coin' }}</button>
-        <button *ngIf="view?.status === 'PARTIAL'" class="btn btn-primary" (click)="advance()" [disabled]="pending">{{ error ? 'Try again' : 'Continue' }}</button>
+        <button class="btn" [class.btn-primary]="!view?.result" [class.btn-outline-secondary]="!!view?.result" (click)="press()" [disabled]="pending && !auto">{{ mainLabel }}</button>
         <button *ngIf="view?.status === 'PARTIAL' || pending && !view" class="btn btn-outline-secondary" (click)="cancel()">Stop</button>
         <button *ngIf="v5View?.result" class="btn btn-outline-secondary" (click)="advance()" [disabled]="pending">Check waiting payments</button>
-        <button *ngIf="view?.result" class="btn btn-outline-secondary" (click)="start()" [disabled]="pending">Count again</button>
-        <span *ngIf="pending" class="recon-reading" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Reading…</span>
+        <span *ngIf="pending || auto" class="recon-reading" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Reading…</span>
       </div>
       <ng-container *ngIf="view?.result as result">
         <ul class="recon-list" aria-label="Coins held">
@@ -129,6 +131,12 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   version: 'v1' | 'v2' | 'v3' | 'v4' | 'v5' = 'v5';
   pending = false;
   error: string | null = null;
+  /** Confirmed coins read on by themselves: one request at a time, with a pause, and never after an error. */
+  auto = false;
+  wasHidden = false;
+  private pagesLeft = 0;
+  private readonly page: Document | undefined = globalThis.document;
+  private timer?: ReturnType<typeof setTimeout>;
   private network: string;
   private request?: Subscription;
   private readonly subscriptions = new Subscription();
@@ -221,14 +229,34 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   private prefix(network = this.network): string { return network === 'mainnet' || network === this.state.env.ROOT_NETWORK ? '' : '/' + network; }
   txPath(txid: string): string { return `${this.prefix()}/tx/${txid}`; }
   showMore(): void { this.shown += 100; }
+  get mainLabel(): string {
+    if (this.auto) { return 'Pause'; }
+    if (this.view?.status === 'PARTIAL') { return this.error ? 'Try again' : 'Continue'; }
+    return this.view?.result ? 'Count again' : this.error || this.stopReason ? 'Try again' : 'List every coin';
+  }
+  press(): void {
+    if (this.auto) { this.pause(); } else if (this.view?.status === 'PARTIAL') { this.advance(); } else { this.start(); }
+  }
+  /** No further request. An answer already on its way is still taken, so nothing read is lost. */
+  pause(): void { this.auto = false; clearTimeout(this.timer); if (!this.destroyed) { this.cd.markForCheck(); } }
+  private readOnByItself(): void {
+    clearTimeout(this.timer); this.wasHidden = false; this.pagesLeft = AUTO_PAGES;
+    this.auto = this.version === 'v5' && !this.page?.hidden;
+  }
+  private scheduleNext(): void {
+    if (this.view?.status !== 'PARTIAL' || this.error || this.pagesLeft < 1) { this.auto = false; }
+    if (this.auto) { this.timer = setTimeout(() => { if (this.auto && !this.pending) { this.read('next'); } }, AUTO_PAUSE_MS); }
+  }
+  private readonly onVisibility = (): void => { if (this.page?.hidden && this.auto) { this.wasHidden = true; this.pause(); } };
   ngOnInit(): void {
+    this.page?.addEventListener('visibilitychange', this.onVisibility);
     this.subscriptions.add(this.state.networkChanged$.subscribe(network => {
       const selected = network || this.state.env.ROOT_NETWORK || 'mainnet';
       if (selected !== this.network) { this.abandon(); this.network = selected; }
     }));
   }
   ngOnChanges(changes?: SimpleChanges): void { if (!changes || changes['address']) { this.abandon(); } }
-  ngOnDestroy(): void { this.destroyed = true; this.abandon(); this.subscriptions.unsubscribe(); }
+  ngOnDestroy(): void { this.page?.removeEventListener('visibilitychange', this.onVisibility); this.destroyed = true; this.abandon(); this.subscriptions.unsubscribe(); }
 
   private base(address = this.address, network = this.network, version = this.version): string {
     return `${this.prefix(network)}/api/v1/address/${encodeURIComponent(address)}/utxo-reconstruction${version === 'v1' ? '' : '/' + version}`;
@@ -238,6 +266,7 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   }
   private abandon(): void {
     const old = this.view;
+    this.pause(); this.wasHidden = false;
     this.revision++; this.request?.unsubscribe(); this.request = undefined;
     this.pending = false; this.view = null; this.error = null; this.shown = 100;
     if (old && old.status !== 'CANCELLED') {
@@ -253,11 +282,13 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
     }
     if (!/^[a-zA-Z0-9]{2,120}$/.test(this.address)) { this.error = 'This reconstruction requires a supported public address.'; return; }
     this.abandon();
+    this.readOnByItself();
     this.read('create');
   }
-  advance(): void { if (!this.destroyed && !this.pending && (this.view?.status === 'PARTIAL' || this.v5View?.result)) { this.read('next'); } }
+  advance(): void { if (!this.destroyed && !this.pending && (this.view?.status === 'PARTIAL' || this.v5View?.result)) { this.readOnByItself(); this.read('next'); } }
   cancel(): void {
     if (this.destroyed) { return; }
+    this.pause();
     const old = this.view;
     this.revision++; this.request?.unsubscribe(); this.request = undefined;
     this.pending = false; this.view = null;
@@ -267,6 +298,7 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   private read(action: 'create' | 'next' | 'cancel', previous = this.view): void {
     const revision = this.revision, address = this.address, network = this.network;
     this.pending = true; this.error = null;
+    if (action === 'next') { this.pagesLeft--; }
     const version = previous ? this.versionOf(previous) : this.version;
     const path = this.base(address, network, version);
     this.request = defer(() => action === 'create' ? this.http.post(path, {}) : action === 'next'
@@ -281,9 +313,11 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
           : version === 'v2' ? checkedReconstructionV2(value, address, network, previous as UtxoReconstructionV2View || undefined, action)
           : checkedReconstruction(value, address, network, previous as UtxoReconstructionView || undefined, action); }
         catch (error) { this.error = error.message; }
+        this.scheduleNext();
         this.cd.markForCheck();
       }, error: error => {
         if (this.destroyed || revision !== this.revision) { return; }
+        this.auto = false;
         this.error = action === 'cancel' ? 'Abandoned locally; server cleanup was not confirmed. No eligible outputs are retained. The server session expires at ' + previous.expiresAt + '.' :
           typeof error?.error?.error === 'string' ? error.error.error : 'Reconstruction source unavailable or page deadline exceeded. Retry the same page or cancel and restart.';
         if (action !== 'cancel' && ['confirmed', 'reconcile-confirmed', 'acquire-mempool', 'mempool', 'outspends', 'complete'].includes(error?.error?.phase)) {
