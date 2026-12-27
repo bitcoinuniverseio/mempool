@@ -201,7 +201,7 @@ const SAMPLE_TAPROOT = 'tr(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f
     .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 24px 16px; text-align: center; }
     form { display: grid; gap: 12px; text-align: left; width: 100%; }
     label { font-weight: 700; margin: 0 0 -6px; }
-    .code { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); font-family: var(--u-font-mono, monospace); font-size: 1rem; line-height: 1.5; min-height: 48px; overflow-wrap: anywhere; padding: 12px; width: 100%; }
+    .code { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); font-family: var(--u-font-mono, monospace); font-size: 1rem; line-height: 1.5; min-height: 48px; overflow-wrap: anywhere; padding: 12px; width: 100%; }
     .code:focus-visible, summary:focus-visible, .examples button:focus-visible, .addresses a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     .hint { font-weight: 600; text-align: center; }
     .go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }

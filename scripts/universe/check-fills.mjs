@@ -17,11 +17,15 @@
  * that also set a text property. A dot, a bar, a rule and a toggle track are
  * all correctly left alone.
  *
+ * It also reads every text field. The sunken surfaces are the colour of a
+ * control that is switched off, so a field painted with one looks like it
+ * cannot be used.
+ *
  * Usage:
  *   node scripts/universe/check-fills.mjs [path ...]
  */
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
@@ -45,14 +49,14 @@ const DECLARES_INK = /(?:^|[\s;{])color\s*:/;
 /** A rule that sets one of these is laying out text. */
 const CARRIES_TEXT = /(?:padding|font-size|font-weight|font-family|line-height|text-align|text-transform|letter-spacing)\s*:/;
 
-function* walk(path) {
+function* walk(path, wanted = (name) => name.endsWith('.scss')) {
   const stats = statSync(path);
   if (stats.isFile()) { yield path; return; }
   for (const entry of readdirSync(path, { withFileTypes: true })) {
     if (entry.isDirectory()) {
       if (SKIPPED.has(entry.name)) continue;
-      yield* walk(join(path, entry.name));
-    } else if (entry.isFile() && entry.name.endsWith('.scss')) {
+      yield* walk(join(path, entry.name), wanted);
+    } else if (entry.isFile() && wanted(entry.name)) {
       yield join(path, entry.name);
     }
   }
@@ -84,6 +88,40 @@ for (const target of targets) {
       });
     }
   }
+}
+
+/** Open pull requests rewrite this page. Drop the entry when they are merged. */
+const FIELDS_LEFT_ALONE = new Set(['frontend/src/app/universe/data-studio/data-studio.component.html']);
+const greyed = [];
+for (const target of targets) {
+  for (const file of walk(target, (name) => /\.component\.(?:ts|html)$/.test(name))) {
+    const name = relative(ROOT, file).split(sep).join('/');
+    if (FIELDS_LEFT_ALONE.has(name)) continue;
+    const markup = readFileSync(file, 'utf8');
+    const fields = new Set();
+    for (const [tag, kind] of markup.matchAll(/<(textarea|input|select)\b[^>]*/g)) {
+      if (/type="(?:checkbox|radio|range|file)"/.test(tag)) continue;
+      fields.add(kind);
+      for (const one of (/\sclass="([^"]*)"/.exec(tag)?.[1] ?? '').split(/\s+/).filter(Boolean)) fields.add(`.${one}`);
+    }
+    if (!fields.size) continue;
+    const sheet = file.replace(/\.(?:ts|html)$/, '.scss');
+    const css = (file.endsWith('.ts') ? markup : '') + (existsSync(sheet) ? readFileSync(sheet, 'utf8') : '');
+    for (const [, selectors] of css.matchAll(/([^{}`;]+)\{[^{}]*background(?:-color)?:\s*var\(--u-surface-(?:inset|sunken)\)/g)) {
+      for (const selector of selectors.split(',')) {
+        const last = selector.trim().split(/[\s>+~]+/).at(-1);
+        if (/disabled|readonly/.test(last)) continue;
+        if ([...fields].some((field) => new RegExp(`(?:^|(?<=[\\w\\])]))${field.replace('.', '\\.')}(?![\\w-])`).test(last))) greyed.push(`${name}  ${last}`);
+      }
+    }
+  }
+}
+
+if (greyed.length) {
+  console.error(`${greyed.length} text field(s) painted like a control that is switched off:\n`);
+  for (const one of greyed) console.error(`  ${one}`);
+  console.error('\nUse --u-surface-raised for the field and --u-border-strong for its edge.');
+  if (!findings.length) process.exit(1);
 }
 
 if (!findings.length) {

@@ -35,9 +35,10 @@ import { GLOBAL_STYLES, GlobalHeadComponent, softwareOf } from './global-look';
   styles: [GLOBAL_STYLES, `
     ol { list-style: none; margin: 0 auto; max-width: 720px; padding: 0; }
     li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin-bottom: 8px; }
-    summary { display: grid; gap: 8px 12px; grid-template-columns: 1fr auto; min-height: 64px; padding: 12px 16px; }
-    .bar { background: var(--u-surface-inset); border-radius: 6px; grid-column: 1 / -1; height: 14px; overflow: hidden; }
+    summary { align-items: center; display: grid; gap: 8px 12px; grid-template-columns: 1fr auto auto; min-height: 64px; padding: 12px 16px; }
+    .bar { background: var(--u-surface-inset); border-radius: 6px; grid-column: 1 / -1; height: 14px; order: 1; overflow: hidden; }
     .bar i { background: var(--u-brand); border-radius: 6px; display: block; height: 100%; }
+    summary::after { margin-inline-start: 0; }
     .more { padding: 0 16px; }
   `],
 })
