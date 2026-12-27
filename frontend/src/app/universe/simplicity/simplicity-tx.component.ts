@@ -23,13 +23,13 @@ import { SimplicityHeadComponent, SIMPLICITY_STYLES } from './simplicity-look';
         <section class="panel" *ngIf="!transaction.has_simplicity"><h2 i18n="@@mempool.sc-tx.no-contract-ran-here">No contract ran here</h2></section>
         <section class="panel" *ngFor="let execution of transaction.executions">
           <ng-container *ngIf="execution.success"><div class="verdict good"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg></div></ng-container><ng-container *ngIf="!execution.success"><div class="verdict bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m8.500 8.500 7 7M15.500 8.500l-7 7" /></svg></div></ng-container>
-          <h2>{{ execution.success ? 'It opened' : 'It stayed shut' }}</h2>
+          <h2>{{ execution.success ? say.itOpened : say.itStayedShut }}</h2>
           <a class="btn btn-outline-primary" [routerLink]="['/liquid/simplicity/program' | relativeUrl, execution.program_id]" i18n="@@mempool.sc-tx.see-the-contract">See the contract</a>
           <details>
             <summary i18n="@@mempool.common.details">Details</summary>
             <dl>
               <dt i18n="@@mempool.watch.kind-payment">Payment</dt><dd>{{ transaction.txid }}</dd>
-              <dt i18n="@@mempool.sc-tx.input">Input</dt><dd>{{ execution.input_index ?? 'Not known' }}</dd>
+              <dt i18n="@@mempool.sc-tx.input">Input</dt><dd>{{ execution.input_index ?? say.notKnown }}</dd>
               <dt i18n="@@mempool.sc-tx.contract">Contract</dt><dd>{{ execution.program_id }}</dd>
               <dt i18n="@@mempool.sc-build.fingerprint-cmr">Fingerprint (CMR)</dt><dd>{{ execution.cmr }}</dd>
               <dt i18n="@@mempool.sc-build.cost">Cost</dt><dd>{{ execution.total_cost | number }}</dd>
@@ -45,6 +45,12 @@ import { SimplicityHeadComponent, SIMPLICITY_STYLES } from './simplicity-look';
   styles: [SIMPLICITY_STYLES],
 })
 export class SimplicityTxComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    itOpened: $localize`:@@mempool.sc-tx.it-opened:It opened`,
+    itStayedShut: $localize`:@@mempool.sc-tx.it-stayed-shut:It stayed shut`,
+    notKnown: $localize`:@@mempool.dlc-event.not-known:Not known`,
+  };
   loading = true; error: string | null = null; transaction: SimplicityTransaction | null = null;
   private sub?: Subscription;
   constructor(private route: ActivatedRoute, private simplicityApi: SimplicityApiService, private cdr: ChangeDetectorRef, private state: StateService) {}

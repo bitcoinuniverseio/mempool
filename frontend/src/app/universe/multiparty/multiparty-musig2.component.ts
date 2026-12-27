@@ -41,7 +41,7 @@ const SAMPLE = {
         <h2 *ngIf="verifying" i18n="@@mempool.common.checking">Checking…</h2>
         <div *ngIf="failure" role="alert"><h2 class="bad">{{ failure }}</h2></div>
         <ng-container *ngIf="report">
-          <div role="status"><h2 [class.good]="report.verified">{{ report.verified ? 'The signature is good' : 'Keys match. Signatures still missing.' }}</h2></div>
+          <div role="status"><h2 [class.good]="report.verified">{{ report.verified ? say.theSignatureIsGood : say.keysMatchSignaturesStillMissing }}</h2></div>
           <details class="found"><summary i18n="@@mempool.common.details">Details</summary><dl>
             <dt i18n="@@mempool.ms-sign.shared-key">Shared key</dt><dd>{{ report.aggregate_public_key }}</dd>
             <dt i18n="@@mempool.ms-sign.signers">Signers</dt><dd>{{ report.participant_count }}</dd>
@@ -86,6 +86,11 @@ const SAMPLE = {
   `],
 })
 export class MultipartyMusig2Component implements OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    theSignatureIsGood: $localize`:@@mempool.ms-sign.the-signature-is-good:The signature is good`,
+    keysMatchSignaturesStillMissing: $localize`:@@mempool.ms-sign.keys-match-signatures-still-missing:Keys match. Signatures still missing.`,
+  };
   cosignersText = '';
   messageDigest = '';
   publicNoncesText = '';
@@ -161,7 +166,7 @@ export class MultipartyMusig2Component implements OnDestroy {
             && Array.isArray(res.warnings) && res.warnings.every(value => typeof value === 'string')) {
             this.report = res;
           } else {
-            this.failure = 'Could not verify this session.';
+            this.failure = $localize`:@@mempool.ms-sign.could-not-verify-this-session:Could not verify this session.`;
           }
           this.verifying = false;
           this.cdr.markForCheck();
@@ -171,7 +176,7 @@ export class MultipartyMusig2Component implements OnDestroy {
           this.report = null;
           const errors = err?.status === 400 && Array.isArray(err?.error?.errors)
             ? err.error.errors.filter((value: unknown) => typeof value === 'string').slice(0, 8) : [];
-          this.failure = errors.length ? 'Could not verify. Check your inputs.' : loadFailureMessage(classifyLoadFailure(err));
+          this.failure = errors.length ? $localize`:@@mempool.ms-sign.could-not-verify-check-your-inputs:Could not verify. Check your inputs.` : loadFailureMessage(classifyLoadFailure(err));
           this.cdr.markForCheck();
         },
       });

@@ -18,13 +18,13 @@ import { DLC_STYLES, DlcHeadComponent, Payout, payouts } from './dlc-look';
       <app-dlc-head heading="Does my contract add up?" i18n-heading="@@mempool.dlc-check.does-my-contract-add-up"></app-dlc-head>
       <section class="panel">
         <div class="field"><label for="dlc-package" i18n="@@mempool.dlc-check.your-contract">Your contract</label><textarea id="dlc-package" class="form-control" rows="6" [(ngModel)]="packageInput" (ngModelChange)="edited()" maxlength="500000" placeholder="Paste the contract file" i18n-placeholder="@@mempool.dlc-check.paste-the-contract-file" autocomplete="off" spellcheck="false" aria-describedby="dlc-sent"></textarea><p id="dlc-sent" class="quiet" i18n="@@mempool.dlc-check.it-is-sent-to-our-server-never-pas">It is sent to our server. Never paste private keys.</p></div>
-        <div class="go"><button type="button" class="btn btn-primary" (click)="verifyPackage()" [disabled]="verifying || !packageInput.trim()">{{ verifying ? 'Checking…' : 'Check' }}</button><button type="button" class="btn btn-outline-primary" (click)="loadSample()" i18n="@@mempool.dlc-check.example">Example</button></div>
+        <div class="go"><button type="button" class="btn btn-primary" (click)="verifyPackage()" [disabled]="verifying || !packageInput.trim()">{{ verifying ? say.checking : say.check }}</button><button type="button" class="btn btn-outline-primary" (click)="loadSample()" i18n="@@mempool.dlc-check.example">Example</button></div>
         <p *ngIf="error" role="alert"><b>{{ error }}</b></p>
       </section>
       <div aria-live="polite">
         <section *ngIf="report as r" class="panel">
           <span *ngIf="packageInput === sample" class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span>
-          <h2 [class.bad]="r.valid === false">{{ r.valid === false ? 'The amounts do not add up' : 'The amounts add up' }}</h2>
+          <h2 [class.bad]="r.valid === false">{{ r.valid === false ? say.theAmountsDoNotAddUp : say.theAmountsAddUp }}</h2>
           <ul *ngIf="r.valid === false" class="problems"><li *ngFor="let e of problems">{{ e }}</li></ul>
           <ng-container *ngIf="r.total_collateral_sats !== null"><p class="big">{{ r.total_collateral_sats | number }} sats</p><p i18n="@@mempool.dlc-check.locked-in-this-contract">locked in this contract</p></ng-container>
           <div *ngIf="rows.length" class="rows"><div class="key"><span><i class="a" aria-hidden="true"></i><ng-container i18n="@@mempool.dlc-check.first-person">First person</ng-container></span><span><i class="b" aria-hidden="true"></i><ng-container i18n="@@mempool.dlc-check.second-person">Second person</ng-container></span></div>
@@ -51,17 +51,24 @@ import { DLC_STYLES, DlcHeadComponent, Payout, payouts } from './dlc-look';
   `],
 })
 export class DlcInspectComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    checking: $localize`:@@mempool.common.checking:Checking…`,
+    check: $localize`:@@mempool.common.check:Check`,
+    theAmountsDoNotAddUp: $localize`:@@mempool.dlc-check.the-amounts-do-not-add-up:The amounts do not add up`,
+    theAmountsAddUp: $localize`:@@mempool.dlc-check.the-amounts-add-up:The amounts add up`,
+  };
   rows: Payout[] = [];
   shown = 12;
   readonly sample = JSON.stringify({
     parties: [{collateral_sats: 10000}, {collateral_sats: 10000}],
-    cets: [{outcome: 'Price goes up', local_payout_sats: 19000, remote_payout_sats: 0, fee_sats: 1000}, {outcome: 'Price goes down', local_payout_sats: 0, remote_payout_sats: 19000, fee_sats: 1000}],
+    cets: [{outcome: $localize`:@@mempool.dlc-check.price-goes-up:Price goes up`, local_payout_sats: 19000, remote_payout_sats: 0, fee_sats: 1000}, {outcome: $localize`:@@mempool.dlc-check.price-goes-down:Price goes down`, local_payout_sats: 0, remote_payout_sats: 19000, fee_sats: 1000}],
     refund: {local_payout_sats: 9500, remote_payout_sats: 9500},
   }, null, 2);
   /** The server's findings in plain words, each once. */
   get problems(): string[] {
-    const plain: [RegExp, string][] = [[/exactly two parties/, 'A contract needs two people.'], [/collateral must be|Total collateral/, 'A locked amount is missing or wrong.'], [/at least one CET/, 'There is no result that pays anyone.'],
-      [/payouts and fees must/, 'A payment or fee is not a whole number of sats.'], [/do not conserve/, 'A result pays out more or less than was locked.'], [/missing refund/, 'Nobody gets paid back if the judge stays silent.'], [/^Refund/, 'The money paid back is wrong.']];
+    const plain: [RegExp, string][] = [[/exactly two parties/, $localize`:@@mempool.dlc-check.a-contract-needs-two-people:A contract needs two people.`], [/collateral must be|Total collateral/, $localize`:@@mempool.dlc-check.a-locked-amount-is-missing-or-wrong:A locked amount is missing or wrong.`], [/at least one CET/, $localize`:@@mempool.dlc-check.there-is-no-result-that-pays-anyone:There is no result that pays anyone.`],
+      [/payouts and fees must/, $localize`:@@mempool.dlc-check.a-payment-or-fee-is-not-a-whole-numb:A payment or fee is not a whole number of sats.`], [/do not conserve/, $localize`:@@mempool.dlc-check.a-result-pays-out-more-or-less-than:A result pays out more or less than was locked.`], [/missing refund/, $localize`:@@mempool.dlc-check.nobody-gets-paid-back-if-the-judge-s:Nobody gets paid back if the judge stays silent.`], [/^Refund/, $localize`:@@mempool.dlc-check.the-money-paid-back-is-wrong:The money paid back is wrong.`]];
     return [...new Set<string>((this.report?.errors ?? []).map((e: string) => plain.find(([find]) => find.test(e))?.[1] ?? e))];
   }
   packageInput = '';
@@ -97,13 +104,13 @@ export class DlcInspectComponent implements OnInit, OnDestroy {
     this.edited();
     let pkg: unknown;
     try {
-      if (this.packageInput.length > 500000) {throw new Error('This contract is too long.');}
+      if (this.packageInput.length > 500000) {throw new Error($localize`:@@mempool.dlc-check.this-contract-is-too-long:This contract is too long.`);}
       const secret = looksLikeSecret(this.packageInput);
       if (secret) {this.packageInput = '';throw new Error(secret);}
-      try { pkg = JSON.parse(this.packageInput); } catch { throw new Error('This is not a contract file. Copy all of it.'); }
-      if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) {throw new Error('This is not a contract file. Copy all of it.');}
+      try { pkg = JSON.parse(this.packageInput); } catch { throw new Error($localize`:@@mempool.dlc-check.this-is-not-a-contract-file-copy-all:This is not a contract file. Copy all of it.`); }
+      if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) {throw new Error($localize`:@@mempool.dlc-check.this-is-not-a-contract-file-copy-all:This is not a contract file. Copy all of it.`);}
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'This is not a contract file. Copy all of it.';
+      this.error = error instanceof Error ? error.message : $localize`:@@mempool.dlc-check.this-is-not-a-contract-file-copy-all:This is not a contract file. Copy all of it.`;
       return;
     }
     const digest = Array.from(sha256(new TextEncoder().encode(JSON.stringify(pkg))), b => b.toString(16).padStart(2, '0')).join('');
@@ -119,13 +126,13 @@ export class DlcInspectComponent implements OnInit, OnDestroy {
           !Number.isSafeInteger(report.cet_count) || report.cet_count < 0 || report.cet_count > 4096 ||
           !(report.total_collateral_sats === null || Number.isSafeInteger(report.total_collateral_sats) && report.total_collateral_sats >= 0 && report.total_collateral_sats <= 2100000000000000) ||
           !(report.valid === null && report.structural_checks_passed === true && report.errors.length === 0 || report.valid === false && report.structural_checks_passed === false && report.errors.length > 0)) {
-          this.error = 'Not available right now.';
+          this.error = $localize`:@@mempool.common.off:Not available right now.`;
         } else {this.report = report;this.rows = payouts(pkg);}
         this.cdr.markForCheck();
       },
       error: error => {
         this.verifying = false;
-        this.error = 'Not available right now.';
+        this.error = $localize`:@@mempool.common.off:Not available right now.`;
         this.cdr.markForCheck();
       },
     });

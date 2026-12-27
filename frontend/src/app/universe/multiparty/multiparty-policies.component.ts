@@ -25,7 +25,7 @@ export function timeLockRule(days: number): string {
         <div class="wait"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" /><path d="M24 13v11l8 5" /></svg><b>{{ chosen.name }}</b><span i18n="@@mempool.ms-lock.without-a-payment">without a payment</span></div>
         <section class="panel"><h2 i18n="@@mempool.ms-lock.after-that">After that</h2><app-key-row aria-hidden="true" [keys]="['used', 'lost']" [open]="true"></app-key-row><p><b i18n="@@mempool.ms-lock.either-key">Either key</b></p></section>
       </div>
-      <details><summary i18n="@@mempool.ms-lock.rule-for-your-wallet-app">Rule for your wallet app</summary><div class="rule"><code>{{ rule }}</code><button type="button" class="btn btn-outline-primary" (click)="copy()">{{ copied ? 'Copied' : 'Copy' }}</button></div></details>
+      <details><summary i18n="@@mempool.ms-lock.rule-for-your-wallet-app">Rule for your wallet app</summary><div class="rule"><code>{{ rule }}</code><button type="button" class="btn btn-outline-primary" (click)="copy()">{{ copied ? say.copied : say.copy }}</button></div></details>
     </div>
   `,
   styles: [SHARED_WALLET_STYLES, `
@@ -39,6 +39,11 @@ export function timeLockRule(days: number): string {
   `],
 })
 export class MultipartyPoliciesComponent {
+  /** Words the page switches between. */
+  readonly say = {
+    copied: $localize`:@@mempool.ms-lock.copied:Copied`,
+    copy: $localize`:@@mempool.ms-lock.copy:Copy`,
+  };
   /** The network counts waits in blocks and allows 65,535 at most, about 15 months. */
   readonly waits = [{ name: '1 month', days: 30 }, { name: '3 months', days: 90 }, { name: '6 months', days: 180 }, { name: '1 year', days: 365 }];
   chosen = this.waits[1];

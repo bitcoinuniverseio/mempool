@@ -27,7 +27,7 @@ import { ArkNativeProofVerdict, ArkNativeProofInput, ArkNativeObservation, readA
       <p *ngIf="pending" role="status" aria-live="polite" i18n="@@mempool.common.checking">Checking…</p>
       <p *ngIf="error" class="alert alert-warning" role="alert">{{ error }}</p>
       <ng-container *ngIf="verdict">
-        <h3>{{ verdict.valid === true ? 'Proof verified' : verdict.valid === false ? 'Proof not valid' : 'Not available right now.' }}</h3>
+        <h3>{{ verdict.valid === true ? say.proofVerified : verdict.valid === false ? say.proofNotValid : say.off }}</h3>
         <p *ngIf="verdict.error" role="alert">{{ verdict.error }}</p>
         <p>Exit on your own: Unknown. Full protocol check: Unknown.</p>
         <p>{{ verdict.scope }}</p>
@@ -51,6 +51,12 @@ import { ArkNativeProofVerdict, ArkNativeProofInput, ArkNativeObservation, readA
   `],
 })
 export class ArkNativeProofComponent implements OnInit, OnChanges, OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    proofVerified: $localize`:@@mempool.ark-proof.proof-verified:Proof verified`,
+    proofNotValid: $localize`:@@mempool.ark-proof.proof-not-valid:Proof not valid`,
+    off: $localize`:@@mempool.common.off:Not available right now.`,
+  };
   @Input() operators: ArkOperator[] = [];
   text = ''; pending = false; error: string | null = null; verdict: ArkNativeProofVerdict | null = null; packageDigest = '';
   protected readonly formatAtomicAmount = formatAtomicAmount;

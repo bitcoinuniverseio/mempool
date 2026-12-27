@@ -15,7 +15,7 @@ import { SimplicityHeadComponent, SimplicityPictureComponent, SIMPLICITY_STYLES 
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl page">
-      <app-simplicity-head [heading]="program ? program.program_name || 'Contract' : 'Contract'"></app-simplicity-head>
+      <app-simplicity-head [heading]="program ? program.program_name || say.contract : say.contract"></app-simplicity-head>
       <p class="panel" *ngIf="loading" role="status" i18n="@@mempool.common.loading">Loading…</p>
       <section class="panel" *ngIf="error">
         <app-simplicity-picture kind="key"></app-simplicity-picture>
@@ -25,7 +25,7 @@ import { SimplicityHeadComponent, SimplicityPictureComponent, SIMPLICITY_STYLES 
 
       <section class="panel" *ngIf="!loading && program">
         <img src="/resources/liquid-bitcoin.png" width="72" height="72" alt="">
-        <h2 [class.good]="program.formal_verification_state === 'proof_checked'">{{ program.formal_verification_state === 'proof_checked' ? 'Proof checked' : 'No proof yet' }}</h2>
+        <h2 [class.good]="program.formal_verification_state === 'proof_checked'">{{ program.formal_verification_state === 'proof_checked' ? say.proofChecked : say.noProofYet }}</h2>
         <ul class="facts">
           <li><strong>{{ program.occurrences_count | number }}</strong><span i18n="@@mempool.sc-home.times-used">Times used</span></li>
           <li *ngIf="program.first_seen_height"><strong>{{ program.first_seen_height | number }}</strong><span i18n="@@mempool.sc-one.first-block">First block</span></li>
@@ -38,9 +38,9 @@ import { SimplicityHeadComponent, SimplicityPictureComponent, SIMPLICITY_STYLES 
             <dt i18n="@@mempool.sc-one.identity-root-imr">Identity root (IMR)</dt><dd>{{ program.imr }}</dd>
             <dt i18n="@@mempool.sc-one.annotated-root-amr">Annotated root (AMR)</dt><dd>{{ program.amr }}</dd>
             <dt i18n="@@mempool.sc-one.type">Type</dt><dd>{{ program.program_type }}</dd>
-            <dt i18n="@@mempool.sc-one.most-it-can-cost">Most it can cost</dt><dd>{{ program.resource_bounds?.max_cost_weight == null ? 'Not known' : (program.resource_bounds.max_cost_weight | number) + ' WU' }}</dd>
-            <dt i18n="@@mempool.sc-one.most-memory">Most memory</dt><dd>{{ program.resource_bounds?.max_memory_cells == null ? 'Not known' : (program.resource_bounds.max_memory_cells | number) + ' cells' }}</dd>
-            <dt i18n="@@mempool.sc-one.built-in-functions-jets">Built-in functions (jets)</dt><dd>{{ program.jets.join(', ') || 'None' }}</dd>
+            <dt i18n="@@mempool.sc-one.most-it-can-cost">Most it can cost</dt><dd>{{ program.resource_bounds?.max_cost_weight == null ? say.notKnown : (program.resource_bounds.max_cost_weight | number) + ' WU' }}</dd>
+            <dt i18n="@@mempool.sc-one.most-memory">Most memory</dt><dd>{{ program.resource_bounds?.max_memory_cells == null ? say.notKnown : (program.resource_bounds.max_memory_cells | number) + ' cells' }}</dd>
+            <dt i18n="@@mempool.sc-one.built-in-functions-jets">Built-in functions (jets)</dt><dd>{{ program.jets.join(', ') || say.none }}</dd>
             <ng-container *ngIf="program.formal_verification_state === 'proof_checked' && program.provenance?.proof_system"><dt i18n="@@mempool.sc-one.kind-of-proof">Kind of proof</dt><dd>{{ program.provenance.proof_system }}</dd></ng-container>
           </dl>
         </details>
@@ -50,6 +50,14 @@ import { SimplicityHeadComponent, SimplicityPictureComponent, SIMPLICITY_STYLES 
   styles: [SIMPLICITY_STYLES],
 })
 export class SimplicityProgramDetailComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    contract: $localize`:@@mempool.sc-tx.contract:Contract`,
+    proofChecked: $localize`:@@mempool.sc-one.proof-checked:Proof checked`,
+    noProofYet: $localize`:@@mempool.sc-one.no-proof-yet:No proof yet`,
+    notKnown: $localize`:@@mempool.dlc-event.not-known:Not known`,
+    none: $localize`:@@mempool.sc-one.none:None`,
+  };
   loading = true;
   error: string | null = null;
   program: SimplicityProgram | null = null;

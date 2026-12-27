@@ -23,7 +23,7 @@ import { sourceOff } from '@app/universe/page-state/source-off';
           <div class="field"><label for="dlc-simulate-contract" i18n="@@mempool.dlc-try.contract-id">Contract ID</label><input id="dlc-simulate-contract" class="form-control" [(ngModel)]="contractId" (ngModelChange)="edited()" maxlength="128" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label for="dlc-simulate-oracle" i18n="@@mempool.dlc-try.judge-ids-with-commas">Judge IDs, with commas</label><input id="dlc-simulate-oracle" class="form-control" [(ngModel)]="selectedOracle" (ngModelChange)="edited()" maxlength="2048" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label for="dlc-simulate-outcome" i18n="@@mempool.dlc-try.answer-optional">Answer (optional)</label><input id="dlc-simulate-outcome" class="form-control" [(ngModel)]="outcome" (ngModelChange)="edited()" maxlength="128" autocomplete="off" spellcheck="false"></div>
-          <button type="button" class="btn btn-primary wide" (click)="runSimulation()" [disabled]="simulating || !contractId.trim() || !selectedOracle.trim()">{{ simulating ? 'Running…' : 'Run the test' }}</button>
+          <button type="button" class="btn btn-primary wide" (click)="runSimulation()" [disabled]="simulating || !contractId.trim() || !selectedOracle.trim()">{{ simulating ? say.running : say.runTheTest }}</button>
           <p *ngIf="error" role="alert"><b>{{ error }}</b></p>
           <div *ngIf="result" class="field" aria-live="polite"><h2>{{ endings[result.status] }}</h2><p>{{ result.message }}</p><p class="note" i18n="@@mempool.dlc-try.test-coins-only-we-did-not-check-t">Test coins only. We did not check the signatures.</p><dl class="more"><dt i18n="@@mempool.dlc-try.payment-that-locks">Payment that locks</dt><dd>{{ fundingTxid }}</dd><dt i18n="@@mempool.dlc-try.payment-that-ends-it">Payment that ends it</dt><dd>{{ closingTxid }}</dd></dl></div>
         </section>
@@ -35,7 +35,12 @@ import { sourceOff } from '@app/universe/page-state/source-off';
   `],
 })
 export class DlcSimulateComponent implements OnInit, OnDestroy {
-  readonly endings: Record<string, string> = { simulated_success: 'The winner was paid', simulated_refund: 'Both got their money back', simulated_conflict: 'The judge gave two answers' };
+  /** Words the page switches between. */
+  readonly say = {
+    running: $localize`:@@mempool.dlc-try.running:Running…`,
+    runTheTest: $localize`:@@mempool.dlc-try.run-the-test:Run the test`,
+  };
+  readonly endings: Record<string, string> = { simulated_success: $localize`:@@mempool.dlc-try.the-winner-was-paid:The winner was paid`, simulated_refund: $localize`:@@mempool.dlc-try.both-got-their-money-back:Both got their money back`, simulated_conflict: $localize`:@@mempool.dlc-try.the-judge-gave-two-answers:The judge gave two answers` };
   scenarioType = 'settlement';
   selectedOracle = '';
   contractId = '';
@@ -63,7 +68,7 @@ export class DlcSimulateComponent implements OnInit, OnDestroy {
     if (!['settlement','oracle_outage','conflicting_attestations','refund_timeout','reorg'].includes(this.scenarioType) ||
       !id.test(this.contractId) || !oracles.length || oracles.length > 16 || new Set(oracles).size !== oracles.length ||
       oracles.some(value => !id.test(value)) || this.outcome.length > 128) {
-      this.error = 'Check the IDs. Use letters, numbers, dots and dashes, and name each judge once.';return;
+      this.error = $localize`:@@mempool.dlc-try.check-the-ids-use-letters-numbers-do:Check the IDs. Use letters, numbers, dots and dashes, and name each judge once.`;return;
     }
     const params = {scenario: this.scenarioType, contract_id: this.contractId, oracle_ids: oracles, ...(this.outcome ? {outcome: this.outcome} : {})};
     this.simulating = true;
@@ -86,7 +91,7 @@ export class DlcSimulateComponent implements OnInit, OnDestroy {
       },
       error: error => {
         this.simulating = false;
-        this.error = sourceOff(error) ? 'We cannot run this test yet.' : $localize`:@@mempool.common.off:Not available right now.`;
+        this.error = sourceOff(error) ? $localize`:@@mempool.dlc-try.we-cannot-run-this-test-yet:We cannot run this test yet.` : $localize`:@@mempool.common.off:Not available right now.`;
         this.cdr.markForCheck();
       },
     });

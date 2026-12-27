@@ -33,7 +33,7 @@ export function withStolen(wallet: SharedWallet, stolen: number): { open: boolea
         <section class="panel">
           <h2 i18n="@@mempool.ms-home.you-lose-a-key">You lose a key</h2>
           <app-key-row aria-hidden="true" [keys]="lost.keys" [open]="lost.open"></app-key-row>
-          <p [class.good]="lost.open" [class.bad]="!lost.open"><b>{{ lost.open ? 'You can still pay' : 'Your money is stuck' }}</b></p>
+          <p [class.good]="lost.open" [class.bad]="!lost.open"><b>{{ lost.open ? say.youCanStillPay : say.yourMoneyIsStuck }}</b></p>
         </section>
         <section class="panel">
           <h2 i18n="@@mempool.ms-home.a-thief-takes-a-key">A thief takes a key</h2>
@@ -46,8 +46,13 @@ export function withStolen(wallet: SharedWallet, stolen: number): { open: boolea
   styles: [SHARED_WALLET_STYLES],
 })
 export class MultipartyOverviewComponent {
+  /** Words the page switches between. */
+  readonly say = {
+    youCanStillPay: $localize`:@@mempool.ms-home.you-can-still-pay:You can still pay`,
+    yourMoneyIsStuck: $localize`:@@mempool.ms-home.your-money-is-stuck:Your money is stuck`,
+  };
   readonly wallets: readonly SharedWallet[] = [
-    { name: 'Just me', need: 2, keys: 3 }, { name: 'Couple', need: 2, keys: 2 }, { name: 'Family', need: 2, keys: 4 }, { name: 'Company', need: 3, keys: 5 },
+    { name: $localize`:@@mempool.ms-home.just-me:Just me`, need: 2, keys: 3 }, { name: $localize`:@@mempool.ms-home.couple:Couple`, need: 2, keys: 2 }, { name: $localize`:@@mempool.ms-home.family:Family`, need: 2, keys: 4 }, { name: $localize`:@@mempool.ms-home.company:Company`, need: 3, keys: 5 },
   ];
   chosen = this.wallets[0];
   get pay(): { open: boolean; keys: KeyState[] } { return afterLosing(this.chosen, 0); }

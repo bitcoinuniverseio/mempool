@@ -27,7 +27,7 @@ import { DlcOffComponent } from './dlc-look';
           <rect x="210" y="28" width="76" height="64" rx="9" /><path class="good" d="m232 60 12 12 22-24" />
         </svg>
         <h1>{{ oracle.display_name }}</h1>
-        <p class="state" [class.good]="oracle.health === 'healthy'" [class.bad]="oracle.health === 'inactive'"><span aria-hidden="true"></span>{{ health[oracle.health] ?? 'Not known' }}</p>
+        <p class="state" [class.good]="oracle.health === 'healthy'" [class.bad]="oracle.health === 'inactive'"><span aria-hidden="true"></span>{{ health[oracle.health] ?? say.notKnown }}</p>
         <p class="two" role="alert" *ngIf="oracle.coverage?.active_conflicts > 0"><b i18n="@@mempool.dlc-judge.do-not-rely-on-this-judge">Do not rely on this judge.</b>&ngsp;<ng-container i18n="@@mempool.dlc-judge.it-signed-two-answers-to-the-same">It signed two answers to the same question.</ng-container></p>
         <dl>
           <div *ngIf="oracle.coverage?.announced_events >= 0"><dt i18n="@@mempool.dlc-judge.questions">Questions</dt><dd>{{ oracle.coverage.announced_events | number }}</dd></div>
@@ -71,7 +71,11 @@ import { DlcOffComponent } from './dlc-look';
   `],
 })
 export class DlcOracleDetailComponent implements OnInit, OnDestroy {
-  readonly health: Record<string, string> = { healthy: 'Answering', degraded: 'Answers slowly', inactive: 'Not answering' };
+  /** Words the page switches between. */
+  readonly say = {
+    notKnown: $localize`:@@mempool.dlc-event.not-known:Not known`,
+  };
+  readonly health: Record<string, string> = { healthy: $localize`:@@mempool.dlc-judge.answering:Answering`, degraded: $localize`:@@mempool.dlc-judge.answers-slowly:Answers slowly`, inactive: $localize`:@@mempool.dlc-judge.not-answering:Not answering` };
   loading = true;
   error: string | null = null;
   /** The server has no source for this, which is not a failed read. */
@@ -92,7 +96,7 @@ export class DlcOracleDetailComponent implements OnInit, OnDestroy {
     this.sub=combineLatest([this.route.paramMap,(this.state ? this.state.networkChanged$.pipe(startWith(null)) : of(null))]).subscribe(([params])=>{
       this.request?.unsubscribe();this.oracle=null;this.error=null;this.off=false;this.loading=false;
       const id=params.get('oracleId');
-      if(!id){this.error='No ID in this link.';this.cdr.markForCheck();return;}
+      if(!id){this.error=$localize`:@@mempool.dlc-event.no-id-in-this-link:No ID in this link.`;this.cdr.markForCheck();return;}
       this.loading=true;this.cdr.markForCheck();
       this.request=this.dlcApi.getOracleById$(id).subscribe({next:data=>{
         this.loading=false;

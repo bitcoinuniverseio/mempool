@@ -20,10 +20,10 @@ const SAMPLE_MANIFESTS = [JSON.stringify(FORMAL_PROOF_SAMPLE, null, 2), JSON.str
 
       <section class="panel">
         <svg class="paper" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 14l2 2 4-5" /></svg>
-        <h2>{{ isSample ? 'Proof that 42 equals 42' : 'Your proof' }}</h2>
+        <h2>{{ isSample ? say.proofThat42Equals42 : say.yourProof }}</h2>
         <span class="u-sample-badge" *ngIf="isSample" i18n="@@mempool.swap.sample">Sample data</span>
         <div class="go">
-          <button type="button" class="btn btn-primary" (click)="verifyProof()" [disabled]="verifying">{{ verifying ? 'Checking…' : 'Check it' }}</button>
+          <button type="button" class="btn btn-primary" (click)="verifyProof()" [disabled]="verifying">{{ verifying ? say.checking : say.checkIt }}</button>
           <label class="btn btn-outline-secondary file"><ng-container i18n="@@mempool.off-check.open-a-file">Open a file</ng-container><input class="visually-hidden" type="file" accept=".json,application/json" (change)="openFile($event)"></label>
         </div>
         <p i18n="@@mempool.sc-proof.sent-to-our-server-leave-out-secre">Sent to our server. Leave out secrets.</p>
@@ -60,6 +60,13 @@ const SAMPLE_MANIFESTS = [JSON.stringify(FORMAL_PROOF_SAMPLE, null, 2), JSON.str
   `],
 })
 export class SimplicityVerifyComponent implements OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    proofThat42Equals42: $localize`:@@mempool.sc-proof.proof-that-42-equals-42:Proof that 42 equals 42`,
+    yourProof: $localize`:@@mempool.sc-proof.your-proof:Your proof`,
+    checking: $localize`:@@mempool.common.checking:Checking…`,
+    checkIt: $localize`:@@mempool.sc-proof.check-it:Check it`,
+  };
   manifestInput = '';
   verifying = false;
   result: any = null;
@@ -89,7 +96,7 @@ export class SimplicityVerifyComponent implements OnDestroy {
     this.edited(); const generation = this.generation; this.verifying = true;
     let pkg: unknown;
     try { if (this.manifestInput.length > 40000) throw new Error(); pkg = JSON.parse(this.manifestInput); }
-    catch { this.verifying = false; this.result = { verified: false, proof_state: 'proof_failed', unanswered: true, message: 'Could not read this JSON.' }; return; }
+    catch { this.verifying = false; this.result = { verified: false, proof_state: 'proof_failed', unanswered: true, message: $localize`:@@mempool.sc-proof.could-not-read-this-json:Could not read this JSON.` }; return; }
     this.request = this.simplicityApi.verifyFormalProof$(pkg).subscribe({
       next: (res) => { if (generation !== this.generation) return; this.result = res; this.verifying = false; this.cdr.markForCheck(); },
       error: (err) => { if (generation !== this.generation) return; this.verifying = false; this.result = { verified: false, proof_state: err.error?.stage || 'proof_failed', unanswered: true, message: err.error?.error || $localize`:@@mempool.common.off:Not available right now.` }; this.cdr.markForCheck(); },

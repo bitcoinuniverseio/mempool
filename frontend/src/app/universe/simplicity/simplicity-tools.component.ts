@@ -6,11 +6,11 @@ import { LockKind, SimplicityHeadComponent, SimplicityPictureComponent, SIMPLICI
 
 /** Three rules the bundled compiler accepts. The key is the public generator point, so no one can mistake it for a wallet. */
 const EXAMPLES: { kind: LockKind; name: string; says: string; source: string; witness: string }[] = [
-  { kind: 'time', name: 'Wait', says: 'Opens at block 1,000,000', witness: '{}',
+  { kind: 'time', name: $localize`:@@mempool.vault-plan.wait:Wait`, says: $localize`:@@mempool.sc-build.opens-at-block-1-000-000:Opens at block 1,000,000`, witness: '{}',
     source: 'fn main() {\n    let height: Height = 1000000;\n    jet::check_lock_height(height);\n}' },
-  { kind: 'number', name: 'Secret number', says: 'Opens with the right number', witness: '{"VALUE":{"value":"42","type":"u32"}}',
+  { kind: 'number', name: $localize`:@@mempool.sc-build.secret-number:Secret number`, says: $localize`:@@mempool.sc-build.opens-with-the-right-number:Opens with the right number`, witness: '{"VALUE":{"value":"42","type":"u32"}}',
     source: 'fn main() {\n    let value: u32 = witness::VALUE;\n    assert!(jet::eq_32(value, 42));\n}' },
-  { kind: 'key', name: 'One owner', says: 'Opens with one key', witness: `{"SIGNATURE":{"value":"0x${'00'.repeat(64)}","type":"Signature"}}`,
+  { kind: 'key', name: $localize`:@@mempool.sc-build.one-owner:One owner`, says: $localize`:@@mempool.sc-build.opens-with-one-key:Opens with one key`, witness: `{"SIGNATURE":{"value":"0x${'00'.repeat(64)}","type":"Signature"}}`,
     source: 'fn main() {\n    let owner: Pubkey = 0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798;\n    let message: u256 = jet::sig_all_hash();\n    jet::bip_0340_verify((owner, message), witness::SIGNATURE);\n}' },
 ];
 
@@ -36,7 +36,7 @@ const EXAMPLES: { kind: LockKind; name: string; says: string; source: string; wi
         <h2 *ngIf="!shown" i18n="@@mempool.sc-build.your-own-rule">Your own rule</h2>
         <label class="visually-hidden" for="simplicity-tools-source" i18n="@@mempool.sc-build.program">Program</label>
         <textarea id="simplicity-tools-source" class="code" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="sourceCode" (ngModelChange)="edited()"></textarea>
-        <button type="button" class="btn btn-primary" (click)="compile()" [disabled]="compiling">{{ compiling ? 'Building…' : 'Build it' }}</button>
+        <button type="button" class="btn btn-primary" (click)="compile()" [disabled]="compiling">{{ compiling ? say.building : say.buildIt }}</button>
         <details>
           <summary i18n="@@mempool.sc-build.values">Values</summary>
           <label for="simplicity-witness" i18n="@@mempool.sc-build.to-open-it-stays-on-this-device">To open it (stays on this device)</label>
@@ -58,13 +58,13 @@ const EXAMPLES: { kind: LockKind; name: string; says: string; source: string; wi
         <h2 i18n="@@mempool.sc-build.it-builds">It builds</h2>
         <ul class="facts"><li><strong i18n="@@mempool.sc-build.n-bytes">{{ size | number }} bytes</strong><span i18n="@@mempool.sc-build.size">Size</span></li></ul>
         <p i18n="@@mempool.sc-build.not-tested-with-real-coins">Not tested with real coins.</p>
-        <button type="button" class="btn btn-outline-primary" (click)="copy()">{{ copied ? 'Copied' : 'Copy the program' }}</button>
+        <button type="button" class="btn btn-outline-primary" (click)="copy()">{{ copied ? say.copied : say.copyTheProgram }}</button>
         <details>
           <summary i18n="@@mempool.common.details">Details</summary>
           <dl>
             <dt i18n="@@mempool.sc-build.fingerprint-cmr">Fingerprint (CMR)</dt><dd>{{ out.cmr }}</dd>
             <dt i18n="@@mempool.sc-build.program-base64">Program (base64)</dt><dd>{{ out.program_base64 }}</dd>
-            <dt i18n="@@mempool.sc-build.values-to-open-it-base64">Values to open it (base64)</dt><dd>{{ out.witness_base64 || 'None' }}</dd>
+            <dt i18n="@@mempool.sc-build.values-to-open-it-base64">Values to open it (base64)</dt><dd>{{ out.witness_base64 || say.none }}</dd>
             <dt i18n="@@mempool.sc-build.cost">Cost</dt><dd>{{ out.static_cost | number }} milliweight units</dd>
             <dt i18n="@@mempool.sc-build.memory">Memory</dt><dd>{{ out.memory_bound | number }} bits, {{ out.extra_frames }} extra frames</dd>
             <dt i18n="@@mempool.sc-one.type">Type</dt><dd>{{ out.program_type }}</dd>
@@ -82,6 +82,14 @@ const EXAMPLES: { kind: LockKind; name: string; says: string; source: string; wi
   `],
 })
 export class SimplicityToolsComponent implements OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    building: $localize`:@@mempool.sc-build.building:Building…`,
+    buildIt: $localize`:@@mempool.sc-build.build-it:Build it`,
+    copied: $localize`:@@mempool.ms-lock.copied:Copied`,
+    copyTheProgram: $localize`:@@mempool.sc-build.copy-the-program:Copy the program`,
+    none: $localize`:@@mempool.sc-one.none:None`,
+  };
   readonly examples = EXAMPLES;
   sourceCode = EXAMPLES[0].source;
   copied = false;

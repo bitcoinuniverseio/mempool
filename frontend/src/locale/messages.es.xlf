@@ -27306,6 +27306,278 @@
         <source>Lean file (SHA-256)</source>
         <target>Archivo Lean (SHA-256)</target>
       </trans-unit>
+      <trans-unit id="mempool.ark-proof.proof-verified" datatype="html">
+        <source>Proof verified</source>
+        <target>Prueba válida</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark-proof.proof-not-valid" datatype="html">
+        <source>Proof not valid</source>
+        <target>Prueba no válida</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.no-id-in-this-link" datatype="html">
+        <source>No ID in this link.</source>
+        <target>El enlace no lleva ningún ID.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.we-do-not-know-the-answer" datatype="html">
+        <source>We do not know the answer</source>
+        <target>No sabemos la respuesta</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.no-answer-yet" datatype="html">
+        <source>No answer yet</source>
+        <target>Aún no hay respuesta</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-event.not-known" datatype="html">
+        <source>Not known</source>
+        <target>No se sabe</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.price-goes-up" datatype="html">
+        <source>Price goes up</source>
+        <target>El precio sube</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.price-goes-down" datatype="html">
+        <source>Price goes down</source>
+        <target>El precio baja</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.a-contract-needs-two-people" datatype="html">
+        <source>A contract needs two people.</source>
+        <target>Un contrato necesita dos personas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.a-locked-amount-is-missing-or-wrong" datatype="html">
+        <source>A locked amount is missing or wrong.</source>
+        <target>Falta un importe bloqueado o está mal.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.there-is-no-result-that-pays-anyone" datatype="html">
+        <source>There is no result that pays anyone.</source>
+        <target>Ningún resultado paga a nadie.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.a-payment-or-fee-is-not-a-whole-numb" datatype="html">
+        <source>A payment or fee is not a whole number of sats.</source>
+        <target>Un pago o una comisión no es un número entero de sats.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.a-result-pays-out-more-or-less-than" datatype="html">
+        <source>A result pays out more or less than was locked.</source>
+        <target>Un resultado paga más o menos de lo bloqueado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.nobody-gets-paid-back-if-the-judge-s" datatype="html">
+        <source>Nobody gets paid back if the judge stays silent.</source>
+        <target>Si el juez calla, nadie recupera su dinero.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.the-money-paid-back-is-wrong" datatype="html">
+        <source>The money paid back is wrong.</source>
+        <target>El dinero devuelto está mal.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.this-contract-is-too-long" datatype="html">
+        <source>This contract is too long.</source>
+        <target>Este contrato es demasiado largo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.this-is-not-a-contract-file-copy-all" datatype="html">
+        <source>This is not a contract file. Copy all of it.</source>
+        <target>Esto no es un archivo de contrato. Cópialo entero.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.the-amounts-do-not-add-up" datatype="html">
+        <source>The amounts do not add up</source>
+        <target>Los importes no cuadran</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-check.the-amounts-add-up" datatype="html">
+        <source>The amounts add up</source>
+        <target>Los importes cuadran</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.answering" datatype="html">
+        <source>Answering</source>
+        <target>Responde</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.answers-slowly" datatype="html">
+        <source>Answers slowly</source>
+        <target>Responde lento</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-judge.not-answering" datatype="html">
+        <source>Not answering</source>
+        <target>No responde</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.this-is-too-long" datatype="html">
+        <source>This is too long.</source>
+        <target>Es demasiado largo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.the-question-is-not-in-the-right-for" datatype="html">
+        <source>The question is not in the right format. Copy all of it.</source>
+        <target>La pregunta no tiene el formato correcto. Cópiala entera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.the-answer-is-not-in-the-right-forma" datatype="html">
+        <source>The answer is not in the right format. Copy all of it.</source>
+        <target>La respuesta no tiene el formato correcto. Cópiala entera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.put-only-the-answer-here-the-questio" datatype="html">
+        <source>Put only the answer here. The question goes above.</source>
+        <target>Pon aquí solo la respuesta. La pregunta va arriba.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.yes-the-signature-fits" datatype="html">
+        <source>✓ Yes, the signature fits</source>
+        <target>✓ Sí, la firma coincide</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-sign.no-the-signature-does-not-fit" datatype="html">
+        <source>× No, the signature does not fit</source>
+        <target>× No, la firma no coincide</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.the-winner-was-paid" datatype="html">
+        <source>The winner was paid</source>
+        <target>El ganador cobró</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.both-got-their-money-back" datatype="html">
+        <source>Both got their money back</source>
+        <target>Ambos recuperaron su dinero</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.the-judge-gave-two-answers" datatype="html">
+        <source>The judge gave two answers</source>
+        <target>El juez dio dos respuestas</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.check-the-ids-use-letters-numbers-do" datatype="html">
+        <source>Check the IDs. Use letters, numbers, dots and dashes, and name each judge once.</source>
+        <target>Revisa los ID. Usa letras, números, puntos y guiones, y cada juez una sola vez.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.we-cannot-run-this-test-yet" datatype="html">
+        <source>We cannot run this test yet.</source>
+        <target>Aún no podemos hacer esta prueba.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.running" datatype="html">
+        <source>Running…</source>
+        <target>Probando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-try.run-the-test" datatype="html">
+        <source>Run the test</source>
+        <target>Hacer la prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-devices.no-device-tested-yet" datatype="html">
+        <source>No device tested yet</source>
+        <target>Aún no se ha probado ningún dispositivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-labels.salary" datatype="html">
+        <source>Salary</source>
+        <target>Sueldo</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-labels.rent" datatype="html">
+        <source>Rent</source>
+        <target>Alquiler</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-labels.coffee" datatype="html">
+        <source>Coffee</source>
+        <target>Café</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.could-not-verify-this-session" datatype="html">
+        <source>Could not verify this session.</source>
+        <target>No se pudo comprobar esta sesión.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.could-not-verify-check-your-inputs" datatype="html">
+        <source>Could not verify. Check your inputs.</source>
+        <target>No se pudo comprobar. Revisa los datos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.the-signature-is-good" datatype="html">
+        <source>The signature is good</source>
+        <target>La firma es válida</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-sign.keys-match-signatures-still-missing" datatype="html">
+        <source>Keys match. Signatures still missing.</source>
+        <target>Las claves coinciden. Aún faltan firmas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.just-me" datatype="html">
+        <source>Just me</source>
+        <target>Solo yo</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.couple" datatype="html">
+        <source>Couple</source>
+        <target>Pareja</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.family" datatype="html">
+        <source>Family</source>
+        <target>Familia</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.company" datatype="html">
+        <source>Company</source>
+        <target>Empresa</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.you-can-still-pay" datatype="html">
+        <source>You can still pay</source>
+        <target>Aún puedes pagar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-home.your-money-is-stuck" datatype="html">
+        <source>Your money is stuck</source>
+        <target>Tu dinero queda bloqueado</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.copied" datatype="html">
+        <source>Copied</source>
+        <target>Copiado</target>
+      </trans-unit>
+      <trans-unit id="mempool.ms-lock.copy" datatype="html">
+        <source>Copy</source>
+        <target>Copiar</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.proof-checked" datatype="html">
+        <source>Proof checked</source>
+        <target>Prueba comprobada</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.no-proof-yet" datatype="html">
+        <source>No proof yet</source>
+        <target>Aún sin prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-one.none" datatype="html">
+        <source>None</source>
+        <target>Ninguna</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.opens-at-block-1-000-000" datatype="html">
+        <source>Opens at block 1,000,000</source>
+        <target>Se abre en el bloque 1,000,000</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.secret-number" datatype="html">
+        <source>Secret number</source>
+        <target>Número secreto</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.opens-with-the-right-number" datatype="html">
+        <source>Opens with the right number</source>
+        <target>Se abre con el número correcto</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.one-owner" datatype="html">
+        <source>One owner</source>
+        <target>Un dueño</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.opens-with-one-key" datatype="html">
+        <source>Opens with one key</source>
+        <target>Se abre con una clave</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.building" datatype="html">
+        <source>Building…</source>
+        <target>Creando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.build-it" datatype="html">
+        <source>Build it</source>
+        <target>Crearlo</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-build.copy-the-program" datatype="html">
+        <source>Copy the program</source>
+        <target>Copiar el programa</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.it-opened" datatype="html">
+        <source>It opened</source>
+        <target>Se abrió</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-tx.it-stayed-shut" datatype="html">
+        <source>It stayed shut</source>
+        <target>Siguió cerrado</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.could-not-read-this-json" datatype="html">
+        <source>Could not read this JSON.</source>
+        <target>No se pudo leer este JSON.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.proof-that-42-equals-42" datatype="html">
+        <source>Proof that 42 equals 42</source>
+        <target>Prueba de que 42 es igual a 42</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.your-proof" datatype="html">
+        <source>Your proof</source>
+        <target>Tu prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-proof.check-it" datatype="html">
+        <source>Check it</source>
+        <target>Comprobarla</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

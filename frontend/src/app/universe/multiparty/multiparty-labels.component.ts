@@ -41,8 +41,8 @@ import { SHARED_WALLET_STYLES, SharedWalletHeadComponent } from './shared-wallet
 })
 export class MultipartyLabelsComponent {
   readonly labels = [
-    { name: 'Salary', amount: '+0.021', icon: 'M4 8h16v12H4zM9 8V5h6v3M4 13h16' },
-    { name: 'Rent', amount: '-0.012', icon: 'M4 11 12 4l8 7v9H4zM10 20v-6h4v6' },
-    { name: 'Coffee', amount: '-0.00004', icon: 'M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 11h2a2 2 0 0 1 0 5h-2M9 3v3M13 3v3' },
+    { name: $localize`:@@mempool.ms-labels.salary:Salary`, amount: '+0.021', icon: 'M4 8h16v12H4zM9 8V5h6v3M4 13h16' },
+    { name: $localize`:@@mempool.ms-labels.rent:Rent`, amount: '-0.012', icon: 'M4 11 12 4l8 7v9H4zM10 20v-6h4v6' },
+    { name: $localize`:@@mempool.ms-labels.coffee:Coffee`, amount: '-0.00004', icon: 'M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 11h2a2 2 0 0 1 0 5h-2M9 3v3M13 3v3' },
   ];
 }
