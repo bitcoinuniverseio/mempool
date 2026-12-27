@@ -22,15 +22,15 @@ describe('Ark provider evidence', () => {
   }
   it('shows missing registry observations without inventing providers', () => {
     const view = render({networkChanges$: of('signet'), getProviders$: () => of([])});
-    expect(view.nativeElement.textContent).toContain('No providers yet.');
+    expect(view.nativeElement.textContent).toContain('We do not list any provider yet');
     expect(view.nativeElement.textContent).not.toContain('PGP Verified');
   });
   it('does not authenticate an untrusted signature or unobserved health', () => {
     const view = render({networkChanges$: of('signet'), getProviders$: () => of([
       {provider_id:'p', name:'Provider', network:'signet', signature_verified:true, signer_trusted:false, health_status:'online'}])});
-    expect(view.nativeElement.textContent).toContain('Manifest not authenticated');
-    expect(view.nativeElement.textContent).toContain('UNOBSERVED');
-    expect(view.nativeElement.textContent).toContain('Unknown');
+    expect(view.nativeElement.textContent).toContain('Not confirmed');
+    expect(view.nativeElement.textContent).toContain('Not checked');
+    expect(view.nativeElement.textContent).toContain('Not known');
   });
   it('rejects malformed evidence', () => {
     const view = render({networkChanges$: of('signet'), getProviders$: () => of([null])});

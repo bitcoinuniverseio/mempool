@@ -29,6 +29,12 @@ export type InventoryErrorKind =
   | 'stale'
   | 'error';
 
+/** True when the read found nothing and has nothing left for the reader to do. */
+export function foundNothing(state: InventoryLoadState): boolean {
+  return state.phase === 'ready' && !!state.model && !state.model.sections.length
+    && !state.loadingMore && !state.hasMore && !state.pageError;
+}
+
 /** Rows shown per subgroup before the reader asks for more. All stay reachable. */
 export const INVENTORY_ROWS_STEP = 50;
 
@@ -67,11 +73,9 @@ export class AssetInventoryPresenterComponent {
     return this.state?.model ?? null;
   }
 
-  /** An address card that found nothing and could not check a single protocol says nothing. */
+  /** An address that holds nothing is one line, and the address page says it for every source at once. */
   get silent(): boolean {
-    const m = this.model;
-    return this.scope === 'address' && this.state?.phase === 'ready' && !!m
-      && m.distinctAssets === 0 && !m.coverage.some((row) => row.state === 'complete');
+    return this.scope === 'address' && !!this.state && foundNothing(this.state);
   }
 
   /** An address with nothing found gets one line, not a card with a heading and a badge. */

@@ -1,5 +1,9 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '../page-state/page-state.component';
+import { SplitPictureComponent } from './split-picture.component';
 import { Subscription, timeout } from 'rxjs';
 import { IncidentRecord, IncidentResponse, validIncidentResponse } from './incident-observations';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
@@ -9,129 +13,84 @@ import { StateService } from '@app/services/state.service';
 @Component({
   selector: 'app-incident-center',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule, RelativeUrlPipe, PageStateComponent, SplitPictureComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header">
-        <div class="title-row">
-          <h1>Chain incidents</h1>
-          <span class="badge badge-warning" *ngIf="!loading && activeIncidentsCount > 0">
-            {{ activeIncidentsCount }} active
-          </span>
-        </div>
-        <p class="subtitle">
-          Chain reorganizations and stale blocks seen by our nodes.
-        </p>
-        <button class="btn btn-outline-secondary" (click)="retry()" [disabled]="loading">Refresh</button>
-      </header>
+    <div class="container-xl splits">
+      <h1 i18n="@@mempool.incident.title">Chain incidents</h1>
+      <app-split-picture *ngIf="!incidents.length" kind="reorg"></app-split-picture>
+      <p class="lead" i18n="@@mempool.incident.lead">Two blocks can arrive at once. One stays, the other is dropped.</p>
 
-      <p *ngIf="loading" role="status" class="text-muted">Loading…</p>
+      <app-page-state [loading]="loading" [error]="loadError && offWord" (retry)="retry()"></app-page-state>
 
-      <div *ngIf="loadError" role="alert" class="text-muted mb-4">
-        Not available right now.
-      </div>
-
-      <div *ngIf="!loading && incidents.length === 0 && !loadError" class="p-4 rounded bg-dark-subtle text-muted text-center mb-4">
-        No incidents recorded.
-      </div>
-
-      <details *ngIf="response as r" class="card mb-4">
-        <summary class="card-header">Sources and coverage</summary>
-        <div class="card-body">
-          <p>Network: {{ r.network }}. Profile SHA256: <code class="text-break">{{ r.profile_sha256 }}</code></p>
-          <p class="small">The digest binds the returned registration; it does not independently attest the operator or establish consensus agreement.</p>
-          <p>Started {{ r.coverage.started_at_utc }}; last observation {{ r.coverage.last_observed_at_utc || 'Not observed' }}; {{ r.coverage.observation_count }} retained observation commits.
-            Limits: {{ r.coverage.retained_header_limit }} headers per node / {{ r.coverage.retained_incident_limit }} incident records. Monitoring incomplete.</p>
-          <div *ngFor="let source of r.profile.sources" class="border-top pt-2 mb-2">
-            <strong>{{ source.source_id }}</strong> / independence group {{ source.independence_id }} / {{ source.implementation }}
-            <div>Source revision: {{ source.source_revision || 'Not reported' }}</div>
-            <div class="text-break">Binary SHA256: {{ source.binary_sha256 }}; configuration SHA256: {{ source.configuration_sha256 }}</div>
-            <div class="text-break">Genesis: {{ source.genesis_hash }}; block one: {{ source.block_one_hash }}</div>
-            <div class="text-break">Signet challenge: {{ source.signet_challenge || 'Not applicable' }}</div>
-          </div>
-          <div *ngFor="let source of r.sources" class="border-top pt-2 mb-2">
-            {{ source.source_id }}: {{ source.status }}; observed {{ source.observed_at_utc || 'Not observed' }}.
-            <div *ngIf="source.checkpoint as checkpoint" class="text-break">Checkpoint {{ checkpoint.height }}: {{ checkpoint.hash }}; parent {{ checkpoint.parent }}; header timestamp {{ checkpoint.timestamp }} seconds.</div>
-          </div>
-          <h3 class="h6">Retained monitoring gaps</h3>
-          <p *ngIf="!r.coverage.gaps.length">No retained gap records; this does not establish complete coverage.</p>
-          <div *ngFor="let gap of r.coverage.gaps">{{ gap.at_utc }}: {{ gap.reason }}</div>
-        </div>
-      </details>
-      <section class="incidents-list" *ngIf="incidents.length > 0">
-        <div *ngFor="let incident of incidents" class="card mb-4">
-          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <div>
-              <span class="badge" [ngClass]="incident.status === 'resolved' ? 'badge-success' : 'badge-warning'">
-                {{ incident.status | uppercase }}
-              </span>
-              <span class="badge badge-secondary ms-2 text-uppercase">{{ incident.incident_type }}</span>
-              <h4 class="mt-2 mb-0">{{ incident.title }}</h4>
-              <p *ngIf="incident.incident_type === 'reorg' && incident.evidence.common_ancestor?.hash === incident.block_hash">
-                The chain rolled back to an earlier block. No replacement branch was seen.
-              </p>
-            </div>
-            <div class="text-muted small">
-              Seen: {{ incident.detected_at_utc | date:'medium' }}
-            </div>
-          </div>
-          <div class="card-body">
-            <p class="lead mb-3">{{ incident.summary }}</p>
-
-            <div class="row text-center g-3 mb-3">
-              <div class="col-md-3 col-6">
-                <div class="p-2 rounded bg-dark-subtle h-100">
-                  <div class="small text-muted">Block</div>
-                  <div class="fw-bold">{{ incident.block_height | number }}</div>
-                </div>
-              </div>
-              <div class="col-md-3 col-6">
-                <div class="p-2 rounded bg-dark-subtle h-100">
-                  <div class="small text-muted">Depth</div>
-                  <div class="fw-bold text-warning">{{ incident.reorg_depth === null ? 'Not measured' : incident.reorg_depth + ' blocks' }}</div>
-                </div>
-              </div>
-              <div class="col-md-3 col-6">
-                <div class="p-2 rounded bg-dark-subtle h-100">
-                  <div class="small text-muted">Lasted</div>
-                  <div class="fw-bold text-success">{{ incident.duration_seconds === null ? 'Not resolved' : incident.duration_seconds + ' seconds' }}</div>
-                </div>
-              </div>
-            </div>
-
-            <p class="text-break">Block hash: {{ incident.block_hash }}. Sources: {{ incident.source_ids.join(', ') }}.</p>
-            <p>Resolved: {{ incident.resolved_at_utc || 'Not yet' }}.</p>
-            <h5 class="h6">Timeline</h5>
-            <div *ngFor="let event of incident.timeline">{{ event.observed_at_utc }}: {{ event.stage }} ({{ event.source_ids.join(', ') }})</div>
-            <details class="my-3">
-              <summary>Block headers</summary>
-              <div *ngIf="incident.evidence.common_ancestor as ancestor" class="text-break">Common ancestor {{ ancestor.height }}: {{ ancestor.hash }}</div>
-              <p *ngIf="!incident.evidence.common_ancestor">Common ancestor not reported.</p>
-              <div *ngFor="let header of incident.evidence.before" class="text-break">Before {{ header.height }}: {{ header.hash }} / parent {{ header.parent }} / {{ header.timestamp }} seconds</div>
-              <div *ngFor="let header of incident.evidence.after" class="text-break">After {{ header.height }}: {{ header.hash }} / parent {{ header.parent }} / {{ header.timestamp }} seconds</div>
-            </details>
-            <div class="p-3 rounded bg-dark-subtle" *ngIf="incident.technical_postmortem">
-              <h6 class="text-uppercase small text-muted mb-1">Notes</h6>
-              <p class="small mb-0">{{ incident.technical_postmortem }}</p>
-            </div>
-          </div>
-        </div>
+      <section *ngIf="observed && !incidents.length" class="box none">
+        <h2 i18n="@@mempool.incident.none">No incidents recorded</h2>
+        <p *ngIf="response as r" i18n="@@mempool.incident.since">Watching since {{ r.coverage.started_at_utc | date:'mediumDate' }}. We can miss some.</p>
       </section>
+
+      <p *ngIf="activeIncidentsCount > 0" class="still" i18n="@@mempool.incident.still">{{ activeIncidentsCount }} still open</p>
+
+      <article *ngFor="let incident of incidents" class="box">
+        <h2>{{ name(incident) }}</h2>
+        <app-split-picture [kind]="incident.incident_type" [from]="incident.evidence.common_ancestor?.height ?? null" [block]="incident.block_height" [rolledBack]="rolledBack(incident)"></app-split-picture>
+        <p *ngIf="rolledBack(incident)" i18n="@@mempool.incident.rolled">The chain rolled back to an earlier block. No replacement branch was seen.</p>
+        <ul class="facts">
+          <li><b>{{ incident.block_height | number }}</b><span i18n="@@mempool.incident.block">Block</span></li>
+          <li *ngIf="incident.reorg_depth !== null"><b>{{ incident.reorg_depth | number }}</b><span i18n="@@mempool.incident.dropped">Blocks dropped</span></li>
+          <li><b>{{ incident.detected_at_utc | date:'mediumDate' }}</b><span i18n="@@mempool.incident.seen">Seen</span></li>
+          <li><b>{{ incident.status === 'resolved' ? overWord : openWord }}</b><span i18n="@@mempool.incident.state">State</span></li>
+        </ul>
+        <a class="btn btn-outline-primary" [routerLink]="['/block' | relativeUrl, incident.block_hash]" i18n="@@mempool.incident.open-block">Open the block</a>
+        <details>
+          <summary i18n="@@mempool.common.details">Details</summary>
+          <p>{{ incident.title }}. {{ incident.summary }}</p>
+          <p *ngIf="incident.technical_postmortem">{{ incident.technical_postmortem }}</p>
+          <dl>
+            <dt>Kind</dt><dd>{{ incident.incident_type }}</dd>
+            <dt>Block hash</dt><dd>{{ incident.block_hash }}</dd>
+            <dt>Resolved</dt><dd>{{ incident.resolved_at_utc || 'Not resolved' }}<ng-container *ngIf="incident.duration_seconds !== null">, {{ incident.duration_seconds | number }} s</ng-container></dd>
+            <dt>Seen by</dt><dd>{{ incident.source_ids.join(', ') }}</dd>
+            <ng-container *ngFor="let event of incident.timeline"><dt>{{ event.stage }}</dt><dd>{{ event.observed_at_utc }} ({{ event.source_ids.join(', ') }})</dd></ng-container>
+            <ng-container *ngFor="let header of incident.evidence.before"><dt>Before, {{ header.height }}</dt><dd>{{ header.hash }}</dd></ng-container>
+            <ng-container *ngFor="let header of incident.evidence.after"><dt>After, {{ header.height }}</dt><dd>{{ header.hash }}</dd></ng-container>
+          </dl>
+        </details>
+      </article>
+
+      <details *ngIf="response as r" class="box sources">
+        <summary i18n="@@mempool.incident.from">Where this comes from</summary>
+        <p>Our own nodes, {{ r.network }}. We can miss some. We did not check which chain is right, or whether anyone spent coins twice.</p>
+        <dl>
+          <dt>Watching since</dt><dd>{{ r.coverage.started_at_utc }}</dd>
+          <dt>Last look</dt><dd>{{ r.coverage.last_observed_at_utc || unknownWord }}</dd>
+          <dt>Looks</dt><dd>{{ r.coverage.observation_count | number }}</dd>
+          <dt>Profile SHA256</dt><dd>{{ r.profile_sha256 }}</dd>
+          <ng-container *ngFor="let source of r.sources"><dt>{{ source.source_id }}</dt><dd>{{ source.status }}, {{ source.observed_at_utc || unknownWord }}<ng-container *ngIf="source.checkpoint as checkpoint">. Checkpoint {{ checkpoint.height }}: {{ checkpoint.hash }}</ng-container></dd></ng-container>
+          <ng-container *ngFor="let source of r.profile.sources"><dt>{{ source.source_id }}, {{ source.implementation }}</dt><dd>Host {{ source.independence_id }}. Revision {{ source.source_revision || unknownWord }}. Binary SHA256 {{ source.binary_sha256 }}. Configuration SHA256 {{ source.configuration_sha256 }}. Genesis {{ source.genesis_hash }}. Block one {{ source.block_one_hash }}.<ng-container *ngIf="source.signet_challenge"> Signet challenge {{ source.signet_challenge }}.</ng-container></dd></ng-container>
+          <ng-container *ngFor="let gap of r.coverage.gaps"><dt>Not watching</dt><dd>{{ gap.at_utc }}, {{ gap.reason }}</dd></ng-container>
+        </dl>
+      </details>
     </div>
   `,
   styles: [`
-    .intelligence-page { padding-top: 2rem; padding-bottom: 4rem; }
-    .page-header { margin-bottom: 2rem; }
-    .title-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .badge {
-      display: inline-block; padding: 0.35em 0.65em; font-size: 0.75em;
-      font-weight: 700; line-height: 1; text-align: center; white-space: nowrap;
-      vertical-align: baseline; border-radius: 0.25rem;
-    }
-    .badge-success { background-color: var(--success, #198754); color: #fff; }
-    .badge-warning { background-color: var(--warning, #ffc107); color: #000; }
-    .badge-secondary { background-color: var(--secondary, #6c757d); color: #fff; }
+    .splits { color: var(--u-text-primary); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin: 0 auto; max-width: 760px; padding-bottom: 48px; padding-top: 24px; }
+    h1 { margin: 0; text-align: center; }
+    h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
+    p { margin: 0; }
+    .lead { color: var(--u-text-secondary); font-size: 1.1rem; margin: 0 auto; max-width: 440px; text-align: center; }
+    .still { font-weight: 700; text-align: center; }
+    .box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 24px 16px; text-align: center; }
+    .facts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); list-style: none; margin: 0; padding: 0; width: 100%; }
+    .facts li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: grid; gap: 2px; padding: 12px 8px; }
+    .facts b { font-size: 1.1rem; }
+    .facts span { color: var(--u-text-secondary); }
+    .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 48px; }
+    details { text-align: start; width: 100%; }
+    summary { cursor: pointer; min-height: 44px; padding: 10px 0; }
+    details.box { display: block; padding: 8px 16px; }
+    dl { margin: 12px 0 0; }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { margin: 0 0 12px; overflow-wrap: anywhere; }
   `],
 })
 export class IncidentCenterComponent implements OnInit, OnDestroy {
@@ -146,6 +105,16 @@ export class IncidentCenterComponent implements OnInit, OnDestroy {
   private revision = 0;
   private destroyed = false;
   private selectedNetwork: string;
+
+  readonly offWord = $localize`:@@mempool.common.off:Not available right now.`;
+  readonly unknownWord = $localize`:@@mempool.common.unknown:Unknown`;
+  readonly overWord = $localize`:@@mempool.incident.over:Over`;
+  readonly openWord = $localize`:@@mempool.incident.open:Still open`;
+  private readonly names: Record<IncidentRecord['incident_type'], string> = {
+    reorg: $localize`:@@mempool.incident.reorg:A block was replaced`,
+    stale_tip: $localize`:@@mempool.incident.quiet:No new block for a while`,
+    node_tip_divergence: $localize`:@@mempool.incident.differ:Our nodes saw different blocks`,
+  };
 
   get activeIncidentsCount(): number {
     return this.incidents.filter((i) => i.status !== 'resolved').length;
@@ -204,6 +173,14 @@ export class IncidentCenterComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       },
     });
+  }
+
+  name(incident: IncidentRecord): string {
+    return this.rolledBack(incident) ? $localize`:@@mempool.incident.back:A block was taken back` : this.names[incident.incident_type];
+  }
+  /** The chain went back to a block it already had, and nothing took the place of the dropped ones. */
+  rolledBack(incident: IncidentRecord): boolean {
+    return incident.incident_type === 'reorg' && incident.evidence.common_ancestor?.hash === incident.block_hash;
   }
 
   retry(): void { if (!this.loading) this.load(); }

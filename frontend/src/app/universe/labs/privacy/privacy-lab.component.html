@@ -1,161 +1,87 @@
-<div class="container-xl privacy-lab">
-  <header class="page-head">
-    <h1 i18n="labs.privacy.heading">Privacy lab</h1>
-    <p class="lede" i18n="labs.privacy.lede">
-      See what a transaction's shape reveals about privacy.
-    </p>
-  </header>
+<div class="container-xl lab">
+  <h1 i18n="labs.privacy.heading">Privacy lab</h1>
+  <p class="lede" i18n="labs.privacy.lede">What does a payment give away?</p>
 
-  <div class="entries">
-    <form class="entry" (ngSubmit)="lookup(txid)" novalidate>
-      <label for="privacy-txid" i18n="labs.privacy.txid-label">A transaction id</label>
-      <div class="row">
-        <input id="privacy-txid" name="txid" type="text" spellcheck="false"
-          autocomplete="off" autocapitalize="off" [(ngModel)]="txid"
-          aria-describedby="privacy-txid-help">
-        <button type="submit" class="btn btn-primary btn-sm" i18n="labs.privacy.look">Look at it</button>
-      </div>
-      <p id="privacy-txid-help" class="field-help" i18n="labs.privacy.txid-help">
-        Loaded from this node. Nobody records who asked.
-      </p>
-    </form>
+  <form class="reader" (ngSubmit)="read()" novalidate>
+    <span class="field">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6l-7-3Z" /></svg>
+      <input name="entry" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" [(ngModel)]="entry"
+        i18n-aria-label="labs.privacy.entry" aria-label="Transaction ID or raw transaction"
+        i18n-placeholder="labs.privacy.placeholder" placeholder="Transaction ID or raw hex">
+      <button type="submit" class="go" [disabled]="loading || !entry.trim()" i18n="labs.privacy.look">Check</button>
+    </span>
+    <button type="button" class="example" *ngIf="canTryExample && !report && !loading" (click)="lookup(example)"
+      i18n="labs.privacy.example">Try the first Bitcoin payment</button>
+  </form>
 
-    <form class="entry" (ngSubmit)="analyzeRaw()" novalidate>
-      <label for="privacy-raw" i18n="labs.privacy.raw-label">Or raw hexadecimal</label>
-      <textarea id="privacy-raw" name="raw" rows="4" spellcheck="false"
-        autocomplete="off" autocapitalize="off" [(ngModel)]="rawInput"
-        aria-describedby="privacy-raw-help"></textarea>
-      <div class="row">
-        <button type="submit" class="btn btn-primary btn-sm" i18n="labs.privacy.read">Read it here</button>
-      </div>
-      <p id="privacy-raw-help" class="field-help" i18n="labs.privacy.raw-help">
-        Read in your browser. Nothing is sent anywhere.
-      </p>
-    </form>
+  <p class="message" role="alert" *ngIf="secretWarning || error as message">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8v5m0 3.200v.1M12 3 2.500 20h19L12 3Z" /></svg>
+    {{ message }}
+  </p>
+
+  <div class="card hold" role="status" *ngIf="loading">
+    <span class="visually-hidden" i18n="labs.privacy.loading">Loading…</span>
+    <span class="hold-graph"></span><span class="hold-line"></span>
   </div>
 
-  <p class="secret" role="alert" *ngIf="secretWarning">{{ secretWarning }}</p>
-  <p class="error" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="loading" role="status" *ngIf="loading" i18n="labs.privacy.loading">Fetching it…</p>
-
   <ng-container *ngIf="report as r">
-    <section class="summary">
-      <h2 i18n="labs.privacy.summary-heading">What was found</h2>
-      <p class="counts" role="status">
-        <ng-container *ngIf="r.findings.length" i18n="labs.privacy.counts">
-          {{ countOf('reveals') }} findings that give something away,
-          {{ countOf('notable') }} worth noticing, and
-          {{ countOf('neutral') }} in this transaction's favour.
-        </ng-container>
-        <ng-container *ngIf="!r.findings.length" i18n="labs.privacy.none">
-          No rule found anything to report. That is not the same as privacy:
-          it means these rules had nothing to measure, and the list below says
-          which ones and why.
-        </ng-container>
-      </p>
-      <p class="provenance">
-        <ng-container *ngIf="fromLocalRaw" i18n="labs.privacy.local">
-          Read from hexadecimal in this page. Nothing was sent anywhere.
-        </ng-container>
-        <ng-container *ngIf="!fromLocalRaw" i18n="labs.privacy.fetched">
-          Fetched from this node, then read in this page.
-        </ng-container>
-        <span class="revision" i18n="labs.privacy.revision">
-          Rules revision {{ r.revision }}
-        </span>
-      </p>
-      <p class="coinbase" *ngIf="coinbase" i18n="labs.privacy.coinbase">
-        This spends a coinbase, which has no previous output. Several rules
-        find nothing here for that reason rather than any other.
-      </p>
-    </section>
+    <section class="card" i18n-aria-label="labs.privacy.summary-heading" aria-label="What was found">
+      <div class="verdict" role="status">
+        <svg class="shield" [ngClass]="verdict" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6l-7-3Z" />
+          <path *ngIf="verdict === 'reveals'" d="M12 8v4.500m0 2.700v.1" />
+          <path *ngIf="verdict !== 'reveals'" d="M9 12h6" />
+        </svg>
+        <h2 *ngIf="countOf('reveals')" i18n="labs.privacy.verdict-reveals">Gives away {countOf('reveals'), plural, =1 {1 thing} other {{{ countOf('reveals') }} things}}</h2>
+        <h2 *ngIf="!countOf('reveals') && countOf('notable')" i18n="labs.privacy.verdict-notable">Leaves {countOf('notable'), plural, =1 {1 small clue} other {{{ countOf('notable') }} small clues}}</h2>
+        <h2 *ngIf="!countOf('reveals') && !countOf('notable')" i18n="labs.privacy.verdict-none">No clues found</h2>
+      </div>
 
-    <section class="findings" *ngIf="r.findings.length">
-      <h2 i18n="labs.privacy.findings-heading">Findings</h2>
-      <article class="finding" *ngFor="let finding of r.findings; trackBy: trackByRule"
-        [attr.data-severity]="finding.severity">
-        <header>
-          <h3>{{ finding.title }}</h3>
-          <span class="tags">
-            <span class="tag severity">
-              <ng-container [ngSwitch]="finding.severity">
-                <ng-container *ngSwitchCase="'reveals'" i18n="labs.privacy.sev-reveals">gives something away</ng-container>
-                <ng-container *ngSwitchCase="'notable'" i18n="labs.privacy.sev-notable">worth noticing</ng-container>
-                <ng-container *ngSwitchDefault i18n="labs.privacy.sev-neutral">in its favour</ng-container>
-              </ng-container>
-            </span>
-            <span class="tag">
-              <ng-container [ngSwitch]="finding.confidence">
-                <ng-container *ngSwitchCase="'observed'" i18n="labs.privacy.conf-observed">measured</ng-container>
-                <ng-container *ngSwitchCase="'likely'" i18n="labs.privacy.conf-likely">likely</ng-container>
-                <ng-container *ngSwitchDefault i18n="labs.privacy.conf-heuristic">an assumption</ng-container>
-              </ng-container>
-            </span>
-            <code class="tag rule-id">{{ finding.ruleId }}</code>
-          </span>
-        </header>
-
-        <p class="plain">{{ finding.plain }}</p>
-        <p class="technical">{{ finding.technical }}</p>
-
-        <dl class="evidence">
-          <div *ngFor="let item of finding.evidence; trackBy: trackByIndex">
-            <dt>{{ item.label }}</dt>
-            <dd>{{ item.value }}</dd>
-          </div>
-        </dl>
-
-        <details class="wrongness">
-          <summary i18n="labs.privacy.wrongness">When this is wrong</summary>
-          <p>
-            <strong i18n="labs.privacy.fp">Fires and should not:</strong>
-            {{ finding.falsePositives }}
-          </p>
-          <p>
-            <strong i18n="labs.privacy.fn">Stays quiet and should not:</strong>
-            {{ finding.falseNegatives }}
-          </p>
-        </details>
-      </article>
-    </section>
-
-    <section class="skipped">
-      <h2 i18n="labs.privacy.skipped-heading">Rules that had nothing to measure</h2>
-      <p class="field-help" i18n="labs.privacy.skipped-note">
-        {{ r.rulesSkipped.length }} of {{ r.rulesRun.length }} rules found no
-        evidence to weigh. A rule staying quiet is not a rule saying this
-        transaction is private, which is why they are listed rather than
-        hidden.
-      </p>
-      <button type="button" class="btn btn-sm" (click)="toggleSkipped()"
-        [attr.aria-expanded]="showSkipped" aria-controls="skipped-list">
-        <ng-container *ngIf="!showSkipped" i18n="labs.privacy.show-skipped">Show them</ng-container>
-        <ng-container *ngIf="showSkipped" i18n="labs.privacy.hide-skipped">Hide them</ng-container>
-      </button>
-      <dl id="skipped-list" class="skipped-list" [hidden]="!showSkipped">
-        <div *ngFor="let entry of r.rulesSkipped; trackBy: trackBySkipped">
-          <dt><code>{{ entry.ruleId }}</code></dt>
-          <dd>{{ entry.reason }}</dd>
+      <div class="graph" #graph *ngIf="tx as transaction">
+        <!-- cached: the diagram must not look anything up. Its lookup would send
+             the id of a transaction that was only ever pasted here. -->
+        <tx-bowtie-graph [class.many]="transaction.vin.length > 16 || transaction.vout.length > 16" [cached]="true" [tx]="transaction" [network]="network" [width]="graphWidth" [height]="graphHeight"
+          [lineLimit]="60" [maxStrands]="16"></tx-bowtie-graph>
+        <div class="ends">
+          <span i18n="labs.privacy.coins-in">{transaction.vin.length, plural, =1 {1 coin in} other {{{ transaction.vin.length }} coins in}}</span>
+          <a *ngIf="!fromLocalRaw" [routerLink]="['/tx' | relativeUrl, transaction.txid]" i18n="labs.privacy.open">Open transaction</a>
+          <span i18n="labs.privacy.coins-out">{transaction.vout.length, plural, =1 {1 coin out} other {{{ transaction.vout.length }} coins out}}</span>
         </div>
-      </dl>
+      </div>
+      <p class="aside" *ngIf="coinbase" i18n="labs.privacy.coinbase">New coins from mining, so there is no earlier payment to trace.</p>
     </section>
-  </ng-container>
 
-  <section class="boundary">
-    <h2 i18n="labs.privacy.boundary-heading">What this page will not do</h2>
-    <ul>
-      <li i18n="labs.privacy.boundary-identity">
-        It never names people or labels addresses.
-      </li>
-      <li i18n="labs.privacy.boundary-risk">
-        It has no risk scores or watch lists.
-      </li>
-      <li i18n="labs.privacy.boundary-outside">
-        It uses no outside sources.
-      </li>
-      <li i18n="labs.privacy.boundary-store">
-        It stores nothing you paste or look at.
+    <ul class="findings" *ngIf="r.findings.length">
+      <li class="card finding" *ngFor="let finding of r.findings; trackBy: trackByRule" [ngClass]="finding.severity">
+        <span class="badge-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" focusable="false"><path [attr.d]="iconFor(finding.ruleId)" /></svg>
+        </span>
+        <div class="body">
+          <span class="level">{{ levelOf(finding) }}</span>
+          <h3>{{ finding.title }}</h3>
+          <p>{{ finding.plain }}</p>
+          <details>
+            <summary i18n="labs.privacy.more">Details</summary>
+            <p>{{ finding.technical }}</p>
+            <dl>
+              <div *ngFor="let item of finding.evidence; trackBy: trackByIndex"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
+            </dl>
+            <p><strong i18n="labs.privacy.fp">Can be wrong when</strong> {{ finding.falsePositives }}</p>
+            <p><strong i18n="labs.privacy.fn">Can miss</strong> {{ finding.falseNegatives }}</p>
+          </details>
+        </div>
       </li>
     </ul>
-  </section>
+
+    <details class="rest" *ngIf="r.rulesSkipped.length">
+      <summary i18n="labs.privacy.skipped">{{ r.rulesSkipped.length }} of {{ r.rulesRun.length }} checks did not apply</summary>
+      <ul><li *ngFor="let entry of r.rulesSkipped; trackBy: trackBySkipped">{{ entry.reason }}</li></ul>
+      <p i18n="labs.privacy.revision">Rules {{ r.revision }}</p>
+    </details>
+  </ng-container>
+
+  <p class="promise">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z" /></svg>
+    <span i18n="labs.privacy.promise">Raw hex stays in your browser. No names, no scores, nothing stored.</span>
+  </p>
 </div>

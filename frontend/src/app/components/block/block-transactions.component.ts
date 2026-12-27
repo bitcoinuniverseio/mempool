@@ -1,12 +1,14 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { StateService } from '@app/services/state.service';
 import { Transaction, Vout } from '@interfaces/electrs.interface';
-import { Observable, Subscription, catchError, combineLatest, map, of, startWith, switchMap, tap } from 'rxjs';
-import { ActivatedRoute, Router } from '@angular/router';
+import { BehaviorSubject, Observable, combineLatest, map, switchMap, tap } from 'rxjs';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { ElectrsApiService } from '@app/services/electrs-api.service';
-import { PreloadService } from '@app/services/preload.service';
+import { LoadState, toLoadState } from '@app/shared/load-state';
 
 const TX_VIEW_KEY = 'universe.block-tx-view';
+/** Deep pages of a block are slow to read: 20 to 30 seconds has been measured. */
+const PAGE_TIMEOUT_MS = 45_000;
 
 function readTxView(): 'summary' | 'full' {
   try {
@@ -14,6 +16,11 @@ function readTxView(): 'summary' | 'full' {
   } catch {
     return 'summary';
   }
+}
+
+function readPage(params: Params): number {
+  const page = Number(params['page']);
+  return Number.isInteger(page) && page > 0 ? page : 1;
 }
 
 @Component({
@@ -35,12 +42,9 @@ export class BlockTransactionsComponent implements OnInit {
   itemsPerPage = this.stateService.env.ITEMS_PER_PAGE;
   page = 1;
 
-  transactions$: Observable<Transaction[]>;
-  isLoadingTransactions = true;
-  transactionsError: any = null;
-  transactionSubscription: Subscription;
+  state$: Observable<LoadState<Transaction[]>>;
   txsLoadingStatus$: Observable<number>;
-  nextBlockTxListSubscription: Subscription;
+  private readonly retry$ = new BehaviorSubject<void>(undefined);
   /** Summary rows by default; the full input and output list is one tap away. */
   view: 'summary' | 'full' = readTxView();
 
@@ -63,22 +67,21 @@ export class BlockTransactionsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.transactions$ = combineLatest([this.block$, this.route.queryParams]).pipe(
+    // Set before the first render, or the pager above the list shows page 1
+    // while the one below it shows the page that is really loading.
+    this.page = readPage(this.route.snapshot.queryParams);
+    this.state$ = combineLatest([this.block$, this.route.queryParams, this.retry$]).pipe(
       tap(([_, queryParams]) => {
-        this.page = +queryParams['page'] || 1;
+        this.page = readPage(queryParams);
       }),
-      switchMap(([block, _]) => this.electrsApiService.getBlockTransactions$(block.id, (this.page - 1) * this.itemsPerPage)
-        .pipe(
-          startWith(null),
-          catchError((err) => {
-            this.transactionsError = err;
-            return of([]);
-        }))
-      ),
-      tap((transactions: Transaction[]) => {
+      switchMap(([block]) => toLoadState(
+        this.electrsApiService.getBlockTransactions$(block.id, (this.page - 1) * this.itemsPerPage),
+        { timeoutMs: PAGE_TIMEOUT_MS, retries: 0 },
+      )),
+      tap((state) => {
         // The block API doesn't contain the block rewards on Liquid
-        if (this.stateService.isLiquid() && transactions && transactions[0] && transactions[0].vin[0].is_coinbase) {
-          const blockReward = transactions[0].vout.reduce((acc: number, curr: Vout) => acc + curr.value, 0) / 100000000;
+        if (this.stateService.isLiquid() && state.status === 'data' && state.value[0].vin[0].is_coinbase) {
+          const blockReward = state.value[0].vout.reduce((acc: number, curr: Vout) => acc + curr.value, 0) / 100000000;
           this.blockReward.emit(blockReward);
         }
       })
@@ -89,6 +92,10 @@ export class BlockTransactionsComponent implements OnInit {
         switchMap(() => this.stateService.loadingIndicators$),
         map((indicators) => indicators['blocktxs-' + this.blockHash] !== undefined ? indicators['blocktxs-' + this.blockHash] : 0)
       );
+  }
+
+  retry(): void {
+    this.retry$.next();
   }
 
   pageChange(page: number, target: HTMLElement): void {

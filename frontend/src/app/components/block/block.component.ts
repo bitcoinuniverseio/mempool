@@ -10,6 +10,7 @@ import { WebsocketService } from '@app/services/websocket.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { Acceleration, BlockAudit, BlockExtended, TransactionStripped } from '@interfaces/node-api.interface';
 import { ApiService } from '@app/services/api.service';
+import { stillToCome } from '@components/block/block-to-come.component';
 import { BlockOverviewGraphComponent } from '@components/block-overview-graph/block-overview-graph.component';
 import { detectWebGL } from '@app/shared/graphs.utils';
 import { seoDescriptionNetwork, typicalBlockFee } from '@app/shared/common.utils';
@@ -61,6 +62,8 @@ export class BlockComponent implements OnInit, OnDestroy {
   overviewTransitionDirection: string;
   isLoadingOverview = true;
   error: any;
+  /** The number asked for, when the server has no such block. */
+  private unknownHeight: number | null = null;
   blockSubsidy: number;
   fees: number;
   block$: Observable<any>;
@@ -107,6 +110,11 @@ export class BlockComponent implements OnInit, OnDestroy {
 
   @ViewChildren('blockGraphProjected') blockGraphProjected: QueryList<BlockOverviewGraphComponent>;
   @ViewChildren('blockGraphActual') blockGraphActual: QueryList<BlockOverviewGraphComponent>;
+
+  /** Set only while the newest block is known and recent, which can be after the answer for this number. */
+  get toCome(): number | null {
+    return this.network.startsWith('liquid') ? null : stillToCome(this.unknownHeight, this.stateService.latestBlockHeight, this.latestBlocks, Date.now());
+  }
 
   constructor(
     private route: ActivatedRoute,
@@ -189,6 +197,7 @@ export class BlockComponent implements OnInit, OnDestroy {
         const blockHash: string = params.get('id') || '';
         this.block = undefined;
         this.error = undefined;
+        this.unknownHeight = null;
         this.fees = undefined;
         this.oobFees = 0;
 
@@ -227,10 +236,11 @@ export class BlockComponent implements OnInit, OnDestroy {
               .pipe(
                 switchMap((hash) => {
                   this.blockHash = hash;
-                  this.location.replaceState(
-                    this.router.createUrlTree([(this.network ? '/' + this.network : '') + '/block/', hash]).toString()
-                  );
-                  this.seoService.updateCanonical(this.location.path());
+                  const blockLink = [(this.network ? '/' + this.network : '') + '/block/', hash];
+                  const blockPath = this.router.createUrlTree(blockLink).toString();
+                  // Keep ?page and the rest, so a reload or a shared link opens the same page.
+                  this.location.replaceState(this.router.createUrlTree(blockLink, { queryParams: this.route.snapshot.queryParams }).toString());
+                  this.seoService.updateCanonical(blockPath);
                   return this.apiService.getBlock$(hash).pipe(
                     catchError((err) => {
                       this.error = err;
@@ -242,6 +252,7 @@ export class BlockComponent implements OnInit, OnDestroy {
                   );
                 }),
                 catchError((err) => {
+                  this.unknownHeight = err?.status === 404 ? parseInt(blockHash, 10) : null;
                   this.error = err;
                   this.isLoadingBlock = false;
                   this.isLoadingOverview = false;

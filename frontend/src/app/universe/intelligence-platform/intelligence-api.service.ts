@@ -160,8 +160,14 @@ export class IntelligenceApiService {
   }
 
   // Product 4: Mining Templates
+  /** Asks for counts without the transaction lists, which are megabytes. A backend that cannot leave them out sends them. */
   getTemplateOverview$(): Observable<any> {
-    return this.httpClient.get<any>(`${this.apiBaseUrl}/api/v1/intelligence/templates/overview`);
+    return this.httpClient.get<any>(`${this.apiBaseUrl}/api/v1/intelligence/templates/overview?txids=none`);
+  }
+
+  /** One template with its whole transaction list. */
+  getTemplate$(templateId: string): Observable<any> {
+    return this.httpClient.get<any>(`${this.apiBaseUrl}/api/v1/intelligence/templates/${encodeURIComponent(templateId)}`);
   }
 
   diffTemplates$(templateA: string, templateB: string): Observable<any> {

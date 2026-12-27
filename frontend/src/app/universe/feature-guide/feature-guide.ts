@@ -32,6 +32,10 @@ const BLOCKS: GuideLink = { label: 'Latest blocks', path: '/blocks' };
 const WALLET: GuideLink = { label: 'Track a wallet', path: '/portfolio' };
 const FEES: GuideLink = { label: 'Fees now', path: '/mempool-block/0' };
 const MINING: GuideLink = { label: 'Mining pools', path: '/mining' };
+const SIGN_CHECK: GuideLink = { label: 'Check before you sign', path: '/tools/psbt' };
+const FOLLOW: GuideLink = { label: 'Follow the money', path: '/intelligence/transaction-graph' };
+const PAST: GuideLink = { label: 'Time machine', path: '/intelligence/time-machine' };
+const SEND_TEST: GuideLink = { label: 'Test before you send', path: '/tools/package' };
 
 /** Longest whole-segment prefix wins. */
 const GUIDES: ReadonlyArray<readonly [string, FeatureGuide]> = [
@@ -65,7 +69,9 @@ const GUIDES: ReadonlyArray<readonly [string, FeatureGuide]> = [
   ['utxo-set', { summary: 'Every unspent coin, counted.', steps: [s('coins', 'All coins'), s('chart', 'Grouped by type'), s('check', 'Matches supply')], links: [BLOCKS, { label: 'Charts', path: '/graphs' }] }],
   ['utreexo', { summary: 'Run a full node with a tiny fraction of the storage.', steps: [s('coins', 'Coin set'), s('layers', 'Compressed to proofs'), s('node', 'Light full node')], links: [BLOCKS, { label: 'Node tools', path: '/node/bootstrap' }] }],
   ['intelligence/incidents', { summary: 'Unusual chain events, as they happen.', steps: [s('search', 'Watch the chain'), s('gauge', 'Spot the unusual'), s('clock', 'Log the time')], links: [BLOCKS, MINING] }],
-  ['intelligence', { summary: 'Live insight into blocks, fees and the mempool.', steps: [s('cube', 'Read the chain'), s('chart', 'Measure it'), s('sparkle', 'Show what matters')], links: [BLOCKS, FEES] }],
+  ['intelligence/transaction-graph', { summary: 'See where coins came from and where they went.', steps: [s('search', 'Pick a payment'), s('link', 'See what it links to'), s('coins', 'Follow the coins')], links: [WALLET, PAST] }],
+  ['intelligence/time-machine', { summary: 'See what was waiting at any saved block.', steps: [s('clock', 'Pick a block'), s('layers', 'See what was waiting'), s('gauge', 'Compare the fees')], links: [FEES, FOLLOW] }],
+  ['intelligence', { summary: 'Live insight into blocks, fees and the mempool.', steps: [s('cube', 'Read the chain'), s('chart', 'Measure it'), s('sparkle', 'Show what matters')], links: [FOLLOW, PAST] }],
   ['labs/consensus', { summary: 'Proposed Bitcoin upgrades, tested side by side.', steps: [s('file', 'A proposal'), s('check', 'Tests run'), s('chart', 'Results compared')], links: [BLOCKS, { label: 'Docs', path: '/docs' }] }],
   ['labs', { summary: 'Experiments on live Bitcoin data.', steps: [s('cube', 'Live data'), s('sparkle', 'Try an idea'), s('chart', 'See the result')], links: [BLOCKS, FEES] }],
   ['network/global', { summary: 'Bitcoin nodes around the world.', steps: [s('node', 'Nodes connect'), s('globe', 'Spread worldwide'), s('gauge', 'Health measured')], links: [BLOCKS, { label: 'Check your node', path: '/network/global/self-check' }] }],
@@ -74,26 +80,30 @@ const GUIDES: ReadonlyArray<readonly [string, FeatureGuide]> = [
   ['node/bootstrap', { summary: 'Get a node running in hours, not days.', steps: [s('file', 'Download a snapshot'), s('check', 'Verify it'), s('node', 'Node is live')], links: [BLOCKS, { label: 'Security', path: '/node/security/advisories' }] }],
   ['node/security', { summary: 'Known issues and safe versions for your node.', steps: [s('node', 'Your version'), s('shield', 'Known issues'), s('check', 'Safe to run')], links: [BLOCKS, { label: 'Fast setup', path: '/node/bootstrap' }] }],
   ['node', { summary: 'Your own Bitcoin node, at a glance.', steps: [s('node', 'Run a node'), s('check', 'Verify everything'), s('shield', 'Trust no one')], links: [BLOCKS, FEES] }],
-  ['offchain/coinswap', { summary: 'Swap coins with a stranger to break the trail.', steps: [s('coins', 'Your coins'), s('swap', 'Swap with a maker'), s('eye-off', 'Trail broken')], links: [WALLET, FEES] }],
+  ['offchain/coinswap', { summary: 'Swap coins with a stranger to break the trail.', steps: [s('coins', 'Your coins'), s('swap', 'Swap with a maker'), s('eye-off', 'Trail broken')], links: [FOLLOW, WALLET] }],
   ['offchain/statechains', { summary: 'Hand over a coin without a transaction.', steps: [s('key', 'Share a key'), s('swap', 'Pass ownership'), s('coins', 'Withdraw any time')], links: [WALLET, FEES] }],
   ['offchain', { summary: 'Move bitcoin without waiting for blocks.', steps: [s('lock', 'Lock coins'), s('bolt', 'Move off-chain'), s('cube', 'Settle on Bitcoin')], links: [WALLET, FEES] }],
-  ['privacy', { summary: 'Mix coins with others so they cannot be traced.', steps: [s('users', 'Join others'), s('swap', 'Coins mixed'), s('eye-off', 'History hidden')], links: [WALLET, FEES] }],
+  ['privacy', { summary: 'Mix coins with others so they are harder to trace.', steps: [s('users', 'Join others'), s('swap', 'Coins mixed'), s('eye-off', 'Hard to follow')], links: [FOLLOW, WALLET] }],
   ['swaps', { summary: 'Swap between Bitcoin, Lightning and Liquid.', steps: [s('coins', 'Send one kind'), s('swap', 'Atomic swap'), s('check', 'Receive the other')], links: [WALLET, FEES] }],
   ['contracts/dlc', { summary: 'Bets and contracts settled by a trusted price feed.', steps: [s('file', 'Agree terms'), s('globe', 'Oracle signs result'), s('coins', 'Winner paid')], links: [BLOCKS, FEES] }],
   ['dlc', { summary: 'Bets and contracts settled by a trusted price feed.', steps: [s('file', 'Agree terms'), s('globe', 'Oracle signs result'), s('coins', 'Winner paid')], links: [BLOCKS, FEES] }],
   ['vaults', { summary: 'Coins that can be clawed back if stolen.', steps: [s('lock', 'Lock in a vault'), s('clock', 'Wait period'), s('shield', 'Cancel if stolen')], links: [WALLET, BLOCKS] }],
   ['mempool/rbf', { summary: 'Payments replaced with a higher fee.', steps: [s('send', 'Payment sent'), s('gauge', 'Fee raised'), s('check', 'New one confirms')], links: [FEES, BLOCKS] }],
   ['rbf', { summary: 'Payments replaced with a higher fee.', steps: [s('send', 'Payment sent'), s('gauge', 'Fee raised'), s('check', 'New one confirms')], links: [FEES, BLOCKS] }],
-  ['mempool', { summary: 'Payments waiting for a block.', steps: [s('send', 'Payment sent'), s('clock', 'Waits in line'), s('cube', 'Mined in a block')], links: [FEES, BLOCKS] }],
-  ['tools/simplicity', { summary: 'Contracts you can prove before you run them.', steps: [s('file', 'Write a program'), s('check', 'Prove what it does'), s('lock', 'Lock coins with it')], links: [{ label: 'Overview', path: '/liquid/simplicity' }, BLOCKS] }],
-  ['simplicity', { summary: 'Contracts you can prove before you run them.', steps: [s('file', 'Write a program'), s('check', 'Prove what it does'), s('lock', 'Lock coins with it')], links: [{ label: 'Try it', path: '/tools/simplicity' }, BLOCKS] }],
-  ['tools', { summary: 'Build and check Bitcoin scripts and payments.', steps: [s('file', 'Paste or build'), s('search', 'We check it'), s('check', 'Ready to use')], links: [BLOCKS, FEES] }],
+  ['mempool', { summary: 'Payments waiting for a block.', steps: [s('send', 'Payment sent'), s('clock', 'Waits in line'), s('cube', 'Mined in a block')], links: [FEES, PAST] }],
+  ['tools/psbt', { summary: 'See who a payment file pays before you sign it.', steps: [s('file', 'Open the file'), s('search', 'See who is paid'), s('key', 'Sign in your wallet')], links: [SEND_TEST, FEES] }],
+  ['tools/package', { summary: 'Find out if a payment would go through.', steps: [s('file', 'Paste it signed'), s('node', 'Our node tests it'), s('send', 'Send when ready')], links: [{ label: 'Send it', path: '/tx/push' }, SIGN_CHECK] }],
+  ['tools', { summary: 'Build and check Bitcoin scripts and payments.', steps: [s('file', 'Paste or build'), s('search', 'We check it'), s('check', 'Ready to use')], links: [SIGN_CHECK, SEND_TEST] }],
   ['wildkin', { summary: 'Digital creatures recorded on Bitcoin.', steps: [s('sparkle', 'A creature'), s('users', 'Its family'), s('cube', 'Kept on-chain')], links: [{ label: 'Tokens and art', path: '/protocols' }, BLOCKS] }],
 ];
+
+/** Pages that open with their own picture of how it works. */
+const OWN_PICTURE = new Set(['l2', 'wildkin', 'wildkin/creatures', 'wildkin/bloodlines', 'network/propagation', 'network/policy', 'network/nodes', 'network/templates', 'fractal', 'fractal/cat20', 'taproot-assets', 'lightning/offers', 'ark', 'utxo-set', 'intelligence/utxo-set', 'network/light-client/filters', 'network/light-client/verify', 'network/light-client/privacy', 'network/light-client/providers', 'node/bootstrap/snapshots', 'node/bootstrap/verify', 'node/bootstrap/chainstates', 'tools/timestamp', 'intelligence/timestamps', 'intelligence/timestamps/batches', 'intelligence/timestamps/calendars', 'node/security', 'node/security/artifacts', 'node/security/advisories', 'node/security/releases', 'node/security/configuration', 'node/security/upgrade', 'contracts/dlc', 'contracts/dlc/oracles', 'contracts/dlc/events', 'contracts/dlc/inspect', 'contracts/dlc/simulate', 'ark/vpack', 'ark/vpack/verify', 'ark/vpack/translate', 'ark/exit', 'ark/exit/simulate', 'ark/backups', 'ark/providers', 'network/global', 'network/global/nodes', 'network/global/seeds', 'network/global/snapshots', 'network/global/self-check', 'ecash', 'ecash/inspect', 'ecash/cashu', 'ecash/fedimint', 'protocols/bitcoin-staking', 'protocols/bitcoin-staking/delegations', 'protocols/bitcoin-staking/finality-providers', 'protocols/bitcoin-staking/parameters', 'protocols/bitcoin-staking/evidence', 'protocols/bitcoin-staking/reconciliation', 'mining/decentralized', 'mining/decentralized/datum', 'mining/decentralized/p2pool', 'mining/decentralized/braidpool', 'mining/decentralized/compare', 'intelligence/reserves', 'intelligence/reserves/verify', 'intelligence/reserves/providers', 'tools/timestamp/stamp', 'tools/timestamp/verify', 'node/bootstrap', 'network/light-client', 'offchain/utxo', 'offchain/recovery', 'offchain/coinswap', 'offchain/coinswap/inspect', 'offchain/statechains', 'offchain/statechains/operators', 'offchain/statechains/verify', 'payments/payjoin/playground', 'payments/payjoin/directory', 'payments/nwc', 'payments/zaps', 'payments/lnurl', 'swaps/submarine', 'swaps/reverse', 'swaps/chain']);
 
 export function featureGuideFor(url: string): FeatureGuide | null {
   const path = (url || '').split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')
     .replace(/^(testnet4?|signet|regtest|liquid(testnet)?|dogecoin|zcash)\/(?=.)/, '');
+  if (OWN_PICTURE.has(path)) { return null; }
   let best: FeatureGuide | null = null;
   let bestLength = -1;
   for (const [prefix, guide] of GUIDES) {

@@ -3,52 +3,38 @@ import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
+import { JoinmarketWarningComponent } from './joinmarket-warning.component';
 import { CollaborativePrivacyApiService } from './collaborative-privacy.service';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { MIX_STYLES, btcOf } from './mix-look';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
   selector: 'app-collaborative-privacy-fidelity-bonds',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, JoinmarketWarningComponent, RelativeUrlPipe, CommonModule, RouterModule],
   template: `
-    <div class="container-xl py-4">
-      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
-          <h1 class="h2 mb-1">JoinMarket bonds</h1>
-          <p class="text-muted mb-0">Coins makers lock up to show they are real.</p>
-        </div>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
-      </div>
-      <p class="text-muted mb-3" role="status" *ngIf="loadError">{{ loadError }}</p>
-
-      <div class="card bg-dark border-secondary mb-4">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Bonds, scroll horizontally" i18n-aria-label>
-          <table class="table table-dark table-hover mb-0">
-            <thead>
-              <tr>
-                <th>Bond</th>
-                <th>Maker</th>
-                <th>Amount</th>
-                <th>Unlocks at block</th>
-                <th>Score</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let b of bonds">
-                <td class="font-monospace text-info">{{ b.bond_id }}</td>
-                <td class="font-monospace text-muted">{{ b.maker_pubkey }}</td>
-                <td class="fw-bold text-success">{{ b.amount_btc ?? 'Unknown' }} BTC</td>
-                <td class="fw-semibold">{{ b.lock_expiry_block }}</td>
-                <td class="text-warning font-monospace">{{ b.fidelity_score | number }}</td>
-                <td><span class="badge bg-secondary">{{ b.status | uppercase }}</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <div class="container-xl mix">
+      <h1>Locked coins</h1>
+      <p class="lead-in">JoinMarket sellers lock coins to show they are real.</p>
+      <app-joinmarket-warning></app-joinmarket-warning>
+      <app-page-state [loading]="loading" [error]="!off && loadError && 'Not available right now.'" (retry)="load()"></app-page-state>
+      <p class="lead-in" role="status" *ngIf="!loading && (off || !loadError) && !bonds.length">No locked coins to show right now.</p>
+      <ul class="cards" *ngIf="bonds.length">
+        <li *ngFor="let b of bonds"><h2>{{ btc(b.locked_sats) }}</h2><dl>
+          <dt>Locked until block</dt><dd>{{ (b.locktime_height | number) || 'Not known' }}</dd>
+          <dt>Now</dt><dd>{{ b.is_active === true ? 'Locked' : b.is_active === false ? 'Open again' : 'Not known' }}</dd>
+          <dt>Seller</dt><dd>{{ b.maker_pubkey || 'Not known' }}</dd>
+        </dl></li>
+      </ul>
+      <nav aria-label="Next">
+        <a class="main" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl">Was my payment mixed?</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl">Back to CoinJoin</a>
+      </nav>
     </div>
-  `
+  `,
+  styles: [MIX_STYLES],
 })
 export class CollaborativePrivacyFidelityBondsComponent implements OnInit, OnDestroy {
   private networkSub?: Subscription; private request?: Subscription;
@@ -56,19 +42,26 @@ export class CollaborativePrivacyFidelityBondsComponent implements OnInit, OnDes
   public bonds: any[] = [];
 
   public loadError: string | null = null;
+  public loading = false;
+  /** Nobody watches this for us yet, which is not a failed read. */
+  off = false;
+  readonly btc = btcOf;
 
   constructor(private api: CollaborativePrivacyApiService) {}
 
   public ngOnInit(): void { this.networkSub=this.api.networkChanged$.subscribe(()=>this.load()); }
-  private load(): void {
-    this.request?.unsubscribe(); this.bonds=[]; this.loadError=null;
+  load(): void {
+    this.request?.unsubscribe(); this.bonds=[]; this.loadError=null; this.off=false; this.loading=true;
     this.request=this.api.getFidelityBonds$().subscribe({
       next: res => {
+        this.loading = false;
         this.bonds = res;
         this.loadError = null;
       },
       error: err => {
+        this.loading = false;
         this.bonds = [];
+        this.off = sourceOff(err);
         this.loadError = loadFailureMessage(classifyLoadFailure(err));
       },
     });

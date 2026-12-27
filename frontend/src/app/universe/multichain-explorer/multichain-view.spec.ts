@@ -751,7 +751,7 @@ describe('readTransaction', () => {
 
   it('names a protocol the way the navigation does, not by its wire id', () => {
     const tx = readTransaction(envelope, ZEC);
-    expect(tx?.candidateActions[0].protocolLabel).toBe('Zerdinals');
+    expect(tx?.candidateActions[0].protocolLabel).toBe('Zordinals');
     expect(tx?.confirmedActions[0].protocolLabel).toBe('ZRC-20');
   });
 

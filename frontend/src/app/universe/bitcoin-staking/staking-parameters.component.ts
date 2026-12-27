@@ -1,99 +1,40 @@
-import { observeStaking, slashingLabel, reconciliationLabel } from './staking-view';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { observeStaking } from './staking-view';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { BitcoinStakingApiService, StakingProtocolParameters } from './bitcoin-staking.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { STAKING_STYLES, StakingHeadComponent, StakingOffComponent, lasts } from './staking-look';
 
 @Component({
   selector: 'app-staking-parameters',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, CommonModule, StakingHeadComponent, StakingOffComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Staking settings</h1>
-          <span class="badge bg-secondary" *ngIf="parameters.length > 0">
-            {{ parameters.length }} versions
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Babylon staking rules by version: limits, lock times and keys.
-        </p>
-
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/delegations' | relativeUrl">Delegations</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl">Providers</a>
-          <a class="nav-link active" [routerLink]="'/protocols/bitcoin-staking/parameters' | relativeUrl">Settings</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/evidence' | relativeUrl">Penalties</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/reconciliation' | relativeUrl">Cross-check</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3" role="status">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && parameters.length > 0" class="row g-4">
-        <div *ngFor="let p of parameters" class="col-12 col-lg-6">
-          <div class="card p-4 h-100 bg-body-tertiary border">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <div>
-                <h2 class="h5 mt-1 mb-1 font-monospace">{{ p.version_id }}</h2>
-                <div class="small text-muted font-monospace">Starts at block #{{ p.activation_height }}</div>
-              </div>
-              <span class="badge" [ngClass]="p.is_active ? 'bg-success' : 'bg-secondary'">
-                {{ p.is_active ? 'Active' : 'Upcoming' }}
-              </span>
-            </div>
-
-            <dl class="row mb-0 my-3 small">
-              <dt class="col-sm-6 text-muted">Lock time</dt>
-              <dd class="col-sm-6 font-monospace">{{ p.min_staking_time_blocks }} &ndash; {{ p.max_staking_time_blocks }} blocks</dd>
-
-              <dt class="col-sm-6 text-muted">Unstake wait</dt>
-              <dd class="col-sm-6 font-monospace">{{ p.unbonding_time_blocks }} blocks</dd>
-
-              <dt class="col-sm-6 text-muted">Stake size</dt>
-              <dd class="col-sm-6 font-monospace">{{ (p.min_staking_amount_sat / 100000000).toFixed(4) }} &ndash; {{ p.max_staking_amount_sat ?? 'Unknown' }} sats</dd>
-
-              <dt class="col-sm-6 text-muted">Confirmations</dt>
-              <dd class="col-sm-6 font-monospace">{{ p.confirmation_depth }} blocks</dd>
-
-              <dt class="col-sm-6 text-muted">Committee</dt>
-              <dd class="col-sm-6 font-monospace">{{ p.covenant_quorum.required }} of {{ p.covenant_quorum.total }} keys</dd>
-            </dl>
-
-            <div class="mt-auto pt-3 border-top">
-              <div class="text-muted small mb-1">Penalty script (not checked)</div>
-              <div class="font-monospace small p-2 border rounded bg-body text-break">
-                {{ p.slashing_burn_script }}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-staking-head heading="What are the rules?"></app-staking-head>
+      <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
+      <app-staking-off *ngIf="off" says="We cannot read the rules yet"></app-staking-off>
+      <p *ngIf="!loading && !error && !parameters.length" class="mid quiet">No rules yet.</p>
+      <section *ngFor="let p of parameters" class="panel">
+        <h2>{{ p.is_active ? 'Rules now' : 'Not in use' }}</h2>
+        <dl class="lines"><dt>You can lock</dt><dd>{{ btc(p.min_staking_amount_sat) }} to {{ btc(p.max_staking_amount_sat) }} BTC</dd><dt>For</dt><dd>{{ p.min_staking_time_blocks === p.max_staking_time_blocks ? lasts(p.max_staking_time_blocks) : lasts(p.min_staking_time_blocks) + ' to ' + lasts(p.max_staking_time_blocks) }}</dd><dt>Leave early, wait</dt><dd>{{ lasts(p.unbonding_time_blocks) }}</dd><dt>Counts after</dt><dd>{{ p.confirmation_depth | number }} blocks</dd></dl>
+        <details><summary>Details</summary><dl class="keys"><dt>Version</dt><dd>{{ p.version_id }}</dd><dt>From block</dt><dd>{{ p.activation_height | number }}</dd><dt>Committee</dt><dd>{{ p.covenant_quorum?.required }} of {{ p.covenant_quorum?.total }} must sign</dd><dt>Penalties go to</dt><dd>{{ p.slashing_burn_script }}</dd></dl></details>
+      </section>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
-  `],
+  styles: [STAKING_STYLES],
 })
 export class StakingParametersComponent implements OnInit, OnDestroy {
   loading = true;
   error: string | null = null;
+  /** The server has no staking source, which is not a failed read. */
+  off = false;
   parameters: StakingProtocolParameters[] = [];
+  readonly lasts = lasts;
   private sub?: Subscription;
 
   constructor(
@@ -101,12 +42,15 @@ export class StakingParametersComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
-  readonly slashingLabel = slashingLabel;
-  readonly reconciliationLabel = reconciliationLabel;
+  /** Exact, with no trailing zeros. */
+  btc(sats: number | null | undefined): string {
+    return Number.isSafeInteger(sats) ? (sats / 1e8).toLocaleString('en-US', { maximumFractionDigits: 8 }) : 'Not known';
+  }
+
   ngOnInit(): void {
-    this.sub = observeStaking(this.stakingApi.networkChanges$, () => {this.parameters = [];this.loading=true;this.error=null;this.cdr.markForCheck();},
+    this.sub = observeStaking(this.stakingApi.networkChanges$, () => {this.parameters = [];this.loading=true;this.off=false;this.error=null;this.cdr.markForCheck();},
       () => this.stakingApi.getParameters$(), data => {this.parameters=data;this.loading=false;this.cdr.markForCheck();},
-      err => {this.parameters=[];this.error=loadFailureMessage(classifyLoadFailure(err));this.loading=false;this.cdr.markForCheck();});
+      err => {this.parameters=[];this.off=sourceOff(err);this.error=loadFailureMessage(classifyLoadFailure(err));this.loading=false;this.cdr.markForCheck();});
   }
 
   ngOnDestroy(): void {

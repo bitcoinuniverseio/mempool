@@ -27,7 +27,7 @@ describe('Package simulator input and request lifecycle',()=>{
   page.run();reads[1].next({...response,accepted:'true'});expect(page.simulation).toBeNull();page.ngOnDestroy();
  });
  it('rejects truncated serialization before sending it and distinguishes source failure from rejection',()=>{
-  const {page,api,reads}=simulator();page.input='01'.repeat(61);page.run();expect(api.simulatePackage$).not.toHaveBeenCalled();expect(page.inputError).toContain('serialized');
+  const {page,api,reads}=simulator();page.input='01'.repeat(61);page.run();expect(api.simulatePackage$).not.toHaveBeenCalled();expect(page.inputError).toBe('This is not a complete transaction.');
   page.input=raw;page.run();reads[0].error({status:503,error:'Policy source unavailable'});expect(page.requestError).not.toContain('Policy source unavailable');expect(page.headline).toBeNull();page.ngOnDestroy();
  });
 });
@@ -45,7 +45,7 @@ describe('Fee bump planner route, input and network lifecycle',()=>{
  });
  it('invalid query or edited target cannot be overwritten by an old plan',()=>{
   const {page,query,reads}=bump();query.next(convertToParamMap({targetFeerate:'invalid'}));reads[0].next(plan);expect(page.plan).toBeNull();expect(page.loading).toBe(false);
-  query.next(convertToParamMap({targetFeerate:'20'}));page.targetInput='invalid';page.submitTyped();reads[1].next(plan);expect(page.plan).toBeNull();expect(page.error).toContain('Enter a fee rate');page.ngOnDestroy();
+  query.next(convertToParamMap({targetFeerate:'20'}));page.targetInput='invalid';page.submitTyped();reads[1].next(plan);expect(page.plan).toBeNull();expect(page.error).toBe('Type a number from 1 to 10000.');page.ngOnDestroy();
  });
  it('unsubscribes query and network listeners at destroy',()=>{
   const {page,params,query,network}=bump();page.ngOnDestroy();expect(params.observed).toBe(false);expect(query.observed).toBe(false);expect(network.networkChanged$.observed).toBe(false);

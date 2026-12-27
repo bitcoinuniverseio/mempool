@@ -20,6 +20,7 @@ import {
   readDerivations,
   summarizeAmounts,
 } from './psbt-summary';
+import { drawPayment, examplePsbt, PaymentPicture, plainBtc } from './psbt-picture';
 
 interface RecordGroup {
   readonly title: string;
@@ -63,6 +64,10 @@ export class PsbtWorkbenchComponent implements OnInit, OnDestroy {
   groups: RecordGroup[] = [];
   amounts: FeeSummary | null = null;
   derivations: Derivation[] = [];
+  /** The payment as somebody about to sign it needs to see it. */
+  picture: PaymentPicture | null = null;
+  /** True while the box holds the built-in example. */
+  isSample = false;
 
   error: string | null = null;
   /** Set when the input was refused for looking like secret key material. */
@@ -77,7 +82,7 @@ export class PsbtWorkbenchComponent implements OnInit, OnDestroy {
   constructor(private seo: SeoService, private cd: ChangeDetectorRef) {}
 
   ngOnInit(): void {
-    this.seo.setTitle($localize`:@@workbench.psbt.title:PSBT workbench`);
+    this.seo.setTitle($localize`:@@workbench.psbt.title:Check before you sign`);
   }
 
   /**
@@ -106,15 +111,33 @@ export class PsbtWorkbenchComponent implements OnInit, OnDestroy {
       this.groups = this.buildGroups(inspection);
       this.amounts = summarizeAmounts(inspection);
       this.derivations = readDerivations(inspection);
+      this.picture = drawPayment(inspection, this.amounts, this.derivations, this.seo.network);
       this.roundTripVerified = this.sameBytes(serialize(inspection), bytes);
       if (this.compareMode && this.comparison.trim()) {
         this.runComparison();
       }
+      this.showAnswer();
     } catch (e) {
-      this.error = e instanceof Error
-        ? e.message
-        : $localize`:@@workbench.psbt.unreadable:This could not be read as a PSBT.`;
+      // The first five bytes say whether this is a PSBT at all.
+      this.error = this.startsLikePsbt()
+        ? $localize`:@@workbench.psbt.damaged:This file is damaged.` + (e instanceof Error ? ` ${e.message}` : '')
+        : $localize`:@@workbench.psbt.not-psbt:This is not a PSBT.`;
     }
+  }
+
+  private startsLikePsbt(): boolean {
+    return /^(70736274ff|cHNidP)/i.test(this.input.trim());
+  }
+
+  /** On a phone the answer starts below the form, so go to it once drawn. */
+  private showAnswer(): void {
+    const revision = this.revision;
+    setTimeout(() => {
+      if (this.destroyed || revision !== this.revision || typeof document === 'undefined') { return; }
+      const heading = document.getElementById('payment-heading');
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView?.({ block: 'start' });
+    });
   }
 
   private runComparison(): void {
@@ -150,6 +173,23 @@ export class PsbtWorkbenchComponent implements OnInit, OnDestroy {
     this.comparison = '';
     this.fileName = null;
     this.reset();
+  }
+
+  /** Fills in a payment that cannot be sent, so the page can be tried. */
+  example(): void {
+    this.clear();
+    this.input = examplePsbt();
+    this.inspect();
+    this.isSample = true;
+  }
+
+  /** A paste is read at once: the box is only filled after this event. */
+  pasted(): void {
+    setTimeout(() => {
+      if (this.destroyed || !this.input.trim()) { return; }
+      this.inspect();
+      this.cd.markForCheck();
+    });
   }
 
   inputChanged(): void {
@@ -255,6 +295,8 @@ export class PsbtWorkbenchComponent implements OnInit, OnDestroy {
     this.groups = [];
     this.amounts = null;
     this.derivations = [];
+    this.picture = null;
+    this.isSample = false;
     this.error = null;
     this.secretWarning = null;
     this.roundTripVerified = false;
@@ -263,6 +305,15 @@ export class PsbtWorkbenchComponent implements OnInit, OnDestroy {
   /** Exact satoshis as a bitcoin amount, for the template. */
   sats(value: bigint | null): string {
     return value === null ? '' : formatSats(value);
+  }
+
+  /** The same amount without trailing zeros, for the picture. */
+  btc(value: bigint): string {
+    return plainBtc(value);
+  }
+
+  trackByIndex(_index: number, item: { index: number }): number {
+    return item.index;
   }
 
   trackByDerivation(index: number): number {
@@ -304,7 +355,7 @@ export class PsbtWorkbenchComponent implements OnInit, OnDestroy {
   shortValue(hex: string, keep = 32): string {
     if (!hex) { return $localize`:@@workbench.psbt.empty-value:empty`; }
     if (hex.length <= keep * 2) { return hex; }
-    return `${hex.slice(0, keep)}â€¦${hex.slice(-keep)}`;
+    return `${hex.slice(0, keep)}…${hex.slice(-keep)}`;
   }
 
   byteLength(hex: string): number {

@@ -1,128 +1,55 @@
-<div class="container-xl product-page">
-  <header class="page-head">
-    <nav class="crumbs">
-      <a [routerLink]="['/' | relativeUrl]">Home</a>
-      <span class="divider">/</span>
-      <a [routerLink]="['/fractal' | relativeUrl]">Fractal Bitcoin</a>
-      <span class="divider">/</span>
-      <span>CAT-20</span>
-    </nav>
-    <h1>CAT-20 tokens</h1>
-    <p class="summary">
-      Tokens on Fractal Bitcoin.
-    </p>
-  </header>
-
-  <nav class="nav-tabs">
-    <a [routerLink]="['/fractal' | relativeUrl]">Overview</a>
-    <a [routerLink]="['/fractal/cat20' | relativeUrl]" class="active">CAT-20</a>
-  </nav>
+<div class="container-xl page">
+  <app-fractal-head heading="CAT-20 tokens"></app-fractal-head>
 
   <ng-container *ngIf="vm$ | async as vm">
-    <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Loading…</p>
-    </div>
-
-    <div *ngIf="vm.kind === 'error'" class="panel">
-      <p role="status">Not available right now.</p>
-    </div>
-
-    <!-- Detail View -->
-    <ng-container *ngIf="vm.kind === 'detail' && vm.selected">
-      <section class="panel">
-        <h2>{{ vm.selected.name }} ({{ vm.selected.symbol }})</h2>
-        <p>{{ vm.selected.observation.network }} &middot; updated {{ vm.selected.observation.observedAt }}</p>
-        <p class="text-muted">Supply limits are not checked.</p>
-        <div class="metrics-grid">
-          <div class="metric-card">
-            <span class="metric-label">Max supply</span>
-            <span class="metric-value">{{ vm.selected.maxSupplyAtomic === null ? 'Unknown' : vm.selected.maxSupplyAtomic }}</span>
-            <span class="metric-sub">{{ vm.selected.decimals }} decimals</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Supply</span>
-            <span class="metric-value">{{ vm.selected.circulatingSupplyAtomic }}</span>
-            <span class="metric-sub">Mint limit: {{ vm.selected.mintLimitAtomic === null ? 'Unknown' : vm.selected.mintLimitAtomic }}</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Holders</span>
-            <span class="metric-value">{{ vm.selected.holderCount }}</span>
-            <span class="metric-sub">{{ vm.selected.transferCount === null ? 'Unknown' : vm.selected.transferCount }} transfers</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Minter</span>
-            <span class="metric-value">{{ vm.selected.minterType === null ? 'Unknown' : vm.selected.minterType }}</span>
-            <span class="metric-sub">State: {{ vm.selected.state === null ? 'Unknown' : vm.selected.state }}</span>
-          </div>
-        </div>
-
-        <div style="margin-top: 1rem;">
-          <p><strong>Token ID:</strong> <span class="mono">{{ vm.selected.tokenId }}</span></p>
-          <p><strong>Created in:</strong> <span class="mono">{{ vm.selected.deployTxid }}</span></p>
-          <p><strong>Created at:</strong> Block #{{ vm.selected.deployHeight }}</p>
-          <p><strong>Minter address:</strong> <span class="mono">{{ vm.selected.minterAddress === null ? 'Unknown' : vm.selected.minterAddress }}</span></p>
-        </div>
-
-        <p><strong>Minter public key:</strong> <span class="mono">{{ vm.selected.minterPubKey }}</span></p>
-        <p class="text-muted">Holder addresses are not shown.</p>
-        <p role="alert" *ngIf="vm.holderFailure">Holders: not available right now.</p>
-        <h3 style="margin-top: 1.5rem; font-size: 1.1rem;">Top holders</h3>
-        <table class="data-table" *ngIf="vm.holders?.length">
-          <thead>
-            <tr>
-              <th>Owner key hash</th>
-              <th>Balance</th>
-              <th>Share</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let h of vm.holders">
-              <td class="mono">{{ h.ownerPubKeyHash }}</td>
-              <td class="mono">{{ h.balanceAtomic }}</td>
-              <td><span class="badge badge-info">{{ h.percentage === null ? 'Unknown' : h.percentage + '%' }}</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-    </ng-container>
-
-    <!-- List View -->
-    <ng-container *ngIf="vm.kind === 'ready' && vm.tokens">
-      <section class="panel">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="CAT-20 tokens, scroll horizontally">
-<table class="data-table">
-          <thead>
-            <tr>
-              <th>Token ID</th>
-              <th>Symbol</th>
-              <th>Name</th>
-              <th>Max supply</th>
-              <th>Holders</th>
-              <th>Minter</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let t of vm.tokens">
-              <td class="mono"><a [routerLink]="['/fractal/cat20/token' | relativeUrl, t.tokenId]">{{ t.tokenId.slice(0, 16) }}...</a></td>
-              <td><strong>{{ t.symbol }}</strong></td>
-              <td>{{ t.name }}</td>
-              <td class="mono">{{ t.maxSupplyAtomic === null ? 'Unknown' : t.maxSupplyAtomic }}</td>
-              <td>{{ t.holderCount }}</td>
-              <td><span class="badge badge-info">{{ t.minterType === null ? 'Unknown' : t.minterType }}</span></td>
-              <td><span class="badge badge-info">{{ t.state === null ? 'Unknown' : t.state }}</span></td>
-            </tr>
-          </tbody>
-        </table>
-</div>
-      </section>
-    </ng-container>
-    <section class="panel" *ngIf="vm.page">
-      <p>{{ vm.selected ? vm.holders?.length : vm.tokens?.length }} / {{ vm.page.total }} shown{{ vm.page.nextCursor ? '' : ', all loaded' }}</p>
-      <p class="text-muted">{{ vm.page.observation.network }} &middot; updated {{ vm.page.observation.observedAt }}</p>
+    <section class="card-box mid" *ngIf="vm.kind === 'error' && vm.off">
+      <span class="logos" aria-hidden="true"><img src="/resources/universe/brands/fractal.svg" alt="" width="72" height="72"><svg viewBox="0 0 48 24"><path d="M4 12h38M34 4l9 8-9 8" /></svg><img src="/resources/universe/protocols/cat20.svg" alt="" width="72" height="72"></span>
+      <h2>Tokens that live on Fractal</h2>
+      <p>We do not list them yet.</p>
+      <div class="go"><a class="btn btn-primary" [routerLink]="'/tokens' | relativeUrl">See tokens on Bitcoin</a></div>
     </section>
-    <p role="alert" *ngIf="vm.pageFailure">Not available right now.</p>
-    <button type="button" class="btn btn-secondary read-action" *ngIf="vm.page?.nextCursor || vm.holderFailure || vm.pageFailure" (click)="more()" [disabled]="vm.pending || vm.restartRequired">{{ vm.pending ? 'Loading…' : vm.pageFailure || vm.holderFailure ? 'Try again' : 'Load more' }}</button>
-    <button type="button" class="btn btn-secondary read-action" (click)="restart()" [disabled]="vm.kind === 'loading' || vm.pending">Refresh</button>
+
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'The tokens are not loading right now.'" (retry)="restart()"></app-page-state>
+
+    <ng-container *ngIf="vm.kind === 'detail' && vm.selected as t">
+      <section class="card-box mid">
+        <span class="face" aria-hidden="true">{{ t.symbol.slice(0, 1) }}</span>
+        <h2>{{ t.name }} <span class="quiet">{{ t.symbol }}</span></h2>
+        <p class="big">{{ tokens(t.circulatingSupplyAtomic, t.decimals) }}</p>
+        <p>made so far</p>
+        <ng-container *ngIf="t.maxSupplyAtomic !== null && { part: minted(t.circulatingSupplyAtomic, t.maxSupplyAtomic) } as share"><span *ngIf="share.part !== null" class="bar" aria-hidden="true"><i [style.width.%]="share.part"></i></span><p *ngIf="share.part !== null">{{ share.part }}% of {{ tokens(t.maxSupplyAtomic, t.decimals) }}</p></ng-container>
+        <ul class="tiles full"><li><b>{{ t.holderCount | number }}</b>holders</li><li *ngIf="t.transferCount !== null"><b>{{ t.transferCount | number }}</b>sends</li><li *ngIf="t.state !== null"><b>{{ stateSays(t.state) }}</b></li></ul>
+        <details><summary>Details</summary><dl>
+          <dt>Most that can exist</dt><dd>{{ tokens(t.maxSupplyAtomic, t.decimals) }}</dd>
+          <dt>Most per mint</dt><dd>{{ tokens(t.mintLimitAtomic, t.decimals) }}</dd>
+          <dt>Token ID</dt><dd>{{ t.tokenId }}</dd>
+          <dt>Made in</dt><dd>{{ t.deployTxid }}</dd>
+          <dt>Block</dt><dd>{{ t.deployHeight | number }}</dd>
+          <dt>Minter key</dt><dd>{{ t.minterPubKey }}</dd>
+        </dl></details>
+      </section>
+      <section class="card-box" *ngIf="vm.holders?.length || vm.holderFailure">
+        <h2>Biggest holders</h2>
+        <p class="quiet mid note" *ngIf="vm.holderFailure" role="status">Not available right now.</p>
+        <ol class="holders"><li *ngFor="let h of vm.holders"><span class="who">{{ h.ownerPubKeyHash.slice(0, 8) }}…{{ h.ownerPubKeyHash.slice(-6) }}</span><b>{{ tokens(h.balanceAtomic, t.decimals) }}</b><ng-container *ngIf="{ part: minted(h.balanceAtomic, t.circulatingSupplyAtomic) } as share"><ng-container *ngIf="share.part !== null"><span class="bar" aria-hidden="true"><i [style.width.%]="share.part"></i></span><span class="quiet">{{ share.part }}%</span></ng-container></ng-container></li></ol>
+      </section>
+    </ng-container>
+
+    <section class="card-box" *ngIf="vm.kind === 'ready' && vm.tokens">
+      <p *ngIf="!vm.tokens.length" class="mid quiet">None yet.</p>
+      <ul class="list"><li *ngFor="let t of vm.tokens"><a [routerLink]="['/fractal/cat20/token' | relativeUrl, t.tokenId]">
+        <span class="face small" aria-hidden="true">{{ t.symbol.slice(0, 1) }}</span>
+        <span class="name"><b>{{ t.symbol }}</b><span class="quiet">{{ t.name }}</span></span>
+        <span class="count"><b>{{ t.holderCount | number }}</b><span class="quiet">holders</span></span>
+      </a></li></ul>
+    </section>
+
+    <div class="mid end" *ngIf="vm.page as page">
+      <p class="quiet">{{ (vm.selected ? vm.holders?.length : vm.tokens?.length) | number }} of {{ page.total | number }}</p>
+      <p role="alert" *ngIf="vm.pageFailure">{{ vm.restartRequired ? 'The list has changed.' : 'More is not loading right now.' }}</p>
+      <button type="button" class="btn btn-outline-primary" *ngIf="vm.restartRequired" (click)="restart()">Load it again</button>
+      <button type="button" class="btn btn-outline-primary" *ngIf="!vm.restartRequired && page.nextCursor" (click)="more()" [disabled]="vm.pending">{{ vm.pending ? 'Loading…' : vm.pageFailure ? 'Retry' : 'Show more' }}</button>
+    </div>
+    <div class="mid end" *ngIf="vm.holderFailure"><button type="button" class="btn btn-outline-primary" (click)="more()" [disabled]="vm.pending">{{ vm.pending ? 'Loading…' : 'Retry' }}</button></div>
   </ng-container>
 </div>

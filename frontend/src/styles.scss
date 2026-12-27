@@ -183,6 +183,36 @@ html {
 // them to drift apart, and the one that drifts is the one nobody notices.
 $focusable: 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
 
+// Every fold-out opens the same way: words, then an arrow that points down and
+// turns up. Without this the same "Details" showed the browser's triangle on one
+// page and no mark at all on the next. `:where` keeps the weight at nothing, so a
+// page that draws its own arrow still wins.
+:where(details > summary) {
+  cursor: pointer;
+  list-style: none;
+}
+
+:where(details > summary)::-webkit-details-marker {
+  display: none;
+}
+
+:where(details > summary:not(:has(svg)))::after {
+  border: solid var(--u-brand);
+  border-width: 0 2px 2px 0;
+  content: '';
+  display: inline-block;
+  flex: none;
+  height: 9px;
+  margin-inline-start: 10px;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 150ms ease;
+  width: 9px;
+}
+
+:where(details[open] > summary:not(:has(svg)))::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+
 @media (max-width: 991.98px) {
   #{$focusable} {
     scroll-margin-bottom: calc(var(--u-bottom-nav-space) + var(--u-space-4));

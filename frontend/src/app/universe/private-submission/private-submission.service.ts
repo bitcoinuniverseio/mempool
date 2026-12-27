@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { startWith, map, distinctUntilChanged } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { startWith, map, distinctUntilChanged, tap } from 'rxjs/operators';
 import { StateService } from '@app/services/state.service';
 import {
   SubmissionOverview,
@@ -167,14 +167,22 @@ export class PrivateSubmissionApiService {
     );
   }
 
+  /** The last good answer, so going back from a payment does not fetch megabytes again. */
+  private findings: { url: string; at: number; value: OrderingFindings } | null = null;
+
   /** The findings envelope with its state, coverage and retention. */
   public listOrderingFindings$(): Observable<OrderingFindings> {
-    return this.http.get<OrderingFindings>(`${this.baseUrl}/ordering/findings`).pipe(
+    const url = `${this.baseUrl}/ordering/findings`;
+    if (this.state.isBrowser && this.findings?.url === url && Date.now() - this.findings.at < 120_000) {
+      return of(this.findings.value);
+    }
+    return this.http.get<OrderingFindings>(url).pipe(
       map((x) => {
         if (!x || !Array.isArray(x.findings) || !['observed', 'no-blocks-observed'].includes(x.state))
           throw Error('Malformed findings envelope.');
         return x;
-      })
+      }),
+      tap((value) => { this.findings = { url, at: Date.now(), value }; })
     );
   }
 }

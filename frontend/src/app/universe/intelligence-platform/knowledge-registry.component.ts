@@ -1,185 +1,128 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { Subscription, distinctUntilChanged, map, startWith, timeout } from 'rxjs';
 import { IntelligenceApiService } from './intelligence-api.service';
+import { ApiService } from '@app/services/api.service';
 import { StateService } from '@app/services/state.service';
+import { ThemeService } from '@app/services/theme.service';
+import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, KnowledgeLabel } from './knowledge-evidence';
+import { arrange, findNames, logoOf, miningNow, MiningNow, NameProof, proofOf, slugOf } from './knowledge-names';
+
+const FIRST_SHOWN = 24;
 
 @Component({
   selector: 'app-knowledge-registry',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header">
-        <div class="title-row">
-          <h1>Labels</h1>
-          <span class="badge badge-success" *ngIf="labels.length > 0">
-            {{ verifiedCount }} verified
-          </span>
-        </div>
-        <p class="subtitle">
-          Known names for addresses, with sources.
-        </p>
-      </header>
+    <div class="container-xl wn-page">
+      <h1>Who is who</h1>
+      <p class="wn-sub">Names we can recognise on Bitcoin.</p>
 
-      <p *ngIf="loading || auditLoading" role="status">Loading…</p>
-      <p *ngIf="loadError || auditError" class="text-muted" role="alert">Not available right now.</p>
-      <button *ngIf="loadError || auditError" type="button" class="btn btn-outline-primary mb-3" (click)="reload()">Try again</button>
+      <div class="wn-card wn-wait" *ngIf="loading" role="status"><span class="wn-ring" aria-hidden="true"></span>Loading…</div>
+      <div class="wn-card wn-wait" *ngIf="loadError || auditError">
+        <span role="alert">Not available right now.</span>
+        <button type="button" class="wn-button" (click)="reload()">Try again</button>
+      </div>
 
-      <!-- Labels Grid -->
-      <section class="card mb-4" *ngIf="!loadError">
-        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h4 class="mb-0">Labels <span class="text-muted small fw-normal" *ngIf="labels.length">{{ filteredLabels.length | number }} of {{ labels.length | number }}</span></h4>
-          <div class="d-flex gap-2 align-items-center">
-            <input
-              type="text"
-              class="form-control form-control-sm"
-              placeholder="Filter"
-              [(ngModel)]="searchFilter"
-              aria-label="Filter labels"
-            />
-          </div>
-        </div>
+      <ng-container *ngIf="labels.length">
+        <input class="wn-search" type="search" placeholder="Name or address" aria-label="Find a name or address" autocomplete="off" [ngModel]="searchFilter" (ngModelChange)="search($event)">
+        <p class="wn-card wn-wait" *ngIf="!now.length && !others.length" role="status">Nobody we know.</p>
 
-        <div *ngIf="!loading && filteredLabels.length === 0 && !loadError" class="p-4 text-center text-muted">
-          No matches.
-        </div>
+        <section *ngIf="now.length">
+          <h2>Mining this week</h2>
+          <ul class="wn-grid big"><ng-container *ngTemplateOutlet="tiles; context: { $implicit: now }"></ng-container></ul>
+        </section>
+        <section *ngIf="others.length">
+          <h2 *ngIf="now.length">Others</h2>
+          <ul class="wn-grid"><ng-container *ngTemplateOutlet="tiles; context: { $implicit: others | slice:0:visibleCount }"></ng-container></ul>
+          <button type="button" class="wn-button wn-all" *ngIf="others.length > visibleCount" (click)="showMore()">Show all {{ others.length | number }}</button>
+        </section>
+      </ng-container>
 
-        <div class="table-responsive" *ngIf="filteredLabels.length > 0" tabindex="0" role="region" aria-label="Labels, scroll horizontally" i18n-aria-label>
-          <table class="table table-hover mb-0">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th class="col-type">Type</th>
-                <th>Confidence</th>
-                <th class="col-source">Source</th>
-                <th><span class="visually-hidden">Action</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let label of filteredLabels | slice:0:visibleCount">
-                <td>
-                  <div class="label-name">
-                    <img *ngIf="poolLogo(label) as logo" class="label-logo" [src]="logo" alt="" width="24" height="24" loading="lazy" (error)="onLogoError($event)" />
-                    <span class="fw-semibold">{{ label.name }}</span>
-                    <span *ngIf="label.status !== 'verified'" class="label-status">{{ label.status | titlecase }}</span>
-                  </div>
-                  <div *ngIf="!isInternalId(label.entity_id)" class="font-monospace small text-muted text-break">{{ label.entity_id }}</div>
-                  <div class="label-type-sub small text-muted">{{ humanise(label.category) }}</div>
-                </td>
-                <td class="col-type"><span class="label-chip">{{ humanise(label.category) }}</span></td>
-                <td>
-                  <div class="label-confidence" [attr.aria-label]="'Confidence ' + (label.confidence_score * 100).toFixed(0) + '%'">
-                    <span class="meter"><span [style.width.%]="label.confidence_score * 100"></span></span>
-                    <span class="small">{{ (label.confidence_score * 100).toFixed(0) }}%</span>
-                  </div>
-                </td>
-                <td class="small col-source">
-                  <span *ngIf="label.evidence?.length > 0">{{ humanise(label.evidence[0].evidence_type) }}</span>
-                  <span *ngIf="!label.evidence || label.evidence.length === 0" class="text-muted">None</span>
-                </td>
-                <td class="text-end">
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-primary"
-                    (click)="selectedEvidence = label"
-                  >
-                    Sources
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="p-2 text-center" *ngIf="filteredLabels.length > visibleCount">
-          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="showMore()">Show more ({{ filteredLabels.length - visibleCount | number }} left)</button>
-        </div>
-      </section>
+      <ng-template #tiles let-list>
+        <ng-container *ngFor="let label of list; trackBy: trackById">
+          <li>
+            <button type="button" class="wn-tile" [attr.id]="'name-' + label.label_id" [attr.aria-expanded]="selectedEvidence === label" (click)="toggle(label)">
+              <span class="wn-logo"><img *ngIf="poolLogo(label) as logo; else letter" [src]="logo" alt="" width="40" height="40" loading="lazy" (error)="noLogo(label)"><ng-template #letter><b aria-hidden="true">{{ label.name.charAt(0) }}</b></ng-template></span>
+              <span class="wn-name">{{ label.name }}</span>
+              <small *ngIf="shareOf(label) as share">{{ share }} of blocks</small>
+              <small *ngIf="label.category !== 'mining_pool'">{{ humanise(label.category) }}</small>
+              <small class="wn-unsure" *ngIf="label.status !== 'verified'">{{ humanise(label.status) }}</small>
+            </button>
+          </li>
+          <li class="wn-open" *ngIf="selectedEvidence === label">
+            <div class="wn-top"><h3>{{ label.name }}</h3><button type="button" class="wn-close" aria-label="Close" (click)="close()"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
+            <ng-container *ngIf="proof as known">
+              <ng-container *ngIf="known.marks.length"><h4>Signs its blocks</h4><p class="wn-chips"><code *ngFor="let mark of known.marks">{{ mark }}</code></p></ng-container>
+              <ng-container *ngIf="known.addresses.length"><h4>Gets paid at</h4>
+                <p class="wn-addresses"><a *ngFor="let address of known.addresses | slice:0:(allAddresses ? known.addresses.length : 4)" [routerLink]="['/address' | relativeUrl, address]">{{ address }}</a></p>
+                <button type="button" class="wn-button" *ngIf="!allAddresses && known.addresses.length > 4" (click)="allAddresses = true">Show all {{ known.addresses.length }}</button>
+              </ng-container>
+              <p *ngFor="let note of known.notes">{{ note }}</p>
+              <p class="wn-actions">
+                <a class="wn-button main" *ngIf="blocksPage(label) as slug" [routerLink]="['/mining/pool' | relativeUrl, slug]">See its blocks</a>
+                <ng-container *ngFor="let reference of known.references">
+                  <a class="wn-button" *ngIf="referenceHref(reference) as href; else plain" [href]="href" target="_blank" rel="noopener noreferrer">{{ siteOf(href) }} <span aria-hidden="true">↗</span></a>
+                  <ng-template #plain><code>{{ reference }}</code></ng-template>
+                </ng-container>
+                <span class="wn-sub" *ngIf="!known.references.length">No public link.</span>
+              </p>
+            </ng-container>
+          </li>
+        </ng-container>
+      </ng-template>
 
-      <!-- Evidence Detail Drawer / Section -->
-      <section class="card mb-4 border-info" *ngIf="selectedEvidence">
-        <div class="card-header d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">Sources for {{ selectedEvidence.name }}</h5>
-          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="selectedEvidence = null">
-            Close
-          </button>
-        </div>
-        <div class="card-body">
-          <div *ngFor="let ev of selectedEvidence.evidence" class="p-3 rounded bg-dark-subtle mb-2">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <strong>{{ humanise(ev.evidence_type) }}</strong>
-            </div>
-            <p class="small mb-1">{{ ev.description }}</p>
-            <div class="small">
-              <a *ngIf="referenceHref(ev.reference_uri) as href; else plainReference" [href]="href" target="_blank" rel="noopener noreferrer" class="text-break">{{ ev.reference_uri }}</a>
-              <ng-template #plainReference><code class="text-break">{{ ev.reference_uri || 'No public link.' }}</code></ng-template>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Public Audit Trail -->
-      <section class="card mb-4" *ngIf="auditLog.length > 0">
-        <div class="card-header">
-          <h4 class="mb-0">Change history</h4>
-        </div>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Change history, scroll horizontally" i18n-aria-label>
-          <table class="table table-sm table-hover mb-0">
-            <thead>
-              <tr>
-                <th>Action</th>
-                <th>By</th>
-                <th>Summary</th>
-                <th>Time</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let a of auditLog">
-                <td><span class="badge badge-secondary text-uppercase">{{ a.action }}</span></td>
-                <td class="font-monospace small text-break">{{ a.actor_id }}</td>
-                <td class="small">{{ a.evidence_summary }}</td>
-                <td class="small text-muted">{{ a.timestamp_utc | date:'short' }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <details class="wn-fold" *ngIf="auditLog.length"><summary>Changes</summary>
+        <ul><li *ngFor="let a of auditLog"><b>{{ humanise(a.action) }}</b> {{ a.evidence_summary }} <small>{{ a.timestamp_utc | date:'mediumDate' }}, {{ a.actor_id }}</small></li></ul>
+      </details>
     </div>
   `,
   styles: [`
-    .intelligence-page { padding-top: 2rem; padding-bottom: 4rem; }
-    .page-header { margin-bottom: 2rem; }
-    .title-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .badge {
-      display: inline-block; padding: 0.35em 0.65em; font-size: 0.75em;
-      font-weight: 700; line-height: 1; text-align: center; white-space: nowrap;
-      vertical-align: baseline; border-radius: 0.25rem;
-    }
-    .badge-primary { background-color: var(--primary, #0d6efd); color: #fff; }
-    .badge-success { background-color: var(--success, #198754); color: #fff; }
-    .badge-warning { background-color: var(--warning, #ffc107); color: #000; }
-    .badge-secondary { background-color: var(--secondary, #6c757d); color: #fff; }
-    .label-name { display: flex; align-items: center; gap: var(--u-space-2); }
-    .label-logo { width: 24px; height: 24px; border-radius: 50%; flex: none; object-fit: contain; }
-    .label-status { font-size: var(--u-text-xs); color: var(--u-state-partial); font-weight: 600; }
-    .label-chip {
-      display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px;
-      background: var(--u-surface-inset); color: var(--u-text-secondary);
-      font-size: var(--u-text-xs); font-weight: 600; white-space: nowrap;
-    }
-    .label-confidence { display: flex; align-items: center; gap: var(--u-space-2); min-width: 7rem; }
-    .meter { flex: 1; height: 6px; border-radius: 999px; background: var(--u-surface-inset); overflow: hidden; max-width: 5rem; }
-    .label-type-sub { display: none; }
-    @media (max-width: 575.98px) {
-      .col-type, .col-source { display: none; }
-      .label-type-sub { display: block; }
-      .label-confidence { min-width: 0; }
-      .meter { display: none; }
-    }
-    .meter > span { display: block; height: 100%; background: var(--u-state-proven); border-radius: inherit; }
+    .wn-page { padding-block: var(--u-space-5) var(--u-space-7); }
+    .wn-page h1 { margin: 0; }
+    .wn-page h2 { font-size: 1rem; margin: var(--u-space-5) 0 var(--u-space-3); }
+    .wn-sub { color: var(--u-text-secondary); }
+    .wn-card { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); margin: var(--u-space-4) 0; padding: var(--u-space-5); }
+    .wn-wait { align-items: center; color: var(--u-text-secondary); display: flex; flex-direction: column; gap: var(--u-space-3); justify-content: center; min-height: 10rem; }
+    .wn-ring { animation: wn-turn 1s linear infinite; border: 3px solid var(--u-border-strong); border-radius: 50%; border-top-color: var(--u-brand); height: 2rem; width: 2rem; }
+    @keyframes wn-turn { to { transform: rotate(360deg); } }
+    .wn-search { margin-bottom: var(--u-space-4); background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-pill); color: var(--u-text-primary); font-size: 1rem; max-width: 24rem; min-height: 2.75rem; padding: 0 var(--u-space-4); width: 100%; }
+    .wn-search::placeholder { color: var(--u-text-secondary); opacity: 1; }
+    .wn-grid { display: grid; gap: var(--u-space-3); grid-auto-flow: dense; grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - var(--u-space-3)), 9.5rem), 1fr)); list-style: none; margin: 0; padding: 0; }
+    .wn-grid > li { display: grid; min-width: 0; }
+    .wn-tile { align-content: start; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: var(--u-space-1); justify-items: center; padding: var(--u-space-3); text-align: center; }
+    .big .wn-tile { padding: var(--u-space-4) var(--u-space-3); }
+    .wn-tile:hover { background: var(--u-surface-hover); }
+    .wn-tile[aria-expanded='true'] { border-color: var(--u-brand); box-shadow: inset 0 0 0 1px var(--u-brand); }
+    .wn-tile small { color: var(--u-text-secondary); font-size: var(--u-text-sm); }
+    .wn-tile .wn-unsure { color: var(--u-state-partial); font-weight: 600; }
+    .wn-logo { align-items: center; background: var(--u-surface-sunken); border-radius: var(--u-radius-md); display: flex; height: 3.5rem; justify-content: center; width: 3.5rem; }
+    .wn-logo img { object-fit: contain; }
+    .wn-logo b { color: var(--u-text-secondary); font-size: 1.5rem; text-transform: uppercase; }
+    .wn-name { font-weight: 600; max-width: 100%; overflow-wrap: anywhere; }
+    .wn-grid > .wn-open { background: var(--u-surface-raised); border: 1px solid var(--u-brand); border-radius: var(--u-radius-lg); display: block; grid-column: 1 / -1; padding: var(--u-space-4); }
+    .wn-top { align-items: start; display: flex; justify-content: space-between; }
+    .wn-open h3 { font-size: 1.25rem; margin: 0; }
+    .wn-open h4 { color: var(--u-text-secondary); font-size: var(--u-text-sm); font-weight: 400; margin: var(--u-space-3) 0 var(--u-space-1); }
+    .wn-open p { margin: 0; }
+    .wn-open code { background: var(--u-surface-sunken); border-radius: var(--u-radius-sm); color: var(--u-text-primary); overflow-wrap: anywhere; padding: 0.15rem 0.4rem; }
+    .wn-chips, .wn-open .wn-actions { align-items: center; display: flex; flex-wrap: wrap; gap: var(--u-space-2); }
+    .wn-open .wn-actions { margin-top: var(--u-space-4); }
+    .wn-addresses a { align-items: center; display: flex; min-height: 2.75rem; overflow-wrap: anywhere; text-decoration: underline; word-break: break-all; }
+    .wn-close { background: transparent; border: 0; border-radius: 50%; color: var(--u-text-primary); flex: none; height: 2.75rem; margin: -0.5rem -0.5rem 0 0; width: 2.75rem; }
+    .wn-close svg { fill: none; height: 1.25rem; stroke: currentColor; stroke-linecap: round; stroke-width: 2; width: 1.25rem; }
+    .wn-button { align-items: center; background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-pill); color: var(--u-text-primary); display: inline-flex; font-weight: 600; gap: var(--u-space-1); min-height: 2.75rem; overflow-wrap: anywhere; padding: 0 var(--u-space-4); text-decoration: none; }
+    .wn-button:hover { background: var(--u-surface-hover); }
+    .wn-button.main { background: var(--u-brand); border-color: var(--u-brand); color: var(--u-brand-contrast); }
+    .wn-all { margin-top: var(--u-space-4); }
+    .wn-fold { border-top: 1px solid var(--u-border); margin-top: var(--u-space-5); }
+    .wn-fold summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; padding: 0.75rem 0; }
+    @media (prefers-reduced-motion: reduce) { .wn-ring { animation-duration: 4s; } }
   `],
 })
 export class KnowledgeRegistryComponent implements OnInit, OnDestroy {
@@ -194,35 +137,70 @@ export class KnowledgeRegistryComponent implements OnInit, OnDestroy {
 
   private subs: Subscription[] = [];
   private contextSubscription?: Subscription;
+  private themeSubscription?: Subscription;
   private revision = 0;
   private destroyed = false;
 
-  visibleCount = 50;
+  visibleCount = FIRST_SHOWN;
 
-  showMore(): void { this.visibleCount += 100; }
+  /** The names on screen: pools finding blocks now, then the rest. */
+  now: KnowledgeLabel[] = [];
+  others: KnowledgeLabel[] = [];
+  proof: NameProof | null = null;
+  allAddresses = false;
+  private active = new Map<string, MiningNow>();
+  private withoutLogo = new Set<string>();
 
-  get verifiedCount(): number {
-    return this.labels.filter((l) => l.status === 'verified').length;
+  showMore(): void { this.visibleCount = this.others.length; }
+
+  search(value: string): void {
+    this.searchFilter = value; this.clearChoice(); this.sort();
   }
 
-  get filteredLabels(): KnowledgeLabel[] {
-    const q = this.searchFilter.trim().toLowerCase();
-    if (!q) return this.labels;
-    return this.labels.filter(
-      (l) =>
-        (l.name && l.name.toLowerCase().includes(q)) ||
-        (l.entity_id && l.entity_id.toLowerCase().includes(q)) ||
-        (l.category && l.category.toLowerCase().includes(q))
-    );
+  private sort(): void {
+    ({ now: this.now, others: this.others } = arrange(findNames(this.labels, this.searchFilter), this.active));
   }
+
+  toggle(label: KnowledgeLabel): void {
+    const same = this.selectedEvidence === label;
+    this.clearChoice();
+    if (!same) { this.selectedEvidence = label; this.proof = proofOf(label); }
+  }
+
+  /** Closes the card and puts the keyboard back where it was opened. */
+  close(): void {
+    const id = this.selectedEvidence?.label_id;
+    this.clearChoice();
+    if (id) { document.getElementById('name-' + id)?.focus(); }
+  }
+
+  private clearChoice(): void { this.selectedEvidence = null; this.proof = null; this.allAddresses = false; }
+
+  trackById(_: number, label: KnowledgeLabel): string { return label.label_id; }
+
+  private miningOf(label: KnowledgeLabel): MiningNow | undefined {
+    return label.category === 'mining_pool' ? this.active.get(slugOf(label.name)) : undefined;
+  }
+
+  shareOf(label: KnowledgeLabel): string | null {
+    const share = this.miningOf(label)?.share;
+    return share === undefined ? null : share < 0.01 ? 'Under 1%' : `${Math.round(share * 100)}%`;
+  }
+
+  blocksPage(label: KnowledgeLabel): string | null { return this.miningOf(label)?.slug ?? null; }
+
+  siteOf(href: string): string { return new URL(href).hostname.replace(/^www\./, ''); }
 
   constructor(
     private api: IntelligenceApiService,
     private cdr: ChangeDetectorRef,
-    private state: StateService
+    private state: StateService,
+    @Optional() private mining: ApiService = null,
+    @Optional() private themes: ThemeService = null,
   ) {}
 
   ngOnInit(): void {
+    this.themeSubscription = this.themes?.themeState$.subscribe(() => this.cdr.markForCheck());
     this.contextSubscription = this.state.networkChanged$.pipe(map(() => this.selectedNetwork()), startWith(this.selectedNetwork()), distinctUntilChanged()).subscribe(() => this.reload());
   }
 
@@ -234,22 +212,14 @@ export class KnowledgeRegistryComponent implements OnInit, OnDestroy {
     return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
   }
 
-  /** Internal registry ids such as "pool-12" mean nothing to a reader. */
-  isInternalId(id: string | null | undefined): boolean {
-    return !id || /^pool-[\w-]+$/i.test(id);
-  }
-
   /** The pool's own mark, by the same slug the mining pages use. */
   poolLogo(label: KnowledgeLabel): string | null {
-    if (String(label.category || '').toLowerCase() !== 'mining_pool') { return null; }
-    const slug = String(label.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    return slug ? `/resources/mining-pools/${slug}.svg` : null;
+    if (label.category !== 'mining_pool' || this.withoutLogo.has(label.label_id)) { return null; }
+    return logoOf(label.name, (this.themes?.theme ?? 'default') === 'default');
   }
 
-  onLogoError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    if (!img.src.endsWith('/default.svg')) { img.src = '/resources/mining-pools/default.svg'; }
-  }
+  /** No logo of its own, so its first letter stands in. */
+  noLogo(label: KnowledgeLabel): void { this.withoutLogo.add(label.label_id); }
 
   referenceHref(value: string): string | null {
     try { const url=new URL(value);return ['https:','http:'].includes(url.protocol) ? url.href : null; } catch { return null; }
@@ -260,7 +230,7 @@ export class KnowledgeRegistryComponent implements OnInit, OnDestroy {
     this.subs.forEach(sub => sub.unsubscribe());this.subs=[];
     const revision=++this.revision, network=this.selectedNetwork();
     const current=(): boolean => !this.destroyed && revision===this.revision && network===this.selectedNetwork();
-    this.labels=[];this.auditLog=[];this.selectedEvidence=null;this.visibleCount=50;
+    this.labels=[];this.auditLog=[];this.clearChoice();this.visibleCount=FIRST_SHOWN;this.active=new Map();this.sort();
     this.loadError=null;this.auditError=null;
     this.loading = true;
     this.auditLoading = true;
@@ -270,6 +240,7 @@ export class KnowledgeRegistryComponent implements OnInit, OnDestroy {
           if (!current()) { return; }
           try { this.labels=checkedKnowledgeLabels(res,network); }
           catch { this.labels=[];this.selectedEvidence=null;this.loadError='The selected network returned malformed or mismatched knowledge evidence.'; }
+          this.sort();
           this.loading = false;
           this.cdr.markForCheck();
         },
@@ -300,11 +271,18 @@ export class KnowledgeRegistryComponent implements OnInit, OnDestroy {
         },
       })
     );
+    // Shares only add to the names, so the page says nothing when they are missing.
+    if (this.mining) {
+      this.subs.push(this.mining.listPools$('1w').pipe(timeout({first:20000})).subscribe({
+        next: (res) => { if (current()) { this.active=miningNow(res?.body ?? res);this.sort();this.cdr.markForCheck(); } },
+        error: () => {},
+      }));
+    }
     this.cdr.markForCheck();
   }
 
   ngOnDestroy(): void {
-    this.destroyed=true;++this.revision;this.contextSubscription?.unsubscribe();
+    this.destroyed=true;++this.revision;this.contextSubscription?.unsubscribe();this.themeSubscription?.unsubscribe();
     for (const sub of this.subs) {
       sub.unsubscribe();
     }

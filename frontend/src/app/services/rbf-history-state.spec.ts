@@ -34,4 +34,28 @@ describe('RBF restore eligibility and bounded consumer reads', () => {
     const states: RbfReadState<string>[] = []; const sub = scopedRbfRead$(requests, changes, availability, () => network, () => true, factory).subscribe(s => states.push(s)); requests.next('old'); network = ''; changes.next(''); expect(old.observed).toBe(false); old.next('stale'); expect(states.at(-1)?.status).toBe('loading');
     requests.next('new'); expect(states.at(-1)?.status).toBe('unavailable'); requests.next('new'); availability.next('unavailable'); expect(fresh.observed).toBe(false); fresh.next('stale'); requests.next('new'); expect(states.at(-1)).toEqual({ status: 'ready', value: 'retry' }); expect(factory).toHaveBeenCalledTimes(4); sub.unsubscribe();
   });
+  it('asks once more when the history comes back, and only for the transaction on screen', () => {
+    const requests = new Subject<string>(), changes = new Subject<string>(), availability = new BehaviorSubject('loading'); let open = false;
+    const factory = vi.fn((txid: string) => open ? of(txid) : throwError(() => ({ status: 503 }))); const states: RbfReadState<string>[] = [];
+    const sub = scopedRbfRead$(requests, changes, availability, () => '', () => true, factory).subscribe(s => states.push(s));
+    availability.next('unavailable'); requests.next('one'); expect(states.at(-1)?.status).toBe('unavailable');
+    open = true; availability.next('available'); expect(states.at(-1)).toEqual({ status: 'ready', value: 'one' });
+    for (let i = 0; i < 5; i++) { availability.next('available'); } expect(factory).toHaveBeenCalledTimes(2);
+    availability.next('unavailable'); changes.next(''); availability.next('available'); expect(factory).toHaveBeenCalledTimes(2); expect(states.at(-1)?.status).toBe('loading'); sub.unsubscribe();
+  });
+  it('leaves an answer on screen while the connection is away, and swaps it only for a new answer', () => {
+    const requests = new Subject<string>(), availability = new BehaviorSubject('available'); let reply: Observable<string> = of('first');
+    const factory = vi.fn(() => reply); const states: RbfReadState<string>[] = [];
+    const sub = scopedRbfRead$(requests, new Subject<string>(), availability, () => '', () => true, factory).subscribe(s => states.push(s));
+    requests.next('one'); expect(states.at(-1)).toEqual({ status: 'ready', value: 'first' }); const shown = states.length;
+    availability.next('offline'); availability.next('offline'); expect(states).toHaveLength(shown);
+    reply = throwError(() => ({ status: 503 })); availability.next('available'); expect(factory).toHaveBeenCalledTimes(2); expect(states).toHaveLength(shown);
+    availability.next('offline'); reply = of('second'); availability.next('available'); expect(states.slice(shown)).toEqual([{ status: 'ready', value: 'second' }]);
+    availability.next('unavailable'); expect(states.at(-1)?.status).toBe('unavailable'); sub.unsubscribe();
+  });
+  it('does not cut off a first answer that is still on its way when the connection drops', () => {
+    const requests = new Subject<string>(), availability = new BehaviorSubject('loading'), answer = new Subject<string>(); const states: RbfReadState<string>[] = [];
+    const sub = scopedRbfRead$(requests, new Subject<string>(), availability, () => '', () => true, () => answer).subscribe(s => states.push(s));
+    requests.next('one'); availability.next('offline'); expect(answer.observed).toBe(true); answer.next('here'); expect(states.at(-1)).toEqual({ status: 'ready', value: 'here' }); sub.unsubscribe();
+  });
 });

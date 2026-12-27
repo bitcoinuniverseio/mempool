@@ -100,6 +100,9 @@ jobs:
       - name: Wire enum exceptions retain the text gate's negative controls
         run: node --test scripts/universe/check-text.test.mjs
 
+      - name: Component style check tells a mixed-up build from a good one
+        run: node --test scripts/universe/check-component-styles.test.mjs
+
       - name: No raw interface colour outside the allowlist
         run: node scripts/universe/check-colors.mjs
 
@@ -349,6 +352,9 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=3072
         run: npm run build:universe
 
+      - name: Every built component carries its own styles
+        run: node scripts/universe/check-component-styles.mjs frontend/src/app frontend/dist
+
       - name: Built bundle carries no upstream marks
         run: node scripts/universe/check-branding.mjs frontend/dist
 
@@ -376,6 +382,11 @@ jobs:
       - name: The unfinished-page gate fires on the states that shipped
         working-directory: scripts/universe/visual-qa
         run: node --test progress-gate.test.mjs mobile-session.test.mjs capture-gate.test.mjs capture-args.test.mjs
+
+      # A misspelt flag once measured every page for days instead of nine.
+      - name: The checking tools refuse flags they do not know
+        working-directory: scripts/universe/visual-qa
+        run: node --test qa-args.test.mjs
 
       # The public chain page gate, checked against the states it exists for.
       # It runs against the live origin rather than this build, so nothing in
@@ -1082,6 +1093,8 @@ jobs:
           # On its own line: given together, node runs both files, and two Firefoxes,
           # at once, which stalls on a busy runner.
           UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test late-collections.ci.test.mjs
+          UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test clear-focus.ci.test.mjs
+          UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test late-chain-home.ci.test.mjs
           node mobile-check.mjs --base=http://127.0.0.1:$GATEWAY_PORT \
             --browser=firefox --routes=home,tx,address,blocks,docs \
             --out=./artifacts-mobile-firefox

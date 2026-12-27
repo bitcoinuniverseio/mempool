@@ -1,0 +1,111 @@
+<div class="watch container-xl">
+  <header class="top">
+    <h1 i18n="universe.watch.title">Watch lists</h1>
+    <span class="live" *ngIf="hasKey" role="status">{{ liveStatus }}</span>
+  </header>
+
+  <section class="card-box hello" *ngIf="!hasKey">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2.500H4zM10 21h4" /></svg>
+    <h2 i18n="universe.watch.hello">Know when your Bitcoin moves</h2>
+    <a class="act main" [routerLink]="'/developers' | relativeUrl" i18n="universe.watch.start">Get started</a>
+  </section>
+
+  <p class="problem" *ngIf="loadError" role="alert">{{ loadError }}<button *ngIf="hasKey" type="button" class="act" (click)="load()" i18n="universe.watch.retry">Retry</button></p>
+
+  <ng-container *ngIf="hasKey">
+    <section class="card-box" aria-labelledby="watch-news">
+      <div class="head">
+        <h2 id="watch-news" i18n="universe.watch.news">What happened</h2>
+        <button type="button" class="act" (click)="loadNotifications()" [disabled]="loadingNotifications" i18n="universe.watch.refresh">Refresh</button>
+      </div>
+      <p *ngIf="notificationError" role="alert">{{ notificationError }}</p>
+      <p *ngIf="loadingNotifications" role="status" i18n="universe.watch.loading">Loading…</p>
+      <p *ngIf="!loadingNotifications && !notificationError && notifications.length === 0" i18n="universe.watch.no-news">Nothing yet.</p>
+      <ul class="list">
+        <li *ngFor="let n of notifications" [class.read]="n.state !== 'open'">
+          <span class="mark-icon" [ngClass]="n.severity"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="n.severity === 'critical' || n.severity === 'warning' ? 'M12 4 2.500 20h19zM12 10v4M12 17v.1' : 'M6 16V11a6 6 0 0 1 12 0v5l2 2.500H4zM10 21h4'" /></svg></span>
+          <div class="who"><strong>{{ n.title }}</strong><span>{{ n.message }}</span><span class="soft">{{ n.created_at_utc | date:'medium' }} · {{ n.block_height === null || n.block_height === undefined ? 'Not in a block yet' : 'Block ' + (n.block_height | number) }}</span></div>
+          <button *ngIf="n.state === 'open'" type="button" class="act" [disabled]="busy" (click)="acknowledge(n.notification_id)" [attr.aria-label]="'Mark read: ' + n.title" i18n="universe.watch.read">Mark read</button>
+        </li>
+      </ul>
+    </section>
+
+    <p *ngIf="loading" role="status" i18n="universe.watch.loading">Loading…</p>
+
+    <section class="card-box" *ngFor="let wl of watchlists" [attr.aria-label]="wl.name">
+      <div class="head">
+        <h2>{{ wl.name }}</h2>
+        <button type="button" class="act" *ngIf="confirming !== wl.watchlist_id" [disabled]="busy" (click)="confirming = wl.watchlist_id" [attr.aria-label]="'Delete ' + wl.name" i18n="universe.watch.delete">Delete</button>
+      </div>
+      <div class="sure" *ngIf="confirming === wl.watchlist_id" role="alertdialog" [attr.aria-label]="'Delete ' + wl.name">
+        <p i18n="universe.watch.delete-sure">Delete this list and its alerts? This can't be undone.</p>
+        <button type="button" class="act" (click)="confirming = null" i18n="universe.watch.keep">Keep</button>
+        <button type="button" class="act danger" [disabled]="busy" (click)="confirming = null; remove(wl.watchlist_id)" i18n="universe.watch.delete-yes">Delete list</button>
+      </div>
+
+      <h3 i18n="universe.watch.watching">Watching</h3>
+      <p *ngIf="!wl.entities.length" i18n="universe.watch.nothing">Nothing yet.</p>
+      <ul class="list">
+        <li *ngFor="let ent of wl.entities">
+          <div class="who"><strong>{{ ent.label }}</strong><span>{{ kindName(ent.entity_type) }}</span><strong class="unwatched" *ngIf="ent.matching_state === 'pending_resubmission'" i18n="universe.watch.not-watched">Not watched. Remove it and paste it again.</strong></div>
+          <button type="button" class="act" [disabled]="busy" (click)="removeEntity(wl.watchlist_id, ent.entity_id)" [attr.aria-label]="'Stop watching ' + ent.label" i18n="universe.watch.remove">Remove</button>
+        </li>
+      </ul>
+      <form class="add" (ngSubmit)="addEntity(wl.watchlist_id)">
+        <input class="wide" type="text" [name]="'raw-' + wl.watchlist_id" autocomplete="off" spellcheck="false" [(ngModel)]="entityRaw[wl.watchlist_id]" (ngModelChange)="detect(wl.watchlist_id, $event)" placeholder="Paste an address or payment" i18n-placeholder="universe.watch.paste" aria-label="Address or payment to watch" i18n-aria-label="universe.watch.paste-label" />
+        <p class="wide" *ngIf="refusal(entityRaw[wl.watchlist_id]) as why" role="alert">{{ why }}</p>
+        <ng-container *ngIf="entityRaw[wl.watchlist_id]?.trim() && !refusal(entityRaw[wl.watchlist_id])">
+          <input type="text" [name]="'label-' + wl.watchlist_id" autocomplete="off" [(ngModel)]="entityLabel[wl.watchlist_id]" placeholder="Name, like Savings" i18n-placeholder="universe.watch.label" aria-label="Name for it" i18n-aria-label="universe.watch.label-label" />
+          <select [name]="'type-' + wl.watchlist_id" [(ngModel)]="entityType[wl.watchlist_id]" aria-label="What it is" i18n-aria-label="universe.watch.kind"><option *ngFor="let t of entityTypes" [value]="t">{{ kindName(t) }}</option></select>
+          <fieldset *ngIf="entityType[wl.watchlist_id] === 'descriptor'">
+            <legend i18n="universe.watch.range">Only this range of addresses is watched.</legend>
+            <label>From <input type="number" min="0" [name]="'start-' + wl.watchlist_id" [(ngModel)]="descriptorStart[wl.watchlist_id]" /></label>
+            <label>How many (up to 1000) <input type="number" min="1" max="1000" [name]="'count-' + wl.watchlist_id" [(ngModel)]="descriptorCount[wl.watchlist_id]" /></label>
+          </fieldset>
+          <button type="submit" class="act main" [disabled]="busy" i18n="universe.watch.watch">Watch it</button>
+        </ng-container>
+      </form>
+
+      <h3 i18n="universe.watch.alerts">Alert me when</h3>
+      <ul class="list" *ngIf="wl.rules.length">
+        <li *ngFor="let r of wl.rules">
+          <span class="mark-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="conditionIcon(r.condition_type)" /></svg></span>
+          <div class="who"><strong>{{ conditionName(r.condition_type) }}</strong>
+            <span *ngIf="r.threshold_value !== undefined && r.threshold_value !== null">{{ r.condition_type === 'feerate_cross' ? (r.threshold_value | number) + ' sat/vB' : 'From ' + (r.threshold_value | number) + ' sats' }}</span>
+            <span class="soft">{{ r.enabled ? 'On' : 'Off' }} · {{ r.delivery_channel === 'webhook' ? webhookLabel(r.webhook_id) : 'Here' }} · Up to {{ r.rate_limit_per_hour }} an hour</span></div>
+          <button type="button" class="act" [disabled]="busy" (click)="removeRule(wl.watchlist_id, r.rule_id)" [attr.aria-label]="'Remove alert: ' + conditionName(r.condition_type)" i18n="universe.watch.remove">Remove</button>
+        </li>
+      </ul>
+      <form class="add" (ngSubmit)="addRule(wl.watchlist_id)">
+        <fieldset class="tiles">
+          <legend class="visually-hidden" i18n="universe.watch.alerts">Alert me when</legend>
+          <label *ngFor="let c of conditionTypes" [class.on]="ruleCondition[wl.watchlist_id] === c">
+            <input type="radio" class="visually-hidden" [name]="'when-' + wl.watchlist_id" [value]="c" [(ngModel)]="ruleCondition[wl.watchlist_id]" (ngModelChange)="pick(wl.watchlist_id)" />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="conditionIcon(c)" /></svg>{{ conditionName(c) }}
+          </label>
+        </fieldset>
+        <label class="limit" *ngIf="needsAmount(ruleCondition[wl.watchlist_id])">{{ ruleCondition[wl.watchlist_id] === 'feerate_cross' ? 'Fee, in sat/vB' : 'Smallest amount, in sats (optional)' }}
+          <input type="number" min="0" [name]="'limit-' + wl.watchlist_id" [(ngModel)]="ruleThreshold[wl.watchlist_id]" />
+        </label>
+        <ng-container *ngIf="webhooks.length">
+          <select [name]="'to-' + wl.watchlist_id" [(ngModel)]="ruleChannel[wl.watchlist_id]" aria-label="Where to send it" i18n-aria-label="universe.watch.where"><option value="in_app">Tell me here</option><option value="webhook">Tell my server</option></select>
+          <select *ngIf="ruleChannel[wl.watchlist_id] === 'webhook'" [name]="'hook-' + wl.watchlist_id" [(ngModel)]="ruleWebhook[wl.watchlist_id]" aria-label="Server" i18n-aria-label="universe.watch.server"><option *ngFor="let w of webhooks" [value]="w.webhook_id">{{ w.url }}</option></select>
+        </ng-container>
+        <button type="submit" class="act main" [disabled]="busy || (ruleChannel[wl.watchlist_id] === 'webhook' && !ruleWebhook[wl.watchlist_id]) || (ruleCondition[wl.watchlist_id] === 'feerate_cross' && !ruleThreshold[wl.watchlist_id])" i18n="universe.watch.add-alert">Add alert</button>
+      </form>
+      <p *ngIf="webhookError" class="soft" role="status" i18n="universe.watch.no-servers">Your servers can't be loaded right now.</p>
+
+      <details><summary i18n="universe.watch.privacy">Privacy</summary>
+        <p *ngIf="wl.privacy_scope">{{ wl.privacy_scope }}</p>
+        <p i18n="universe.watch.privacy-text">Addresses are hashed before they are stored. Hashing is not encryption. Names are stored as you type them.</p>
+        <dl *ngFor="let ent of wl.entities"><dt>{{ ent.label }}, added {{ ent.added_at_utc | date:'mediumDate' }}</dt><dd>{{ ent.blinded_hash }}</dd></dl>
+      </details>
+    </section>
+
+    <form class="card-box new" *ngIf="!loading && !(loadError && !watchlists.length)" (ngSubmit)="create()">
+      <label for="newWatchlistName">{{ watchlists.length ? 'New list' : 'Name your first list' }}</label>
+      <div class="line"><input id="newWatchlistName" name="newName" type="text" autocomplete="off" [(ngModel)]="newName" placeholder="Savings" />
+      <button type="submit" class="act main" [disabled]="!newName.trim() || busy" i18n="universe.watch.create">Create</button></div>
+    </form>
+  </ng-container>
+</div>

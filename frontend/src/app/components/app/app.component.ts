@@ -6,6 +6,7 @@ import { OpenGraphService } from '@app/services/opengraph.service';
 import { NgbTooltipConfig } from '@ng-bootstrap/ng-bootstrap';
 import { ThemeService } from '@app/services/theme.service';
 import { SeoService } from '@app/services/seo.service';
+import { ClearFocusService } from '@app/universe/clear-focus/clear-focus.service';
 
 @Component({
   selector: 'app-root',
@@ -22,6 +23,7 @@ export class AppComponent implements OnInit {
     private seoService: SeoService,
     private themeService: ThemeService,
     private location: Location,
+    private clearFocus: ClearFocusService,
     tooltipConfig: NgbTooltipConfig,
     @Inject(LOCALE_ID) private locale: string,
   ) {
@@ -55,6 +57,7 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.clearFocus.start();
     this.router.events.subscribe((val) => {
       if (val instanceof NavigationEnd) {
         this.seoService.updateCanonical(this.location.path());

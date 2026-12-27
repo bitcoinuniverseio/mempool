@@ -1,82 +1,55 @@
-<div class="container-xl product-page">
-  <header class="page-head">
-    <nav class="crumbs">
-      <a [routerLink]="['/' | relativeUrl]">Home</a>
-      <span class="divider">/</span>
-      <span>Bridges</span>
-    </nav>
-    <h1>Bitcoin bridges</h1>
-    <p class="summary text-muted">
-      Who holds the bitcoin behind each bridge.
-    </p>
-  </header>
+<div class="container-xl page">
+  <h1>Bitcoin bridges</h1>
 
   <ng-container *ngIf="vm$ | async as vm">
-    <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p role="status">Loading…</p>
-    </div>
+    <section class="card-box mid" *ngIf="!vm.one">
+      <svg class="art" viewBox="0 -8 340 96" aria-hidden="true">
+        <image href="/resources/universe/chains/bitcoin.svg" x="8" y="22" width="56" height="56" /><path class="hot" d="M74 50h34M101 43l8 7-8 7" />
+        <path d="M124 78V44c0-28 92-28 92 0v34M124 78h92M147 78V58M170 78V54M193 78V58" /><rect class="lock" x="158" y="8" width="24" height="19" rx="4" /><path d="M163 8V5a7 7 0 0 1 14 0v3" />
+        <path class="hot" d="M228 50h34M255 43l8 7-8 7" /><circle class="copy" cx="304" cy="50" r="27" /><path class="hot" d="M304 37v26M312 42c-12-7-22 5-8 8s4 15-8 8" />
+      </svg>
+      <h2>On a bridge, somebody holds your bitcoin</h2>
+      <p>You get a copy to use on another network.</p>
+    </section>
 
-    <div *ngIf="vm.kind === 'error'" class="panel">
-      <p class="text-muted" role="status">{{ vm.message }}</p>
-    </div>
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'The bridges are not loading right now.'" (retry)="retry()"></app-page-state>
+
+    <section class="card-box" *ngIf="!vm.one && vm.kind !== 'loading'">
+      <h2>Ask before you cross</h2>
+      <ul class="asks">
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="18" r="9" /><path d="M23 24l17 17M34 35l5-5M29 30l4-4" /></svg><b>Who has the keys?</b></li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H10v32h18M20 24h22M34 16l8 8-8 8" /></svg><b>Can I leave on my own?</b></li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" /><path d="M24 13v11l8 5" /></svg><b>How long does it take?</b></li>
+      </ul>
+      <div class="go" *ngIf="vm.off"><a class="btn btn-primary" [routerLink]="'/tokens' | relativeUrl">See tokens on Bitcoin</a></div>
+    </section>
 
     <ng-container *ngIf="vm.kind === 'ready'">
-      <p class="panel text-muted" role="status" *ngIf="!vm.systems?.length && !vm.challenges?.length">No bridges to show yet.</p>
-      <!-- Systems Table -->
-      <section class="panel" *ngIf="vm.systems?.length">
-        <h2>Bridges</h2>
-        <table class="data-table l2-data-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Type</th>
-              <th>Who you trust</th>
-              <th>Bitcoin held</th>
-              <th>Operators</th>
-              <th>Dispute window</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let s of vm.systems">
-              <td class="l2-primary" data-label="Name"><strong>{{ s.name }}</strong></td>
-              <td data-label="Type"><span class="badge badge-info">{{ s.architecture }}</span></td>
-              <td data-label="Who you trust">{{ s.trustModel }}</td>
-              <td class="mono" data-label="Bitcoin held"><strong>{{ lockedReserve(s.lockedBtcSats) }}</strong></td>
-              <td data-label="Operators">{{ s.operatorCount }}</td>
-              <td data-label="Dispute window">{{ s.challengePeriodBlocks }} blocks</td>
-              <td data-label="Status"><span class="badge badge-success">{{ s.status }}</span></td>
-            </tr>
-          </tbody>
-        </table>
+      <section class="card-box mid" *ngIf="!vm.systems?.length && !vm.challenges?.length"><p role="status">No bridges to show yet.</p></section>
+
+      <section class="card-box" *ngFor="let s of vm.systems">
+        <div class="top"><h2>{{ s.name }}</h2><b class="state" [ngClass]="stateOf(s.status).tone">{{ stateOf(s.status).says }}</b></div>
+        <p class="big">{{ lockedReserve(s.lockedBtcSats) }}</p>
+        <span class="bar" aria-hidden="true" *ngIf="!vm.one && share(s, vm.systems) as part"><i [style.width.%]="part"></i></span>
+        <ul class="facts">
+          <li><span>Who holds it</span><b>{{ trust(s) }}</b></li>
+          <li><span>Time to object</span><b>{{ about(s.challengePeriodBlocks) }}</b></li>
+        </ul>
+        <div class="go" *ngIf="!vm.one"><a class="btn btn-outline-primary" [routerLink]="['/l2' | relativeUrl, s.id]" [attr.aria-label]="'More about ' + s.name">More</a></div>
+        <details *ngIf="vm.one"><summary>Details</summary><dl>
+          <ng-container *ngIf="s.description"><dt>In their words</dt><dd>{{ s.description }}</dd></ng-container>
+          <dt>Kind</dt><dd>{{ s.architecture }}</dd><dt>Address or contract</dt><dd>{{ s.bridgeContractAddress || 'Not known' }}</dd><dt>Time to object</dt><dd>{{ s.challengePeriodBlocks }} blocks</dd>
+        </dl></details>
       </section>
 
-      <!-- Active Challenges -->
-      <section class="panel" *ngIf="vm.challenges?.length">
-        <h2>Open disputes</h2>
-        <table class="data-table l2-data-table">
-          <thead>
-            <tr>
-              <th>Dispute</th>
-              <th>Bridge</th>
-              <th>Claim</th>
-              <th>Challenge</th>
-              <th>Ends at</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let c of vm.challenges">
-              <td class="mono l2-primary" data-label="Dispute"><strong>{{ c.challengeId }}</strong></td>
-              <td data-label="Bridge">{{ c.systemId }}</td>
-              <td class="mono l2-wide" data-label="Claim"><a [routerLink]="['/tx' | relativeUrl, c.assertionTxid]">{{ c.assertionTxid.slice(0, 14) }}...</a></td>
-              <td class="mono l2-wide" data-label="Challenge"><a [routerLink]="['/tx' | relativeUrl, c.challengeTxid]">{{ c.challengeTxid.slice(0, 14) }}...</a></td>
-              <td data-label="Ends at">Block #{{ c.timeoutBlockHeight }}</td>
-              <td data-label="Status"><span class="badge badge-warning">{{ c.status }}</span></td>
-            </tr>
-          </tbody>
-        </table>
+      <section class="card-box" *ngIf="vm.challenges?.length">
+        <h2>Disputes</h2>
+        <ul class="cards"><li *ngFor="let c of vm.challenges">
+          <b>{{ says(c) }}</b><span>{{ nameOf(c.systemId, vm.systems) }}</span><span class="quiet">Ends at block {{ c.timeoutBlockHeight | number }}</span>
+          <span class="pair"><a class="btn btn-outline-primary" [routerLink]="['/tx' | relativeUrl, c.assertionTxid]">The claim</a><a class="btn btn-outline-primary" [routerLink]="['/tx' | relativeUrl, c.challengeTxid]">The objection</a></span>
+        </li></ul>
       </section>
     </ng-container>
+    <p class="mid" *ngIf="vm.one"><a class="btn btn-outline-primary" [routerLink]="'/l2' | relativeUrl">All bridges</a></p>
   </ng-container>
 </div>

@@ -25,6 +25,10 @@ export class DataLiveStreamComponent implements OnInit, OnDestroy {
     seo.setTitle('Live data');
   }
   ngOnInit() {
+    this.load();
+  }
+  load() {
+    this.read?.unsubscribe();
     this.read = this.api.watchCatalog$().subscribe((catalog) => {
       this.disconnect();
       this.state.next({ ...catalog, events: [], connection: 'disconnected' });

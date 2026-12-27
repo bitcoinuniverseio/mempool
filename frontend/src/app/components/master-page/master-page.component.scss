@@ -323,6 +323,9 @@
       min-width: 0;
       padding-inline: var(--u-space-1);
       width: 100%;
+
+      // The longest label needs the whole column on the smallest phones.
+      @media (max-width: 339.98px) { padding-inline: 1px; }
     }
 
     // Six or more destinations will not fit at 320px without either shrinking

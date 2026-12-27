@@ -43,7 +43,7 @@ describe('bootstrap planner source failures', () => {
     expect(component.calculating).toBe(false);
     expect(component.failure).toBeTruthy();
     expect(component.rejection?.stage).toBe('unavailable-node-source');
-    expect(component.rejectionTitle(component.rejection!)).toBe('Planning source unavailable');
+    expect(component.rejectionTitle(component.rejection!)).toBe('Not available right now');
   });
 
   it('clears a previous failure while retrying and rejects a projection that is not a measured plan', () => {
@@ -76,6 +76,8 @@ describe('bootstrap planner measured plans', () => {
     expect(component.hours(null)).toBe('not estimated');
     expect(component.hours(1.5)).toContain('assumed');
     expect(component.gb(measuredPlan.requirements.required_bytes)).toBe('4.40');
+    expect(component.hours(0.1)).toBe('6 min (assumed)');
+    expect(Math.round(component.filled)).toBe(44);
   });
 
   it('binds the plan to the requested height and network', () => {
@@ -101,13 +103,13 @@ describe('bootstrap planner measured plans', () => {
   });
 
   it.each([
-    [409, 'no-compatible-snapshot', 'No compatible snapshot'],
-    [409, 'snapshot-not-verified', 'not verified'],
-    [409, 'insufficient-capacity', 'insufficient'],
-    [409, 'chainstate-not-eligible', 'not eligible'],
-    [409, 'stale-measurement', 'stale'],
-    [404, 'node-not-observed', 'not observed'],
-    [503, 'durable-store-unavailable', 'unavailable'],
+    [409, 'no-compatible-snapshot', 'No snapshot fits'],
+    [409, 'snapshot-not-verified', 'not checked'],
+    [409, 'insufficient-capacity', 'Not enough'],
+    [409, 'chainstate-not-eligible', 'not at the right stage'],
+    [409, 'stale-measurement', 'too old'],
+    [404, 'node-not-observed', 'did not answer'],
+    [503, 'durable-store-unavailable', 'Not available'],
   ])('renders the typed rejection %s %s', (status, stage, title) => {
     const component = planner({ generateBootstrapPlan$: () => throwError(() => ({ status, error: { stage, error: 'reason text' } })) });
     component.calculatePlan();

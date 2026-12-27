@@ -14,9 +14,12 @@ import { combineLatest, Observable, of, Subscription } from 'rxjs';
 import { catchError, map, startWith, switchMap } from 'rxjs/operators';
 import {
   OrderingEvidenceState,
+  OrderingFindings,
   PrivateSubmissionApiService,
 } from './private-submission.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { OrderingFindingsComponent } from './ordering-findings.component';
+import { SUBMISSION_STYLES, SubmissionHeadComponent } from './submission-look';
 import { rawTransactionId, validProvider } from './submission-validation';
 const failure = (e: any) =>
   e?.error?.error || e?.message || 'Owned submission evidence unavailable.';
@@ -27,31 +30,73 @@ const statusOf = (e: any): number | null =>
 
 /** Plain-language labels for the typed ordering states the backend emits. */
 export const ORDERING_STATE_LABELS: Record<OrderingEvidenceState, string> = {
-  publicly_observed_before_inclusion: 'Seen in this observer\'s mempool before the block included it.',
-  not_observed_by_our_sensors: 'Never seen by this observer before inclusion.',
-  observed_only_in_template: 'Seen only in a collected block template, not in the mempool poll.',
-  provider_receipt_precedes_inclusion: 'A provider receipt predates inclusion.',
-  included_without_public_observation: 'Included without any public observation by this observer.',
-  ordering_changed_between_template_and_block: 'Its position changed between the collected template and the mined block.',
-  dependency_required_order: 'Its position follows from a dependency on an earlier transaction in the block.',
-  fee_consistent_order: 'Its position is consistent with fee-rate ordering.',
-  protocol_sensitive_order: 'Its position matters to a protocol that depends on ordering.',
-  insufficient_coverage: 'This observer has too little coverage of the block to say.',
-  unknown: 'Unknown.',
+  publicly_observed_before_inclusion: $localize`:@@mempool.stuck.s-seen:We saw it waiting before it was mined.`,
+  not_observed_by_our_sensors: $localize`:@@mempool.stuck.s-unseen:We never saw it waiting.`,
+  observed_only_in_template: $localize`:@@mempool.stuck.s-preview:Our block preview had it, but our waiting list check missed it.`,
+  provider_receipt_precedes_inclusion: $localize`:@@mempool.stuck.s-receipt:A service gave a receipt before it was mined.`,
+  included_without_public_observation: $localize`:@@mempool.stuck.s-first:We first saw it inside the block.`,
+  ordering_changed_between_template_and_block: $localize`:@@mempool.stuck.s-moved:It landed in a different place than we expected.`,
+  dependency_required_order: $localize`:@@mempool.stuck.s-linked:It comes after a payment it depends on.`,
+  fee_consistent_order: $localize`:@@mempool.stuck.s-fits:Its place fits its fee.`,
+  protocol_sensitive_order: $localize`:@@mempool.stuck.s-matters:Its place matters to a token or app.`,
+  insufficient_coverage: $localize`:@@mempool.stuck.s-little:We saw too little of this block to say.`,
+  unknown: $localize`:@@mempool.stuck.s-unknown:Not known.`,
 };
+
+const asFindings = (block: any): OrderingFindings => ({
+  network: block.network, state: 'observed', findings: block.transactions, retention: { blocks: 1, retained_blocks: 1 }, scope: block.scope,
+  coverage: [{ block_hash: block.block_hash, height: block.height, template_coverage: block.template_coverage, transactions: block.transactions.length, findings: block.transactions.length }],
+});
 
 @Component({
   selector: 'app-submission-evidence',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe, FactListComponent],
+  imports: [SubmissionHeadComponent, CommonModule, FormsModule, RouterModule, RelativeUrlPipe, FactListComponent, OrderingFindingsComponent],
   templateUrl: './submission-evidence.component.html',
-  styles: [
-    'nav{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}',
-  ],
+  styles: [SUBMISSION_STYLES, `
+    .line { color: var(--u-text-muted); max-width: 440px; width: 100%; }
+    .line rect { fill: var(--u-surface-inset); }
+    .here rect { fill: var(--u-brand-subtle); stroke: var(--u-brand); }
+    .pin { fill: var(--u-brand); stroke: var(--u-brand); }
+    .next { fill: var(--u-text-primary); font-size: 15px; font-weight: 700; stroke: none; text-anchor: middle; }
+    .mid { text-align: center; }
+    .places { display: flex; flex-wrap: wrap; gap: 12px 40px; justify-content: center; list-style: none; margin: 0; padding: 0; }
+    .places li { display: grid; }
+    .places strong { font-size: 1.5rem; }
+    .go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  `],
 })
 export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
   @Input() view = 'overview';
-  @Input() title = 'Private submission';
+  @Input() title = $localize`:@@mempool.stuck.title:Is my payment stuck?`;
+  /** Words the template chooses between. */
+  readonly say = {
+    line: $localize`:@@mempool.stuck.line:Payments wait in line for the next block.`,
+    notHere: $localize`:@@mempool.stuck.not-here:It is not waiting here`,
+    cantCheck: $localize`:@@mempool.stuck.cant-check:Could not check it right now`,
+    notId: $localize`:@@mempool.stuck.not-id:That is not a payment ID`,
+    slow: $localize`:@@mempool.stuck.slow:Still loading. This can take a minute.`,
+    noRecord: $localize`:@@mempool.stuck.no-record:We have no record of this one.`,
+    hidden: $localize`:@@mempool.stuck.hidden-path:Send it through a hidden path.`,
+    notOpen: $localize`:@@mempool.stuck.not-open:Not open yet. You can send it the normal way.`,
+    sendPrivately: $localize`:@@mempool.stuck.send-privately:Send privately`,
+    send: $localize`:@@mempool.stuck.send:Send a payment`,
+    notProbed: $localize`:@@mempool.stuck.not-probed:not probed yet`,
+    reached: $localize`:@@mempool.stuck.reached:reached`,
+    notReached: $localize`:@@mempool.stuck.not-reached:not reached`,
+    yes: $localize`:@@mempool.stuck.yes:Yes`,
+    no: $localize`:@@mempool.stuck.no:No`,
+    never: $localize`:@@mempool.stuck.never:Never`,
+    notSaid: $localize`:@@mempool.stuck.not-said:Not said`,
+    none: $localize`:@@mempool.stuck.none:None`,
+    payment: $localize`:@@mempool.stuck.payment:payment`,
+    payments: $localize`:@@mempool.stuck.payments:payments`,
+    noPreview: $localize`:@@mempool.stuck.no-preview:None for this block`,
+    recorded: $localize`:@@mempool.stuck.recorded:Recorded`,
+    notKnown: $localize`:@@mempool.stuck.not-known:Not known`,
+    loading: $localize`:@@mempool.common.loading:Loading…`,
+    off: $localize`:@@mempool.common.off:Not available right now.`,
+  };
   /**
    * loading; data; or error with the backend's typed stage and HTTP status,
    * so a 404 (transaction-not-observed, block-not-observed,
@@ -59,21 +104,20 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
    * empty success, and a 503 reads as an absent source.
    */
   vm: any = { loading: true };
+  /** One block, in the shape the findings picture reads. */
+  block: OrderingFindings | null = null;
   raw = '';
   diagnosis: any = null;
   diagnosisError = '';
   diagnosisStage: string | null = null;
   diagnosisStatus: number | null = null;
   diagnosing = false;
+  slow = false;
+  private waiting?: ReturnType<typeof setTimeout>;
   private sub?: Subscription;
   private request?: Subscription;
-  links = [
-    ['/mempool/submission', 'Overview'],
-    ['/mempool/private-broadcast', 'Broadcast'],
-    ['/mempool/accelerators', 'Accelerators'],
-    ['/mempool/receipts', 'Receipts'],
-    ['/intelligence/ordering', 'Ordering'],
-  ];
+  /** The payment ID last asked about, so it can still be looked up. */
+  asked: string | null = null;
   readonly orderingLabels = ORDERING_STATE_LABELS;
   constructor(
     @Inject(PrivateSubmissionApiService)
@@ -82,6 +126,10 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
     @Inject(ChangeDetectorRef) private cdr: ChangeDetectorRef
   ) {}
   ngOnInit(): void {
+    this.load();
+  }
+  load(): void {
+    this.sub?.unsubscribe();
     this.sub = combineLatest([this.api.network$, this.route.paramMap])
       .pipe(
         switchMap(([, p]) => {
@@ -135,6 +183,8 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
       )
       .subscribe((v) => {
         this.vm = v;
+        this.block = this.view === 'block' && this.vm.data ? asFindings(this.vm.data) : null;
+        this.wait(v.loading);
         this.cdr.markForCheck();
       });
   }
@@ -145,9 +195,34 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
     return 'other';
   }
   orderingLabel(state: unknown): string {
-    return (typeof state === 'string' && (this.orderingLabels as Record<string, string>)[state]) || 'Unknown.';
+    return (typeof state === 'string' && (this.orderingLabels as Record<string, string>)[state]) || ORDERING_STATE_LABELS.unknown;
+  }
+  /** A long wait says so, so it does not look stuck. */
+  private wait(loading: boolean): void {
+    clearTimeout(this.waiting);
+    this.slow = false;
+    if (loading) {
+      this.waiting = setTimeout(() => { this.slow = true; this.cdr.markForCheck(); }, 8000);
+    }
+  }
+  isPlace(value: unknown): value is number { return Number.isInteger(value) && (value as number) >= 0; }
+  /** Where it stands in line: 0 is the next block, 3 is anything further back. */
+  get spot(): number {
+    const at = this.diagnosis?.package?.projected_block_index;
+    return Number.isInteger(at) && at >= 0 ? Math.min(3, at) : 3;
+  }
+  get place(): string {
+    const at = this.diagnosis?.package?.projected_block_index;
+    if (!Number.isInteger(at) || at < 0) return $localize`:@@mempool.stuck.waiting:It is waiting`;
+    return at === 0 ? $localize`:@@mempool.stuck.in-line:In line for the next block` : $localize`:@@mempool.stuck.away:About ${at + 1}:blocks: blocks away`;
+  }
+  /** What miners see, with the fee of related payments, when we know it. */
+  get paying(): string {
+    const rate = this.diagnosis?.package?.effective_feerate_sats_vb ?? this.diagnosis?.feerate_sats_vb;
+    return typeof rate === 'number' && Number.isFinite(rate) ? rate.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '';
   }
   clear(): void {
+    this.asked = null;
     this.request?.unsubscribe();
     this.diagnosis = null;
     this.diagnosisError = '';
@@ -169,6 +244,7 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
         'Provide a transaction ID or complete raw transaction.';
       return;
     }
+    this.asked = txid;
     this.diagnosing = true;
     this.request = this.api.diagnose$(raw).subscribe({
       next: (r) => {
@@ -198,6 +274,7 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
         : String(v);
   }
   ngOnDestroy(): void {
+    clearTimeout(this.waiting);
     this.clear();
     this.sub?.unsubscribe();
   }

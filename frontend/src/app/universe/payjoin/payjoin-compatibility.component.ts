@@ -1,121 +1,81 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Subscription } from 'rxjs';
-import { PayjoinApiService, PayjoinCompatibilityEntry } from './payjoin.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { JoinmarketWarningComponent } from '@app/universe/collaborative-privacy/joinmarket-warning.component';
+
+interface PayjoinWallet { name: string; logo: string; site: string; on: 'Phone' | 'Computer'; pay: boolean; receive: boolean }
+
+/** The day each wallet's own code and release notes were last read. */
+export const CHECKED = '2026-12-25';
+/**
+ * Only wallets whose current code still makes Payjoins. The server's list is not
+ * used here: on that day it still named three that had stopped, one of them unsafe.
+ */
+export const WALLETS: PayjoinWallet[] = [
+  { name: 'Bull Bitcoin', logo: 'bull-bitcoin', site: 'https://www.bullbitcoin.com', on: 'Phone', pay: true, receive: true },
+  { name: 'Cake Wallet', logo: 'cake-wallet', site: 'https://cakewallet.com', on: 'Phone', pay: true, receive: true },
+  { name: 'Sparrow', logo: 'sparrow', site: 'https://sparrowwallet.com', on: 'Computer', pay: true, receive: false },
+];
+export const STOPPED = ['BTCPay Server', 'Wasabi Wallet'];
 
 @Component({
   selector: 'app-payjoin-compatibility',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [CommonModule, JoinmarketWarningComponent, RelativeUrlPipe, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Payjoin wallets</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Wallets that support Payjoin.
-        </p>
+    <div class="container-xl wallets-page">
+      <h1>Pick a Payjoin wallet</h1>
+      <p class="lead-in">The person you pay needs one too.</p>
 
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/payments/payjoin' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/analyze' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/directory' | relativeUrl">Relays</a>
-          <a class="nav-link active" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">Wallets</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/playground' | relativeUrl">Try it</a>
-        </nav>
-      </header>
+      <ul class="wallets">
+        <li *ngFor="let wallet of wallets">
+          <span class="logo"><img [src]="'/resources/universe/brands/' + wallet.logo + '.png'" alt="" width="72" height="72" /></span>
+          <h2>{{ wallet.name }}</h2>
+          <p class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="wallet.on === 'Phone' ? 'M7 2.500h10v19H7zM11 18.500h2' : 'M3 4h18v12H3zM8 20.500h8M12 16v4.500'" /></svg>{{ wallet.on }}</p>
+          <ul class="can">
+            <li [class.no]="!wallet.pay"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="wallet.pay ? tick : cross" /></svg><span *ngIf="!wallet.pay" class="visually-hidden">Can't: </span>Pay</li>
+            <li [class.no]="!wallet.receive"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="wallet.receive ? tick : cross" /></svg><span *ngIf="!wallet.receive" class="visually-hidden">Can't: </span>Get paid</li>
+          </ul>
+          <a class="site" [href]="wallet.site" target="_blank" rel="noopener noreferrer">Open website<span class="visually-hidden"> of {{ wallet.name }} (opens in a new tab)</span></a>
+        </li>
+      </ul>
 
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3" role="status">
-        Not available right now.
-      </div>
-
-      <div *ngIf="!loading && catalog.length > 0" class="card bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Payjoin wallets, scroll horizontally" i18n-aria-label>
-          <table class="table table-hover align-middle mb-0">
-            <thead>
-              <tr>
-                <th>Wallet</th>
-                <th>Role</th>
-                <th>Payjoin v1</th>
-                <th>Payjoin v2</th>
-                <th>Status</th>
-                <th>Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let item of catalog">
-                <td class="fw-bold">{{ item.software }}</td>
-                <td><span class="badge bg-secondary">{{ item.role | uppercase }}</span></td>
-                <td>
-                  <span class="badge" [ngClass]="item.bip78_v1_http ? 'bg-success' : 'bg-secondary'">
-                    {{ item.bip78_v1_http ? 'Yes' : 'No' }}
-                  </span>
-                </td>
-                <td>
-                  <span class="badge" [ngClass]="item.bip77_v2_ohttp ? 'bg-success' : 'bg-secondary'">
-                    {{ item.bip77_v2_ohttp ? 'Yes' : 'No' }}
-                  </span>
-                </td>
-                <td><span class="badge bg-primary">{{ item.status | titlecase }}</span></td>
-                <td class="small text-muted">{{ item.notes }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <app-joinmarket-warning></app-joinmarket-warning>
+      <p class="stopped">No longer do Payjoin: {{ stopped.join(', ') }}.<br />Checked {{ checked | date: 'mediumDate' }}.</p>
+      <p class="back"><a [routerLink]="'/payments/payjoin' | relativeUrl">How Payjoin works</a></p>
     </div>
   `,
   styles: [`
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--bs-primary, #f7931a);
-      color: #fff;
-    }
+    .wallets-page { max-width: 960px; padding-bottom: 4rem; padding-top: 2rem; }
+    h1 { font-weight: 700; margin: 0; text-align: center; }
+    .lead-in { font-size: 1.125rem; margin: .5rem 0 1.5rem; text-align: center; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    .wallets { display: grid; gap: 1rem; margin-bottom: 2rem; }
+    .wallets > li { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: flex; flex-direction: column; padding: 1.5rem 1.25rem; text-align: center; }
+    .logo { align-items: center; background: #fff; border: 1px solid var(--u-border-strong); border-radius: 22px; display: flex; height: 96px; justify-content: center; width: 96px; }
+    .logo img { border-radius: 12px; }
+    h2 { font-size: 1.5rem; font-weight: 700; margin: .75rem 0 .25rem; }
+    .on { align-items: center; color: var(--u-text-secondary); display: flex; gap: .375rem; margin: 0 0 1rem; }
+    svg { fill: none; height: 22px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 22px; }
+    .can { display: flex; flex-wrap: wrap; font-size: 1.125rem; font-weight: 600; gap: .5rem 1.25rem; justify-content: center; margin-bottom: 1.25rem; }
+    .can li { align-items: center; display: flex; gap: .375rem; }
+    .can svg { color: var(--u-state-proven); stroke-width: 2.6; }
+    .can .no { color: var(--u-text-secondary); font-weight: 400; }
+    .can .no svg { color: var(--u-text-secondary); }
+    .site { align-items: center; background: var(--u-brand); border-radius: var(--u-radius-md); color: var(--u-brand-contrast); display: flex; font-weight: 700; justify-content: center; margin-top: auto; min-height: 52px; padding: .5rem 1rem; text-decoration: none; width: 100%; }
+    .stopped { color: var(--u-text-secondary); margin: 1.25rem 0 0; text-align: center; }
+    .back { margin: .5rem 0 0; text-align: center; }
+    .back a { align-items: center; color: var(--u-text-primary); display: inline-flex; font-weight: 600; min-height: 44px; text-decoration: underline; }
+    a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+    @media (min-width: 768px) { .wallets { grid-template-columns: repeat(3, 1fr); } }
   `],
 })
-export class PayjoinCompatibilityComponent implements OnInit, OnDestroy {
-  catalog: PayjoinCompatibilityEntry[] = [];
-  loading = true;
-  error: string | null = null;
-  private sub = new Subscription();
-
-  constructor(
-    private api: PayjoinApiService,
-    private cd: ChangeDetectorRef
-  ) {}
-
-  ngOnInit(): void {
-    this.sub.add(
-      this.api.getCompatibility$().subscribe({
-        next: data => {
-          this.catalog = data;
-          this.loading = false;
-          this.cd.markForCheck();
-        },
-        error: err => {
-          this.error = 'Not available right now.';
-          this.loading = false;
-          this.cd.markForCheck();
-        },
-      })
-    );
-  }
-
-  ngOnDestroy(): void {
-    this.sub.unsubscribe();
-  }
+export class PayjoinCompatibilityComponent {
+  readonly wallets = WALLETS;
+  readonly stopped = STOPPED;
+  readonly checked = CHECKED;
+  readonly tick = 'M5 12.500l4.500 4.500L19 7.500';
+  readonly cross = 'M7 7l10 10M17 7 7 17';
 }

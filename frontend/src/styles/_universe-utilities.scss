@@ -1,0 +1,33 @@
+// Spacing and type helpers the templates already ask for.
+//
+// Many pages were written with Bootstrap 5 class names, but this app ships
+// Bootstrap 4, which has none of these. The classes did nothing, so buttons,
+// tabs and cards touched each other and headline numbers were body size.
+// Names and values follow Bootstrap 5; delete this file if the app moves to it.
+//
+// .text-end is left out on purpose. In a table wider than its box it moved the
+// last column's final digits out of view, so 1,861 read as 1,86.
+
+.gap-1 { gap: 0.25rem; }
+.gap-2 { gap: 0.5rem; }
+.gap-3 { gap: 1rem; }
+.gap-4 { gap: 1.5rem; }
+
+// Bootstrap 4 rows already have side gutters. Only the space between stacked
+// rows is missing.
+.row.g-2 { row-gap: 0.5rem; }
+.row.g-3 { row-gap: 1rem; }
+.row.g-4 { row-gap: 1.5rem; }
+
+.me-1 { margin-right: 0.25rem !important; }
+.me-2 { margin-right: 0.5rem !important; }
+.me-3 { margin-right: 1rem !important; }
+.ms-1 { margin-left: 0.25rem !important; }
+.ms-2 { margin-left: 0.5rem !important; }
+.ms-auto { margin-left: auto !important; }
+
+// Bootstrap 4 sets a normal weight on .small, which these must win over.
+.fw-semibold { font-weight: var(--u-weight-semibold) !important; }
+.fw-bold { font-weight: var(--u-weight-bold) !important; }
+.fs-4 { font-size: 1.5rem !important; }
+.fs-5 { font-size: 1.25rem !important; }

@@ -80,7 +80,7 @@
         <p *ngIf="estimate.values as fees"><app-fee-rate [fee]="fees.fastestFee" unitClass="" rounding="1.0-2"></app-fee-rate></p>
         <p class="label fee-status" role="status" *ngIf="estimate.status !== 'ready'">
           @if (estimate.status === 'stale') {
-            <span i18n="clock.fees-stale">Stale</span> <time>{{ estimate.observedAt | date:'short' }}</time>
+            <span i18n="clock.fees-stale">Stale</span>&ngsp;<time>{{ estimate.observedAt | date:'short' }}</time>
           } @else if (estimate.status === 'syncing') {
             <span i18n="clock.fees-syncing">Syncing</span>
           } @else {

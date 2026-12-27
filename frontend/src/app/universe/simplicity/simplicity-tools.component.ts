@@ -1,133 +1,90 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SimplicityCompilerService, SimplicityCompiledOutput } from './simplicity-compiler.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { LockKind, SimplicityHeadComponent, SimplicityPictureComponent, SIMPLICITY_STYLES } from './simplicity-look';
 
-const SAMPLE_SOURCE = 'fn main() {\n    let value: u32 = witness::VALUE;\n    assert!(jet::eq_32(value, 42));\n}';
+/** Three rules the bundled compiler accepts. The key is the public generator point, so no one can mistake it for a wallet. */
+const EXAMPLES: { kind: LockKind; name: string; says: string; source: string; witness: string }[] = [
+  { kind: 'time', name: 'Wait', says: 'Opens at block 1,000,000', witness: '{}',
+    source: 'fn main() {\n    let height: Height = 1000000;\n    jet::check_lock_height(height);\n}' },
+  { kind: 'number', name: 'Secret number', says: 'Opens with the right number', witness: '{"VALUE":{"value":"42","type":"u32"}}',
+    source: 'fn main() {\n    let value: u32 = witness::VALUE;\n    assert!(jet::eq_32(value, 42));\n}' },
+  { kind: 'key', name: 'One owner', says: 'Opens with one key', witness: `{"SIGNATURE":{"value":"0x${'00'.repeat(64)}","type":"Signature"}}`,
+    source: 'fn main() {\n    let owner: Pubkey = 0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798;\n    let message: u256 = jet::sig_all_hash();\n    jet::bip_0340_verify((owner, message), witness::SIGNATURE);\n}' },
+];
 
 @Component({
   selector: 'app-simplicity-tools',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, FormsModule, SimplicityHeadComponent, SimplicityPictureComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Simplicity compiler</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Write a Simplicity program and compile it here.
-        </p>
+    <div class="container-xl page">
+      <app-simplicity-head heading="Lock coins with a rule"></app-simplicity-head>
 
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/liquid/simplicity' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/liquid/simplicity/contracts' | relativeUrl">Programs</a>
-          <a class="nav-link active" [routerLink]="'/tools/simplicity' | relativeUrl">Compiler</a>
-          <a class="nav-link" [routerLink]="'/tools/simplicity/verify' | relativeUrl">Verify</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Program <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-            <div class="mb-3">
-              <label class="visually-hidden" for="simplicity-tools-source">Program</label>
-              <textarea
-                id="simplicity-tools-source"
-                class="form-control font-monospace small"
-                rows="14"
-                [(ngModel)]="sourceCode"
-                (ngModelChange)="edited()"
-              ></textarea>
-            </div>
-
-            <label for="simplicity-arguments">Parameters (JSON)</label>
-            <textarea id="simplicity-arguments" class="form-control font-monospace mb-2" [(ngModel)]="argumentsJson" (ngModelChange)="edited()" rows="2"></textarea>
-            <label for="simplicity-witness">Witness (JSON, stays in browser)</label>
-            <textarea id="simplicity-witness" class="form-control font-monospace mb-2" [(ngModel)]="witnessJson" (ngModelChange)="edited()" rows="2" autocomplete="off"></textarea>
-            <p class="small text-muted">Example: {{ '{"VALUE":{"value":"42","type":"u32"}}' }}. This does not run the contract.</p>
-            <p *ngIf="error" class="text-danger" role="alert">{{ error }}</p>
-
-            <div class="d-flex gap-2">
-              <button class="btn btn-primary" (click)="compile()" [disabled]="compiling">
-                <span *ngIf="compiling" class="spinner-border spinner-border-sm me-1"></span>
-                Compile
-              </button>
-              <button class="btn btn-outline-secondary" (click)="loadSample()">
-                Load sample
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-
-            <div *ngIf="!compiledOutput && !compiling" class="text-center py-5 text-muted">
-              Press Compile to see the result.
-            </div>
-
-            <div *ngIf="compiling" class="text-center py-5 text-muted">
-              <div class="spinner-border text-primary mb-2"></div>
-              <div>Loading…</div>
-            </div>
-
-            <div *ngIf="compiledOutput">
-              <div class="alert alert-success py-2 px-3 small mb-3">
-                Compiled.
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Commitment root (CMR)</div>
-                <div class="font-monospace small text-break mt-1">{{ compiledOutput.cmr }}</div>
-              </div>
-
-              <div class="row g-2 mb-3">
-                <div class="col-6">
-                  <div class="p-2 border rounded bg-body">
-                    <div class="text-muted small">Cost</div>
-                    <div class="fw-bold">{{ compiledOutput.static_cost }} milliweight units</div>
-                  </div>
-                </div>
-                <div class="col-6">
-                  <div class="p-2 border rounded bg-body">
-                    <div class="text-muted small">Memory</div>
-                    <div class="fw-bold">{{ compiledOutput.memory_bound }} bits, {{ compiledOutput.extra_frames }} extra frames</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="small text-muted mb-2">Type: {{ compiledOutput.program_type }}</div>
-              <div class="small mb-3">Witness (base64): <span class="font-monospace text-break">{{ compiledOutput.witness_base64 || '(empty)' }}</span></div>
-
-              <div class="mb-3">
-                <div class="text-muted small mb-1">Program (base64)</div>
-                <div class="font-monospace small p-2 border rounded bg-body text-break" style="max-height: 100px; overflow-y: auto;">
-                  {{ compiledOutput.program_base64 }}
-                </div>
-              </div>
-
-              <div class="alert alert-info py-2 px-3 small m-0">
-                The compiler is still early. Test before using real funds.
-              </div>
-            </div>
-          </div>
-        </div>
+      <div class="choices" role="group" aria-label="Examples">
+        <button type="button" *ngFor="let e of examples" class="btn" [class.btn-primary]="kind === e.kind" [class.btn-outline-secondary]="kind !== e.kind" [attr.aria-pressed]="kind === e.kind" (click)="pickExample(e.kind)">{{ e.name }}</button>
       </div>
+
+      <section class="panel">
+        <ng-container *ngIf="shown as e">
+          <app-simplicity-picture [kind]="e.kind"></app-simplicity-picture>
+          <h2>{{ e.says }}</h2>
+          <span class="u-sample-badge">Sample data</span>
+        </ng-container>
+        <h2 *ngIf="!shown">Your own rule</h2>
+        <label class="visually-hidden" for="simplicity-tools-source">Program</label>
+        <textarea id="simplicity-tools-source" class="code" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="sourceCode" (ngModelChange)="edited()"></textarea>
+        <button type="button" class="btn btn-primary" (click)="compile()" [disabled]="compiling">{{ compiling ? 'Building…' : 'Build it' }}</button>
+        <details>
+          <summary>Values</summary>
+          <label for="simplicity-witness">To open it (stays on this device)</label>
+          <textarea id="simplicity-witness" class="code" [(ngModel)]="witnessJson" (ngModelChange)="edited()" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          <label for="simplicity-arguments">Settings</label>
+          <textarea id="simplicity-arguments" class="code" [(ngModel)]="argumentsJson" (ngModelChange)="edited()" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        </details>
+      </section>
+
+      <section class="panel" *ngIf="error" role="alert">
+        <div class="verdict bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m8.500 8.500 7 7M15.500 8.500l-7 7" /></svg></div>
+        <h2>It does not build yet</h2>
+        <p class="why">{{ reason }}</p>
+        <details *ngIf="reason !== error"><summary>Details</summary><pre class="code" tabindex="0">{{ error }}</pre></details>
+      </section>
+
+      <section class="panel" *ngIf="compiledOutput as out" role="status">
+        <div class="verdict good"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg></div>
+        <h2>It builds</h2>
+        <ul class="facts"><li><strong>{{ size | number }} bytes</strong><span>Size</span></li></ul>
+        <p>Not tested with real coins.</p>
+        <button type="button" class="btn btn-outline-primary" (click)="copy()">{{ copied ? 'Copied' : 'Copy the program' }}</button>
+        <details>
+          <summary>Details</summary>
+          <dl>
+            <dt>Fingerprint (CMR)</dt><dd>{{ out.cmr }}</dd>
+            <dt>Program (base64)</dt><dd>{{ out.program_base64 }}</dd>
+            <dt>Values to open it (base64)</dt><dd>{{ out.witness_base64 || 'None' }}</dd>
+            <dt>Cost</dt><dd>{{ out.static_cost | number }} milliweight units</dd>
+            <dt>Memory</dt><dd>{{ out.memory_bound | number }} bits, {{ out.extra_frames }} extra frames</dd>
+            <dt>Type</dt><dd>{{ out.program_type }}</dd>
+            <dt>Built with</dt><dd>{{ out.version }}</dd>
+          </dl>
+        </details>
+      </section>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+  styles: [SIMPLICITY_STYLES, `
+    .choices { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); margin: 0 auto 16px; max-width: 720px; }
+    .choices .btn { padding-inline: 8px; white-space: normal; }
+    .why { max-width: 100%; overflow-wrap: anywhere; }
+    pre { margin: 0; overflow-x: auto; }
   `],
 })
 export class SimplicityToolsComponent implements OnDestroy {
-  sourceCode = 'fn main() {\n    let value: u32 = 42;\n    assert!(jet::eq_32(value, 42));\n}';
+  readonly examples = EXAMPLES;
+  sourceCode = EXAMPLES[0].source;
+  copied = false;
   argumentsJson = '{}';
   witnessJson = '{}';
   compiling = false;
@@ -136,17 +93,32 @@ export class SimplicityToolsComponent implements OnDestroy {
   private generation = 0;
   private cancel: (() => void) | null = null;
   constructor(private cdr: ChangeDetectorRef, private compiler: SimplicityCompilerService) {}
-  /** True while the editor still holds the bundled template. */
-  get isSample(): boolean { return this.sourceCode === SAMPLE_SOURCE; }
+  /** The example still in the editor, unchanged. */
+  get shown() { return EXAMPLES.find(e => e.source === this.sourceCode); }
+  get kind(): LockKind | null { return this.shown?.kind ?? null; }
+  /** The compiler points at the code with carets; the reason follows them. */
+  get reason(): string {
+    const line = /^\s*(\d+) \|/m.exec(this.error ?? '')?.[1], why = /\^+ *([^\n]+)/.exec(this.error ?? '')?.[1];
+    return why ? (line ? 'Line ' + line + ': ' : '') + why.replace(/`/g, '') : this.error ?? '';
+  }
+  get size(): number { return this.compiledOutput ? atob(this.compiledOutput.program_base64).length : 0; }
   edited(): void {
     this.generation++; this.cancel?.(); this.cancel = null;
-    this.compiling = false; this.compiledOutput = null; this.error = null;
+    this.compiling = false; this.compiledOutput = null; this.error = null; this.copied = false;
   }
-  loadSample(): void {
+  loadSample(kind: LockKind = 'number'): void {
+    const example = EXAMPLES.find(e => e.kind === kind)!;
     this.edited();
-    this.sourceCode = SAMPLE_SOURCE;
+    this.sourceCode = example.source;
     this.argumentsJson = '{}';
-    this.witnessJson = '{"VALUE":{"value":"42","type":"u32"}}';
+    this.witnessJson = example.witness;
+    this.cdr.markForCheck();
+  }
+  /** Picking an example builds it: one tap to a result. */
+  pickExample(kind: LockKind): void { this.loadSample(kind); void this.compile(); }
+  async copy(): Promise<void> {
+    const text = this.compiledOutput?.program_base64;
+    try { if (text) { await navigator.clipboard.writeText(text); this.copied = this.compiledOutput?.program_base64 === text; } } catch { this.copied = false; }
     this.cdr.markForCheck();
   }
   async compile(): Promise<void> {

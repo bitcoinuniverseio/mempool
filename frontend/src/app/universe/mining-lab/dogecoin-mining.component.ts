@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { AsyncPipe, CommonModule } from '@angular/common';
 import { UniverseApiService } from '@app/universe/universe-api.service';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { emptyBlockStats, intervalStats } from './mining-analysis';
+import { emptyBlockStats, formatDuration, intervalBars, intervalStats } from './mining-analysis';
 import { AuxPowResult, ParsedAuxPow, parseAuxPowBlock } from './auxpow-parser';
 
 /**
@@ -29,10 +29,13 @@ export class DogecoinMiningComponent {
   private readonly universeApi = inject(UniverseApiService);
 
   readonly TARGET_SECONDS = 60;
+  /** The most the recent blocks route will return. It refuses anything above. */
+  readonly WINDOW = 50;
+  readonly duration = formatDuration;
   readonly rawHex = signal('');
   readonly result = signal<AuxPowResult | null>(null);
 
-  readonly stats$ = this.universeApi.getChainRecentBlocks$('dogecoin', 60).pipe(
+  readonly stats$ = this.universeApi.getChainRecentBlocks$('dogecoin', this.WINDOW).pipe(
     catchError(() => of(null)),
     map((view) => {
       const blocks = (view?.blocks ?? []).map((block) => ({
@@ -42,7 +45,12 @@ export class DogecoinMiningComponent {
         sizeBytes: block.sizeBytesAtomic === null ? null : Number(block.sizeBytesAtomic),
         minerName: block.miner?.name ?? null,
       })).filter((block) => Number.isFinite(block.time));
+      const { bars, targetPercent } = intervalBars(blocks, this.TARGET_SECONDS);
       return {
+        // A failed read is not an empty chain, and the page must not say so.
+        unavailable: view === null,
+        targetPercent,
+        bars: [...bars].reverse().map((bar) => ({ ...bar, label: `${bar.height}: ${formatDuration(bar.seconds)}` })),
         intervals: intervalStats(blocks, this.TARGET_SECONDS),
         empty: emptyBlockStats(blocks),
         window: blocks.length,

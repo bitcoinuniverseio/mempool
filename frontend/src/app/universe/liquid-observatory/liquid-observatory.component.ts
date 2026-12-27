@@ -7,6 +7,7 @@ import { LiquidNodeView } from './liquid-node-view';
 import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { exactLiquidAmount, liquidPageFence, requireLiquid } from './liquid-evidence';
 import { LiquidAssetPage, LiquidAssetRecord, LiquidFederationEpoch, LiquidNetwork, LiquidObservatoryCoverage, LiquidObservatorySummary, LiquidPegPage, LiquidPegRecord, LiquidPegOutRecord } from './liquid-observatory.types';
 
@@ -17,7 +18,7 @@ export interface LiquidViewModel {
  pegs?: LiquidPegRecord[]; pegOuts?: LiquidPegOutRecord[]; pegPage?: LiquidPegPage; pegOutPage?: LiquidPegPage;
  errors: Record<string,string>; pending: Record<string,boolean>; notice?: string;
 }
-@Component({selector:'app-liquid-observatory',templateUrl:'./liquid-observatory.component.html',styleUrls:['../product-page.scss','./liquid-observatory.component.scss'],standalone:true,imports:[RelativeUrlPipe,CommonModule,RouterModule,FormsModule],changeDetection:ChangeDetectionStrategy.OnPush})
+@Component({selector:'app-liquid-observatory',templateUrl:'./liquid-observatory.component.html',styleUrls:['../product-page.scss','./liquid-observatory.component.scss'],standalone:true,imports:[PageStateComponent,RelativeUrlPipe,CommonModule,RouterModule,FormsModule],changeDetection:ChangeDetectionStrategy.OnPush})
 export class LiquidObservatoryComponent implements OnInit,OnDestroy {
  network: LiquidNetwork='liquidv1';
  private readonly destroyed$=new Subject<void>();
@@ -32,6 +33,8 @@ export class LiquidObservatoryComponent implements OnInit,OnDestroy {
  private readonly state=new BehaviorSubject<LiquidViewModel>(this.vm);
  readonly vm$=this.state.asObservable();
  readonly amount=exactLiquidAmount;
+ /** Words the template chooses between. */
+ readonly say = { readMore: $localize`:@@mempool.liquid.read-more:Read more`, noneYet: $localize`:@@mempool.liquid.none-yet:None so far.`, syncing: $localize`:@@mempool.liquid.syncing:Syncing`, synced: $localize`:@@mempool.liquid.synced:In sync`, hidden: $localize`:@@mempool.liquid.hidden:Hidden`, off: $localize`:@@mempool.common.off:Not available right now.`, loading: $localize`:@@mempool.common.loading:Loading…`, none: $localize`:@@mempool.common.none-found:None found.`, detailsOf: (name: string): string => $localize`:@@mempool.liquid.details-of:Details of ${name}:name:` };
  constructor(private api:UniverseApiService,private seo:SeoService){this.seo.setTitle('Liquid');}
  ngOnInit():void {this.refresh();}
  ngOnDestroy():void{this.destroyed=true;this.destroyed$.next();this.destroyed$.complete();this.reads.unsubscribe();this.nodeNetwork.complete();this.state.complete();}
@@ -53,10 +56,10 @@ export class LiquidObservatoryComponent implements OnInit,OnDestroy {
   const previous=this.vm.projection;if(!previous||previous.status!=='PARTIAL'||this.vm.pending.advance||this.vm.pending.projection)return;
   this.read('advance',()=>this.api.advanceLiquidProjection$(this.network,previous.cursor),v=>{
    requireLiquid(v.source.profileSha256===previous.source.profileSha256 && v.progress.processedBlocks>=previous.progress.processedBlocks && v.progress.processedBlocks<=previous.progress.processedBlocks+16,'The manual projection receipt does not match the previous bounded cursor.');
-   this.vm.projection=v;this.vm.notice='Updated. Refresh to see the new data.';
-  },error=>{if(error?.status===409){this.vm.notice='The data changed. Refreshing.';this.refreshProjection();}});
+   this.vm.projection=v;this.vm.notice=$localize`:@@mempool.liquid.updated:Updated. Refresh to see the new data.`;
+  },error=>{if(error?.status===409){this.vm.notice=$localize`:@@mempool.liquid.changed:The data changed. Refreshing.`;this.refreshProjection();}});
  }
- cancel():void{this.reads.unsubscribe();this.reads=new Subscription();this.vm.pending={};this.vm.notice='Cancelled.';this.publish();}
+ cancel():void{this.reads.unsubscribe();this.reads=new Subscription();this.vm.pending={};this.vm.notice=$localize`:@@mempool.liquid.cancelled:Cancelled.`;this.publish();}
  loadAssets(more=false):void{
   const prior=this.vm.assetPage,offset=more?prior?.nextOffset:0;if(offset===null||offset===undefined)return;
   this.read('assets',()=>this.api.getLiquidAssets$(this.network,offset),v=>{

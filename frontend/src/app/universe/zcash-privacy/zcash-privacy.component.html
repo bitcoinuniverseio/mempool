@@ -1,6 +1,6 @@
 <div class="container-xl product-page">
   <header class="page-head">
-    <nav class="crumbs">
+    <nav class="crumbs" aria-label="Breadcrumb">
       <a [routerLink]="['/' | relativeUrl]">Home</a>
       <span class="divider">/</span>
       <a [routerLink]="['/zcash' | relativeUrl]">Zcash</a>
@@ -13,98 +13,51 @@
     </p>
   </header>
 
-  <nav class="nav-tabs">
+  <nav class="nav-tabs" aria-label="Section">
     <a [routerLink]="['/zcash/privacy' | relativeUrl]" class="active">Pools</a>
     <a [routerLink]="['/zcash/privacy/workspace' | relativeUrl]">Your payments</a>
   </nav>
 
   <ng-container *ngIf="vm$ | async as vm">
-    <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Loading…</p>
+    <div *ngIf="vm.kind === 'loading'" class="panel hold" role="status">
+      <span class="visually-hidden">Loading…</span>
+      <span class="hold-line wide"></span><span class="hold-line bar"></span><span class="hold-line"></span>
     </div>
 
-    <div *ngIf="vm.kind === 'error'">
-      <p class="text-muted" role="status">Not available right now.</p>
-      <button type="button" (click)="retry()">Try again</button>
+    <div *ngIf="vm.kind === 'error'" class="panel off" role="status">
+      <img src="/resources/universe/chains/zcash.png" width="44" height="44" alt="">
+      <span>Not available right now.</span>
+      <button type="button" class="act" (click)="retry()">Try again</button>
     </div>
 
-    <ng-container *ngIf="vm.kind === 'ready' && vm.summary">
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <span class="metric-label">Private share</span>
-          <span class="metric-value">{{ vm.summary.shieldedPercentage }}%</span>
-          <span class="metric-sub">{{ zec(vm.summary.totalShieldedSupplyZat) }} ZEC</span>
+    <ng-container *ngIf="vm.kind === 'ready' && vm.summary as summary">
+      <section class="panel" aria-label="Private share">
+        <div class="share">
+          <img src="/resources/universe/chains/zcash.png" width="52" height="52" alt="">
+          <p><strong>{{ summary.shieldedPercentage }}%</strong> of all ZEC is private</p>
         </div>
-        <div class="metric-card">
-          <span class="metric-label">Total supply</span>
-          <span class="metric-value">{{ zec(vm.summary.nodeAccountedSupplyZat) }} ZEC</span>
-          <span class="metric-sub">Height #{{ vm.summary.tipHeight }}</span>
+        <div class="split" aria-hidden="true">
+          <span *ngFor="let p of summary.pools" [class]="'part ' + p.id" [style.flex-grow]="p.percentageOfSupply"></span>
         </div>
-        <div class="metric-card">
-          <span class="metric-label">Orchard pool</span>
-          <span class="metric-value">{{ pool(vm.summary, 'orchard')?.balanceZec }} ZEC</span>
-          <span class="metric-sub">{{ pool(vm.summary, 'orchard')?.percentageOfSupply }}% of supply</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">Sapling pool</span>
-          <span class="metric-value">{{ pool(vm.summary, 'sapling')?.balanceZec }} ZEC</span>
-          <span class="metric-sub">{{ pool(vm.summary, 'sapling')?.percentageOfSupply }}% of supply</span>
-        </div>
-      </div>
-
-      <section class="panel">
-        <h2>Pools</h2>
-        <p class="text-muted">{{ vm.summary.network }} · updated {{ vm.summary.source.observedAt }}</p>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Zcash pools, scroll horizontally">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Pool</th>
-              <th>Shielded</th>
-              <th>Balance (ZEC)</th>
-              <th>Share</th>
-              <th>Transactions</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let p of vm.summary.pools">
-              <td><strong>{{ p.name }}</strong></td>
-              <td><span class="badge" [ngClass]="p.shielded ? 'badge-success' : 'badge-warning'">{{ p.shielded ? 'Shielded' : 'Transparent' }}</span></td>
-              <td class="mono">{{ p.balanceZec }}</td>
-              <td>{{ p.percentageOfSupply }}%</td>
-              <td>{{ p.txCount === null ? 'Unknown' : p.txCount.toLocaleString() }}</td>
-              <td><span class="badge badge-info">{{ p.deprecationStatus }}</span></td>
-            </tr>
-          </tbody>
-        </table>
-        </div>
+        <ul class="pools">
+          <li *ngFor="let p of summary.pools">
+            <span [class]="'key ' + p.id" aria-hidden="true"></span>
+            <span class="pool-name">{{ p.name }}<small>{{ p.shielded ? 'Private' : 'Public' }}</small></span>
+            <span class="pool-size">{{ p.percentageOfSupply }}%<small>{{ p.balanceZec | number: '1.0-0' }} ZEC</small></span>
+          </li>
+        </ul>
+        <p class="asof">Block {{ summary.tipHeight | number }} · {{ summary.source.observedAt | date: 'medium' }}</p>
       </section>
 
-      <section class="panel">
+      <section class="panel" *ngIf="summary.upgrades.length">
         <h2>Upgrades</h2>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Zcash upgrades, scroll horizontally">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Upgrade</th>
-              <th>Branch ID</th>
-              <th>Block</th>
-              <th>Date</th>
-              <th>What changed</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let u of vm.summary.upgrades">
-              <td><strong>{{ u.name }}</strong></td>
-              <td class="mono">{{ u.branchId }}</td>
-              <td>{{ u.activationHeight === null ? 'Unassigned' : '#' + u.activationHeight }}</td>
-              <td>{{ u.activatedAt }}</td>
-              <td>{{ u.features.join(', ') }} <span *ngIf="u.referenceStatus">({{ u.referenceStatus }})</span></td>
-            </tr>
-          </tbody>
-        </table>
-        </div>
+        <ol class="upgrades">
+          <li *ngFor="let u of summary.upgrades">
+            <strong>{{ u.name }}</strong>
+            <span class="when">{{ u.activatedAt }}<ng-container *ngIf="u.activationHeight !== null"> · Block {{ u.activationHeight | number }}</ng-container></span>
+            <span class="what">{{ u.features.join(', ') }} <ng-container *ngIf="u.referenceStatus">({{ u.referenceStatus }})</ng-container></span>
+          </li>
+        </ol>
       </section>
     </ng-container>
   </ng-container>

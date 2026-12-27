@@ -1,68 +1,44 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SharedModule } from '@app/shared/shared.module';
 import { RouterModule } from '@angular/router';
 import { of, Subscription } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { SwapsApiService, SwapProvider } from './swaps.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { BOLTZ, LOOP, SwapHeadComponent, SwapServicesComponent } from './swap-look';
+import { providerFacts } from './swap-status';
 
 @Component({
   selector: 'app-swaps-providers',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, SharedModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, SwapHeadComponent, SwapServicesComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: ['.text-muted { color: var(--u-text-muted) !important; }'],
+  styles: [`
+    h2 { font-size: 1.35rem; font-weight: 700; margin: 32px 0 12px; }
+    ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); list-style: none; margin: 0; padding: 0; }
+    li a { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: block; height: 100%; padding: 18px 16px; text-decoration: none; }
+    li a:hover { border-color: var(--u-brand); }
+    li a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+    li b { font-size: 1.15rem; }
+    dl { display: grid; gap: 4px 16px; grid-template-columns: auto 1fr; margin: 8px 0 0; }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { font-weight: 600; margin: 0; text-align: right; }
+  `],
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <h1>Swap services</h1>
-        <p class="text-muted">Services that run swaps.</p>
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/swaps' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/swaps/submarine' | relativeUrl">Submarine</a>
-          <a class="nav-link" [routerLink]="'/swaps/reverse' | relativeUrl">Reverse</a>
-          <a class="nav-link" [routerLink]="'/swaps/chain' | relativeUrl">Chain</a>
-          <a class="nav-link active" [routerLink]="'/swaps/providers' | relativeUrl">Providers</a>
-          <a class="nav-link" [routerLink]="'/swaps/inspect' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/swaps/recover' | relativeUrl">Recover</a>
-          <a class="nav-link" [routerLink]="'/swaps/simulate' | relativeUrl">Try it</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <p *ngIf="error" class="text-muted" role="status">Not available right now.</p><p *ngIf="!loading && !error && providers.length === 0" class="alert alert-secondary">No providers to show yet.</p><div *ngIf="!loading && providers" class="row g-4">
-        <div class="col-12 col-md-6" *ngFor="let p of providers">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h5 class="m-0">{{ p.name }}</h5>
-              <span class="badge bg-secondary">{{ p.health_status | uppercase }}</span>
-            </div>
-            <p class="small text-muted font-monospace mb-2">{{ p.identity_key }}</p>
-            <div class="row g-2 mb-3 small">
-              <div class="col-6"><strong>Fee:</strong> {{ p.fee_percentage }}%</div>
-              <div class="col-6"><strong>Network fee:</strong> {{ p.miner_fee_estimate_sats }} sats</div>
-              <div class="col-6"><strong>Min:</strong> {{ p.minimum_amount_sats | number }} sats</div>
-              <div class="col-6"><strong>Max:</strong> {{ p.maximum_amount_sats | number }} sats</div>
-              <div class="col-12">
-                <strong>Supported:</strong>
-                <span class="badge bg-dark ms-1" *ngFor="let t of p.swap_types">{{ t }}</span>
-              </div>
-            </div>
-            <a class="btn btn-outline-primary btn-sm mt-auto" [routerLink]="[('/swaps/provider' | relativeUrl), p.provider_id]">
-              Open
-            </a>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-swap-head heading="Swap services"></app-swap-head>
+      <app-swap-services [services]="known"></app-swap-services>
+      <ng-container *ngIf="reported.length">
+        <h2>Fees and limits</h2>
+        <ul><li *ngFor="let p of reported"><a [routerLink]="[('/swaps/provider' | relativeUrl), p.provider_id]"><b>{{ p.name }}</b><dl><ng-container *ngFor="let fact of facts(p)"><dt>{{ fact[0] }}</dt><dd>{{ fact[1] }}</dd></ng-container></dl></a></li></ul>
+      </ng-container>
     </div>
   `,
 })
 export class SwapsProvidersComponent implements OnInit, OnDestroy {
+  readonly known = [BOLTZ, LOOP];
+  readonly facts = providerFacts;
+  get reported(): SwapProvider[] { return this.providers.filter(p => providerFacts(p).length); }
   public providers: SwapProvider[] = [];
   public loading = true;
   public error = '';

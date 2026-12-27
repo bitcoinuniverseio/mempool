@@ -6,99 +6,55 @@ import { StateService } from '@app/services/state.service';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { ReservesApiService, ReserveSnapshot } from './reserves.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { RESERVES_STYLES, ReserveBarsComponent, ReservesHeadComponent } from './reserves-look';
 
 @Component({
   selector: 'app-reserves-snapshot-detail',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, ReservesHeadComponent, ReserveBarsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Proof {{ snapshot ? snapshot.snapshot_id : '' }}</h1>
-          <span class="badge bg-success" *ngIf="snapshot?.verified_onchain">
-            Verified
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          What this proof shows.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/intelligence/reserves' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers</a>
-          <a class="nav-link" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3" role="status">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && snapshot" class="content-body">
-        <div class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">Details</h2><p *ngIf="snapshot.authenticated_root">Signed by the provider. Owed: {{ snapshot.attested_liability_sats }} sats. {{ snapshot.evidence_scope }}</p>
-          <div class="row g-3">
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Provider</div>
-              <div class="fw-bold">{{ snapshot.provider_id }}</div>
-            </div>
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Block</div>
-              <div class="font-monospace small text-truncate">
-                {{ snapshot.block_height ?? 'Unknown' }} ({{ snapshot.block_hash ?? 'Unknown' }})
-              </div>
-            </div>
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Reserves</div>
-              <div class="fw-bold text-primary">{{ snapshot.total_reserve_sats == null ? 'Unknown' : (snapshot.total_reserve_sats / 100000000).toFixed(4) + ' BTC' }}</div>
-            </div>
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Owed</div>
-              <div class="fw-bold text-secondary">{{ snapshot.total_liability_sats == null ? 'Unknown' : (snapshot.total_liability_sats / 100000000).toFixed(4) + ' BTC' }}</div>
-            </div>
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Coverage</div>
-              <div class="fw-bold text-success">{{ snapshot.solvency_ratio == null ? 'Not established' : (snapshot.solvency_ratio * 100).toFixed(2) + '%' }}</div>
-            </div>
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Coins and signatures</div>
-              <div class="fw-bold">{{ snapshot.utxo_count ?? 'Unknown' }} coins / {{ snapshot.signature_count }} signatures</div>
-            </div>
-            <div class="col-12">
-              <div class="text-muted small">Customer list fingerprint</div>
-              <div class="font-monospace small text-break p-2 bg-dark rounded border">
-                {{ snapshot.merkle_root }}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="d-flex gap-2">
-          <a class="btn btn-outline-secondary" [routerLink]="['/intelligence/reserves/provider' | relativeUrl, snapshot.provider_id]">
-            Back
-          </a>
-          <a class="btn btn-primary" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">
-            Check
-          </a>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-reserves-head heading="One proof" i18n-heading="@@mempool.reserves.s-title"></app-reserves-head>
+      <app-page-state [loading]="loading" [error]="error"></app-page-state>
+      <section *ngIf="!loading && snapshot" class="panel">
+        <h2>{{ snapshot.timestamp_utc | date:'longDate' }}</h2>
+        <app-reserve-bars [held]="snapshot.total_reserve_sats" [owed]="snapshot.total_liability_sats ?? snapshot.attested_liability_sats" [proven]="snapshot.verified_onchain === true && snapshot.authenticated_root === true"></app-reserve-bars>
+        <ul class="checks">
+          <li [class.good]="snapshot.verified_onchain">{{ snapshot.verified_onchain ? words.found : words.unchecked }}</li>
+          <li [class.good]="snapshot.authenticated_root">{{ snapshot.authenticated_root ? words.signed : words.unsigned }}</li>
+        </ul>
+        <a class="btn btn-primary" [routerLink]="'/intelligence/reserves/verify' | relativeUrl" i18n="@@mempool.reserves.check-mine">Check my balance</a>
+        <a class="btn btn-outline-primary" [routerLink]="['/intelligence/reserves/provider' | relativeUrl, snapshot.provider_id]" i18n="@@mempool.reserves.all-proofs">All its proofs</a>
+        <details>
+          <summary i18n="@@mempool.common.details">Details</summary>
+          <dl>
+            <ng-container *ngIf="snapshot.block_height != null"><dt i18n="@@mempool.reserves.block">Block</dt><dd>{{ snapshot.block_height | number }}</dd></ng-container>
+            <ng-container *ngIf="snapshot.utxo_count != null"><dt i18n="@@mempool.reserves.coins">Coins</dt><dd>{{ snapshot.utxo_count | number }}</dd></ng-container>
+            <dt i18n="@@mempool.reserves.signatures">Signatures</dt><dd>{{ snapshot.signature_count | number }}</dd>
+            <dt i18n="@@mempool.reserves.fingerprint">List fingerprint</dt><dd><code>{{ snapshot.merkle_root }}</code></dd>
+          </dl>
+        </details>
+      </section>
     </div>
   `,
-  styles: [`
-    .intelligence-page {
-      padding: 1.5rem 1rem 3rem;
-    }
-  `]
+  styles: [RESERVES_STYLES, `
+    .panel { padding: 24px 20px; }
+    app-reserve-bars { text-align: left; }
+    dl { display: grid; gap: 4px 16px; grid-template-columns: auto 1fr; margin: 8px 0 0; text-align: left; }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { font-weight: 600; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  `],
 })
 export class ReservesSnapshotDetailComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    found: $localize`:@@mempool.reserves.found:Coins found on Bitcoin`,
+    unchecked: $localize`:@@mempool.reserves.unchecked:Coins not checked on Bitcoin`,
+    signed: $localize`:@@mempool.reserves.signed:Signed by the company`,
+    unsigned: $localize`:@@mempool.reserves.unsigned:Company signature not confirmed`,
+  };
   public snapshot: ReserveSnapshot | null = null;
   public loading = true;
   public error = '';
@@ -117,10 +73,10 @@ export class ReservesSnapshotDetailComponent implements OnInit, OnDestroy {
       switchMap(([params]) => {
         this.snapshot = null; this.error = ''; this.loading = true; this.cd.markForCheck();
         const id = params.get('snapshotId');
-        if (!id || id.length > 256) { this.error = 'Snapshot not found.'; return of(null); }
+        if (!id || id.length > 256) { this.error = $localize`:@@mempool.reserves.no-snapshot:Snapshot not found.`; return of(null); }
         return this.reservesApi.getSnapshotById(id).pipe(
           map(value => { if (value?.snapshot_id !== id) throw new Error('Mismatched snapshot'); return value; }),
-          catchError(() => { this.error = 'Not available right now.'; return of(null); }),
+          catchError(() => { this.error = $localize`:@@mempool.common.off:Not available right now.`; return of(null); }),
         );
       }),
     ).subscribe(value => { this.snapshot = value; this.loading = false; this.cd.markForCheck(); });

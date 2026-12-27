@@ -1,3 +1,5 @@
+@use './universe-utilities';
+
 // The project's official mark beside the page title. The master page sets
 // --u-page-brand on <main> for routes about one project (see page-brand.ts),
 // so no page template has to carry its own logo markup.
@@ -28,3 +30,9 @@
   text-decoration: none;
 }
 
+// The cards below a title and its tabs stand in the middle of a wide screen, so
+// the title and the tabs do too. On a phone everything starts at the left edge.
+@media (min-width: 768px) {
+  #main-content h1:has(+ .nav.nav-pills) { text-align: center; }
+  #main-content h1 + .nav.nav-pills { justify-content: center; }
+}

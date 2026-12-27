@@ -7,6 +7,7 @@ import { Address, NETWORK, TEST_NETWORK } from '@scure/btc-signer';
 import { SeoService } from '@app/services/seo.service';
 import { StateService } from '@app/services/state.service';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { SAMPLE_ADDRESS } from '@app/universe/track-address/track-address';
 import { Bip353VerifierService } from './bip353-verifier.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
@@ -25,7 +26,7 @@ interface Bip21Parsed {
 export function parseBip21Uri(input: string, network: string): Bip21Parsed {
   const raw = input.trim();
   if (raw.length > 8192 || !/^bitcoin:/i.test(raw) || /[\s#]/.test(raw)) {
-    throw new Error('Enter a bitcoin: payment URI with valid URI encoding.');
+    throw new Error('Paste a full link that starts with bitcoin:');
   }
   const payload = raw.slice(8);
   const separator = payload.indexOf('?');
@@ -91,15 +92,21 @@ interface Bip353Result {
   readonly paymentMethods: readonly string[];
 }
 
+/** The first Bitcoin block's address and reward. Shown labelled as an example. */
+const EXAMPLE = `bitcoin:${SAMPLE_ADDRESS}?amount=50&label=First%20Bitcoin%20block`;
+
 @Component({
   selector: 'app-payment-studio',
   templateUrl: './payment-studio.component.html',
-  styleUrls: ['../product-page.scss'],
+  styleUrls: ['../product-page.scss', './payment-studio.component.scss'],
   standalone: true,
   imports: [RelativeUrlPipe, CommonModule, FormsModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaymentStudioComponent implements OnDestroy {
+  /** What is in the one box. A name has an @; anything else is a link. */
+  entry = '';
+  isExample = false;
   bip21Uri = '';
   bip21Error: string | null = null;
   private readonly networkSubscription: Subscription;
@@ -131,6 +138,40 @@ export class PaymentStudioComponent implements OnDestroy {
     this.clearBip353();
   }
 
+  get isName(): boolean {
+    return !/^bitcoin:/i.test(this.entry.trim()) && this.entry.includes('@');
+  }
+
+  /** The example is a mainnet address, so it is only offered there. */
+  get canTryExample(): boolean {
+    return this.state.network === '' || this.state.network === 'mainnet';
+  }
+
+  edit(value: string): void {
+    this.entry = value;
+    this.isExample = false;
+    this.clearBip21();
+    this.clearBip353();
+  }
+
+  tryExample(): void {
+    this.edit(EXAMPLE);
+    this.read();
+    this.isExample = true;
+  }
+
+  read(): void {
+    this.clearBip21();
+    this.clearBip353();
+    if (this.isName) {
+      this.bip353Name = this.entry;
+      this.resolveBip353();
+      return;
+    }
+    this.bip21Uri = this.entry;
+    this.parseBip21();
+  }
+
   clearBip21(): void {
     this.parsedBip21Subject.next(null);
     this.bip21Error = null;
@@ -152,7 +193,7 @@ export class PaymentStudioComponent implements OnDestroy {
     const validLabels = (text: string): boolean => text.split('.').every(label => /^[a-z0-9_-]{1,63}$/.test(label));
     const queryName = `${parts[0]}.user._bitcoin-payment.${parts[1]}.`;
     if (parts.length !== 2 || !validLabels(parts[0]) || !validLabels(parts[1]) || queryName.length > 254) {
-      this.bip353Error = 'Enter an ASCII BIP353 user@domain name.';
+      this.bip353Error = 'Enter a name like you@example.com';
       return;
     }
     const attempt = this.resolutionAttempt;
@@ -193,7 +234,7 @@ export class PaymentStudioComponent implements OnDestroy {
           this.cdr.markForCheck();
         } catch (error) { fail(error instanceof Error ? error.message : 'DNSSEC proof verification failed.'); }
       },
-      error: () => fail('No authenticated payment record could be resolved. The name may be absent, unsigned, invalid, or the owned resolver unavailable.'),
+      error: () => fail('No verified payment details found for this name.'),
     });
   }
 

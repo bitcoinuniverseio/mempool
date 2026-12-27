@@ -39,6 +39,8 @@ export interface AbspEvent {
 export interface AbspReceipt {
   readonly evidence: AbspEvidence; readonly transactionHash: string; readonly blockHeightAtomic: string;
   readonly status: 'indexed' | 'deployment-record'; readonly token: string; readonly events: readonly AbspEvent[]; readonly nextCursor: string | null;
+  /** "finalized" once the chain can no longer replace its block. Anything else says nothing. */
+  readonly finality?: string;
 }
 
 /** When the launch facts below were last reviewed by Core. */
@@ -99,32 +101,67 @@ export function shareOf(part: string | null, whole: string | null): number | nul
 }
 export function percent(share: number | null): string | null {
   if (share === null) { return null; }
-  return share > 0 && share < 0.001 ? 'under 0.1%' : `${(share * 100).toFixed(1).replace(/\.0$/, '')}%`;
+  return share > 0 && share < 0.001 ? $localize`:@@mempool.absp.under:under ${'0.1%'}:share:` : `${(share * 100).toFixed(1).replace(/\.0$/, '')}%`;
 }
 
 export const short = (value: string): string => value.length > 13 ? `${value.slice(0, 6)}…${value.slice(-4)}` : value;
 export const height = (value: string): string => value.replace(/\B(?=(\d{3})+$)/g, ',');
 
 const WORDS: Readonly<Record<string, string>> = {
-  genesis_mint: 'Created', token_transfer: 'Sent', treasury_fee: 'Project fee', burn_to_dead: 'Burned', approval: 'Spending allowed',
-  pair_mint: 'Added to pool', pair_burn: 'Taken from pool', pair_swap: 'Traded', pair_sync: 'Pool updated',
+  genesis_mint: $localize`:@@mempool.absp.k-created:Created`, token_transfer: $localize`:@@mempool.absp.k-sent:Sent`, treasury_fee: $localize`:@@mempool.absp.k-fee:Project fee`, burn_to_dead: $localize`:@@mempool.absp.k-burned:Burned`, approval: $localize`:@@mempool.absp.k-approval:Spending allowed`,
+  pair_mint: $localize`:@@mempool.absp.k-pool-in:Added to pool`, pair_burn: $localize`:@@mempool.absp.k-pool-out:Taken from pool`, pair_swap: $localize`:@@mempool.absp.k-traded:Traded`, pair_sync: $localize`:@@mempool.absp.k-sync:Pool updated`,
 };
+/** Words the templates choose between. */
+export const SAY = {
+  onBsc: $localize`:@@mempool.absp.on-bsc:On BNB Smart Chain`,
+  notKnown: $localize`:@@mempool.absp.not-known:Not known`,
+  open: $localize`:@@mempool.absp.open:More can be made`,
+  closed: $localize`:@@mempool.absp.closed:Closed. No more can be made.`,
+  copy: $localize`:@@mempool.absp.copy:Copy`,
+  copied: $localize`:@@mempool.absp.copied:Copied`,
+  addressCopied: $localize`:@@mempool.absp.address-copied:Address copied`,
+  nobody: $localize`:@@mempool.absp.nobody:Nobody holds it.`,
+  noHolders: $localize`:@@mempool.absp.no-holders:We don’t have its holders yet.`,
+  onlyPool: $localize`:@@mempool.absp.only-pool:Only automatic pool updates.`,
+  noActivity: $localize`:@@mempool.absp.no-activity:We have no record of its activity yet.`,
+  othersOff: $localize`:@@mempool.absp.others-off:Other tokens can’t be listed right now.`,
+  off: $localize`:@@mempool.absp.off:Not available right now.`,
+  noneKnown: $localize`:@@mempool.absp.none-known:None that we know of.`,
+  none: $localize`:@@mempool.absp.none:None.`,
+  all: $localize`:@@mempool.absp.all:All ABSP tokens`,
+  gone: $localize`:@@mempool.absp.gone:Nobody. Gone for good.`,
+  firstPool: $localize`:@@mempool.absp.first-pool:The first part has only automatic pool updates.`,
+  onlyPoolHere: $localize`:@@mempool.absp.only-pool-here:Only automatic pool updates in this transaction.`,
+  loading: $localize`:@@mempool.absp.loading:Loading…`,
+  rest: $localize`:@@mempool.absp.rest:Show the rest`,
+  record: $localize`:@@mempool.absp.from-record:From the launch record.`,
+  final: $localize`:@@mempool.absp.final:Final. It can’t be undone.`,
+  recorded: $localize`:@@mempool.absp.recorded:Recorded in a block. We can’t say yet if it is final.`,
+  noRecord: $localize`:@@mempool.absp.no-record:We have no DBTC record of this transaction.`,
+  maybeNew: $localize`:@@mempool.absp.maybe-new:If it is new, this can take a minute. We keep checking.`,
+  maybeOther: $localize`:@@mempool.absp.maybe-other:It may be about another token.`,
+  cantTell: $localize`:@@mempool.absp.cant-tell:We can’t look this one up right now. That does not mean it failed.`,
+  keepChecking: $localize`:@@mempool.absp.keep-checking:We keep checking.`,
+  back: (name: string): string => $localize`:@@mempool.absp.back:Back to ${name}:name:`,
+  noRecordTo: (block: string): string => $localize`:@@mempool.absp.no-record-to:We have no DBTC record of this transaction up to block ${block}:block:.`,
+};
+
 /** Steps that always move an amount from one address to another, so a gap in one is said out loud. */
 export const movesToken = (kind: string): boolean => ['token_transfer', 'treasury_fee', 'burn_to_dead'].includes(kind);
-export const wordFor = (kind: string): string => WORDS[kind] ?? 'Other';
+export const wordFor = (kind: string): string => WORDS[kind] ?? $localize`:@@mempool.absp.k-other:Other`;
 /** Pool bookkeeping, true but of no use to someone reading a receipt. */
 export const isBookkeeping = (event: AbspEvent): boolean => event.kind === 'pair_sync';
 
 /** One word for a whole receipt. Half a receipt is never given a name. */
 export function receiptTitle(receipt: AbspReceipt): string {
-  if (receipt.status === 'deployment-record') { return 'Launch'; }
-  if (receipt.nextCursor !== null) { return 'Receipt'; }
+  if (receipt.status === 'deployment-record') { return $localize`:@@mempool.absp.t-launch:Launch`; }
+  if (receipt.nextCursor !== null) { return $localize`:@@mempool.absp.receipt:Receipt`; }
   const has = (kind: string): boolean => receipt.events.some((event) => event.kind === kind);
-  if (has('genesis_mint')) { return 'Launch'; }
-  if (has('pair_swap')) { return 'Trade'; }
-  if (has('pair_mint') || has('pair_burn')) { return 'Pool change'; }
-  if (has('token_transfer')) { return 'Transfer'; }
-  return has('burn_to_dead') ? 'Burn' : has('approval') ? 'Approval' : 'Receipt';
+  if (has('genesis_mint')) { return $localize`:@@mempool.absp.t-launch:Launch`; }
+  if (has('pair_swap')) { return $localize`:@@mempool.absp.t-trade:Trade`; }
+  if (has('pair_mint') || has('pair_burn')) { return $localize`:@@mempool.absp.t-pool:Pool change`; }
+  if (has('token_transfer')) { return $localize`:@@mempool.absp.t-transfer:Transfer`; }
+  return has('burn_to_dead') ? $localize`:@@mempool.absp.t-burn:Burn` : has('approval') ? $localize`:@@mempool.absp.t-approval:Approval` : $localize`:@@mempool.absp.receipt:Receipt`;
 }
 
 export type Trouble = 'mistyped' | 'missing' | 'no-events' | 'waiting' | 'moved' | 'unknown';
@@ -139,6 +176,12 @@ export function troubleOf(error: any): Trouble {
     case 'cursor-stale': return 'moved';
     default: return 'unknown';
   }
+}
+
+/** The last block that was searched, when the answer says it. */
+export function searchedTo(error: any): string | null {
+  const block = error?.error?.searchedThroughAtomic;
+  return typeof block === 'string' && ATOMIC.test(block) ? block : null;
 }
 
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;

@@ -24,14 +24,10 @@ import playwright from 'playwright';
 
 import { auditAddressPage, auditMalformedAddressPage } from './address-page-audit.mjs';
 import { navigateTolerantly } from './runner-network.mjs';
+import { readArgs } from './qa-args.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const args = Object.fromEntries(
-  process.argv.slice(2).map((a) => {
-    const [k, v] = a.replace(/^--/, '').split('=');
-    return [k, v ?? true];
-  }),
-);
+const args = readArgs(import.meta.url, ['base', 'browser', 'origin', 'out']);
 
 const ORIGIN = String(args.origin || args.base || 'https://explorer.bitcoinuniverse.io').replace(/\/$/, '');
 const BROWSER = String(args.browser || 'chromium');

@@ -18,13 +18,11 @@ export interface ChainSyncNotice {
 }
 
 /**
- * The gap between the node this explorer reads and the chain that exists.
+ * One quiet line when the blocks on this site end before the newest one.
  *
- * Every other claim on the site is qualified by the evidence behind it. The
- * base chain deserves the same treatment: an explorer reading a node that is
- * still catching up would otherwise present a months-old tip as the present,
- * silently, which is the single worst thing it could do. So it says so, and it
- * says by how much.
+ * Old blocks must never look like the present, so the page says where they
+ * end. A source that is down is not the reader's problem and is never
+ * announced: each page shows what it has.
  */
 @Component({
   selector: 'app-universe-chain-sync-notice',
@@ -36,8 +34,9 @@ export interface ChainSyncNotice {
 })
 export class ChainSyncNoticeComponent {
   notice$: Observable<IndependentChainNotice>;
+  readonly name = explorerChainName;
 
-  constructor(public health: ChainHealthService, router: Router) {
+  constructor(health: ChainHealthService, router: Router) {
     const chain$ = router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       startWith(null),
@@ -78,21 +77,23 @@ export function chainSyncNotice(info: IBackendInfo | null): ChainSyncNotice {
 
 export interface IndependentChainNotice {
   show: boolean;
-  title: string;
-  detail: string;
+  chain: ExplorerChain;
+  /** The newest block on this site, ready to read, or null when it was not reported. */
+  block: string | null;
+  /** How many newer blocks exist, ready to read, or null when nobody can say. */
+  behind: string | null;
 }
 
+const grouped = (atomic: string): string => atomic.replace(/\B(?=(\d{3})+$)/g, ',');
+
 export function chainHealthNotice(capability: ChainCapabilityEnvelope | null, chain: ExplorerChain, loading = false, now = Date.now()): IndependentChainNotice {
-  const node = readHealth(capability)?.node;
-  const label = nodeHealthLabel(capability, now);
+  const node = readHealth(capability)?.node, gap = node?.blocksBehindNetworkAtomic ?? null;
+  // A missing, failed or old reading says nothing about the chain, and a block or two is ordinary travel time.
+  const small = gap !== null && BigInt(gap) <= BigInt(CHAIN_SYNC_TOLERANCE_BLOCKS);
   return {
-    // Only a current reading of a node that is behind or down is a warning.
-    // A missing, failed or stale status read is no evidence about the chain,
-    // so it stays on the status rail and off every page.
-    show: !loading && (label === 'Syncing' || label === 'Node unavailable'),
-    title: explorerChainName(chain) + ' · ' + label,
-    detail: label === 'Syncing'
-      ? 'The node is catching up.' + (node?.heightAtomic ? ' Node block ' + node.heightAtomic + '.' : '') + (node?.blocksBehindNetworkAtomic !== null && node?.blocksBehindNetworkAtomic !== undefined ? ' Reported gap: ' + node.blocksBehindNetworkAtomic + ' blocks.' : ' The remaining gap is unknown.')
-      : 'Current node synchronization could not be confirmed. Individual services report their own availability.',
+    show: !loading && nodeHealthLabel(capability, now) === 'Syncing' && !(small && gap !== '0'),
+    chain,
+    block: node?.heightAtomic ? grouped(node.heightAtomic) : null,
+    behind: gap !== null && gap !== '0' ? grouped(gap) : null,
   };
 }

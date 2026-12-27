@@ -1,0 +1,200 @@
+// One box, one answer. The answer looks like what it is: a payment.
+.pay { max-width: 46rem; }
+
+.reader { margin-bottom: var(--u-space-5); }
+
+svg {
+  fill: none;
+  flex-shrink: 0;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.field {
+  align-items: center;
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border-strong);
+  border-radius: var(--u-radius-pill);
+  box-shadow: var(--u-shadow-md);
+  color: var(--u-text-secondary);
+  display: flex;
+  gap: var(--u-space-3);
+  padding: 6px 6px 6px var(--u-space-4);
+
+  &:focus-within {
+    outline: 2px solid var(--u-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+input {
+  background: none;
+  border: 0;
+  color: var(--u-text-primary);
+  flex: 1;
+  font-size: 1rem;
+  min-height: 44px;
+  min-width: 0;
+  outline: 0;
+
+  &::placeholder { color: var(--u-text-muted); opacity: 1; }
+}
+
+.go {
+  background: var(--u-brand);
+  border: 0;
+  border-radius: var(--u-radius-pill);
+  color: var(--u-brand-contrast);
+  font-weight: var(--u-weight-semibold);
+  min-height: 44px;
+  padding: 0 var(--u-space-5);
+
+  &:hover { background: var(--u-brand-hover); }
+
+  &:disabled {
+    background: var(--u-surface-disabled);
+    color: var(--u-text-muted);
+    cursor: not-allowed;
+  }
+}
+
+.example {
+  background: none;
+  border: 0;
+  color: var(--u-brand);
+  font-weight: var(--u-weight-semibold);
+  margin-left: var(--u-space-2);
+  min-height: 44px;
+  text-decoration: underline;
+}
+
+.go:focus-visible,
+.example:focus-visible,
+summary:focus-visible,
+.address:focus-visible {
+  outline: 2px solid var(--u-focus-ring);
+  outline-offset: 2px;
+}
+
+.problem {
+  align-items: center;
+  color: var(--u-state-unavailable);
+  display: flex;
+  gap: var(--u-space-2);
+}
+
+.ticket {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-lg);
+  padding: var(--u-space-5);
+
+  p { margin: 0; }
+}
+
+.ticket-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--u-space-3) var(--u-space-4);
+}
+
+.amount {
+  color: var(--u-text-secondary);
+  font-size: var(--u-text-lg);
+
+  strong {
+    color: var(--u-text-primary);
+    font-size: var(--u-text-2xl);
+    line-height: 1.15;
+  }
+
+  .name { overflow-wrap: anywhere; }
+
+  .sats {
+    display: block;
+    font-size: var(--u-text-sm);
+  }
+}
+
+.sample,
+.verified {
+  border-radius: var(--u-radius-pill);
+  font-size: var(--u-text-sm);
+  font-weight: var(--u-weight-semibold);
+  margin-left: auto;
+  padding: var(--u-space-1) var(--u-space-3);
+}
+
+.sample { border: 1px dashed var(--u-border-strong); color: var(--u-text-secondary); }
+
+.verified {
+  align-items: center;
+  border: 1px solid currentColor;
+  color: var(--success);
+  display: inline-flex;
+  gap: var(--u-space-1);
+
+  svg { stroke-width: 2.6; }
+}
+
+.ticket .note { color: var(--u-text-secondary); margin-top: var(--u-space-4); overflow-wrap: anywhere; }
+
+.to {
+  border-top: 1px dashed var(--u-border-strong);
+  display: grid;
+  gap: var(--u-space-1);
+  margin-top: var(--u-space-4);
+  padding-top: var(--u-space-4);
+}
+
+.to-label { color: var(--u-text-secondary); font-size: var(--u-text-sm); }
+
+.address,
+dd,
+.record {
+  font-family: var(--u-font-data);
+  overflow-wrap: anywhere;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--u-space-2);
+  list-style: none;
+  margin: var(--u-space-4) 0 0;
+  padding: 0;
+
+  li {
+    background: var(--u-surface-sunken);
+    border-radius: var(--u-radius-pill);
+    color: var(--u-text-primary);
+    font-size: var(--u-text-sm);
+    padding: var(--u-space-1) var(--u-space-3);
+  }
+}
+
+details { margin-top: var(--u-space-3); }
+
+summary { color: var(--u-text-secondary); cursor: pointer; font-size: var(--u-text-sm); line-height: 44px; }
+
+dl { margin: 0; }
+dt { color: var(--u-text-secondary); font-size: var(--u-text-sm); font-weight: var(--u-weight-normal); }
+dd { margin: 0 0 var(--u-space-3); }
+
+.visually-hidden {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+@media (max-width: 575.98px) {
+  .go { padding: 0 var(--u-space-4); }
+  .ticket { padding: var(--u-space-4); }
+  .amount strong { font-size: var(--u-text-xl); }
+}

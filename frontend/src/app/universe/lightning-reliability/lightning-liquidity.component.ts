@@ -1,146 +1,52 @@
-import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { LightningReliabilityApiService, LightningLiquiditySimulationResult } from './lightning-reliability.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, ShareRingComponent } from './lightning-look';
 
 @Component({
   selector: 'app-lightning-liquidity',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, FormsModule, LightningHeadComponent, LightningOffComponent, ShareRingComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Lightning routing</h1>
+    <div class="container-xl py-4">
+      <app-lightning-head heading="Will my payment arrive?"></app-lightning-head>
+      <form class="panel" (ngSubmit)="simulate()">
+        <div class="field"><label for="amountSats">How much?</label>
+          <div class="amounts"><button *ngFor="let a of amounts" type="button" class="pick" [attr.aria-pressed]="amountSats === a" (click)="pickAmount(a)">{{ a | number }}</button></div>
+          <div class="unit"><input id="amountSats" name="amountSats" type="number" inputmode="numeric" min="1" class="form-control" aria-describedby="unit" [ngModel]="amountSats" (ngModelChange)="pickAmount($event)"><span id="unit">sats</span></div>
         </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Estimate whether a payment can get through, and its fees.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/lightning/reliability' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/lightning/liquidity' | relativeUrl">Routing</a>
-          <a class="nav-link" [routerLink]="'/lightning/lsp' | relativeUrl">Providers</a>
-        </nav>
-      </header>
-
-      <!-- Simulation Form -->
-      <div class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Can a payment get through?</h2>
-        <form (ngSubmit)="simulate()" #simForm="ngForm">
-          <div class="row g-3">
-            <div class="col-12 col-md-8">
-              <label for="targetPubkey" class="form-label small text-muted">Destination node</label>
-              <input
-                id="targetPubkey"
-                type="text"
-                class="form-control font-monospace"
-                placeholder="Node public key"
-                [(ngModel)]="targetPubkey"
-                name="targetPubkey"
-                required
-                [disabled]="simulating"
-              />
-            </div>
-            <div class="col-12 col-md-4">
-              <label for="amountSats" class="form-label small text-muted">Amount (sats)</label>
-              <input
-                id="amountSats"
-                type="number"
-                class="form-control font-monospace"
-                placeholder="100000"
-                [(ngModel)]="amountSats"
-                name="amountSats"
-                min="1"
-                required
-                [disabled]="simulating"
-              />
-            </div>
-          </div>
-
-          <div class="d-flex justify-content-end mt-4">
-            <button
-              type="submit"
-              class="btn btn-primary px-4"
-              [disabled]="simulating || !targetPubkey || !amountSats"
-            >
-              <span *ngIf="simulating" class="spinner-border spinner-border-sm me-1" role="status"></span>
-              {{ simulating ? 'Checking…' : 'Check' }}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Error message -->
-      <div *ngIf="errorMessage" class="text-muted mb-4" role="status">
-        {{ errorMessage }}
-      </div>
-
-      <!-- Result View -->
-      <div *ngIf="result" class="card p-4 bg-body-tertiary border">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-2">
-          <h2 class="h5 m-0 text-primary">Result</h2>
-          <span class="badge" [ngClass]="{
-            'bg-success': result.confidence_rating === 'high',
-            'bg-warning': result.confidence_rating === 'moderate',
-            'bg-danger': result.confidence_rating === 'low'
-          }">
-            Confidence: {{ result.confidence_rating | titlecase }}
-          </span>
-        </div>
-
-        <div class="row g-3">
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Chance it gets through</div>
-              <div class="h3 my-1 text-success">{{ (result.estimated_path_probability * 100).toFixed(1) }}%</div>
-              <div class="small text-muted">Using public channels</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Fee</div>
-              <div class="h3 my-1 text-primary">{{ result.estimated_fee_sats }} sats</div>
-              <div class="small text-muted">Typical estimate</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Hops</div>
-              <div class="h3 my-1 text-secondary">{{ result.min_hops }} hops</div>
-              <div class="small text-muted">Shortest route</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Room near destination</div>
-              <div class="h3 my-1 text-info">{{ result.available_capacity_estimate_sats | number }} sats</div>
-              <div class="small text-muted">Estimated</div>
-            </div>
-          </div>
-        </div>
-      </div>
+        <div class="field"><label for="targetPubkey">To which node?</label><input id="targetPubkey" name="targetPubkey" type="text" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Node key" [ngModel]="targetPubkey" (ngModelChange)="pickNode($event)"></div>
+        <button type="submit" class="btn btn-primary" [disabled]="simulating || !ready">{{ simulating ? 'Checking…' : 'Check' }}</button>
+      </form>
+      <app-lightning-off *ngIf="errorMessage" [says]="errorMessage"></app-lightning-off>
+      <section *ngIf="result" class="panel" aria-live="polite">
+        <app-share-ring [value]="result.estimated_path_probability * 100" label="likely"></app-share-ring>
+        <dl class="facts"><div><dt>Fee</dt><dd>{{ result.estimated_fee_sats | number }} sats</dd></div><div><dt>Stops</dt><dd>{{ result.min_hops }}</dd></div></dl>
+        <p class="quiet">An estimate from public channels.</p>
+      </section>
     </div>
   `,
-  styles: [`
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--bs-primary, #f7931a);
-      color: #fff;
-    }
+  styles: [LIGHTNING_STYLES, `
+    .field { display: grid; gap: 10px; text-align: left; width: 100%; }
+    label { font-weight: 700; margin: 0; }
+    .unit { align-items: center; display: flex; gap: 12px; }
+    .unit .form-control { flex: 1; min-width: 0; }
+    .unit span { font-weight: 600; }
+    .form-control { min-height: 48px; }
+    .amounts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pick { background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-md); color: var(--u-text-primary); flex: 1 1 auto; font-weight: 600; min-height: 48px; padding-inline: 12px; white-space: nowrap; }
+    .pick[aria-pressed=true] { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+    form .btn { width: 100%; }
   `],
 })
-export class LightningLiquidityComponent {
-  targetPubkey = '03864ef025fde8fb587d989186ce6a4a186895ee44a926bfc370e2c366597a3f8f';
-  amountSats = 250000;
+export class LightningLiquidityComponent implements OnDestroy {
+  private sub?: Subscription;
+  readonly amounts = [10_000, 100_000, 1_000_000];
+  targetPubkey = '';
+  amountSats: number | null = 100_000;
   simulating = false;
   errorMessage: string | null = null;
   result: LightningLiquiditySimulationResult | null = null;
@@ -150,20 +56,28 @@ export class LightningLiquidityComponent {
     private cd: ChangeDetectorRef
   ) {}
 
+  get ready(): boolean { return /^0[23][0-9a-f]{64}$/i.test(this.targetPubkey.trim()) && Number.isSafeInteger(this.amountSats) && this.amountSats! > 0; }
+  /** A new question drops the old answer, and any answer still on its way. */
+  pickAmount(value: number | null): void { this.drop(); this.amountSats = value; }
+  pickNode(value: string): void { this.drop(); this.targetPubkey = value; }
+  private drop(): void { this.sub?.unsubscribe(); this.simulating = false; this.result = null; this.errorMessage = null; }
+  ngOnDestroy(): void { this.sub?.unsubscribe(); }
+
   simulate(): void {
-    if (!this.targetPubkey || !this.amountSats) return;
+    if (!this.ready) { return; }
+    this.drop();
     this.simulating = true;
     this.errorMessage = null;
     this.result = null;
 
-    this.api.simulateLiquidity$(this.targetPubkey.trim(), Number(this.amountSats)).subscribe({
+    this.sub = this.api.simulateLiquidity$(this.targetPubkey.trim(), Number(this.amountSats)).subscribe({
       next: res => {
         this.result = res;
         this.simulating = false;
         this.cd.markForCheck();
       },
       error: err => {
-        this.errorMessage = 'Not available right now.';
+        this.errorMessage = err?.error?.stage === 'unavailable-pathfinder' ? 'We cannot estimate this yet' : 'We could not check it. Try again.';
         this.simulating = false;
         this.cd.markForCheck();
       },

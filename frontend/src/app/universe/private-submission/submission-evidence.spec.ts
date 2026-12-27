@@ -64,10 +64,23 @@ describe('Submission source contract rendering', () => {
     down.view = 'block';
     down.ngOnInit();
     expect(down.errorKind(down.vm)).toBe('unavailable');
-    expect(c.orderingLabel('dependency_required_order')).toContain('dependency');
-    expect(c.orderingLabel('made-up')).toBe('Unknown.');
+    expect(c.orderingLabel('dependency_required_order')).toContain('depends on');
+    expect(c.orderingLabel('made-up')).toBe('Not known.');
     c.ngOnDestroy();
     down.ngOnDestroy();
+  });
+  it('hands a whole block to the findings picture, and drops it on the next route', () => {
+    const params = new BehaviorSubject(convertToParamMap({ blockHash: 'b'.repeat(64) }));
+    const rows = [{ txid: 'c'.repeat(64), block_hash: 'b'.repeat(64), evidence_state: 'publicly_observed_before_inclusion', block_position: 1 }];
+    const answers = [of({ block_hash: 'b'.repeat(64), height: 5, transactions: rows }), new Subject()];
+    const c = new SubmissionEvidenceComponent({ network$: of('signet'), getBlockOrdering$: () => answers.shift() } as any, { paramMap: params } as any, { markForCheck: vi.fn() } as any);
+    c.view = 'block';
+    c.ngOnInit();
+    expect(c.block?.findings).toBe(rows);
+    expect(c.block?.coverage[0].transactions).toBe(1);
+    params.next(convertToParamMap({ blockHash: 'd'.repeat(64) }));
+    expect(c.block).toBeNull();
+    c.ngOnDestroy();
   });
   it('renders the findings envelope state and rejects an overview without relay facts', () => {
     const findings = { network: 'signet', state: 'observed', findings: [{ txid: 'c'.repeat(64), evidence_state: 'ordering_changed_between_template_and_block', confidence_rating: 'medium', block_position: 3, fee_sats_vb: 2 }], coverage: [{ block_hash: 'd'.repeat(64), height: 5, template_coverage: 'template-observed', transactions: 10, findings: 1 }], retention: { blocks: 10, retained_blocks: 1 }, scope: 'one observer' };

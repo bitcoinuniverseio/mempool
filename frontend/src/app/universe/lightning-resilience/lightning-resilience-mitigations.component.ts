@@ -1,14 +1,62 @@
 import { Component, Inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, ActivatedRoute } from '@angular/router';
-import { Subscription, of } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 import { LightningResilienceApiService } from './lightning-resilience.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
-@Component({selector:'app-lightning-resilience-mitigations',standalone:true,imports:[CommonModule,RouterModule,RelativeUrlPipe],template:`<div class="container-xl py-4"><h1 class="h2">Lightning fixes</h1><nav class="nav nav-pills gap-2 mb-4" aria-label="Lightning health pages"><a class="nav-link" [routerLink]="'/lightning/resilience' | relativeUrl">Overview</a><a class="nav-link" [routerLink]="'/lightning/resilience/htlcs' | relativeUrl">Slots</a><a class="nav-link" [routerLink]="'/lightning/resilience/onion-messages' | relativeUrl">Messages</a><a class="nav-link" [routerLink]="'/lightning/resilience/simulate' | relativeUrl">Test</a><a class="nav-link active" aria-current="page" [routerLink]="'/lightning/resilience/mitigations' | relativeUrl">Fixes</a></nav><p *ngIf="loading" role="status">Loading…</p><p *ngIf="loadError" role="status" class="text-muted">{{ loadError }}</p><p class="text-muted">Ways to protect channels from jamming.</p><div class="table-responsive" tabindex="0"><table class="table"><thead><tr><th>Fix</th><th>Type</th><th>Status</th><th>Link</th></tr></thead><tbody><tr *ngFor="let m of mitigations"><td>{{ m.name }}</td><td>{{ m.category }}</td><td>{{ m.status }}</td><td><a [href]="m.specification_url" target="_blank" rel="noopener noreferrer">Read more</a></td></tr></tbody></table></div></div>`})
-export class LightningResilienceMitigationsComponent implements OnInit,OnDestroy {
- mitigations:any=[];loadError:string|null=null;loading=false;private subscription?:Subscription;
- constructor(@Inject(LightningResilienceApiService) private api:LightningResilienceApiService,@Inject(ChangeDetectorRef) private cdr:ChangeDetectorRef){}
- ngOnInit(){this.subscription=this.api.watch$(()=>this.api.getMitigations$(),[]).subscribe(s=>{this.mitigations=s.value;this.loadError=s.error;this.loading=s.loading;this.cdr.markForCheck();});}
- ngOnDestroy(){this.subscription?.unsubscribe();}
+import { LightningHeadComponent } from './lightning-health';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+
+/** Each idea in one line and one picture. The rest comes from its own document. */
+const WAYS: Record<string, { name: string; text: string; icon: string }> = {
+  htlc_slot_caps: { name: 'Slot limit', text: 'Only so many payments may wait at once.', icon: 'M8 10h8M8 16h8M8 22h8M22 6v20M26 16h-8' },
+  hold_time_fees: { name: 'Fee for waiting', text: 'Holding a slot longer costs more.', icon: 'M16 5a11 11 0 1 1 0 22a11 11 0 0 1 0-22M16 10v6l4 3' },
+  circuit_breaker: { name: 'Circuit breaker', text: 'One neighbour cannot fill every slot.', icon: 'M4 16h7l8-7M21 16h7M11 14v4M21 14v4' },
+  onion_rate_limiting: { name: 'Message limit', text: 'Too many messages are turned away.', icon: 'M5 8h22v14H15l-6 5v-5H5zM11 15h10' },
+};
+
+@Component({
+  selector: 'app-lightning-resilience-mitigations',
+  standalone: true,
+  imports: [CommonModule, PageStateComponent, LightningHeadComponent],
+  template: `
+    <div class="container-xl py-4">
+      <app-lightning-head title="Keep channels open"></app-lightning-head>
+      <app-page-state [loading]="loading" [error]="loadError" (retry)="load()"></app-page-state>
+      <ul>
+        <li *ngFor="let m of mitigations">
+          <a [href]="m.specification_url" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path [attr.d]="way(m).icon" /></svg>
+            <strong>{{ way(m).name }}</strong>
+            <span>{{ way(m).text }}</span>
+            <em>Read more</em>
+          </a>
+        </li>
+      </ul>
+    </div>
+  `,
+  styles: [`
+    ul { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); list-style: none; margin: 0; padding: 0; }
+    a { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 20px; text-decoration: none; }
+    a:hover { border-color: var(--u-brand); }
+    svg { background: var(--u-brand-subtle); border-radius: 16px; height: 72px; padding: 14px; width: 72px; }
+    path { fill: none; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+    strong { font-size: 1.2rem; }
+    span { color: var(--u-text-secondary); }
+    em { color: var(--u-brand); font-style: normal; font-weight: 600; margin-top: auto; }
+  `],
+})
+export class LightningResilienceMitigationsComponent implements OnInit, OnDestroy {
+  mitigations: any[] = [];
+  loadError: string | null = null;
+  loading = false;
+  private subscription?: Subscription;
+  constructor(@Inject(LightningResilienceApiService) private api: LightningResilienceApiService, @Inject(ChangeDetectorRef) private cdr: ChangeDetectorRef) {}
+  ngOnInit(): void { this.load(); }
+  load(): void {
+    this.subscription?.unsubscribe();
+    this.subscription = this.api.watch$<any[]>(() => this.api.getMitigations$(), []).subscribe(state => {
+      this.mitigations = state.value; this.loadError = state.error; this.loading = state.loading; this.cdr.markForCheck();
+    });
+  }
+  way(m: any): { name: string; text: string; icon: string } { return WAYS[m.capability_id] ?? { name: m.name, text: '', icon: WAYS.htlc_slot_caps.icon }; }
+  ngOnDestroy(): void { this.subscription?.unsubscribe(); }
 }

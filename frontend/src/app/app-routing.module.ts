@@ -1,3 +1,4 @@
+import { lostPageHandler } from '@app/universe/lost-page/lost-page.service';
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { AppPreloadingStrategy } from '@app/app.preloading-strategy';
@@ -341,7 +342,8 @@ if (!window['isMempoolSpaceBuild']) {
     initialNavigation: 'enabledBlocking',
     scrollPositionRestoration: 'enabled',
     anchorScrolling: 'disabled',
-    preloadingStrategy: AppPreloadingStrategy
+    preloadingStrategy: AppPreloadingStrategy,
+    errorHandler: lostPageHandler,
   })],
 })
 export class AppRoutingModule { }

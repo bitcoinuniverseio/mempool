@@ -1,7 +1,6 @@
 import { Subscription } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import {
   classifyLoadFailure,
@@ -13,7 +12,7 @@ import {
   ReceiptVerificationResult,
   ReceiptVerificationStage,
 } from './private-submission.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { SUBMISSION_STYLES, SubmissionHeadComponent } from './submission-look';
 
 /**
  * What the verifier answered: one of its typed stages with the result body,
@@ -29,133 +28,37 @@ export interface ReceiptVerdict {
 @Component({
   selector: 'app-private-submission-receipts',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [SubmissionHeadComponent, CommonModule, FormsModule],
   template: `
     <div class="container-xl py-4">
-      <div class="text-muted" role="status" *ngIf="loadError">
-        {{ loadError }}
-      </div>
-      <div
-        class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom"
-      >
-        <div>
-          <h1 class="h2 mb-1">
-            Acceleration receipts
-          </h1>
-          <p class="text-muted mb-0">
-            Check a provider really signed a receipt.
-          </p>
+      <app-submission-head heading="Check a speed-up receipt"></app-submission-head>
+      <section class="panel">
+        <div class="say" aria-live="polite">
+          <svg class="picture stamp" viewBox="0 0 48 48" aria-hidden="true" [class.good]="verdict?.stage === 'verified'" [class.bad]="wrong"><path d="M12 5h24v38l-6-4-6 4-6-4-6 4z" /><path *ngIf="!verdict" d="M18 15h12M18 22h12M18 29h7" /><path *ngIf="verdict?.stage === 'verified'" d="m17 23 5 5 9-10" /><path *ngIf="unsure" d="M24 14v11M24 31v.500" /><path *ngIf="wrong" d="m18 17 12 12M30 17 18 29" /></svg>
+          <h2 *ngIf="verifying">Checking…</h2>
+          <div *ngIf="loadError" role="alert"><h2>{{ loadError }}</h2></div>
+          <ng-container *ngIf="verdict as v">
+            <h2 [class.good]="v.stage === 'verified'">{{ stageTitle(v.stage) }}</h2>
+            <p>{{ stageExplanation(v) }}</p>
+            <details><summary>Details</summary><dl>
+              <dt>Receipt</dt><dd>{{ v.result.receipt_id ?? requested?.receipt_id ?? 'Not known' }}</dd>
+              <dt>Provider</dt><dd>{{ v.result.provider_id ?? requested?.provider_id ?? 'Not known' }}</dd>
+              <dt>Payment</dt><dd>{{ requested?.txid ?? 'Not known' }}</dd>
+              <ng-container *ngIf="v.stage === 'verified'"><dt>Fee it states</dt><dd>{{ requested?.provider_fee_sats ?? 'Not known' }} sats</dd><dt>Key</dt><dd>{{ v.result.key_id }}</dd><dt>Checked</dt><dd>{{ v.result.verified_at_utc | date: 'medium' }}</dd></ng-container>
+              <ng-container *ngIf="v.stage === 'duplicate' && v.result.replay"><dt>First checked</dt><dd>{{ v.result.replay.first_verified_at_utc | date: 'medium' }}</dd><dt>Times seen</dt><dd>{{ v.result.replay.seen_count }}</dd></ng-container>
+            </dl></details>
+          </ng-container>
         </div>
-        <a
-          [routerLink]="'/mempool/submission' | relativeUrl"
-          class="btn btn-outline-secondary btn-sm"
-          >Back</a
-        >
-      </div>
-
-      <div class="row g-4">
-        <div class="col-lg-6">
-          <div class="card bg-dark border-secondary p-3">
-            <h2 class="h5 card-title mb-3">Check a receipt</h2>
-            <div class="mb-3">
-              <label class="form-label text-muted small" for="receipt-json"
-                >Receipt (JSON)</label
-              >
-              <textarea
-                id="receipt-json"
-                class="form-control bg-black text-light border-secondary font-monospace"
-                rows="8"
-                placeholder='{"provider_id": "...", "receipt_id": "...", "txid": "..."}'
-                [(ngModel)]="receiptJson"
-                (ngModelChange)="reset()"
-                maxlength="16384"
-              ></textarea>
-            </div>
-            <button
-              class="btn btn-primary w-100"
-              (click)="verifyReceipt()"
-              [disabled]="verifying || !receiptJson"
-            >
-              {{
-                verifying
-                  ? 'Checking…'
-                  : 'Check receipt'
-              }}
-            </button>
-          </div>
-        </div>
-
-        <div class="col-lg-6">
-          <div
-            class="card bg-dark border-secondary p-4 h-100"
-            *ngIf="verdict as v"
-          >
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <h2 class="h5 card-title mb-0" [ngClass]="v.stage === 'verified' ? 'text-success' : 'text-warning'">{{ stageTitle(v.stage) }}</h2>
-              <span class="badge" [ngClass]="stageClass(v.stage)">{{ v.stage | uppercase }}</span>
-            </div>
-
-            <p class="small text-muted">{{ stageExplanation(v) }}</p>
-
-            <dl class="row mb-0">
-              <dt class="col-sm-4 text-muted">Receipt ID</dt>
-              <dd class="col-sm-8 font-monospace">
-                {{ v.result.receipt_id ?? requested?.receipt_id ?? 'unknown' }}
-              </dd>
-
-              <dt class="col-sm-4 text-muted">Provider</dt>
-              <dd class="col-sm-8 fw-semibold text-info">
-                {{ v.result.provider_id ?? requested?.provider_id ?? 'unknown' }}
-              </dd>
-
-              <dt class="col-sm-4 text-muted">Transaction</dt>
-              <dd class="col-sm-8 font-monospace text-break">
-                {{ requested?.txid ?? 'unknown' }}
-              </dd>
-
-              <ng-container *ngIf="v.stage === 'verified'">
-                <dt class="col-sm-4 text-muted">Signing key</dt>
-                <dd class="col-sm-8 font-monospace">{{ v.result.key_id }} ({{ v.result.algorithm }})</dd>
-
-                <dt class="col-sm-4 text-muted">Verified at</dt>
-                <dd class="col-sm-8 font-monospace">{{ v.result.verified_at_utc }}</dd>
-
-                <dt class="col-sm-4 text-muted">Key list</dt>
-                <dd class="col-sm-8 small">{{ v.result.directory?.source }} revision {{ v.result.directory?.revision }}, loaded {{ v.result.directory?.loaded_at_utc }}</dd>
-
-                <dt class="col-sm-4 text-muted">Fee (as claimed)</dt>
-                <dd class="col-sm-8 text-warning font-monospace">
-                  {{ requested?.provider_fee_sats ?? 'unknown' }} sats
-                </dd>
-
-                <dt class="col-sm-4 text-muted">Submitted at</dt>
-                <dd class="col-sm-8 text-muted font-monospace">
-                  {{ requested?.submitted_at_utc ?? 'unknown' }}
-                </dd>
-              </ng-container>
-
-              <ng-container *ngIf="v.stage === 'duplicate' && v.result.replay">
-                <dt class="col-sm-4 text-muted">First verified</dt>
-                <dd class="col-sm-8 font-monospace">{{ v.result.replay.first_verified_at_utc }}</dd>
-                <dt class="col-sm-4 text-muted">Presented</dt>
-                <dd class="col-sm-8 font-monospace">{{ v.result.replay.seen_count }} times</dd>
-              </ng-container>
-            </dl>
-            <p class="small text-muted mt-3 mb-0" *ngIf="v.result.scope">{{ v.result.scope }}</p>
-          </div>
-
-          <div
-            class="card bg-dark border-secondary p-5 text-center h-100 d-flex justify-content-center"
-            *ngIf="!verdict"
-          >
-            <p class="text-muted mb-0">
-              Paste a receipt to check it.
-            </p>
-          </div>
-        </div>
-      </div>
+        <form (ngSubmit)="verifyReceipt()">
+          <label for="receipt-json">Receipt</label>
+          <textarea id="receipt-json" name="receipt" class="form-control" rows="6" placeholder="Paste it here" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="receiptJson" (ngModelChange)="reset()" maxlength="16384"></textarea>
+          <button class="btn btn-primary" type="submit" [disabled]="verifying || !receiptJson.trim()">Check</button>
+        </form>
+        <p>You get one from a paid speed-up service.</p>
+      </section>
     </div>
   `,
+  styles: [SUBMISSION_STYLES, `textarea { font-family: monospace; }`],
 })
 export class PrivateSubmissionReceiptsComponent implements OnInit, OnDestroy {
   private request?: Subscription;
@@ -191,29 +94,29 @@ export class PrivateSubmissionReceiptsComponent implements OnInit, OnDestroy {
 
   stageTitle(stage: ReceiptVerificationStage): string {
     switch (stage) {
-      case 'verified': return 'Signature verified';
+      case 'verified': return 'The provider signed it';
       case 'duplicate': return 'Already checked';
-      case 'unavailable-trust': return 'Provider key not known';
-      case 'wrong-network': return 'Receipt is for another network';
-      case 'expired': return 'Receipt has expired';
-      case 'unsupported': return 'Format not supported';
-      default: return 'Receipt invalid';
+      case 'unavailable-trust': return 'We do not know this provider';
+      case 'wrong-network': return 'It is for another network';
+      case 'expired': return 'It has expired';
+      case 'unsupported': return 'We cannot read this kind';
+      default: return 'This receipt is not right';
     }
   }
 
-  stageClass(stage: ReceiptVerificationStage): string {
-    return stage === 'verified' ? 'bg-success' : stage === 'duplicate' || stage === 'unavailable-trust' ? 'bg-warning text-dark' : 'bg-danger';
-  }
+  get wrong(): boolean { return !!this.verdict && this.verdict.stage !== 'verified' && !this.unsure; }
+  /** Nothing is wrong with the receipt itself, but it is not proof either. */
+  get unsure(): boolean { return this.verdict?.stage === 'duplicate' || this.verdict?.stage === 'unavailable-trust'; }
 
   stageExplanation(verdict: ReceiptVerdict): string {
     switch (verdict.stage) {
-      case 'verified': return 'The provider signed these terms. Payment and speed-up remain unverified.';
+      case 'verified': return 'That does not prove the payment or the speed-up.';
       case 'duplicate': return 'This receipt was checked here before.';
-      case 'unavailable-trust': return 'We do not have this provider key, so nothing was checked.';
+      case 'unavailable-trust': return 'So nothing was checked.';
       case 'wrong-network': return 'Switch network to check it.';
       case 'expired': return 'Its expiry time has passed.';
-      case 'unsupported': return 'We cannot check this format.';
-      default: return 'The receipt is incomplete or the signature does not match.';
+      case 'unsupported': return 'Ask the provider for a newer one.';
+      default: return 'Something is missing, or the signature does not match.';
     }
   }
 
@@ -226,7 +129,7 @@ export class PrivateSubmissionReceiptsComponent implements OnInit, OnDestroy {
     this.reset();
     if (!this.receiptJson) return;
     if (this.receiptJson.length > 16384) {
-      this.loadError = 'Receipt is too large (16 KiB max).';
+      this.loadError = 'This is too long for a receipt.';
       return;
     }
     let parsed: unknown;
@@ -237,12 +140,12 @@ export class PrivateSubmissionReceiptsComponent implements OnInit, OnDestroy {
       // instead, as the revision this replaces did, verified nothing and then
       // rendered whatever came back as the verdict on their receipt.
       this.verdict = null;
-      this.loadError = $localize`:@@submission.receipt.malformed:This is not readable JSON.`;
+      this.loadError = $localize`:@@submission.receipt.malformed:This is not a receipt. Copy it again.`;
       return;
     }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       this.verdict = null;
-      this.loadError = $localize`:@@submission.receipt.object:Enter a receipt JSON object.`;
+      this.loadError = $localize`:@@submission.receipt.object:This is not a receipt. Copy it again.`;
       return;
     }
     const requested = parsed as Record<string, unknown>;

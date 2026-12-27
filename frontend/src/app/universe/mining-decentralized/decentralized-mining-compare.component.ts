@@ -3,102 +3,57 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
-import { DecentralizedMiningApiService } from './decentralized-mining.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { DecentralizedMiningApiService, TemplateComparison } from './decentralized-mining.service';
+import { MINING_STYLES, MiningHeadComponent, MiningPictureComponent, WAYS } from './mining-look';
 
 @Component({
   selector: 'app-decentralized-mining-compare',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, MiningHeadComponent, MiningPictureComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Compare mining pools</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          How miner-built blocks differ from pool blocks.
-        </p>
-
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle" aria-label="Mining pages">
-          <a class="nav-link" [routerLink]="'/mining/decentralized' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/mining/decentralized/datum' | relativeUrl">DATUM</a>
-          <a class="nav-link" [routerLink]="'/mining/decentralized/p2pool' | relativeUrl">P2Pool</a>
-          <a class="nav-link" [routerLink]="'/mining/decentralized/braidpool' | relativeUrl">Braidpool</a>
-          <a class="nav-link active" [routerLink]="'/mining/decentralized/compare' | relativeUrl">Compare</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3" role="alert">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && !error" class="row g-4">
-        <div class="col-12">
-          <div class="card p-4 bg-body-tertiary border">
-            <h2 class="h5 mb-3">Side by side</h2>
-            <div class="table-responsive" tabindex="0" role="region" aria-label="Pool comparison, scroll sideways" i18n-aria-label>
-              <table class="table table-hover align-middle">
-                <thead>
-                  <tr>
-                    <th>Pool</th>
-                    <th>Who builds blocks</th>
-                    <th>Payout</th>
-                    <th>Late shares</th>
-                    <th>Share time</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="fw-bold">Ocean DATUM</td>
-                    <td>Miner local node</td>
-                    <td>Pool negotiated PPLNS</td>
-                    <td>Direct submission</td>
-                    <td>Variable by miner hashrate</td>
-                  </tr>
-                  <tr>
-                    <td class="fw-bold">P2Pool v2</td>
-                    <td>Miner local node</td>
-                    <td>Decentralized coinbase outputs</td>
-                    <td>P2Pool share chain uncle rule</td>
-                    <td>30 seconds target</td>
-                  </tr>
-                  <tr>
-                    <td class="fw-bold">Braidpool</td>
-                    <td>Miner local node</td>
-                    <td>Deterministic DAG accounting</td>
-                    <td>DAG multi-parent inclusion</td>
-                    <td>5 seconds sub-shares</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+    <div class="container-xl py-4">
+      <app-mining-head heading="Compare"></app-mining-head>
+      <section *ngIf="same !== null" class="panel">
+        <h2>{{ same }}% the same payments</h2>
+        <div class="bar" aria-hidden="true"><i [style.width.%]="same"></i></div>
+        <p>A miner's block next to a pool's, block {{ comparison!.height | number }}</p>
+      </section>
+      <div class="ways">
+        <section *ngFor="let w of ways" class="panel">
+          <h2>{{ w.name }}</h2>
+          <app-mining-picture [kind]="w.kind"></app-mining-picture>
+          <dl class="lines"><dt>Picks the payments</dt><dd [class.good]="w.picks === 'You'">{{ w.picks }}</dd><dt>Pays you</dt><dd>{{ w.pays }}</dd><dt>Use it today?</dt><dd>{{ w.today }}</dd></dl>
+          <a class="btn btn-outline-primary" [routerLink]="(w.kind === 'pool' ? '/mining' : '/mining/decentralized/' + w.kind) | relativeUrl">{{ w.kind === 'pool' ? 'See the pools' : 'Open' }}<span class="visually-hidden"> {{ w.name }}</span></a>
+        </section>
       </div>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: var(--u-brand-contrast); }
+  styles: [MINING_STYLES, `
+    .ways { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); margin: 0 auto; max-width: 960px; }
+    .ways .panel { margin: 0; width: 100%; }
+    .btn { margin-top: auto; }
+    .bar { background: var(--u-border-strong); border-radius: 8px; height: 26px; overflow: hidden; width: 100%; }
+    .bar i { background: var(--u-brand); display: block; height: 100%; }
   `],
 })
 export class DecentralizedMiningCompareComponent implements OnInit, OnDestroy {
-  loading = false;
+  readonly ways = WAYS;
+  loading = true;
   error: string | null = null;
-  comparison: any = null;
+  comparison: TemplateComparison | null = null;
   private sub?: Subscription;
 
   constructor(
     private miningApi: DecentralizedMiningApiService,
     private cdr: ChangeDetectorRef
   ) {}
+
+  get same(): number | null {
+    const r = this.comparison?.similarity_ratio;
+    return typeof r === 'number' && r >= 0 && r <= 1 ? Math.floor(r * 100) : null;
+  }
 
   ngOnInit(): void {
     this.sub = this.miningApi.getTemplateComparison$().subscribe({

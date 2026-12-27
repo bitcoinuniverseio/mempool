@@ -8,6 +8,7 @@
  * unknown flag quietly measures everything, and a misspelt route quietly
  * measures nothing and reports no failures.
  */
+import { parseArgs, selectIds } from './qa-args.mjs';
 
 const VALUE_FLAGS = ['base', 'out', 'browser', 'shard'];
 const SWITCHES = ['reducedMotion', 'skipAxe', 'fullPage'];
@@ -20,26 +21,9 @@ export const CAPTURE_FLAGS = [...VALUE_FLAGS, ...SELECTIONS, ...SWITCHES];
  * something in `available`, which maps each selection flag to its valid ids.
  */
 export function assertCaptureArgs(argv, available) {
-  const seen = new Set();
-  for (const argument of argv) {
-    const match = /^--([^=]+)(?:=(.*))?$/s.exec(argument);
-    if (!match) {
-      throw new Error(`unexpected argument "${argument}"; flags are written --name=value`);
-    }
-    const [, name, value] = match;
-    if (!CAPTURE_FLAGS.includes(name)) {
-      throw new Error(`unknown flag --${name}; known flags: ${CAPTURE_FLAGS.map((f) => `--${f}`).join(' ')}`);
-    }
-    if (seen.has(name)) throw new Error(`--${name} was given more than once`);
-    seen.add(name);
-    if (SWITCHES.includes(name)) continue;
-    if (!value) throw new Error(`--${name} needs a value`);
-    if (!SELECTIONS.includes(name)) continue;
-
-    const unmatched = value.split(',').filter((id) => !available[name].includes(id));
-    if (unmatched.length) {
-      throw new Error(`--${name} matches nothing for: ${unmatched.map((id) => `"${id}"`).join(', ')}`);
-    }
+  const args = parseArgs(argv, [...VALUE_FLAGS, ...SELECTIONS], SWITCHES);
+  for (const name of SELECTIONS) {
+    if (name in args) selectIds(name, args[name], available[name]);
   }
 }
 

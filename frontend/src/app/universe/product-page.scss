@@ -37,6 +37,7 @@
     color: var(--u-brand);
     text-decoration: none;
     &:hover { text-decoration: underline; }
+    @media (pointer: coarse), (max-width: 991.98px) { min-width: var(--u-touch-target); }
   }
 }
 
@@ -314,14 +315,17 @@
   input, textarea, select {
     width: 100%;
     padding: 0.6rem 0.75rem;
-    background: var(--u-surface-sunken);
-    border: 1px solid var(--u-border);
+    background: var(--u-surface-raised);
+    border: 1px solid var(--u-border-strong);
     border-radius: var(--u-radius-sm, 3px);
     color: var(--u-text-primary);
     font-family: inherit;
     font-size: 0.9rem;
+    // Below 16px an iPhone zooms the page in and leaves it there.
+    @media (pointer: coarse), (max-width: 991.98px) { font-size: var(--u-text-field); }
     &:focus {
-      outline: none;
+      outline: 2px solid var(--u-focus-ring);
+      outline-offset: 1px;
       border-color: var(--u-brand);
     }
   }

@@ -6,7 +6,7 @@ import { Subject } from 'rxjs';
 import { describe, it, expect, vi } from 'vitest';
 import { StateService } from '@app/services/state.service';
 import { PayjoinApiService } from './payjoin.service';
-import { PayjoinPlaygroundComponent } from './payjoin-playground.component';
+import { PayjoinPlaygroundComponent, inBtc, sceneFor } from './payjoin-playground.component';
 
 const session = (step: 'original_created' | 'proposal_generated' | 'signed_and_broadcast' = 'original_created') => ({ session_id: 'owned-simulation', simulated: true as const, original_txid: null, payjoin_txid: null, step, sender_address: 'simulated', receiver_address: 'simulated', amount_sats: 100000, events_trace: [] });
 function fixture() {
@@ -43,9 +43,19 @@ describe('Payjoin narrated simulation lifecycle', () => {
       const app = await bootstrapApplication(PayjoinPlaygroundComponent, { providers: [provideZonelessChangeDetection(), provideRouter([]), { provide: PayjoinApiService, useValue: {} }, { provide: StateService, useValue: { networkChanged$: new Subject<string>(), network: '', env: { ROOT_NETWORK: 'mainnet', BASE_MODULE: 'mempool' } } }] }, context);
       app.components[0].instance.session = session('proposal_generated');
       app.components[0].instance.errorMessage = 'Not available right now.';
+      app.components[0].injector.get(ChangeDetectorRef).markForCheck();
       app.components[0].changeDetectorRef.detectChanges(); return app;
     }, { document: '<html><body><app-payjoin-playground></app-payjoin-playground></body></html>', url: 'http://localhost/', allowedHosts: ['localhost'] });
     expect(html).toContain('two compatible wallets'); expect(html).toContain('Practice only. No real payment is made.'); expect(html).toContain('You cannot send one here.'); expect(html).toContain('Next: sign and send'); expect(html).toContain('role="alert"'); expect(html).toContain('Not available right now');
     expect(html).not.toContain('Safe Signet/Regtest Sandbox');
   });
+});
+
+describe('the practice drawing', () => {
+  it.each(['original_created', 'proposal_generated', 'signed_and_broadcast'] as const)('puts in exactly what comes out: %s', step => {
+    const scene = sceneFor(step, 1_000_000), total = (coins: { btc: string }[]) => coins.reduce((sum, coin) => sum + Math.round(Number(coin.btc) * 1e8), 0);
+    expect(total(scene.ins)).toBe(total(scene.outs));
+    expect(scene.outs.some(coin => coin.btc === '0.01')).toBe(!scene.hidden);
+  });
+  it('writes small and whole amounts plainly', () => { expect([inBtc(1), inBtc(100_000), inBtc(200_000_000)]).toEqual(['0.00000001', '0.001', '2']); });
 });

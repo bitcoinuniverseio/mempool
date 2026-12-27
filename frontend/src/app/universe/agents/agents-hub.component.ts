@@ -99,6 +99,12 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
     details.rules ul { color: var(--u-text-secondary); font-size: var(--u-text-sm); margin: 0.75rem 0 0; padding-left: 1.1rem; }
     details.rules li + li { margin-top: 0.35rem; }
 
+    /* Every app in sight, none hidden past the edge, all wide enough for a thumb. */
+    @media (pointer: coarse), (max-width: 991.98px) {
+      .tabs { border-radius: 25px; flex-wrap: wrap; overflow: visible; }
+      .tabs button { min-width: 44px; }
+      .tabs button, .copy, .links a, details.rules summary { min-height: 44px; }
+    }
     @media (max-width: 991.98px) { .agents-hero { grid-template-columns: 1fr; gap: var(--u-space-4); } }
     @media (max-width: 575.98px) {
       .flow { grid-template-columns: 1fr; justify-items: center; padding: var(--u-space-4) var(--u-space-3); }
@@ -142,7 +148,7 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
               <img [src]="c.logo" alt="" width="26" height="26">
               <span class="name">{{ c.name }}</span>
               <span class="height" *ngIf="c.height">{{ c.height | number }}</span>
-              <span class="dot" [class.on]="c.ready === true" [class.slow]="c.ready === false"
+              <span class="dot" role="img" [class.on]="c.ready === true" [class.slow]="c.ready === false"
                     [attr.aria-label]="c.ready === null ? 'Checking' : (c.ready ? 'Live' : 'Catching up')"
                     [attr.title]="c.ready === null ? 'Checking' : (c.ready ? 'Live' : 'Catching up')"></span>
             </span>
