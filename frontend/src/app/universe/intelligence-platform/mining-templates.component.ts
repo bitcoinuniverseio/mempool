@@ -118,7 +118,7 @@ const COMPARE_WAIT_MS = 30_000;
               <tr>
                 <th>Source</th>
                 <th class="col-wide">Block</th>
-                <th><span class="d-none d-sm-inline">Transactions</span><span class="d-sm-none">Txs</span></th>
+                <th class="col-count"><span class="d-none d-sm-inline">Transactions</span><span class="d-sm-none">Txs</span></th>
                 <th class="col-wide">Weight</th>
                 <th>Fees</th>
                 <th>Seen</th>
@@ -126,30 +126,35 @@ const COMPARE_WAIT_MS = 30_000;
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let tmpl of overview.latest_templates">
+              <ng-container *ngFor="let tmpl of overview.latest_templates">
+              <tr>
                 <td class="fw-semibold"><span class="d-none d-sm-inline">{{ tmpl.source_name }}</span><span class="d-sm-none" [attr.title]="tmpl.source_name">{{ tmpl.source_type === 'core_gbt' ? 'Core' : 'Projection' }}</span></td>
                 <td class="col-wide">{{ tmpl.height | number }}</td>
-                <td>{{ tmpl.tx_count | number }}</td>
+                <td class="col-count">{{ tmpl.tx_count | number }}</td>
                 <td class="col-wide">{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</td>
                 <td>{{ formatFees(tmpl.total_fees_sats) }}</td>
                 <td class="text-nowrap" [attr.title]="tmpl.observed_at_utc">{{ ago(tmpl.observed_at_utc) }}</td>
                 <td class="tmpl-more">
-                  <details>
-                    <summary [attr.aria-label]="'More, ' + clock(tmpl.observed_at_utc)"><span class="d-none d-sm-inline">More</span><span class="d-sm-none" aria-hidden="true">•••</span></summary>
-                    <dl class="small mb-0">
-                      <dt>Template</dt><dd class="font-monospace text-break">{{ tmpl.template_id }}</dd>
-                      <dt>Block</dt><dd>{{ tmpl.height | number }}</dd>
-                      <dt>Weight</dt><dd>{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</dd>
-                      <ng-container *ngIf="tmpl.txids.length"><dt>Listed</dt><dd>{{ tmpl.txids.length | number }} of {{ tmpl.tx_count | number }}</dd></ng-container>
-                      <dt>Fingerprint</dt><dd class="font-monospace text-break">{{ tmpl.fingerprint_hash | slice:0:16 }}…</dd>
-                      <dt>Parent block</dt><dd class="font-monospace text-break">{{ tmpl.prev_block_hash }}</dd>
-                      <dt>Seen (UTC)</dt><dd>{{ tmpl.observed_at_utc }}</dd>
-                      <dt>Source</dt><dd>{{ tmpl.observation_context?.provenance || 'Source not reported' }}</dd>
-                      <ng-container *ngIf="tmpl.source_type === 'mempool_projection'"><dt>Core template input</dt><dd>{{ tmpl.observation_context?.input_core_template_id || 'Not reported' }}</dd></ng-container>
-                    </dl>
-                  </details>
+                  <button type="button" [attr.aria-expanded]="opened === tmpl.template_id" [attr.aria-controls]="opened === tmpl.template_id ? 'template-facts' : null" [attr.aria-label]="'More, ' + clock(tmpl.observed_at_utc)" (click)="opened = opened === tmpl.template_id ? '' : tmpl.template_id"><span class="d-none d-sm-inline">More</span><span class="d-sm-none" aria-hidden="true">•••</span></button>
                 </td>
               </tr>
+              <tr *ngIf="opened === tmpl.template_id" id="template-facts">
+                <td colspan="7">
+                <dl class="tmpl-facts small mb-0">
+                  <dt>Template</dt><dd class="font-monospace text-break">{{ tmpl.template_id }}</dd>
+                  <dt>Block</dt><dd>{{ tmpl.height | number }}</dd>
+                  <dt>Transactions</dt><dd>{{ tmpl.tx_count | number }}</dd>
+                  <dt>Weight</dt><dd>{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</dd>
+                  <ng-container *ngIf="tmpl.txids.length"><dt>Listed</dt><dd>{{ tmpl.txids.length | number }} of {{ tmpl.tx_count | number }}</dd></ng-container>
+                  <dt>Fingerprint</dt><dd class="font-monospace text-break">{{ tmpl.fingerprint_hash | slice:0:16 }}…</dd>
+                  <dt>Parent block</dt><dd class="font-monospace text-break">{{ tmpl.prev_block_hash }}</dd>
+                  <dt>Seen (UTC)</dt><dd>{{ tmpl.observed_at_utc }}</dd>
+                  <dt>Source</dt><dd>{{ tmpl.observation_context?.provenance || 'Source not reported' }}</dd>
+                  <ng-container *ngIf="tmpl.source_type === 'mempool_projection'"><dt>Core template input</dt><dd>{{ tmpl.observation_context?.input_core_template_id || 'Not reported' }}</dd></ng-container>
+                </dl>
+                </td>
+              </tr>
+              </ng-container>
             </tbody>
           </table>
         </div>
@@ -189,14 +194,17 @@ const COMPARE_WAIT_MS = 30_000;
     </div>
   `,
   styles: [`
-    @media (max-width: 575.98px) { .col-wide { display: none; } .table > :not(caption) > * > * { padding-inline: 0.4rem; } .tmpl-more summary { text-decoration: none; letter-spacing: -1px; } .tmpl-more dl { min-width: 12rem; } }
+    @media (max-width: 575.98px) { .col-wide { display: none; } .table > :not(caption) > * > * { padding-inline: 0.4rem; } }
+    @media (max-width: 359.98px) { .col-count { display: none; } }
     .tmpl-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--u-space-3); }
     .tmpl-pick label { display: block; }
     .tmpl-pick select { min-height: 2.75rem; width: 100%; }
-    .tmpl-more summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: var(--u-text-sm); white-space: nowrap; }
-    .tmpl-more dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem var(--u-space-2); margin-top: var(--u-space-2); min-width: 16rem; }
-    .tmpl-more dt { font-weight: 600; color: var(--u-text-secondary); }
-    .tmpl-more dd { margin: 0; }
+    .tmpl-more { padding-block: 0 !important; text-align: right; vertical-align: middle; }
+    .tmpl-more button { background: none; border: 0; color: inherit; font-size: var(--u-text-sm); min-height: 2.75rem; min-width: 2.75rem; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+    .tmpl-more button:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: -2px; }
+    .tmpl-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.15rem var(--u-space-3); }
+    .tmpl-facts dt { font-weight: 600; color: var(--u-text-secondary); }
+    .tmpl-facts dd { margin: 0; overflow-wrap: anywhere; }
     .intelligence-page { padding-top: 2rem; padding-bottom: 4rem; }
     .nb-head { align-items: center; display: flex; gap: var(--u-space-3); justify-content: space-between; margin-bottom: var(--u-space-4); }
     .nb-head h1 { margin: 0; }
@@ -256,6 +264,8 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
   /** Words the template chooses between. */
   readonly say = { live: $localize`:@@mempool.next-block.live:Live`, last: $localize`:@@mempool.next-block.last:Last seen`, core: 'Bitcoin Core', guess: $localize`:@@mempool.next-block.guess:Mempool estimate`, busy: $localize`:@@mempool.next-block.busy:Comparing…`, compare: $localize`:@@mempool.next-block.compare:Compare` };
   loadingOverview = false;
+  /** The template whose details are open, one at a time. */
+  opened = '';
   overviewError: string | null = null;
   /** The queue of the network that was left. It must not be shown under the new one. */
   private left: unknown = null;
