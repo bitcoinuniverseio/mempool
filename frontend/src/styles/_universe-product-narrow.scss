@@ -68,3 +68,14 @@
     }
   }
 }
+
+// These pages bring their own space above the title. Added to the space below
+// the header it left up to 64px of nothing at the top of a phone.
+//
+// `:where` keeps this weaker than the rule that lets the home picture start
+// right under the header.
+@media (max-width: 575px) {
+  body main:has(:where(.container-xl.py-4, .product-page, .chain-page, .universe-asset)) {
+    margin-top: 4px;
+  }
+}
