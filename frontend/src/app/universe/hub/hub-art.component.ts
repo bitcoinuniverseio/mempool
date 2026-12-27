@@ -22,7 +22,7 @@ const MISSING_ART = new Set<string>();
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span class="art" data-clip-ok [class.loaded]="loaded" [class.waiting]="!loaded && !failed && !retrying" [class.whole]="whole" [class.pixel]="pixel" [style.--orb-hue]="hue">
-      <span class="orb" *ngIf="failed || retrying" aria-hidden="true">{{ glyph }}</span>
+      <span class="orb" *ngIf="failed || retrying" aria-hidden="true"><svg viewBox="0 0 100 100"><text x="50" y="50">{{ glyph }}</text></svg></span>
       <img *ngIf="current && !failed" [src]="current" [attr.alt]="alt" [attr.loading]="eager ? 'eager' : 'lazy'"
         decoding="async" (load)="onLoad($event)" (error)="onError()" draggable="false">
     </span>
@@ -31,7 +31,7 @@ const MISSING_ART = new Set<string>();
     :host { display: block; width: 100%; height: 100%; }
     .art {
       position: relative; display: block; width: 100%; height: 100%; overflow: hidden;
-      border-radius: inherit; container-type: inline-size;
+      border-radius: inherit;
       background:
         radial-gradient(120% 120% at 30% 20%, hsl(var(--orb-hue) 85% 68%), hsl(calc(var(--orb-hue) + 40) 70% 38%) 60%, hsl(calc(var(--orb-hue) + 70) 60% 18%));
     }
@@ -44,10 +44,13 @@ const MISSING_ART = new Set<string>();
     @keyframes art-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
     .orb {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      color: #fff; font-weight: 800; font-size: clamp(14px, 38cqw, 64px); line-height: 1;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
-      letter-spacing: -0.02em;
+      color: #fff; font-weight: 800;
     }
+    /* The letter grows with the tile, from 14px to 64px. The drawing scales by
+       itself: measuring the tile with a container closed the page in older
+       WebKit when the phone was turned. */
+    .orb svg { flex: none; width: 100%; min-width: 37px; max-width: 168px; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3)); }
+    .orb text { fill: currentColor; font-size: 38px; letter-spacing: -0.02em; text-anchor: middle; dominant-baseline: central; }
     img {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
       opacity: 0; transition: opacity 360ms ease, transform 600ms cubic-bezier(.2,.7,.2,1);

@@ -115,6 +115,18 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
   pageBrandStyle: string | null = null;
   currentUrl = '';
 
+  /** The page has a base address, so the plain link would open the start page. */
+  skipToMain(event: Event): void {
+    const main = document.getElementById('main-content');
+    event.preventDefault();
+    if (!main) { return; }
+    main.setAttribute('tabindex', '-1');
+    main.addEventListener('blur', () => main.removeAttribute('tabindex'), { once: true });
+    main.focus({ preventScroll: true });
+    const header = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 0;
+    window.scrollTo({ top: Math.max(0, main.getBoundingClientRect().top + window.scrollY - header) });
+  }
+
   private setPageBrand(url: string): void {
     this.currentUrl = url;
     const brand = pageBrandFor(url);

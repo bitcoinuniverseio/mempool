@@ -733,6 +733,9 @@ main {
     min-height: 100lvh;
   }
 }
+/* Focus lands here after the skip link; a ring around the whole page would help nobody. */
+#main-content:focus { outline: none; }
+
 .skip-to-main {
   position: absolute;
   left: -9999px;
