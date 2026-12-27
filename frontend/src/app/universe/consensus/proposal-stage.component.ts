@@ -11,8 +11,8 @@ import { STAGES, stageOf } from './proposal-view';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *ngIf="proposal">
-      <b *ngIf="stage === null">Replaced</b>
-      <ol *ngIf="stage !== null" aria-label="Progress">
+      <b *ngIf="stage === null" i18n="@@mempool.upg-stage.replaced">Replaced</b>
+      <ol *ngIf="stage !== null" aria-label="Progress" i18n-aria-label="@@mempool.snap-say.t-progress">
         <li *ngFor="let name of stages; let i = index" [class.done]="i <= stage!" [class.now]="i === stage" [attr.aria-current]="i === stage ? 'step' : null">{{ name }}</li>
       </ol>
     </ng-container>

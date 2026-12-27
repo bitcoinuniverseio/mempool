@@ -7,6 +7,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { UpgradeHeadComponent } from './upgrade-head.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { EXAMPLE_HASH } from './vault-example';
 import { VaultPathComponent } from './vault-path.component';
@@ -18,47 +19,11 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b
 @Component({
   selector: 'app-vaults-designer',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule, VaultPathComponent],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule, VaultPathComponent, UpgradeHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div
-          class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
-        >
-          <h1 class="m-0" i18n="@@mempool.vault-plan.vault-designer">Vault designer</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3" i18n="@@mempool.vault-plan.pick-a-wait-and-two-keys">
-          Pick a wait and two keys.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav
-          class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle"
-        >
-          <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl"
-             i18n="@@mempool.vaults.proposals">Proposals</a
-          >
-          <a
-            class="nav-link"
-            [routerLink]="'/labs/consensus/compare' | relativeUrl"
-             i18n="@@mempool.vaults.compare">Compare</a
-          >
-          <a class="nav-link" [routerLink]="'/labs/vaults' | relativeUrl"
-             i18n="@@mempool.vaults.vaults">Vaults</a
-          >
-          <a
-            class="nav-link active"
-            [routerLink]="'/labs/vaults/designer' | relativeUrl"
-             i18n="@@mempool.vaults.designer">Designer</a
-          >
-          <a
-            class="nav-link"
-            [routerLink]="'/labs/vaults/simulate' | relativeUrl" [queryParams]="{proposal:targetBip,ctv:templateHash}"
-             i18n="@@mempool.common.check">Check</a
-          >
-        </nav>
-      </header>
+      <app-upgrade-head on="designer" heading="Vault designer" i18n-heading="@@mempool.vault-plan.vault-designer" [checkWith]="{ proposal: targetBip, ctv: templateHash }"></app-upgrade-head>
 
       <p class="plan" i18n="@@mempool.vaults.plans-only-bitcoin-cannot-enforce">Plans only. Bitcoin cannot enforce these yet, so never lock real coins.</p>
 
@@ -112,8 +77,8 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b
   `,
   styles: [
     `
-      .plan { background: var(--u-brand-subtle); border: 1px solid var(--u-brand-border); border-radius: 12px; font-weight: 600; margin: 0 0 16px; padding: 12px 16px; }
-      .design { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: grid; gap: 20px; margin: 0 0 16px; max-width: 720px; padding: 16px; }
+      .plan { background: var(--u-brand-subtle); border: 1px solid var(--u-brand-border); border-radius: 12px; font-weight: 600; margin: 0 auto 16px; max-width: 720px; padding: 12px 16px; text-align: center; }
+      .design { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: grid; gap: 20px; margin: 0 auto 16px; max-width: 720px; padding: 16px; }
       .design h2 { font-size: 20px; font-weight: 700; margin: 0; }
       .design h3 { font-size: 16px; }
       fieldset { border: 0; margin: 0; min-width: 0; padding: 0; }
@@ -128,16 +93,8 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b
       .actions { display: flex; flex-wrap: wrap; gap: 12px; }
       .actions .btn, .design > .btn { min-height: 48px; }
       summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-top: 10px; }
+      .other { text-align: center; }
       .other a { align-items: center; display: inline-flex; min-height: 44px; text-decoration: underline; }
-      .nav-link {
-        color: inherit;
-        padding: 0.4rem 0.8rem;
-        border-radius: 0.375rem;
-      }
-      .nav-link.active {
-        background-color: var(--u-brand);
-        color: var(--u-brand-contrast);
-      }
     `,
   ],
 })
@@ -147,7 +104,7 @@ export class VaultsDesignerComponent implements OnDestroy {
   hotKey = '';
   coldKey = '';
   delayBlocks = 144;
-  readonly waits = [{ blocks: 144, label: '1 day' }, { blocks: 288, label: '2 days' }, { blocks: 1008, label: '1 week' }];
+  readonly waits = [{ blocks: 144, label: $localize`:@@mempool.upg-say.day1:1 day` }, { blocks: 288, label: $localize`:@@mempool.upg-say.day2:2 days` }, { blocks: 1008, label: $localize`:@@mempool.upg-say.week1:1 week` }];
   targetBip = 'bip-119';
   compiled = false;
   templateHash = '';

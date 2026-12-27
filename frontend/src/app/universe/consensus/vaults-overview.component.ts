@@ -3,33 +3,18 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ConsensusApiService, VaultDesignTemplate } from './consensus.service';
+import { UpgradeHeadComponent } from './upgrade-head.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { VaultPathComponent } from './vault-path.component';
 
 @Component({
   selector: 'app-vaults-overview',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, VaultPathComponent],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, VaultPathComponent, UpgradeHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0" i18n="@@mempool.vaults.bitcoin-vaults">Bitcoin vaults</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3" i18n="@@mempool.vaults.every-withdrawal-waits-so-you-can">
-          Every withdrawal waits, so you can stop a thief.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl" i18n="@@mempool.vaults.proposals">Proposals</a>
-          <a class="nav-link" [routerLink]="'/labs/consensus/compare' | relativeUrl" i18n="@@mempool.vaults.compare">Compare</a>
-          <a class="nav-link active" [routerLink]="'/labs/vaults' | relativeUrl" i18n="@@mempool.vaults.vaults">Vaults</a>
-          <a class="nav-link" [routerLink]="'/labs/vaults/designer' | relativeUrl" i18n="@@mempool.vaults.designer">Designer</a>
-          <a class="nav-link" [routerLink]="'/labs/vaults/simulate' | relativeUrl" i18n="@@mempool.common.check">Check</a>
-        </nav>
-      </header>
+      <app-upgrade-head on="vaults" heading="Bitcoin vaults" i18n-heading="@@mempool.vaults.bitcoin-vaults" says="Every withdrawal waits, so you can stop a thief." i18n-says="@@mempool.vaults.every-withdrawal-waits-so-you-can"></app-upgrade-head>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
@@ -57,7 +42,7 @@ import { VaultPathComponent } from './vault-path.component';
     </div>
   `,
   styles: [`
-      .plan { background: var(--u-brand-subtle); border: 1px solid var(--u-brand-border); border-radius: 12px; font-weight: 600; margin: 0 0 16px; padding: 12px 16px; }
+      .plan { background: var(--u-brand-subtle); border: 1px solid var(--u-brand-border); border-radius: 12px; font-weight: 600; margin: 0 auto 16px; max-width: 720px; padding: 12px 16px; text-align: center; }
     .vaults { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); list-style: none; margin: 0; padding: 0; }
     .vaults > li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: flex; flex-direction: column; padding: 16px; }
     .vaults h2 { font-size: 18px; font-weight: 700; margin: 0 0 16px; }
@@ -67,22 +52,13 @@ import { VaultPathComponent } from './vault-path.component';
     .vaults dd { font-weight: 600; margin: 0; }
     .vaults dd a { align-items: center; display: inline-flex; min-height: 44px; text-decoration: underline; }
     .vaults .btn { align-items: center; display: flex; justify-content: center; margin-top: auto; min-height: 48px; text-decoration: none; }
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--u-brand);
-      color: var(--u-brand-contrast);
-    }
   `],
 })
 export class VaultsOverviewComponent implements OnInit, OnDestroy {
   templates: VaultDesignTemplate[] = [];
   loading = true;
   readonly title = (t: VaultDesignTemplate): string =>
-    ({ 'bip-119': 'Simple vault', 'bip-347': 'Repeating vault' } as Record<string, string>)[t.proposal_target] ?? t.name;
+    ({ 'bip-119': $localize`:@@mempool.upg-say.simple:Simple vault`, 'bip-347': $localize`:@@mempool.upg-say.repeating:Repeating vault` } as Record<string, string>)[t.proposal_target] ?? t.name;
   /** Only the CTV vault can be built in the designer, so only that one offers it. */
   readonly buildable = (t: VaultDesignTemplate): boolean => t.proposal_target === 'bip-119';
   error: string | null = null;

@@ -15,52 +15,17 @@ import {
   CovenantSimulationResult,
 } from './consensus.service';
 import { EXAMPLE_HASH, EXAMPLE_PAYMENT } from './vault-example';
+import { UpgradeHeadComponent } from './upgrade-head.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
   selector: 'app-vaults-simulate',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule, UpgradeHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div
-          class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
-        >
-          <h1 class="m-0" i18n="@@mempool.vault-test.vault-check">Vault check</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3" i18n="@@mempool.vault-test.is-this-payment-the-one-the-vault">
-          Is this payment the one the vault planned?
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav
-          class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle"
-        >
-          <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl"
-             i18n="@@mempool.vaults.proposals">Proposals</a
-          >
-          <a
-            class="nav-link"
-            [routerLink]="'/labs/consensus/compare' | relativeUrl"
-             i18n="@@mempool.vaults.compare">Compare</a
-          >
-          <a class="nav-link" [routerLink]="'/labs/vaults' | relativeUrl"
-             i18n="@@mempool.vaults.vaults">Vaults</a
-          >
-          <a
-            class="nav-link"
-            [routerLink]="'/labs/vaults/designer' | relativeUrl"
-             i18n="@@mempool.vaults.designer">Designer</a
-          >
-          <a
-            class="nav-link active"
-            [routerLink]="'/labs/vaults/simulate' | relativeUrl"
-             i18n="@@mempool.common.check">Check</a
-          >
-        </nav>
-      </header>
+      <app-upgrade-head on="check" heading="Vault check" i18n-heading="@@mempool.vault-test.vault-check" says="Is this payment the one the vault planned?" i18n-says="@@mempool.vault-test.is-this-payment-the-one-the-vault"></app-upgrade-head>
 
       <p *ngIf="proposalId !== 'bip-119'" class="other">
         <ng-container i18n="@@mempool.vault-test.this-tool-checks-bip-119-vaults">This tool checks BIP 119 vaults.</ng-container>
@@ -83,7 +48,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <input id="ctv-index" name="inputIndex" type="number" inputmode="numeric" min="0" step="1" class="form-control" [(ngModel)]="inputIndex" (ngModelChange)="edited()" />
         </details>
         <div class="actions">
-          <button type="submit" class="btn btn-primary" [disabled]="simulating || !transactionHex || !covenantScript">{{ simulating ? 'Checking…' : 'Check payment' }}</button>
+          <button type="submit" class="btn btn-primary" [disabled]="simulating || !transactionHex || !covenantScript">{{ pressLabel }}</button>
           <button type="button" class="btn btn-outline-secondary" [disabled]="simulating" (click)="example()" i18n="@@mempool.swap.example">Try an example</button>
         </div>
         <p *ngIf="errorMessage" class="text-danger m-0" role="alert">{{ errorMessage }}</p>
@@ -101,7 +66,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           </svg>
           <div><b i18n="@@mempool.watch.kind-payment">Payment</b><code>{{ short(result.calculated_template_hash) }}</code></div>
         </div>
-        <h2>{{ result.template_matches ? 'Same payment as planned' : 'Not the planned payment' }}</h2>
+        <h2>{{ verdict }}</h2>
         <p *ngIf="result.template_matches" i18n="@@mempool.vault-test.this-does-not-prove-the-vault-is-s">This does not prove the vault is safe.</p>
         <details>
           <summary i18n="@@mempool.common.details">Details</summary>
@@ -114,7 +79,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `,
   styles: [
     `
-      .check { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: grid; gap: 16px; margin: 0 0 16px; max-width: 720px; padding: 16px; }
+      .check { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: grid; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 16px; }
       .check .u-sample-badge { justify-self: start; margin: 0; }
       .check h2 { font-size: 20px; font-weight: 700; margin: 0; text-align: center; }
       .check h2 + p { margin: 0; text-align: center; }
@@ -123,6 +88,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       .actions { display: flex; flex-wrap: wrap; gap: 12px; }
       .actions .btn { min-height: 48px; }
       summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-top: 10px; }
+      .other { text-align: center; }
       .other a { align-items: center; display: inline-flex; min-height: 44px; text-decoration: underline; }
       .pair { align-items: center; background: var(--u-surface-sunken); border-radius: 12px; display: grid; gap: 8px; grid-template-columns: 1fr auto 1fr; padding: 16px 8px; text-align: center; }
       .pair > div { display: grid; gap: 4px; min-width: 0; }
@@ -131,15 +97,6 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       .pair circle { fill: var(--u-state-unavailable); }
       .pair.match circle { fill: var(--u-state-proven); }
       .pair path { fill: none; stroke: var(--u-surface-raised); stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; }
-      .nav-link {
-        color: inherit;
-        padding: 0.4rem 0.8rem;
-        border-radius: 0.375rem;
-      }
-      .nav-link.active {
-        background-color: var(--u-brand);
-        color: var(--u-brand-contrast);
-      }
     `,
   ],
 })
@@ -166,6 +123,8 @@ export class VaultsSimulateComponent implements OnDestroy {
   get isSample(): boolean {
     return this.transactionHex === EXAMPLE_PAYMENT || this.plannedHash === EXAMPLE_HASH;
   }
+  get pressLabel(): string { return this.simulating ? $localize`:@@mempool.common.checking:Checking…` : $localize`:@@mempool.upg-say.check-pay:Check payment`; }
+  get verdict(): string { return this.result?.template_matches ? $localize`:@@mempool.upg-say.same:Same payment as planned` : $localize`:@@mempool.upg-say.not-same:Not the planned payment`; }
   short(hash: string): string {
     return hash.slice(0, 6) + '…' + hash.slice(-6);
   }

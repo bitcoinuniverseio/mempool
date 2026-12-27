@@ -26453,6 +26453,114 @@
         <source>What you can ask about</source>
         <target>Sobre o que você pode perguntar</target>
       </trans-unit>
+      <trans-unit id="mempool.upg-say.minutes" datatype="html">
+        <source>About <x id="n" equiv-text="n"/> minutes</source>
+        <target>Cerca de <x id="n" equiv-text="n"/> minutos</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.p119" datatype="html">
+        <source>Lock coins so they can only go where you planned.</source>
+        <target>Trava moedas para que só vão aonde você planejou.</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.p347" datatype="html">
+        <source>Join pieces of data inside a script.</source>
+        <target>Junta dados dentro de um script.</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.p443" datatype="html">
+        <source>Make rules and data travel along with the coins.</source>
+        <target>Faz regras e dados viajarem com as moedas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.fixed" datatype="html">
+        <source>Fixed steps</source>
+        <target>Passos fixos</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.repeat" datatype="html">
+        <source>Can repeat</source>
+        <target>Pode repetir</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.flexible" datatype="html">
+        <source>Flexible</source>
+        <target>Flexível</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.draft" datatype="html">
+        <source>Draft</source>
+        <target>Rascunho</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.written" datatype="html">
+        <source>Written</source>
+        <target>Redigida</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.live" datatype="html">
+        <source>Live</source>
+        <target>Ativa</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.simple" datatype="html">
+        <source>Simple vault</source>
+        <target>Cofre simples</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.repeating" datatype="html">
+        <source>Repeating vault</source>
+        <target>Cofre que se repete</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.day1" datatype="html">
+        <source>1 day</source>
+        <target>1 dia</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.day2" datatype="html">
+        <source>2 days</source>
+        <target>2 dias</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.week1" datatype="html">
+        <source>1 week</source>
+        <target>1 semana</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.hour1" datatype="html">
+        <source>About 1 hour</source>
+        <target>Cerca de 1 hora</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.hours" datatype="html">
+        <source>About <x id="n" equiv-text="n"/> hours</source>
+        <target>Cerca de <x id="n" equiv-text="n"/> horas</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.day-about" datatype="html">
+        <source>About 1 day</source>
+        <target>Cerca de 1 dia</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.days" datatype="html">
+        <source>About <x id="n" equiv-text="n"/> days</source>
+        <target>Cerca de <x id="n" equiv-text="n"/> dias</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.check-pay" datatype="html">
+        <source>Check payment</source>
+        <target>Conferir o pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.same" datatype="html">
+        <source>Same payment as planned</source>
+        <target>É o pagamento planejado</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.not-same" datatype="html">
+        <source>Not the planned payment</source>
+        <target>Não é o pagamento planejado</target>
+      </trans-unit>
+      <trans-unit id="mempool.vault-path.locked" datatype="html">
+        <source>Locked</source>
+        <target>Travado</target>
+      </trans-unit>
+      <trans-unit id="mempool.vault-path.paid-out" datatype="html">
+        <source>Paid out</source>
+        <target>Pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.vault-path.theft-the-backup-key-stops-it-duri" datatype="html">
+        <source>Theft? The backup key stops it during the wait.</source>
+        <target>Roubo? A chave reserva o impede durante a espera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-stage.replaced" datatype="html">
+        <source>Replaced</source>
+        <target>Substituída</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-head.upgrade-pages" datatype="html">
+        <source>Upgrade pages</source>
+        <target>Páginas de melhorias</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

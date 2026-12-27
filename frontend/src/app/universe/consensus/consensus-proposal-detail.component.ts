@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ConsensusApiService, ConsensusProposal } from './consensus.service';
+import { UpgradeHeadComponent } from './upgrade-head.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { ProposalPictureComponent } from './proposal-picture.component';
 import { ProposalStageComponent } from './proposal-stage.component';
@@ -11,18 +12,11 @@ import { plainSummary, rulesLabel } from './proposal-view';
 @Component({
   selector: 'app-consensus-proposal-detail',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, ProposalPictureComponent, ProposalStageComponent],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, ProposalPictureComponent, ProposalStageComponent, UpgradeHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <a [routerLink]="'/labs/consensus' | relativeUrl" class="btn btn-sm btn-outline-secondary" i18n="@@mempool.upgrade.larr-proposals">
-            &larr; Proposals
-          </a>
-        </div>
-        <h1 class="m-0"><ng-container *ngFor="let part of titleParts">{{ part }}<wbr></ng-container></h1>
-      </header>
+      <app-upgrade-head on="proposals" [inside]="true" [heading]="title"></app-upgrade-head>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
@@ -66,23 +60,20 @@ import { plainSummary, rulesLabel } from './proposal-view';
     </div>
   `,
   styles: [`
-    .lead, .facts { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; margin: 0 0 16px; padding: 16px; }
+    .lead, .facts { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; margin: 0 auto 16px; max-width: 720px; padding: 16px; }
     .lead p { font-size: 20px; margin: 16px 0; }
     .facts > div { align-items: center; display: flex; gap: 16px; justify-content: space-between; min-height: 44px; }
     .facts dt { color: var(--u-text-secondary); font-weight: 400; }
     .facts dd { font-weight: 600; margin: 0; text-align: end; }
     .facts a { align-items: center; display: inline-flex; min-height: 44px; }
-    details { margin-bottom: 16px; }
+    details, .card { margin: 0 auto 16px; max-width: 720px; }
     summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-top: 10px; }
   `],
 })
 export class ConsensusProposalDetailComponent implements OnInit, OnDestroy {
   proposal: ConsensusProposal | null = null;
 
-  /** Long names such as CheckTemplateVerify may only break between their words. */
-  get titleParts(): string[] {
-    return (this.proposal?.title ?? 'Proposal').replace(/([a-z])([A-Z])/g, '$1\n$2').split('\n');
-  }
+  get title(): string { return this.proposal?.title ?? $localize`:@@mempool.upg-compare.proposal:Proposal`; }
 
   loading = true;
   failed = false;

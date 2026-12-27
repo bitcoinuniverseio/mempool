@@ -26454,6 +26454,114 @@
         <source>What you can ask about</source>
         <target>可以查询的内容</target>
       </trans-unit>
+      <trans-unit id="mempool.upg-say.minutes" datatype="html">
+        <source>About <x id="n" equiv-text="n"/> minutes</source>
+        <target>约 <x id="n" equiv-text="n"/> 分钟</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.p119" datatype="html">
+        <source>Lock coins so they can only go where you planned.</source>
+        <target>锁定币，使其只能去往您计划的地方。</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.p347" datatype="html">
+        <source>Join pieces of data inside a script.</source>
+        <target>在脚本中拼接数据。</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.p443" datatype="html">
+        <source>Make rules and data travel along with the coins.</source>
+        <target>让规则和数据随币一起移动。</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.fixed" datatype="html">
+        <source>Fixed steps</source>
+        <target>固定步骤</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.repeat" datatype="html">
+        <source>Can repeat</source>
+        <target>可重复</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.flexible" datatype="html">
+        <source>Flexible</source>
+        <target>灵活</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.draft" datatype="html">
+        <source>Draft</source>
+        <target>草案</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.written" datatype="html">
+        <source>Written</source>
+        <target>已成文</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.live" datatype="html">
+        <source>Live</source>
+        <target>已启用</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.simple" datatype="html">
+        <source>Simple vault</source>
+        <target>简单金库</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.repeating" datatype="html">
+        <source>Repeating vault</source>
+        <target>可重复金库</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.day1" datatype="html">
+        <source>1 day</source>
+        <target>1 天</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.day2" datatype="html">
+        <source>2 days</source>
+        <target>2 天</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.week1" datatype="html">
+        <source>1 week</source>
+        <target>1 周</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.hour1" datatype="html">
+        <source>About 1 hour</source>
+        <target>约 1 小时</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.hours" datatype="html">
+        <source>About <x id="n" equiv-text="n"/> hours</source>
+        <target>约 <x id="n" equiv-text="n"/> 小时</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.day-about" datatype="html">
+        <source>About 1 day</source>
+        <target>约 1 天</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.days" datatype="html">
+        <source>About <x id="n" equiv-text="n"/> days</source>
+        <target>约 <x id="n" equiv-text="n"/> 天</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.check-pay" datatype="html">
+        <source>Check payment</source>
+        <target>检查付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.same" datatype="html">
+        <source>Same payment as planned</source>
+        <target>与计划的付款一致</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-say.not-same" datatype="html">
+        <source>Not the planned payment</source>
+        <target>不是计划的付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.vault-path.locked" datatype="html">
+        <source>Locked</source>
+        <target>已锁定</target>
+      </trans-unit>
+      <trans-unit id="mempool.vault-path.paid-out" datatype="html">
+        <source>Paid out</source>
+        <target>已付出</target>
+      </trans-unit>
+      <trans-unit id="mempool.vault-path.theft-the-backup-key-stops-it-duri" datatype="html">
+        <source>Theft? The backup key stops it during the wait.</source>
+        <target>遇到盗窃？备用密钥可在等待期间阻止。</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-stage.replaced" datatype="html">
+        <source>Replaced</source>
+        <target>已被取代</target>
+      </trans-unit>
+      <trans-unit id="mempool.upg-head.upgrade-pages" datatype="html">
+        <source>Upgrade pages</source>
+        <target>升级页面</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
