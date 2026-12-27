@@ -25,9 +25,9 @@ import { plainSummary } from './proposal-view';
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">Bitcoin upgrades</h1>
+          <h1 class="m-0" i18n="@@mempool.upgrades.bitcoin-upgrades">Bitcoin upgrades</h1>
         </div>
-        <p class="subtitle text-muted mt-2 mb-3">
+        <p class="subtitle text-muted mt-2 mb-3" i18n="@@mempool.upgrades.proposed-changes-to-bitcoin">
           Proposed changes to Bitcoin.
         </p>
 
@@ -38,37 +38,37 @@ import { plainSummary } from './proposal-view';
           <a
             class="nav-link active"
             [routerLink]="'/labs/consensus' | relativeUrl"
-            >Proposals</a
+             i18n="@@mempool.vaults.proposals">Proposals</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/consensus/compare' | relativeUrl"
-            >Compare</a
+             i18n="@@mempool.vaults.compare">Compare</a
           >
           <a class="nav-link" [routerLink]="'/labs/vaults' | relativeUrl"
-            >Vaults</a
+             i18n="@@mempool.vaults.vaults">Vaults</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/vaults/designer' | relativeUrl"
-            >Designer</a
+             i18n="@@mempool.vaults.designer">Designer</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/vaults/simulate' | relativeUrl"
-            >Check</a
+             i18n="@@mempool.common.check">Check</a
           >
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
+        <div i18n="@@mempool.common.loading">Loading…</div>
       </div>
 
       <div *ngIf="error" class="my-3">
-        <p class="text-muted" role="status">Not available right now.</p>
-        <button type="button" class="btn btn-primary" (click)="load()">Retry</button>
+        <p class="text-muted" role="status" i18n="@@mempool.common.off">Not available right now.</p>
+        <button type="button" class="btn btn-primary" (click)="load()" i18n="@@mempool.common.retry">Retry</button>
       </div>
 
       <ul *ngIf="!loading && proposals.length > 0" class="proposals">
@@ -78,7 +78,7 @@ import { plainSummary } from './proposal-view';
           <p>{{ plain(p) }}</p>
           <app-proposal-stage [proposal]="p"></app-proposal-stage>
           <div class="links">
-            <a [routerLink]="['/labs/consensus' | relativeUrl, p.proposal_id]" class="btn btn-outline-primary" [attr.aria-label]="'Open ' + p.title">Open</a>
+            <a [routerLink]="['/labs/consensus' | relativeUrl, p.proposal_id]" class="btn btn-outline-primary" [attr.aria-label]="'Open ' + p.title" i18n="@@mempool.upgrades.open">Open</a>
             <a *ngIf="p.bip_number" [href]="p.spec_url" target="_blank" rel="noopener">BIP {{ p.bip_number }} ↗</a>
           </div>
         </li>

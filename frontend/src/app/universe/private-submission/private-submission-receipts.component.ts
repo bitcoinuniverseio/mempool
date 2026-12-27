@@ -31,30 +31,30 @@ export interface ReceiptVerdict {
   imports: [SubmissionHeadComponent, CommonModule, FormsModule],
   template: `
     <div class="container-xl py-4">
-      <app-submission-head heading="Check a speed-up receipt"></app-submission-head>
+      <app-submission-head heading="Check a speed-up receipt" i18n-heading="@@mempool.receipt.check-a-speed-up-receipt"></app-submission-head>
       <section class="panel">
         <div class="say" aria-live="polite">
           <svg class="picture stamp" viewBox="0 0 48 48" aria-hidden="true" [class.good]="verdict?.stage === 'verified'" [class.bad]="wrong"><path d="M12 5h24v38l-6-4-6 4-6-4-6 4z" /><path *ngIf="!verdict" d="M18 15h12M18 22h12M18 29h7" /><path *ngIf="verdict?.stage === 'verified'" d="m17 23 5 5 9-10" /><path *ngIf="unsure" d="M24 14v11M24 31v.500" /><path *ngIf="wrong" d="m18 17 12 12M30 17 18 29" /></svg>
-          <h2 *ngIf="verifying">Checking…</h2>
+          <h2 *ngIf="verifying" i18n="@@mempool.common.checking">Checking…</h2>
           <div *ngIf="loadError" role="alert"><h2>{{ loadError }}</h2></div>
           <ng-container *ngIf="verdict as v">
             <h2 [class.good]="v.stage === 'verified'">{{ stageTitle(v.stage) }}</h2>
             <p>{{ stageExplanation(v) }}</p>
-            <details><summary>Details</summary><dl>
-              <dt>Receipt</dt><dd>{{ v.result.receipt_id ?? requested?.receipt_id ?? 'Not known' }}</dd>
-              <dt>Provider</dt><dd>{{ v.result.provider_id ?? requested?.provider_id ?? 'Not known' }}</dd>
-              <dt>Payment</dt><dd>{{ requested?.txid ?? 'Not known' }}</dd>
-              <ng-container *ngIf="v.stage === 'verified'"><dt>Fee it states</dt><dd>{{ requested?.provider_fee_sats ?? 'Not known' }} sats</dd><dt>Key</dt><dd>{{ v.result.key_id }}</dd><dt>Checked</dt><dd>{{ v.result.verified_at_utc | date: 'medium' }}</dd></ng-container>
-              <ng-container *ngIf="v.stage === 'duplicate' && v.result.replay"><dt>First checked</dt><dd>{{ v.result.replay.first_verified_at_utc | date: 'medium' }}</dd><dt>Times seen</dt><dd>{{ v.result.replay.seen_count }}</dd></ng-container>
+            <details><summary i18n="@@mempool.common.details">Details</summary><dl>
+              <dt i18n="@@mempool.receipt.receipt">Receipt</dt><dd>{{ v.result.receipt_id ?? requested?.receipt_id ?? 'Not known' }}</dd>
+              <dt i18n="@@mempool.receipt.provider">Provider</dt><dd>{{ v.result.provider_id ?? requested?.provider_id ?? 'Not known' }}</dd>
+              <dt i18n="@@mempool.watch.kind-payment">Payment</dt><dd>{{ requested?.txid ?? 'Not known' }}</dd>
+              <ng-container *ngIf="v.stage === 'verified'"><dt i18n="@@mempool.receipt.fee-it-states">Fee it states</dt><dd>{{ requested?.provider_fee_sats ?? 'Not known' }} sats</dd><dt i18n="@@mempool.watch.key">Key</dt><dd>{{ v.result.key_id }}</dd><dt i18n="@@mempool.receipt.checked">Checked</dt><dd>{{ v.result.verified_at_utc | date: 'medium' }}</dd></ng-container>
+              <ng-container *ngIf="v.stage === 'duplicate' && v.result.replay"><dt i18n="@@mempool.receipt.first-checked">First checked</dt><dd>{{ v.result.replay.first_verified_at_utc | date: 'medium' }}</dd><dt i18n="@@mempool.receipt.times-seen">Times seen</dt><dd>{{ v.result.replay.seen_count }}</dd></ng-container>
             </dl></details>
           </ng-container>
         </div>
         <form (ngSubmit)="verifyReceipt()">
-          <label for="receipt-json">Receipt</label>
-          <textarea id="receipt-json" name="receipt" class="form-control" rows="6" placeholder="Paste it here" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="receiptJson" (ngModelChange)="reset()" maxlength="16384"></textarea>
-          <button class="btn btn-primary" type="submit" [disabled]="verifying || !receiptJson.trim()">Check</button>
+          <label for="receipt-json" i18n="@@mempool.receipt.receipt">Receipt</label>
+          <textarea id="receipt-json" name="receipt" class="form-control" rows="6" placeholder="Paste it here" i18n-placeholder="@@mempool.off-check.paste-it-here" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="receiptJson" (ngModelChange)="reset()" maxlength="16384"></textarea>
+          <button class="btn btn-primary" type="submit" [disabled]="verifying || !receiptJson.trim()" i18n="@@mempool.common.check">Check</button>
         </form>
-        <p>You get one from a paid speed-up service.</p>
+        <p i18n="@@mempool.receipt.you-get-one-from-a-paid-speed-up-s">You get one from a paid speed-up service.</p>
       </section>
     </div>
   `,

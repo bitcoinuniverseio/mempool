@@ -16,7 +16,7 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, btc } 
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-lightning-head heading="Lightning channel"></app-lightning-head>
+      <app-lightning-head heading="Lightning channel" i18n-heading="@@mempool.ln-chan.lightning-channel"></app-lightning-head>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-lightning-off *ngIf="off" says="We cannot read this channel yet"></app-lightning-off>
       <ng-container *ngIf="!loading && channel">
@@ -27,10 +27,10 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, btc } 
             <span class="end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" /></svg><b>{{ channel.node2_alias || 'Unnamed' }}</b></span>
           </div>
           <h2 [class.good]="channel.status === 'active'">{{ channel.status === 'active' ? 'Open' : ended }}</h2>
-          <dl class="facts"><div><dt>Opened in block</dt><dd>{{ channel.opened_height | number }}</dd></div><div *ngIf="channel.closed_height"><dt>Closed in block</dt><dd>{{ channel.closed_height | number }}</dd></div></dl>
-          <a class="btn btn-primary" *ngIf="channel.closure_txid" [routerLink]="['/lightning/closure' | relativeUrl, channel.closure_txid]">Who got what?</a>
-          <a class="btn btn-outline-primary" [routerLink]="['/tx' | relativeUrl, channel.funding_txid]">See the opening payment</a>
-          <details><summary>Details</summary><dl class="keys"><dt>Channel</dt><dd>{{ channel.short_channel_id }}</dd><dt>First node</dt><dd><code>{{ channel.node1_pubkey }}</code></dd><dt>Second node</dt><dd><code>{{ channel.node2_pubkey }}</code></dd></dl></details>
+          <dl class="facts"><div><dt i18n="@@mempool.ln-chan.opened-in-block">Opened in block</dt><dd>{{ channel.opened_height | number }}</dd></div><div *ngIf="channel.closed_height"><dt i18n="@@mempool.ln-chan.closed-in-block">Closed in block</dt><dd>{{ channel.closed_height | number }}</dd></div></dl>
+          <a class="btn btn-primary" *ngIf="channel.closure_txid" [routerLink]="['/lightning/closure' | relativeUrl, channel.closure_txid]" i18n="@@mempool.ln-chan.who-got-what">Who got what?</a>
+          <a class="btn btn-outline-primary" [routerLink]="['/tx' | relativeUrl, channel.funding_txid]" i18n="@@mempool.ln-chan.see-the-opening-payment">See the opening payment</a>
+          <details><summary i18n="@@mempool.common.details">Details</summary><dl class="keys"><dt i18n="@@mempool.ln-chan.channel">Channel</dt><dd>{{ channel.short_channel_id }}</dd><dt i18n="@@mempool.ln-chan.first-node">First node</dt><dd><code>{{ channel.node1_pubkey }}</code></dd><dt i18n="@@mempool.ln-chan.second-node">Second node</dt><dd><code>{{ channel.node2_pubkey }}</code></dd></dl></details>
         </section>
       </ng-container>
     </div>

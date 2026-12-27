@@ -15,32 +15,32 @@ import { VaultPathComponent } from './vault-path.component';
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Bitcoin vaults</h1>
+          <h1 class="m-0" i18n="@@mempool.vaults.bitcoin-vaults">Bitcoin vaults</h1>
         </div>
-        <p class="subtitle text-muted mt-2 mb-3">
+        <p class="subtitle text-muted mt-2 mb-3" i18n="@@mempool.vaults.every-withdrawal-waits-so-you-can">
           Every withdrawal waits, so you can stop a thief.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl">Proposals</a>
-          <a class="nav-link" [routerLink]="'/labs/consensus/compare' | relativeUrl">Compare</a>
-          <a class="nav-link active" [routerLink]="'/labs/vaults' | relativeUrl">Vaults</a>
-          <a class="nav-link" [routerLink]="'/labs/vaults/designer' | relativeUrl">Designer</a>
-          <a class="nav-link" [routerLink]="'/labs/vaults/simulate' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl" i18n="@@mempool.vaults.proposals">Proposals</a>
+          <a class="nav-link" [routerLink]="'/labs/consensus/compare' | relativeUrl" i18n="@@mempool.vaults.compare">Compare</a>
+          <a class="nav-link active" [routerLink]="'/labs/vaults' | relativeUrl" i18n="@@mempool.vaults.vaults">Vaults</a>
+          <a class="nav-link" [routerLink]="'/labs/vaults/designer' | relativeUrl" i18n="@@mempool.vaults.designer">Designer</a>
+          <a class="nav-link" [routerLink]="'/labs/vaults/simulate' | relativeUrl" i18n="@@mempool.common.check">Check</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
+        <div i18n="@@mempool.common.loading">Loading…</div>
       </div>
 
-      <p class="plan">Plans only. Bitcoin cannot enforce these yet, so never lock real coins.</p>
+      <p class="plan" i18n="@@mempool.vaults.plans-only-bitcoin-cannot-enforce">Plans only. Bitcoin cannot enforce these yet, so never lock real coins.</p>
 
       <div *ngIf="error" class="my-3">
-        <p class="text-muted" role="status">Not available right now.</p>
-        <button type="button" class="btn btn-primary" (click)="load()">Retry</button>
+        <p class="text-muted" role="status" i18n="@@mempool.common.off">Not available right now.</p>
+        <button type="button" class="btn btn-primary" (click)="load()" i18n="@@mempool.common.retry">Retry</button>
       </div>
 
       <ul *ngIf="!loading && templates.length > 0" class="vaults">
@@ -48,10 +48,10 @@ import { VaultPathComponent } from './vault-path.component';
           <h2>{{ title(t) }}</h2>
           <app-vault-path [blocks]="t.recovery_delay_blocks"></app-vault-path>
           <dl>
-            <div><dt>Keys to spend</dt><dd>{{ t.hot_key_threshold }}</dd></div>
-            <div><dt>Needs</dt><dd><a [routerLink]="['/labs/consensus' | relativeUrl, t.proposal_target]">{{ t.proposal_target.replace('-', ' ') | uppercase }}</a></dd></div>
+            <div><dt i18n="@@mempool.vaults.keys-to-spend">Keys to spend</dt><dd>{{ t.hot_key_threshold }}</dd></div>
+            <div><dt i18n="@@mempool.vaults.needs">Needs</dt><dd><a [routerLink]="['/labs/consensus' | relativeUrl, t.proposal_target]">{{ t.proposal_target.replace('-', ' ') | uppercase }}</a></dd></div>
           </dl>
-          <a *ngIf="buildable(t)" [routerLink]="'/labs/vaults/designer' | relativeUrl" [queryParams]="{proposal:t.proposal_target,delay:t.recovery_delay_blocks}" class="btn btn-primary">Design this vault</a>
+          <a *ngIf="buildable(t)" [routerLink]="'/labs/vaults/designer' | relativeUrl" [queryParams]="{proposal:t.proposal_target,delay:t.recovery_delay_blocks}" class="btn btn-primary" i18n="@@mempool.vaults.design-this-vault">Design this vault</a>
         </li>
       </ul>
     </div>

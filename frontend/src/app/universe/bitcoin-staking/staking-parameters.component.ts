@@ -15,14 +15,14 @@ import { STAKING_STYLES, StakingHeadComponent, StakingOffComponent, lasts } from
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-staking-head heading="What are the rules?"></app-staking-head>
+      <app-staking-head heading="What are the rules?" i18n-heading="@@mempool.stake-rules.what-are-the-rules"></app-staking-head>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-staking-off *ngIf="off" says="We cannot read the rules yet"></app-staking-off>
-      <p *ngIf="!loading && !error && !parameters.length" class="mid quiet">No rules yet.</p>
+      <p *ngIf="!loading && !error && !parameters.length" class="mid quiet" i18n="@@mempool.stake-rules.no-rules-yet">No rules yet.</p>
       <section *ngFor="let p of parameters" class="panel">
         <h2>{{ p.is_active ? 'Rules now' : 'Not in use' }}</h2>
-        <dl class="lines"><dt>You can lock</dt><dd>{{ btc(p.min_staking_amount_sat) }} to {{ btc(p.max_staking_amount_sat) }} BTC</dd><dt>For</dt><dd>{{ p.min_staking_time_blocks === p.max_staking_time_blocks ? lasts(p.max_staking_time_blocks) : lasts(p.min_staking_time_blocks) + ' to ' + lasts(p.max_staking_time_blocks) }}</dd><dt>Leave early, wait</dt><dd>{{ lasts(p.unbonding_time_blocks) }}</dd><dt>Counts after</dt><dd>{{ p.confirmation_depth | number }} blocks</dd></dl>
-        <details><summary>Details</summary><dl class="keys"><dt>Version</dt><dd>{{ p.version_id }}</dd><dt>From block</dt><dd>{{ p.activation_height | number }}</dd><dt>Committee</dt><dd>{{ p.covenant_quorum?.required }} of {{ p.covenant_quorum?.total }} must sign</dd><dt>Penalties go to</dt><dd>{{ p.slashing_burn_script }}</dd></dl></details>
+        <dl class="lines"><dt i18n="@@mempool.stake-rules.you-can-lock">You can lock</dt><dd i18n="@@mempool.stake-rules.n-to-n-btc">{{ btc(p.min_staking_amount_sat) }} to {{ btc(p.max_staking_amount_sat) }} BTC</dd><dt i18n="@@mempool.stake-rules.for">For</dt><dd>{{ p.min_staking_time_blocks === p.max_staking_time_blocks ? lasts(p.max_staking_time_blocks) : lasts(p.min_staking_time_blocks) + ' to ' + lasts(p.max_staking_time_blocks) }}</dd><dt i18n="@@mempool.stake-rules.leave-early-wait">Leave early, wait</dt><dd>{{ lasts(p.unbonding_time_blocks) }}</dd><dt i18n="@@mempool.stake-rules.counts-after">Counts after</dt><dd i18n="@@mempool.stake-rules.n-blocks">{{ p.confirmation_depth | number }} blocks</dd></dl>
+        <details><summary i18n="@@mempool.common.details">Details</summary><dl class="keys"><dt i18n="@@mempool.stake-rules.version">Version</dt><dd>{{ p.version_id }}</dd><dt i18n="@@mempool.light-scan.from-block">From block</dt><dd>{{ p.activation_height | number }}</dd><dt i18n="@@mempool.stake-rules.committee">Committee</dt><dd i18n="@@mempool.stake-rules.n-of-n-must-sign">{{ p.covenant_quorum?.required }} of {{ p.covenant_quorum?.total }} must sign</dd><dt i18n="@@mempool.stake-rules.penalties-go-to">Penalties go to</dt><dd>{{ p.slashing_burn_script }}</dd></dl></details>
       </section>
     </div>
   `,

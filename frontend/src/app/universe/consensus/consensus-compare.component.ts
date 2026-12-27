@@ -25,7 +25,7 @@ import { plainSummary, rulesLabel } from './proposal-view';
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="mb-3">Compare upgrades</h1>
+          <h1 class="mb-3" i18n="@@mempool.upg-compare.compare-upgrades">Compare upgrades</h1>
         </div>
 
         <!-- Navigation Tabs -->
@@ -33,47 +33,47 @@ import { plainSummary, rulesLabel } from './proposal-view';
           class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle"
         >
           <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl"
-            >Proposals</a
+             i18n="@@mempool.vaults.proposals">Proposals</a
           >
           <a
             class="nav-link active"
             [routerLink]="'/labs/consensus/compare' | relativeUrl"
-            >Compare</a
+             i18n="@@mempool.vaults.compare">Compare</a
           >
           <a class="nav-link" [routerLink]="'/labs/vaults' | relativeUrl"
-            >Vaults</a
+             i18n="@@mempool.vaults.vaults">Vaults</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/vaults/designer' | relativeUrl"
-            >Designer</a
+             i18n="@@mempool.vaults.designer">Designer</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/vaults/simulate' | relativeUrl"
-            >Check</a
+             i18n="@@mempool.common.check">Check</a
           >
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
+        <div i18n="@@mempool.common.loading">Loading…</div>
       </div>
 
       <div *ngIf="error" class="my-3">
-        <p class="text-muted" role="status">Not available right now.</p>
-        <button type="button" class="btn btn-primary" (click)="load()">Retry</button>
+        <p class="text-muted" role="status" i18n="@@mempool.common.off">Not available right now.</p>
+        <button type="button" class="btn btn-primary" (click)="load()" i18n="@@mempool.common.retry">Retry</button>
       </div>
 
       <table *ngIf="!loading && proposals.length > 0" class="compare">
         <thead>
           <tr>
-            <th scope="col">Proposal</th>
-            <th scope="col">Rules</th>
-            <th scope="col" *ngIf="scored">Power</th>
-            <th scope="col" *ngIf="rated">Risk</th>
-            <th scope="col">Progress</th>
+            <th scope="col" i18n="@@mempool.upg-compare.proposal">Proposal</th>
+            <th scope="col" i18n="@@mempool.upg-compare.rules">Rules</th>
+            <th scope="col" *ngIf="scored" i18n="@@mempool.upg-compare.power">Power</th>
+            <th scope="col" *ngIf="rated" i18n="@@mempool.upg-compare.risk">Risk</th>
+            <th scope="col" i18n="@@mempool.snap-say.t-progress">Progress</th>
           </tr>
         </thead>
         <tbody>
@@ -87,9 +87,9 @@ import { plainSummary, rulesLabel } from './proposal-view';
                 </div>
               </div>
             </th>
-            <td><i aria-hidden="true">Rules</i>{{ rules(p) }}</td>
-            <td *ngIf="scored"><i aria-hidden="true">Power</i>{{ p.expressiveness_score === null ? 'Unknown' : p.expressiveness_score + ' of 100' }}</td>
-            <td *ngIf="rated"><i aria-hidden="true">Risk</i>{{ p.security_surface_rating ? (p.security_surface_rating | titlecase) : 'Unknown' }}</td>
+            <td><i aria-hidden="true" i18n="@@mempool.upg-compare.rules">Rules</i>{{ rules(p) }}</td>
+            <td *ngIf="scored"><i aria-hidden="true" i18n="@@mempool.upg-compare.power">Power</i>{{ p.expressiveness_score === null ? 'Unknown' : p.expressiveness_score + ' of 100' }}</td>
+            <td *ngIf="rated"><i aria-hidden="true" i18n="@@mempool.upg-compare.risk">Risk</i>{{ p.security_surface_rating ? (p.security_surface_rating | titlecase) : 'Unknown' }}</td>
             <td><app-proposal-stage [proposal]="p"></app-proposal-stage></td>
           </tr>
         </tbody>

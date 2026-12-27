@@ -13,23 +13,23 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule, RelayPageComponent],
   styleUrls: ['./relay-page.scss'],
   template: `
-    <app-relay-page heading="How this block travelled" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
+    <app-relay-page heading="How this block travelled" i18n-heading="@@mempool.travel.how-this-block-travelled" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
       <ng-container *ngIf="block">
         <div class="big">
-          <div><strong>{{ time(block.time_to_50_pct_sensors_ms) }}</strong>to reach half our nodes</div>
-          <div><strong>{{ time(block.time_to_90_pct_sensors_ms) }}</strong>to reach nearly all</div>
-          <div><strong>{{ time(block.time_to_100_pct_sensors_ms) }}</strong>to reach all</div>
+          <div><strong>{{ time(block.time_to_50_pct_sensors_ms) }}</strong><ng-container i18n="@@mempool.travel.to-reach-half-our-nodes">to reach half our nodes</ng-container></div>
+          <div><strong>{{ time(block.time_to_90_pct_sensors_ms) }}</strong><ng-container i18n="@@mempool.travel.to-reach-nearly-all">to reach nearly all</ng-container></div>
+          <div><strong>{{ time(block.time_to_100_pct_sensors_ms) }}</strong><ng-container i18n="@@mempool.travel.to-reach-all">to reach all</ng-container></div>
         </div>
-        <h2>Our nodes</h2>
-        <p *ngIf="!block.sensor_observations.length" class="none">No node saw this block.</p>
+        <h2 i18n="@@mempool.travel.our-nodes">Our nodes</h2>
+        <p *ngIf="!block.sensor_observations.length" class="none" i18n="@@mempool.travel.no-node-saw-this-block">No node saw this block.</p>
         <ul><li *ngFor="let s of block.sensor_observations"><div class="card">
           <b>{{ region(s.region) }}</b>
-          <span class="lane"><span>Seen after</span><span>{{ time(s.stages.header_first_seen_ms) }}</span><i [style.--w.%]="share(s.stages.header_first_seen_ms)"></i></span>
-          <span class="lane soft"><span>Checked after</span><span>{{ time(s.stages.validation_complete_ms) }}</span><i [style.--w.%]="share(s.stages.validation_complete_ms)"></i></span>
+          <span class="lane"><span i18n="@@mempool.travel.seen-after">Seen after</span><span>{{ time(s.stages.header_first_seen_ms) }}</span><i [style.--w.%]="share(s.stages.header_first_seen_ms)"></i></span>
+          <span class="lane soft"><span i18n="@@mempool.travel.checked-after">Checked after</span><span>{{ time(s.stages.validation_complete_ms) }}</span><i [style.--w.%]="share(s.stages.validation_complete_ms)"></i></span>
           <span>{{ via(s.relay_mechanism) }}</span>
         </div></li></ul>
-        <h2>Block {{ block.height | number }}</h2>
-        <a class="btn btn-primary" [routerLink]="['/block/' | relativeUrl, block.block_hash]">Open the block</a>
+        <h2 i18n="@@mempool.snapshot.block-n">Block {{ block.height | number }}</h2>
+        <a class="btn btn-primary" [routerLink]="['/block/' | relativeUrl, block.block_hash]" i18n="@@mempool.incident.open-block">Open the block</a>
       </ng-container>
     </app-relay-page>
   `,

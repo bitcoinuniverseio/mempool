@@ -17,7 +17,7 @@ import { plainSummary, rulesLabel } from './proposal-view';
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="d-flex align-items-center gap-2 mb-2">
-          <a [routerLink]="'/labs/consensus' | relativeUrl" class="btn btn-sm btn-outline-secondary">
+          <a [routerLink]="'/labs/consensus' | relativeUrl" class="btn btn-sm btn-outline-secondary" i18n="@@mempool.upgrade.larr-proposals">
             &larr; Proposals
           </a>
         </div>
@@ -26,12 +26,12 @@ import { plainSummary, rulesLabel } from './proposal-view';
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
+        <div i18n="@@mempool.common.loading">Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3" role="status">
         <p>{{ error }}</p>
-        <button *ngIf="failed" type="button" class="btn btn-primary" (click)="retry()">Retry</button>
+        <button *ngIf="failed" type="button" class="btn btn-primary" (click)="retry()" i18n="@@mempool.common.retry">Retry</button>
       </div>
 
       <div *ngIf="!loading && proposal" class="content-body">
@@ -42,23 +42,23 @@ import { plainSummary, rulesLabel } from './proposal-view';
         </section>
 
         <dl class="facts">
-          <div><dt>Rules</dt><dd>{{ rules(proposal) }}</dd></div>
-          <div><dt>By</dt><dd>{{ proposal.author }}</dd></div>
-          <div><dt>Since</dt><dd>{{ proposal.created_at | date:'mediumDate' }}</dd></div>
-          <div><dt>Spec</dt><dd><a [href]="proposal.spec_url" target="_blank" rel="noopener">{{ proposal.bip_number ? 'BIP ' + proposal.bip_number : 'Read' }} ↗</a></dd></div>
+          <div><dt i18n="@@mempool.upg-compare.rules">Rules</dt><dd>{{ rules(proposal) }}</dd></div>
+          <div><dt i18n="@@mempool.upgrade.by">By</dt><dd>{{ proposal.author }}</dd></div>
+          <div><dt i18n="@@mempool.upgrade.since">Since</dt><dd>{{ proposal.created_at | date:'mediumDate' }}</dd></div>
+          <div><dt i18n="@@mempool.upgrade.spec">Spec</dt><dd><a [href]="proposal.spec_url" target="_blank" rel="noopener">{{ proposal.bip_number ? 'BIP ' + proposal.bip_number : 'Read' }} ↗</a></dd></div>
         </dl>
 
         <details>
-          <summary>For developers</summary>
+          <summary i18n="@@mempool.upgrade.for-developers">For developers</summary>
           <p>{{ proposal.summary }}</p>
           <p><code *ngFor="let op of proposal.opcodes" class="me-2">{{ op }}</code></p>
         </details>
 
         <div *ngIf="proposal.covenant_type === 'non_recursive'" class="card p-3 bg-body-tertiary border d-flex flex-row justify-content-between align-items-center">
           <div>
-            <div class="fw-semibold">Try it in a vault</div>
+            <div class="fw-semibold" i18n="@@mempool.upgrade.try-it-in-a-vault">Try it in a vault</div>
           </div>
-          <a [routerLink]="'/labs/vaults/designer' | relativeUrl" [queryParams]="{proposal: proposal.proposal_id}" class="btn btn-primary">
+          <a [routerLink]="'/labs/vaults/designer' | relativeUrl" [queryParams]="{proposal: proposal.proposal_id}" class="btn btn-primary" i18n="@@mempool.snap-say.t-start">
             Start
           </a>
         </div>

@@ -33,26 +33,26 @@ export function publicOffchainPackage(text: string, kind: 'statechain' | 'coinsw
       <section class="panel">
         <div class="answer" aria-live="polite">
           <app-offchain-picture *ngIf="!report && !error && !verifying" [kind]="kind"></app-offchain-picture>
-          <h2 *ngIf="verifying">Checking…</h2>
-          <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+          <h2 *ngIf="verifying" i18n="@@mempool.common.checking">Checking…</h2>
+          <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span>
           <div *ngIf="error" role="alert"><h2>{{ error }}</h2></div>
           <ng-container *ngIf="report">
             <svg class="picture" viewBox="0 0 48 48" aria-hidden="true" [class.good]="report.is_valid" [class.bad]="!report.is_valid"><circle cx="24" cy="24" r="20" /><path [attr.d]="report.is_valid ? 'M15 25l6 6 12-14' : 'M17 17l14 14M31 17 17 31'" /></svg>
             <h2>{{ report.is_valid ? 'The signatures are right' : 'Something is wrong here' }}</h2>
             <p *ngIf="report.is_valid">{{ kind === 'statechain' ? 'We cannot see whether an earlier owner still has a key.' : 'Each refund clock starts when its own payment confirms.' }}</p>
-            <p *ngIf="report.is_valid && report.earliest_unilateral_exit_height > 0">You can take the coin out from block <b>{{ report.earliest_unilateral_exit_height | number }}</b>.</p>
-            <details><summary>Details</summary><p *ngIf="report.checkpoint">Checked at block {{ report.checkpoint.block_height | number }}</p><pre>{{ report.transactions | json }}</pre></details>
+            <p *ngIf="report.is_valid && report.earliest_unilateral_exit_height > 0"><ng-container i18n="@@mempool.off-check.you-can-take-the-coin-out-from-blo">You can take the coin out from block</ng-container>&ngsp;<b>{{ report.earliest_unilateral_exit_height | number }}</b>.</p>
+            <details><summary i18n="@@mempool.common.details">Details</summary><p *ngIf="report.checkpoint" i18n="@@mempool.off-check.checked-at-block-n">Checked at block {{ report.checkpoint.block_height | number }}</p><pre>{{ report.transactions | json }}</pre></details>
           </ng-container>
         </div>
         <form (ngSubmit)="verifyPackage()">
           <label [for]="kind + '-verify-package'">{{ kind === 'statechain' ? 'Backup file' : 'Swap file' }}</label>
-          <textarea class="form-control" rows="6" name="package" [id]="kind + '-verify-package'" placeholder="Paste it here" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="packageInput" (ngModelChange)="clear()"></textarea>
+          <textarea class="form-control" rows="6" name="package" [id]="kind + '-verify-package'" placeholder="Paste it here" i18n-placeholder="@@mempool.off-check.paste-it-here" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="packageInput" (ngModelChange)="clear()"></textarea>
           <input #file type="file" accept=".json,.txt,application/json,text/plain" hidden (change)="open(file)">
-          <button class="btn btn-primary" type="submit" [disabled]="verifying || !packageInput.trim()">Check</button>
-          <button class="btn btn-outline-secondary" type="button" (click)="file.click()">Open a file</button>
-          <button class="btn btn-outline-secondary" type="button" *ngIf="!packageInput" (click)="loadSample()">See an example</button>
+          <button class="btn btn-primary" type="submit" [disabled]="verifying || !packageInput.trim()" i18n="@@mempool.common.check">Check</button>
+          <button class="btn btn-outline-secondary" type="button" (click)="file.click()" i18n="@@mempool.off-check.open-a-file">Open a file</button>
+          <button class="btn btn-outline-secondary" type="button" *ngIf="!packageInput" (click)="loadSample()" i18n="@@mempool.off-check.see-an-example">See an example</button>
         </form>
-        <p class="lock"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /></svg>Never paste keys or secret words</p>
+        <p class="lock"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /></svg><ng-container i18n="@@mempool.off-check.never-paste-keys-or-secret-words">Never paste keys or secret words</ng-container></p>
       </section>
     </div>
   `,

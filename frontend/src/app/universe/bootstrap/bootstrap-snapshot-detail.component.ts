@@ -19,15 +19,15 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
       <app-snapshot-off *ngIf="off"></app-snapshot-off>
       <section *ngIf="!loading && snapshot as s" class="panel">
         <p class="big" [class.good]="s.status === 'pinned_core'" [class.bad]="s.status === 'invalid'">{{ says(s.status) }}</p>
-        <div class="pair"><div><b>{{ size(s.file_size_bytes) }}</b>to download</div><div><b>{{ s.coins_count === null ? 'Not known' : s.coins_count >= 1000000 ? (s.coins_count / 1000000 | number:'1.0-0') + ' million' : (s.coins_count | number) }}</b>coins inside</div></div>
+        <div class="pair"><div><b>{{ size(s.file_size_bytes) }}</b><ng-container i18n="@@mempool.snap-one.to-download">to download</ng-container></div><div><b>{{ s.coins_count === null ? 'Not known' : s.coins_count >= 1000000 ? (s.coins_count / 1000000 | number:'1.0-0') + ' million' : (s.coins_count | number) }}</b><ng-container i18n="@@mempool.snap-one.coins-inside">coins inside</ng-container></div></div>
         <ng-container *ngIf="s.status !== 'invalid'">
-          <a *ngIf="link(s.download_url) as url" class="btn btn-primary" [href]="url" rel="noopener noreferrer">Download</a>
-          <p *ngIf="!link(s.download_url)" class="quiet">There is no download here.</p>
-          <div class="field"><b>Then load it in Bitcoin Core</b><code tabindex="0">{{ command }}</code></div>
+          <a *ngIf="link(s.download_url) as url" class="btn btn-primary" [href]="url" rel="noopener noreferrer" i18n="@@mempool.snap-one.download">Download</a>
+          <p *ngIf="!link(s.download_url)" class="quiet" i18n="@@mempool.snap-one.there-is-no-download-here">There is no download here.</p>
+          <div class="field"><b i18n="@@mempool.snap-one.then-load-it-in-bitcoin-core">Then load it in Bitcoin Core</b><code tabindex="0">{{ command }}</code></div>
           <button type="button" class="btn btn-outline-primary" (click)="copy(command)">{{ copied ? 'Copied ✓' : 'Copy' }}</button>
-          <p class="quiet">Bitcoin Core checks it again when it loads it.</p>
+          <p class="quiet" i18n="@@mempool.snap-one.bitcoin-core-checks-it-again-when">Bitcoin Core checks it again when it loads it.</p>
         </ng-container>
-        <details><summary>Details</summary><dl class="more"><dt>File fingerprint</dt><dd>{{ s.sha256_checksum }}</dd><dt>What Bitcoin Core expects</dt><dd>{{ s.base_utxo_hash ?? 'Not known for this version' }}</dd><dt>Coins</dt><dd>{{ s.coins_count === null ? 'Not known' : (s.coins_count | number) }}</dd><dt>Block hash</dt><dd>{{ s.block_hash }}</dd><dt>Bitcoin Core version</dt><dd>{{ s.release_version }}</dd><dt>Made by</dt><dd>{{ s.producer_id }}</dd></dl><a class="btn btn-outline-primary" [href]="manifestUrl" target="_blank" rel="noopener">Signed list<span class="visually-hidden"> (opens a new tab)</span></a></details>
+        <details><summary i18n="@@mempool.common.details">Details</summary><dl class="more"><dt i18n="@@mempool.snap-one.file-fingerprint">File fingerprint</dt><dd>{{ s.sha256_checksum }}</dd><dt i18n="@@mempool.snap-one.what-bitcoin-core-expects">What Bitcoin Core expects</dt><dd>{{ s.base_utxo_hash ?? 'Not known for this version' }}</dd><dt i18n="@@mempool.supply.coins">Coins</dt><dd>{{ s.coins_count === null ? 'Not known' : (s.coins_count | number) }}</dd><dt i18n="@@mempool.supply.hash">Block hash</dt><dd>{{ s.block_hash }}</dd><dt i18n="@@mempool.snap-one.bitcoin-core-version">Bitcoin Core version</dt><dd>{{ s.release_version }}</dd><dt i18n="@@mempool.snap-one.made-by">Made by</dt><dd>{{ s.producer_id }}</dd></dl><a class="btn btn-outline-primary" [href]="manifestUrl" target="_blank" rel="noopener"><ng-container i18n="@@mempool.snap-one.signed-list">Signed list</ng-container><span class="visually-hidden" i18n="@@mempool.snapshot.opens-a-new-tab"> (opens a new tab)</span></a></details>
       </section>
     </div>
   `,

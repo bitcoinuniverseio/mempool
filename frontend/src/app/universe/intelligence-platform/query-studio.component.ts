@@ -61,7 +61,7 @@ const COLUMN: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <h1>Ask the Bitcoin data</h1>
+      <h1 i18n="@@mempool.ask.ask-the-bitcoin-data">Ask the Bitcoin data</h1>
       <ul class="asks">
         <li *ngFor="let q of questions">
           <button *ngIf="schemaInfo; else chart" type="button" class="ask" [class.on]="sqlQuery === q.sql" [attr.aria-pressed]="sqlQuery === q.sql" [disabled]="loading" (click)="ask(q)"><ng-container *ngTemplateOutlet="face"></ng-container></button>
@@ -71,11 +71,11 @@ const COLUMN: Record<string, string> = {
       </ul>
 
       <app-page-state [loading]="loading && !rows.length" [error]="queryError && queryError.kind !== 'grammar' ? failureTitle(queryError) : null" (retry)="executeQuery()"></app-page-state>
-      <p *ngIf="queryError?.kind === 'grammar'" class="wrong" role="alert"><b>{{ failureTitle(queryError) }}</b> {{ queryError.message }}<ng-container *ngIf="queryError.position !== null"> (at character {{ queryError.position }})</ng-container></p>
+      <p *ngIf="queryError?.kind === 'grammar'" class="wrong" role="alert"><b>{{ failureTitle(queryError) }}</b> {{ queryError.message }}<ng-container *ngIf="queryError.position !== null" i18n="@@mempool.ask.at-character-n"> (at character {{ queryError.position }})</ng-container></p>
 
       <section *ngIf="queryResult" class="result" aria-live="polite">
-        <p *ngIf="!rows.length" class="none">Nothing found.</p>
-        <div *ngIf="rows.length" class="table-responsive" tabindex="0" role="region" aria-label="Answer, scroll sideways">
+        <p *ngIf="!rows.length" class="none" i18n="@@mempool.ask.nothing-found">Nothing found.</p>
+        <div *ngIf="rows.length" class="table-responsive" tabindex="0" role="region" aria-label="Answer, scroll sideways" i18n-aria-label="@@mempool.ask.answer-scroll-sideways">
           <table class="table">
             <thead><tr><th *ngFor="let col of queryResult.columns" scope="col">{{ heading(col) }}</th></tr></thead>
             <tbody><tr *ngFor="let row of rows"><td *ngFor="let col of queryResult.columns" [attr.data-label]="heading(col)">
@@ -86,13 +86,13 @@ const COLUMN: Record<string, string> = {
         <button *ngIf="queryResult.next_cursor" type="button" class="btn btn-outline-primary" [disabled]="loading" (click)="loadMore()">{{ loading ? 'Loading…' : 'Show more' }}</button>
       </section>
 
-      <details *ngIf="schemaInfo"><summary>Write your own (SQL)</summary>
+      <details *ngIf="schemaInfo"><summary i18n="@@mempool.ask.write-your-own-sql">Write your own (SQL)</summary>
         <form (ngSubmit)="executeQuery()">
-          <label for="sqlQueryInput">Query</label>
+          <label for="sqlQueryInput" i18n="@@mempool.ask.query">Query</label>
           <textarea id="sqlQueryInput" name="sql" class="form-control" rows="4" spellcheck="false" autocapitalize="off" [(ngModel)]="sqlQuery" (ngModelChange)="invalidate()" placeholder="SELECT height, fees FROM blocks LIMIT 10"></textarea>
-          <button type="submit" class="btn btn-primary" [disabled]="loading || !sqlQuery.trim()">Run</button>
+          <button type="submit" class="btn btn-primary" [disabled]="loading || !sqlQuery.trim()" i18n="@@mempool.ask.run">Run</button>
         </form>
-        <h2>What you can ask about</h2>
+        <h2 i18n="@@mempool.ask.what-you-can-ask-about">What you can ask about</h2>
         <details *ngFor="let table of schema" class="topic"><summary>{{ table.table_name }}</summary><p>{{ table.description }}</p><code *ngFor="let col of table.columns">{{ col.name }}</code></details>
         <app-saved-query-panel [sql]="sqlQuery" (load)="useSaved($event)" />
       </details>

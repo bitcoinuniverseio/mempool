@@ -155,9 +155,9 @@ const STEPS = ['In line', 'Sending', 'In a block'];
   imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule, PageStateComponent, SendOutcomeComponent],
   template: `
     <div class="container-xl py-4">
-      <h1>Send privately</h1>
+      <h1 i18n="@@mempool.hidden-send.send-privately">Send privately</h1>
       <section class="panel">
-        <svg class="picture" viewBox="0 0 360 120" role="img" aria-label="Your payment goes through hidden relays, so the network never sees where it came from.">
+        <svg class="picture" viewBox="0 0 360 120" role="img" aria-label="Your payment goes through hidden relays, so the network never sees where it came from." i18n-aria-label="@@mempool.hidden-send.your-payment-goes-through-hidden-r">
           <rect x="14" y="22" width="44" height="76" rx="9" /><path d="M30 88h12" />
           <path class="wire" d="M66 60h30M264 60h30M286 52l8 8-8 8" />
           <circle class="layer" cx="180" cy="60" r="50" /><circle class="layer" cx="180" cy="60" r="35" /><circle class="layer in" cx="180" cy="60" r="20" />
@@ -168,13 +168,13 @@ const STEPS = ['In line', 'Sending', 'In a block'];
         <app-page-state [loading]="!capabilities && !capabilityError"></app-page-state>
         <ng-container *ngIf="capabilityError || (capabilities && !choices.length)">
           <h2>{{ capabilityError || 'Not ready here yet.' }}</h2>
-          <a class="btn btn-primary" [routerLink]="'/tx/push' | relativeUrl">Send the normal way</a>
+          <a class="btn btn-primary" [routerLink]="'/tx/push' | relativeUrl" i18n="@@mempool.hidden-send.send-the-normal-way">Send the normal way</a>
         </ng-container>
 
         <form *ngIf="capabilities && choices.length && !broadcastReceipt" (ngSubmit)="submitPrivate()">
-          <label for="rawTxHex">Signed transaction</label>
-          <textarea id="rawTxHex" name="rawTxHex" class="form-control" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste it here" maxlength="8000000" [(ngModel)]="rawTxHex" (ngModelChange)="reset()"></textarea>
-          <fieldset *ngIf="choices.length > 1"><legend class="visually-hidden">Send through</legend>
+          <label for="rawTxHex" i18n="@@mempool.hidden-send.signed-transaction">Signed transaction</label>
+          <textarea id="rawTxHex" name="rawTxHex" class="form-control" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste it here" i18n-placeholder="@@mempool.off-check.paste-it-here" maxlength="8000000" [(ngModel)]="rawTxHex" (ngModelChange)="reset()"></textarea>
+          <fieldset *ngIf="choices.length > 1"><legend class="visually-hidden" i18n="@@mempool.hidden-send.send-through">Send through</legend>
             <label *ngFor="let choice of choices" class="way" [class.on]="method === choice.method"><input type="radio" name="method" [value]="choice.method" [(ngModel)]="method" (ngModelChange)="reset()"><span><b>{{ choice.label }}</b>{{ choice.detail }}</span></label>
           </fieldset>
           <p *ngIf="loadError && !outcome" class="wrong" role="alert">{{ loadError }}</p>
@@ -187,12 +187,12 @@ const STEPS = ['In line', 'Sending', 'In a block'];
           <ol *ngIf="step >= 0"><li *ngFor="let name of steps; let i = index" [class.done]="i < step || receipt.status === 'confirmed'" [class.now]="i === step && receipt.status !== 'confirmed'" [attr.aria-current]="i === step ? 'step' : null"><span aria-hidden="true"></span>{{ name }}</li></ol>
           <p *ngIf="loadError" class="wrong" role="alert">{{ loadError }}</p>
           <div class="go">
-            <a *ngIf="visible(receipt.status)" class="btn btn-primary" [routerLink]="['/tx/' | relativeUrl, receipt.txid]">See the payment</a>
+            <a *ngIf="visible(receipt.status)" class="btn btn-primary" [routerLink]="['/tx/' | relativeUrl, receipt.txid]" i18n="@@mempool.hidden-send.see-the-payment">See the payment</a>
             <button *ngIf="!isTerminal(receipt.status)" type="button" class="btn btn-outline-primary" [disabled]="refreshing" (click)="refreshStatus()">{{ refreshing ? 'Checking…' : 'Check again' }}</button>
             <button *ngIf="receipt.can_abort" type="button" class="btn btn-outline-secondary" [disabled]="aborting" (click)="abort()">{{ aborting ? 'Cancelling…' : 'Cancel' }}</button>
-            <button *ngIf="isTerminal(receipt.status)" type="button" class="btn btn-outline-primary" (click)="another()">Send another</button>
+            <button *ngIf="isTerminal(receipt.status)" type="button" class="btn btn-outline-primary" (click)="another()" i18n="@@mempool.hidden-send.send-another">Send another</button>
           </div>
-          <details><summary>Payment ID</summary><p>{{ receipt.txid }}</p></details>
+          <details><summary i18n="@@mempool.stuck.id">Payment ID</summary><p>{{ receipt.txid }}</p></details>
         </div>
       </section>
     </div>

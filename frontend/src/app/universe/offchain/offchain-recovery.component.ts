@@ -35,24 +35,24 @@ export function aboutHowLong(blocks: number): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-offchain-head heading="Get your coins back"></app-offchain-head>
+      <app-offchain-head heading="Get your coins back" i18n-heading="@@mempool.off-back.get-your-coins-back"></app-offchain-head>
       <section class="panel">
-        <svg class="steps" viewBox="0 0 340 90" role="img" aria-label="Find your backup file, wait for its block, then send it."><path d="M22 10h34l14 14v56H22zM56 10v14h14M34 44h24M34 58h24" /><path class="hot" d="M88 45h36M116 37l8 8-8 8M216 45h36M244 37l8 8-8 8" /><circle class="hot fill" cx="170" cy="45" r="32" /><path class="hot" d="M170 26v20l13 8" /><path d="m268 44 50-24-18 52-12-20z" /></svg>
-        <ol><li>Backup file</li><li>Wait</li><li>Send it</li></ol>
+        <svg class="steps" viewBox="0 0 340 90" role="img" aria-label="Find your backup file, wait for its block, then send it." i18n-aria-label="@@mempool.off-back.find-your-backup-file-wait-for-its"><path d="M22 10h34l14 14v56H22zM56 10v14h14M34 44h24M34 58h24" /><path class="hot" d="M88 45h36M116 37l8 8-8 8M216 45h36M244 37l8 8-8 8" /><circle class="hot fill" cx="170" cy="45" r="32" /><path class="hot" d="M170 26v20l13 8" /><path d="m268 44 50-24-18 52-12-20z" /></svg>
+        <ol><li i18n="@@mempool.off-back.backup-file">Backup file</li><li i18n="@@mempool.vault-plan.wait">Wait</li><li i18n="@@mempool.off-back.send-it">Send it</li></ol>
         <form (ngSubmit)="done()">
-          <label for="offchain-recovery-locktime">Unlock block in your backup</label>
-          <input id="offchain-recovery-locktime" name="unlock" type="number" inputmode="numeric" min="1" step="1" class="form-control" placeholder="Block number" [(ngModel)]="locktimeHeight">
+          <label for="offchain-recovery-locktime" i18n="@@mempool.off-back.unlock-block-in-your-backup">Unlock block in your backup</label>
+          <input id="offchain-recovery-locktime" name="unlock" type="number" inputmode="numeric" min="1" step="1" class="form-control" placeholder="Block number" i18n-placeholder="@@mempool.off-back.block-number" [(ngModel)]="locktimeHeight">
         </form>
         <div class="answer" aria-live="polite">
           <ng-container *ngIf="wait !== null">
             <h2 [class.good]="wait === 0">{{ wait === 0 ? 'The wait is over' : 'Wait ' + (wait | number) + (wait === 1 ? ' more block' : ' more blocks') }}</h2>
             <p>{{ wait === 0 ? 'You can send your backup, if the coins are still there.' : 'That is ' + howLong + '.' }}</p>
           </ng-container>
-          <p *ngIf="!locktimeHeight && tip !== null">Newest block: {{ tip | number }}</p>
+          <p *ngIf="!locktimeHeight && tip !== null" i18n="@@mempool.off-back.newest-block-n">Newest block: {{ tip | number }}</p>
           <p *ngIf="locktimeHeight && wait === null">{{ tip === null ? 'Finding the newest block…' : 'That is not a block number.' }}</p>
         </div>
-        <a *ngIf="wait === 0" class="btn btn-primary" [routerLink]="'/tx/push' | relativeUrl">Go to the send page</a>
-        <a class="btn" [class.btn-primary]="wait !== 0" [class.btn-outline-secondary]="wait === 0" [routerLink]="'/offchain/statechains/verify' | relativeUrl">Check my backup</a>
+        <a *ngIf="wait === 0" class="btn btn-primary" [routerLink]="'/tx/push' | relativeUrl" i18n="@@mempool.off-back.go-to-the-send-page">Go to the send page</a>
+        <a class="btn" [class.btn-primary]="wait !== 0" [class.btn-outline-secondary]="wait === 0" [routerLink]="'/offchain/statechains/verify' | relativeUrl" i18n="@@mempool.off-back.check-my-backup">Check my backup</a>
       </section>
     </div>
   `,

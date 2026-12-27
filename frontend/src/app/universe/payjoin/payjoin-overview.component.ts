@@ -12,15 +12,16 @@ interface Way { name: string; alt: string; ins: Coin[]; outs: Coin[]; seen: stri
  * The same payment made twice: 0.01 from a coin of 0.05, without the fee.
  * In a Payjoin the shop adds a coin of 0.02, so 0.01 is not among the outputs.
  */
+const SHOP = $localize`:@@mempool.pj-home.shop:Shop`;
 export const WAYS: Way[] = [
   {
     name: $localize`:@@mempool.pj-home.normal:Normal payment`, alt: $localize`:@@mempool.pj-home.alt-normal:You put in 0.05. The shop gets 0.01 and you get 0.04 back.`, hidden: false,
-    ins: [{ who: $localize`:@@mempool.pj-home.you:You`, btc: '0.05', y: 62 }], outs: [{ who: $localize`:@@mempool.pj-home.shop:Shop`, btc: '0.01', y: 28 }, { who: $localize`:@@mempool.pj-home.you:You`, btc: '0.04', y: 96 }],
+    ins: [{ who: $localize`:@@mempool.pj-home.you:You`, btc: '0.05', y: 62 }], outs: [{ who: SHOP, btc: '0.01', y: 28 }, { who: $localize`:@@mempool.pj-home.you:You`, btc: '0.04', y: 96 }],
     seen: $localize`:@@mempool.pj-home.seen-normal:Others can guess you paid 0.01`,
   },
   {
     name: 'Payjoin', alt: $localize`:@@mempool.pj-home.alt-pj:You put in 0.05 and the shop puts in 0.02. The shop gets 0.03 and you get 0.04 back.`, hidden: true,
-    ins: [{ who: $localize`:@@mempool.pj-home.you:You`, btc: '0.05', y: 28 }, { who: $localize`:@@mempool.pj-home.shop:Shop`, btc: '0.02', y: 96 }], outs: [{ who: $localize`:@@mempool.pj-home.shop:Shop`, btc: '0.03', y: 28 }, { who: $localize`:@@mempool.pj-home.you:You`, btc: '0.04', y: 96 }],
+    ins: [{ who: $localize`:@@mempool.pj-home.you:You`, btc: '0.05', y: 28 }, { who: SHOP, btc: '0.02', y: 96 }], outs: [{ who: SHOP, btc: '0.03', y: 28 }, { who: $localize`:@@mempool.pj-home.you:You`, btc: '0.04', y: 96 }],
     seen: $localize`:@@mempool.pj-home.seen-pj:The 0.01 shows up nowhere`,
   },
 ];
@@ -41,8 +42,8 @@ export const WAYS: Way[] = [
           <svg class="flow" viewBox="0 0 320 152" role="img" [attr.aria-label]="way.alt">
             <path *ngFor="let coin of way.ins" class="way" [attr.d]="'M122 ' + (coin.y + 14) + 'C146 ' + (coin.y + 14) + ' 140 76 160 76'" />
             <path *ngFor="let coin of way.outs" class="way" [attr.d]="'M160 76C180 76 174 ' + (coin.y + 14) + ' 198 ' + (coin.y + 14)" />
-            <g *ngFor="let coin of way.ins" [class.shop]="coin.who === 'Shop'"><rect x="2" [attr.y]="coin.y - 12" width="120" height="52" rx="10" /><image href="/resources/universe/chains/bitcoin.svg" x="12" [attr.y]="coin.y - 2" width="32" height="32" /><text x="52" [attr.y]="coin.y + 11">{{ coin.who }}</text><text class="much" x="52" [attr.y]="coin.y + 30">{{ coin.btc }}</text></g>
-            <g *ngFor="let coin of way.outs" [class.shop]="coin.who === 'Shop'"><rect x="198" [attr.y]="coin.y - 12" width="120" height="52" rx="10" /><image href="/resources/universe/chains/bitcoin.svg" x="208" [attr.y]="coin.y - 2" width="32" height="32" /><text x="248" [attr.y]="coin.y + 11">{{ coin.who }}</text><text class="much" x="248" [attr.y]="coin.y + 30">{{ coin.btc }}</text></g>
+            <g *ngFor="let coin of way.ins" [class.shop]="coin.who === shop"><rect x="2" [attr.y]="coin.y - 12" width="120" height="52" rx="10" /><image href="/resources/universe/chains/bitcoin.svg" x="12" [attr.y]="coin.y - 2" width="32" height="32" /><text x="52" [attr.y]="coin.y + 11">{{ coin.who }}</text><text class="much" x="52" [attr.y]="coin.y + 30">{{ coin.btc }}</text></g>
+            <g *ngFor="let coin of way.outs" [class.shop]="coin.who === shop"><rect x="198" [attr.y]="coin.y - 12" width="120" height="52" rx="10" /><image href="/resources/universe/chains/bitcoin.svg" x="208" [attr.y]="coin.y - 2" width="32" height="32" /><text x="248" [attr.y]="coin.y + 11">{{ coin.who }}</text><text class="much" x="248" [attr.y]="coin.y + 30">{{ coin.btc }}</text></g>
           </svg>
           <figcaption><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" /><path *ngIf="way.hidden" d="M4 3l16 18" /></svg>{{ way.seen }}</figcaption>
         </figure>
@@ -88,6 +89,7 @@ export const WAYS: Way[] = [
 })
 export class PayjoinOverviewComponent implements OnInit, OnDestroy {
   readonly ways = WAYS;
+  readonly shop = SHOP;
   /** Only adds the relay count. The page is complete without it. */
   overview: PayjoinOverview | null = null;
   private sub?: Subscription;

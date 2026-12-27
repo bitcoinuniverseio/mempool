@@ -26,9 +26,9 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">Vault designer</h1>
+          <h1 class="m-0" i18n="@@mempool.vault-plan.vault-designer">Vault designer</h1>
         </div>
-        <p class="subtitle text-muted mt-2 mb-3">
+        <p class="subtitle text-muted mt-2 mb-3" i18n="@@mempool.vault-plan.pick-a-wait-and-two-keys">
           Pick a wait and two keys.
         </p>
 
@@ -37,73 +37,73 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b
           class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle"
         >
           <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl"
-            >Proposals</a
+             i18n="@@mempool.vaults.proposals">Proposals</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/consensus/compare' | relativeUrl"
-            >Compare</a
+             i18n="@@mempool.vaults.compare">Compare</a
           >
           <a class="nav-link" [routerLink]="'/labs/vaults' | relativeUrl"
-            >Vaults</a
+             i18n="@@mempool.vaults.vaults">Vaults</a
           >
           <a
             class="nav-link active"
             [routerLink]="'/labs/vaults/designer' | relativeUrl"
-            >Designer</a
+             i18n="@@mempool.vaults.designer">Designer</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/vaults/simulate' | relativeUrl" [queryParams]="{proposal:targetBip,ctv:templateHash}"
-            >Check</a
+             i18n="@@mempool.common.check">Check</a
           >
         </nav>
       </header>
 
-      <p class="plan">Plans only. Bitcoin cannot enforce these yet, so never lock real coins.</p>
+      <p class="plan" i18n="@@mempool.vaults.plans-only-bitcoin-cannot-enforce">Plans only. Bitcoin cannot enforce these yet, so never lock real coins.</p>
 
       <p *ngIf="targetBip !== 'bip-119'" class="other">
-        This tool builds BIP 119 vaults.
-        <a [routerLink]="'/labs/vaults/designer' | relativeUrl">Start one</a>
+        <ng-container i18n="@@mempool.vault-plan.this-tool-builds-bip-119-vaults">This tool builds BIP 119 vaults.</ng-container>
+        <a [routerLink]="'/labs/vaults/designer' | relativeUrl" i18n="@@mempool.vault-plan.start-one">Start one</a>
       </p>
 
       <form *ngIf="targetBip === 'bip-119'" (ngSubmit)="compileVault()" class="design">
         <app-vault-path [blocks]="delayBlocks || 0"></app-vault-path>
 
         <fieldset>
-          <legend>Wait</legend>
+          <legend i18n="@@mempool.vault-plan.wait">Wait</legend>
           <div class="waits">
             <button *ngFor="let w of waits" type="button" [class.on]="delayBlocks === w.blocks" [attr.aria-pressed]="delayBlocks === w.blocks" (click)="delayBlocks = w.blocks; edited()">{{ w.label }}</button>
           </div>
-          <label for="delayBlocks">Blocks</label>
+          <label for="delayBlocks" i18n="@@mempool.vault-plan.blocks">Blocks</label>
           <input id="delayBlocks" type="number" inputmode="numeric" class="form-control" [(ngModel)]="delayBlocks" (ngModelChange)="edited()" name="delayBlocks" min="1" max="65535" required />
         </fieldset>
 
         <fieldset>
-          <legend>Keys <span *ngIf="isSample" class="u-sample-badge">Sample data</span></legend>
-          <label for="hotKey">Everyday key</label>
+          <legend><ng-container i18n="@@mempool.vault-plan.keys">Keys</ng-container>&ngsp;<span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span></legend>
+          <label for="hotKey" i18n="@@mempool.vault-plan.everyday-key">Everyday key</label>
           <input id="hotKey" type="text" class="form-control font-monospace" placeholder="02…" autocomplete="off" spellcheck="false" [(ngModel)]="hotKey" (ngModelChange)="edited()" name="hotKey" required />
-          <label for="coldKey">Backup key</label>
+          <label for="coldKey" i18n="@@mempool.vault-plan.backup-key">Backup key</label>
           <input id="coldKey" type="text" class="form-control font-monospace" placeholder="03…" autocomplete="off" spellcheck="false" [(ngModel)]="coldKey" (ngModelChange)="edited()" name="coldKey" required />
-          <label for="vault-template-hash">Withdrawal hash</label>
-          <input id="vault-template-hash" name="templateHash" class="form-control font-monospace" placeholder="64 characters" autocomplete="off" spellcheck="false" [(ngModel)]="templateHash" (ngModelChange)="edited()" />
+          <label for="vault-template-hash" i18n="@@mempool.vault-plan.withdrawal-hash">Withdrawal hash</label>
+          <input id="vault-template-hash" name="templateHash" class="form-control font-monospace" placeholder="64 characters" i18n-placeholder="@@mempool.vault-plan.64-characters" autocomplete="off" spellcheck="false" [(ngModel)]="templateHash" (ngModelChange)="edited()" />
         </fieldset>
 
         <p *ngIf="error" role="alert" class="text-danger m-0">{{ error }}</p>
         <div class="actions">
-          <button type="submit" class="btn btn-primary" [disabled]="!hotKey || !coldKey || !templateHash">Build vault</button>
-          <button type="button" class="btn btn-outline-secondary" (click)="loadDemoKeys()">Try an example</button>
+          <button type="submit" class="btn btn-primary" [disabled]="!hotKey || !coldKey || !templateHash" i18n="@@mempool.vault-plan.build-vault">Build vault</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="loadDemoKeys()" i18n="@@mempool.swap.example">Try an example</button>
         </div>
       </form>
 
       <section *ngIf="compiled" class="design" aria-live="polite">
-        <h2>Your vault plan <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-        <a [routerLink]="'/labs/vaults/simulate' | relativeUrl" [queryParams]="{proposal:targetBip,ctv:templateHash}" class="btn btn-primary">Test it</a>
+        <h2><ng-container i18n="@@mempool.vault-plan.your-vault-plan">Your vault plan</ng-container>&ngsp;<span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span></h2>
+        <a [routerLink]="'/labs/vaults/simulate' | relativeUrl" [queryParams]="{proposal:targetBip,ctv:templateHash}" class="btn btn-primary" i18n="@@mempool.vault-plan.test-it">Test it</a>
         <details>
           <summary>Scripts</summary>
-          <h3>Vault</h3>
+          <h3 i18n="@@mempool.vault-plan.vault">Vault</h3>
           <p class="font-monospace text-break">{{ scripts?.vaultScript }}</p>
-          <h3>Withdrawal</h3>
+          <h3 i18n="@@mempool.vault-plan.withdrawal">Withdrawal</h3>
           <p class="font-monospace text-break">{{ scripts?.unvaultScript }}</p>
           <p>{{ scripts?.scope }}</p>
         </details>

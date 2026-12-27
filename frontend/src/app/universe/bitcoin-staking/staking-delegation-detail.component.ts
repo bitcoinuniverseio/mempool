@@ -17,18 +17,18 @@ import { STAKING_STYLES, StakingHeadComponent, StakingOffComponent, StakingPictu
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-staking-head heading="One stake"></app-staking-head>
+      <app-staking-head heading="One stake" i18n-heading="@@mempool.stake-one.one-stake"></app-staking-head>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-staking-off *ngIf="off" says="We cannot read this stake yet"></app-staking-off>
       <section *ngIf="!loading && delegation" class="panel">
         <app-staking-picture></app-staking-picture>
         <p class="big">{{ btc(delegation.staking_amount_sat) }}</p>
         <h2 [class.bad]="phase(delegation.state) === 'lost' || phase(delegation.state) === 'bad'" [class.good]="phase(delegation.state) === 'free'">{{ says(delegation.state) }}</h2>
-        <dl class="lines"><dt>From block</dt><dd>{{ delegation.start_height | number }}</dd><dt>Until block</dt><dd>{{ delegation.end_height | number }}</dd><dt>Locked for</dt><dd>{{ lasts(delegation.staking_timelock_blocks) }}</dd></dl>
-        <a class="btn btn-primary" [routerLink]="['/tx' | relativeUrl, delegation.staking_txid]">See the locking payment</a>
-        <a *ngIf="delegation.unbonding_txid" class="btn btn-outline-primary" [routerLink]="['/tx' | relativeUrl, delegation.unbonding_txid]">See the return</a>
-        <a *ngIf="delegation.slashing_txid" class="btn btn-outline-primary" [routerLink]="['/tx' | relativeUrl, delegation.slashing_txid]">See the penalty</a>
-        <details><summary>Details</summary><dl class="keys"><dt>Staker</dt><dd>{{ delegation.staker_pk }}</dd><dt>Providers</dt><dd *ngFor="let fp of delegation.finality_provider_pks">{{ fp }}</dd><dt>Committee signatures</dt><dd>{{ delegation.covenant_signatures_count }} of {{ delegation.covenant_signatures_required }}</dd></dl><p class="quiet">As reported. We did not check the script.</p></details>
+        <dl class="lines"><dt i18n="@@mempool.light-scan.from-block">From block</dt><dd>{{ delegation.start_height | number }}</dd><dt i18n="@@mempool.stake-one.until-block">Until block</dt><dd>{{ delegation.end_height | number }}</dd><dt i18n="@@mempool.stake-one.locked-for">Locked for</dt><dd>{{ lasts(delegation.staking_timelock_blocks) }}</dd></dl>
+        <a class="btn btn-primary" [routerLink]="['/tx' | relativeUrl, delegation.staking_txid]" i18n="@@mempool.stake-one.see-the-locking-payment">See the locking payment</a>
+        <a *ngIf="delegation.unbonding_txid" class="btn btn-outline-primary" [routerLink]="['/tx' | relativeUrl, delegation.unbonding_txid]" i18n="@@mempool.stake-one.see-the-return">See the return</a>
+        <a *ngIf="delegation.slashing_txid" class="btn btn-outline-primary" [routerLink]="['/tx' | relativeUrl, delegation.slashing_txid]" i18n="@@mempool.stake-one.see-the-penalty">See the penalty</a>
+        <details><summary i18n="@@mempool.common.details">Details</summary><dl class="keys"><dt i18n="@@mempool.stake-one.staker">Staker</dt><dd>{{ delegation.staker_pk }}</dd><dt i18n="@@mempool.stake-one.providers">Providers</dt><dd *ngFor="let fp of delegation.finality_provider_pks">{{ fp }}</dd><dt i18n="@@mempool.stake-one.committee-signatures">Committee signatures</dt><dd i18n="@@mempool.cat20.n-of-n">{{ delegation.covenant_signatures_count }} of {{ delegation.covenant_signatures_required }}</dd></dl><p class="quiet" i18n="@@mempool.stake-one.as-reported-we-did-not-check-the-s">As reported. We did not check the script.</p></details>
       </section>
     </div>
   `,

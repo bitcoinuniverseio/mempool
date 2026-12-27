@@ -12,20 +12,20 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, ShareR
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-lightning-head heading="Will my payment arrive?"></app-lightning-head>
+      <app-lightning-head heading="Will my payment arrive?" i18n-heading="@@mempool.ln-arrive.will-my-payment-arrive"></app-lightning-head>
       <form class="panel" (ngSubmit)="simulate()">
-        <div class="field"><label for="amountSats">How much?</label>
+        <div class="field"><label for="amountSats" i18n="@@mempool.ln-arrive.how-much">How much?</label>
           <div class="amounts"><button *ngFor="let a of amounts" type="button" class="pick" [attr.aria-pressed]="amountSats === a" (click)="pickAmount(a)">{{ a | number }}</button></div>
           <div class="unit"><input id="amountSats" name="amountSats" type="number" inputmode="numeric" min="1" class="form-control" aria-describedby="unit" [ngModel]="amountSats" (ngModelChange)="pickAmount($event)"><span id="unit">sats</span></div>
         </div>
-        <div class="field"><label for="targetPubkey">To which node?</label><input id="targetPubkey" name="targetPubkey" type="text" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Node key" [ngModel]="targetPubkey" (ngModelChange)="pickNode($event)"></div>
+        <div class="field"><label for="targetPubkey" i18n="@@mempool.ln-arrive.to-which-node">To which node?</label><input id="targetPubkey" name="targetPubkey" type="text" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Node key" i18n-placeholder="@@mempool.ln-arrive.node-key" [ngModel]="targetPubkey" (ngModelChange)="pickNode($event)"></div>
         <button type="submit" class="btn btn-primary" [disabled]="simulating || !ready">{{ simulating ? 'Checking…' : 'Check' }}</button>
       </form>
       <app-lightning-off *ngIf="errorMessage" [says]="errorMessage"></app-lightning-off>
       <section *ngIf="result" class="panel" aria-live="polite">
-        <app-share-ring [value]="result.estimated_path_probability * 100" label="likely"></app-share-ring>
-        <dl class="facts"><div><dt>Fee</dt><dd>{{ result.estimated_fee_sats | number }} sats</dd></div><div><dt>Stops</dt><dd>{{ result.min_hops }}</dd></div></dl>
-        <p class="quiet">An estimate from public channels.</p>
+        <app-share-ring [value]="result.estimated_path_probability * 100" label="likely" i18n-label="@@mempool.ln-arrive.likely"></app-share-ring>
+        <dl class="facts"><div><dt i18n="@@mempool.send.fee">Fee</dt><dd>{{ result.estimated_fee_sats | number }} sats</dd></div><div><dt i18n="@@mempool.ln-arrive.stops">Stops</dt><dd>{{ result.min_hops }}</dd></div></dl>
+        <p class="quiet" i18n="@@mempool.ln-arrive.an-estimate-from-public-channels">An estimate from public channels.</p>
       </section>
     </div>
   `,
