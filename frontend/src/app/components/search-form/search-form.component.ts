@@ -24,7 +24,7 @@ import {
 } from '@app/universe/universe-identifier';
 import { ExplorerChain, ExplorerProtocolDefinition, UniverseSearchResponse } from '@app/universe/universe.types';
 import { shownProtocolName } from '@app/universe/protocol-names';
-import { chainProtocolMatches } from '@components/search-form/chain-protocols';
+import { chainProtocolMatches, protocolRoute } from '@components/search-form/chain-protocols';
 import { isKeyMaterial, mayBecomeKeyMaterial } from '@app/shared/secret-detection';
 
 /** Said in the box itself, because nothing is sent and no page opens. */
@@ -417,7 +417,7 @@ export class SearchFormComponent implements OnInit {
     return classifyUniverseQuery(searchText, this.universeProtocols)
       .slice(0, 6)
       .map((identifier: UniverseIdentifier) => ({
-        universeRoute: identifier.route,
+        universeRoute: identifier.kind === 'protocol' ? protocolRoute(identifier.value, this.universeProtocols) : identifier.route,
         kind: identifier.kind,
         kindLabel: identifierKindLabel(identifier.kind),
         label: this.universeLabel(identifier),
