@@ -96,7 +96,7 @@ describe('base WebsocketService scoped ingress with real RxJS WebSocketSubject',
 
   it('ends currency with the next lost connection once the socket has answered again', () => {
     build('signet'); MockSocket.sockets[0].onerror({});
-    init.next(feesFrame('signet') as WebsocketResponse); vi.advanceTimersByTime(3000);
+    init.next(feesFrame('signet') as WebsocketResponse); vi.advanceTimersByTime(4000); // the wait is random, 2 to 4 s
     const socket = MockSocket.sockets.at(-1); socket.open(); socket.frame(feesFrame('signet'));
     expect(fields.feedOverHttp).toBe(false); expect(fee.snapshot$.value.status).toBe('ready');
     socket.onerror({}); expect(fee.snapshot$.value.status).toBe('stale');
