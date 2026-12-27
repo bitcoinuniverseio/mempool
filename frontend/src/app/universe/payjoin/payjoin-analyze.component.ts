@@ -122,7 +122,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </section>
 
       <section *ngIf="picture as pay" class="card p-3 p-sm-4 mb-4 bg-body-tertiary border">
-        <h2><ng-container i18n="@@mempool.payjoin-check.does">What the proposal does</ng-container> <span *ngIf="isSample && !result" class="u-sample-badge" i18n="@@mempool.payjoin-check.sample">Sample data</span></h2>
+        <h2><ng-container i18n="@@mempool.payjoin-check.does">What the proposal does</ng-container>&ngsp;<span *ngIf="isSample && !result" class="u-sample-badge" i18n="@@mempool.payjoin-check.sample">Sample data</span></h2>
         <div class="flow">
           <ul>
             <li *ngFor="let amount of pay.yours" class="coin"><img src="/resources/universe/chains/bitcoin.svg" width="32" height="32" alt=""><div><strong>{{ btc(amount) }}</strong><span i18n="@@mempool.payjoin-check.from-you">From you</span></div></li>

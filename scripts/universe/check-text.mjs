@@ -81,7 +81,9 @@ const HIDDEN_DASH = new RegExp(`${String.fromCharCode(0x2013)}|&[mn]dash;|&#(?:8
 // Angular drops a space that stands alone between two tags, so "from</span> <b>one</b>"
 // reaches the reader as "fromone". `&ngsp;` is the space it keeps.
 const INLINE_TAG = 'span|b|strong|a|em|small|code|time';
-const LOST_SPACE = new RegExp(`</(?:${INLINE_TAG}|app-[\\w-]+)> +<(?:${INLINE_TAG})\\b`);
+const LOST_SPACE = new RegExp(
+  `</(?:${INLINE_TAG}|app-[\\w-]+)> +<(?:${INLINE_TAG}|/?ng-container)\\b|</ng-container> +<(?:${INLINE_TAG})\\b`,
+);
 const TEMPLATE = /^frontend\/src\/app\/.*(?:\.html|\.component\.ts)$/;
 
 // The word is only policed where we author the vocabulary. Built from a pattern

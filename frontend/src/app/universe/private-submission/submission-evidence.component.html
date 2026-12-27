@@ -10,8 +10,8 @@
       <ng-container *ngIf="diagnosis as d">
         <h2 [class.good]="spot === 0">{{ place }}</h2>
         <p *ngIf="paying as rate; else noRate" i18n="@@mempool.stuck.pays">It pays <b>{{ rate }}</b> sat/vB.</p><ng-template #noRate><p i18n="@@mempool.stuck.no-rate">We do not know its fee.</p></ng-template>
-        <p *ngIf="spot !== 0 && d.rbf_eligible === true"><b i18n="@@mempool.stuck.speed">To speed it up:</b> <ng-container i18n="@@mempool.stuck.raise">raise the fee in your wallet.</ng-container></p>
-        <p *ngIf="spot !== 0 && d.rbf_eligible !== true && d.cpfp_eligible === true"><b i18n="@@mempool.stuck.speed">To speed it up:</b> <ng-container i18n="@@mempool.stuck.spend">spend the change, or let the receiver spend it, with a higher fee.</ng-container></p>
+        <p *ngIf="spot !== 0 && d.rbf_eligible === true"><b i18n="@@mempool.stuck.speed">To speed it up:</b>&ngsp;<ng-container i18n="@@mempool.stuck.raise">raise the fee in your wallet.</ng-container></p>
+        <p *ngIf="spot !== 0 && d.rbf_eligible !== true && d.cpfp_eligible === true"><b i18n="@@mempool.stuck.speed">To speed it up:</b>&ngsp;<ng-container i18n="@@mempool.stuck.spend">spend the change, or let the receiver spend it, with a higher fee.</ng-container></p>
         <a class="btn btn-primary" [routerLink]="['/tx' | relativeUrl, d.txid]" i18n="@@mempool.stuck.open">Open payment</a>
       </ng-container>
       <ng-container *ngIf="diagnosisError">

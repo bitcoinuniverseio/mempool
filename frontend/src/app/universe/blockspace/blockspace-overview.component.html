@@ -64,7 +64,7 @@
       <span i18n="@@mempool.room.range">Blocks {{ overview.window?.from_height }} to {{ overview.window?.to_height }}.</span>
       <ng-container *ngIf="overview.window?.covers_24h === null" i18n="@@mempool.room.no-range">Time range unknown.</ng-container>
       <ng-container *ngIf="overview.window?.transactions_complete !== true" i18n="@@mempool.room.partly">Counts cover only the transactions we have seen.</ng-container>
-      <ng-container *ngFor="let s of thin; let first = first"><ng-container *ngIf="first"><span i18n="@@mempool.room.too-small">Too small to draw:</span> </ng-container><ng-container *ngIf="!first">, </ng-container>{{ s.name }} {{ percent(size(s)) }}</ng-container>
+      <ng-container *ngFor="let s of thin; let first = first"><ng-container *ngIf="first"><span i18n="@@mempool.room.too-small">Too small to draw:</span>&ngsp;</ng-container><ng-container *ngIf="!first">, </ng-container>{{ s.name }} {{ percent(size(s)) }}</ng-container>
     </p>
   </ng-container>
 
