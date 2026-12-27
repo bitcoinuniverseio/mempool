@@ -145,3 +145,13 @@ test('rare sat fixture tuple agrees with Ord sat arithmetic', async () => {
     }
   }
 });
+
+test('no page check reaches the live marketplace', async () => {
+  const { marketSample } = await import('./page-fixtures.mjs');
+  const { readFileSync } = await import('node:fs');
+  assert.equal(marketSample('/hub/runes/market').json.data.length, 12);
+  assert.deepEqual(marketSample('/hub/alkanes/trade'), { json: {} });
+  assert.equal(marketSample('/hub-ext/idclub/a.webp').contentType, 'image/svg+xml');
+  const capture = readFileSync(new URL('./capture.mjs', import.meta.url), 'utf8');
+  assert.match(capture, /context\.route\(\/\\\/hub\(-site\|-ext\)\?\\\/\/, \(route\) => route\.fulfill\(marketSample/);
+});

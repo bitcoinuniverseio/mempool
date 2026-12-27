@@ -366,11 +366,9 @@ const market = {
   '/hub/runes/market': { data: Array.from({ length: 12 }, (_, i) => ({ runeId: `84000${i}:1`, name: i === 1 ? 'A•VERY•LONG•SAMPLE•RUNE•NAME' : `SAMPLE•RUNE•${i}`, symbol: '◆', floorSats: i ? 12.5 * i : 0.004, volumeSats: 90000000 - i, holders: 12000 - i, trades: 300 - i, changePercent: i % 2 ? -3.1 : 8.4 })) },
   '/hub/market/prices': { btcUsd: 84000 },
 };
-const marketPages = ['/collections', '/collection/sample-1', '/tokens'];
 
-/** An answer for the three market pages only. Every other page keeps what it had. */
-export function marketSample(page, pathname) {
-  if (!marketPages.includes(page)) { return null; }
-  if (/^\/hub\/ordinals\/content\//.test(pathname)) { return { contentType: 'image/svg+xml', body: picture(Number(pathname.slice(-4, -2)) * 37 % 360) }; }
-  return market[pathname] ? { json: market[pathname] } : { status: 404, json: {} };
+/** A fixed answer for every marketplace request, on every page. Nothing known is an empty answer, never a live one. */
+export function marketSample(pathname) {
+  if (/\/content\/|\.(?:avif|gif|jpe?g|png|svg|webp)$/i.test(pathname)) { return { contentType: 'image/svg+xml', body: picture([...pathname].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) * 37 % 360) }; }
+  return { json: market[pathname] ?? {} };
 }

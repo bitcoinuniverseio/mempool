@@ -479,12 +479,9 @@ export async function installFixtures(context, state, routeId = 'unknown', scena
   context._unmatchedFixtureErrors = [];
   const down = state === 'chain-down' || (ALL_OVERRIDES[state] ?? {})['**']?.hang;
 
-  // The collection and token pages read the marketplace. It changes by the
-  // minute, so those three pages get fixed samples instead.
-  await context.route(/\/hub(-site|-ext)?\//, (route) => {
-    const sample = marketSample(new URL(route.request().frame().url()).pathname, new URL(route.request().url()).pathname);
-    return sample ? route.fulfill(sample) : route.fallback();
-  });
+  // The marketplace changes by the minute and belongs to live users: every page
+  // gets fixed samples, and no check ever reaches it.
+  await context.route(/\/hub(-site|-ext)?\//, (route) => route.fulfill(marketSample(new URL(route.request().url()).pathname)));
 
   await context.route('**/api/**', async (route) => {
     const req = route.request();
