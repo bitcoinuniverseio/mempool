@@ -16,6 +16,18 @@
  * identifier mixin is used, never modified: other panels depend on it.
  */
 
+@mixin stacked {
+  @include summary.asset-summary-stacked;
+
+  .summary-badge {
+    margin-left: 0;
+  }
+
+  .summary-coverage .coverage-list li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .universe-transaction-assets {
   @include summary.asset-summary-panel;
   @include summary.asset-summary-identity;
@@ -206,22 +218,17 @@
     }
   }
 
-  // Driven by the panel's own width, not the viewport: this panel sits inside
-  // page containers of several widths, and a viewport query stacks a panel that
-  // had room while leaving a narrow one unstacked.
-  @container (max-width: 720px) {
-    @include summary.asset-summary-stacked;
-
-    padding: var(--u-space-3);
-
-    .summary-badge {
-      margin-left: 0;
-    }
-
-    .summary-coverage .coverage-list li {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  // A plain width rule, not a container query: older WebKit (iPhone on iOS 18)
+  // closes the page when the phone is turned while a container is measured.
+  // 784px of screen is where the panel itself falls to 720px, on every chain.
+  @media (max-width: 784px) {
+    @include stacked;
   }
 
   @include summary.asset-summary-environment;
+}
+
+// The payment tracker is never wider than 600px, whatever the screen.
+:host-context(app-tracker) .universe-transaction-assets {
+  @include stacked;
 }

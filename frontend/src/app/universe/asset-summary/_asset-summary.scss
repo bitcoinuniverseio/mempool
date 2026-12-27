@@ -18,20 +18,16 @@
  * splits the digits of a balance across two lines. A reader cannot tell a
  * wrapped number from two numbers.
  *
- * Stacking is driven by the panel's own width through a container query, not by
- * the viewport. These panels sit inside page containers of different widths, so
- * a viewport breakpoint stacks a panel that had room and leaves a narrow one
- * unstacked.
+ * Stacking follows the screen width, and each panel sets the width at which it
+ * runs out of room. A container query did this before, and older WebKit closed
+ * the page when the phone was turned.
  */
 
-/** The panel shell: surface, tokens, and its own containment context. */
+/** The panel shell: surface and tokens. */
 @mixin asset-summary-panel {
   @include u.universe-surface;
   @include u.universe-state-tokens;
 
-  // What the stacking breakpoint measures. Without this the query below has
-  // nothing to resolve against and never matches.
-  container-type: inline-size;
   margin: var(--u-space-4) 0 0;
   padding: var(--u-space-4);
 }
@@ -368,7 +364,7 @@
 }
 
 /**
- * Stacked cards, driven by the panel's own width.
+ * Stacked cards, for a panel without room for columns.
  *
  * The table's semantics are kept: only presentation changes, and the column
  * meaning moves into each cell's own visible label so nothing is lost when the
