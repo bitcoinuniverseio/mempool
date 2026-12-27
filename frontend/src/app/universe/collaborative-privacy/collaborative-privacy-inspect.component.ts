@@ -18,13 +18,13 @@ export const EXAMPLE = '323df21f0b0756f98336437aa3d2fb87e02b59f1946b714a7b09df04
   imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
   template: `
     <div class="container-xl mixed">
-      <h1>Was this payment mixed?</h1>
+      <h1 i18n="@@mempool.mix-check.was-this-payment-mixed">Was this payment mixed?</h1>
 
       <form (ngSubmit)="inspect()">
-        <label for="cj-txid">Payment ID or link</label>
+        <label for="cj-txid" i18n="@@mempool.mix-check.payment-id-or-link">Payment ID or link</label>
         <input id="cj-txid" name="txid" autocomplete="off" spellcheck="false" [(ngModel)]="txid" (ngModelChange)="clear()" />
         <button type="submit" class="main" [disabled]="looking || !txid.trim()">{{ looking ? 'Checking…' : 'Check' }}</button>
-        <button type="button" *ngIf="!txid" (click)="example()">Try a real one</button>
+        <button type="button" *ngIf="!txid" (click)="example()" i18n="@@mempool.mix-check.try-a-real-one">Try a real one</button>
       </form>
       <p class="problem" role="alert" *ngIf="lookError">{{ lookError }}</p>
 
@@ -41,21 +41,21 @@ export const EXAMPLE = '323df21f0b0756f98336437aa3d2fb87e02b59f1946b714a7b09df04
             <span class="coins" aria-hidden="true"><img *ngFor="let coin of dots(group.count)" src="/resources/universe/chains/bitcoin.svg" alt="" width="28" height="28" /></span>
             <strong>{{ group.count }} × {{ btc(group.value) }} BTC</strong>
           </li>
-          <li *ngIf="seen.groups.length > 5">And {{ seen.groups.length - 5 }} more sizes</li>
+          <li *ngIf="seen.groups.length > 5" i18n="@@mempool.mix-check.and-n-more-sizes">And {{ seen.groups.length - 5 }} more sizes</li>
           <li *ngIf="seen.alone" class="alone">{{ seen.alone }} {{ seen.alone === 1 ? 'coin stands' : 'coins stand' }} out by size</li>
         </ul>
-        <p class="soft">A guess from the sizes, not proof.</p>
-        <a [routerLink]="['/tx' | relativeUrl, seenTxid]">Open the payment</a>
+        <p class="soft" i18n="@@mempool.mix-check.a-guess-from-the-sizes-not-proof">A guess from the sizes, not proof.</p>
+        <a [routerLink]="['/tx' | relativeUrl, seenTxid]" i18n="@@mempool.written.open-the-payment">Open the payment</a>
       </section>
 
       <details>
-        <summary>Check a proof file</summary>
-        <label for="cj-package">Public data only. Never paste keys.</label>
+        <summary i18n="@@mempool.mix-check.check-a-proof-file">Check a proof file</summary>
+        <label for="cj-package" i18n="@@mempool.mix-check.public-data-only-never-paste-keys">Public data only. Never paste keys.</label>
         <textarea id="cj-package" name="package" spellcheck="false" [(ngModel)]="packageText" (ngModelChange)="clear()" rows="5"></textarea>
         <button type="button" (click)="verifyPackage()" [disabled]="inspecting || !packageText.trim()">{{ inspecting ? 'Checking…' : 'Check file' }}</button>
         <p class="problem" role="alert" *ngIf="loadError">{{ loadError }}</p>
       </details>
-      <p class="back"><a [routerLink]="'/privacy/collaborative' | relativeUrl">How mixing works</a></p>
+      <p class="back"><a [routerLink]="'/privacy/collaborative' | relativeUrl" i18n="@@mempool.mix-check.how-mixing-works">How mixing works</a></p>
     </div>
   `,
   styles: [`

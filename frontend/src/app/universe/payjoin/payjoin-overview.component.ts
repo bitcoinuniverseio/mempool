@@ -32,8 +32,8 @@ export const WAYS: Way[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl payjoin">
-      <h1>Hide what you paid</h1>
-      <p class="lead-in">With Payjoin, the shop adds a coin to your payment.</p>
+      <h1 i18n="@@mempool.pj-home.hide-what-you-paid">Hide what you paid</h1>
+      <p class="lead-in" i18n="@@mempool.pj-home.with-payjoin-the-shop-adds-a-coin">With Payjoin, the shop adds a coin to your payment.</p>
 
       <div class="ways">
         <figure *ngFor="let way of ways" [class.good]="way.hidden">
@@ -47,12 +47,12 @@ export const WAYS: Way[] = [
           <figcaption><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" /><path *ngIf="way.hidden" d="M4 3l16 18" /></svg>{{ way.seen }}</figcaption>
         </figure>
       </div>
-      <p class="example">Example in BTC, without the fee.</p>
+      <p class="example" i18n="@@mempool.pj-home.example-in-btc-without-the-fee">Example in BTC, without the fee.</p>
 
-      <nav aria-label="Payjoin tools">
-        <a [routerLink]="'/payments/payjoin/compatibility' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h16v13H3zM3 7l12-4v4M15 13.500h4" /></svg><strong>Find a wallet</strong><span>Which ones can do this.</span></a>
-        <a [routerLink]="'/payments/payjoin/playground' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z" /></svg><strong>Practice</strong><span>No real money.</span></a>
-        <a [routerLink]="'/payments/payjoin/analyze' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6zM9 12l2 2 4-4.500" /></svg><strong>Check a Payjoin</strong><span>Before you sign.</span></a>
+      <nav aria-label="Payjoin tools" i18n-aria-label="@@mempool.pj-home.payjoin-tools">
+        <a [routerLink]="'/payments/payjoin/compatibility' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h16v13H3zM3 7l12-4v4M15 13.500h4" /></svg><strong i18n="@@mempool.pj-home.find-a-wallet">Find a wallet</strong><span i18n="@@mempool.pj-home.which-ones-can-do-this">Which ones can do this.</span></a>
+        <a [routerLink]="'/payments/payjoin/playground' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z" /></svg><strong i18n="@@mempool.pj-home.practice">Practice</strong><span i18n="@@mempool.pj-home.no-real-money">No real money.</span></a>
+        <a [routerLink]="'/payments/payjoin/analyze' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6zM9 12l2 2 4-4.500" /></svg><strong i18n="@@mempool.pj-home.check-a-payjoin">Check a Payjoin</strong><span i18n="@@mempool.pj-home.before-you-sign">Before you sign.</span></a>
       </nav>
       <p class="relays" *ngIf="overview?.active_directories_count > 0"><a [routerLink]="'/payments/payjoin/directory' | relativeUrl">{{ overview.active_directories_count | number }} {{ overview.active_directories_count === 1 ? 'relay' : 'relays' }} online</a></p>
     </div>

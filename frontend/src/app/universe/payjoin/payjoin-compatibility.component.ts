@@ -26,8 +26,8 @@ export const STOPPED = ['BTCPay Server', 'Wasabi Wallet'];
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl wallets-page">
-      <h1>Pick a Payjoin wallet</h1>
-      <p class="lead-in">The person you pay needs one too.</p>
+      <h1 i18n="@@mempool.pj-wallets.pick-a-payjoin-wallet">Pick a Payjoin wallet</h1>
+      <p class="lead-in" i18n="@@mempool.pj-wallets.the-person-you-pay-needs-one-too">The person you pay needs one too.</p>
 
       <ul class="wallets">
         <li *ngFor="let wallet of wallets">
@@ -35,16 +35,16 @@ export const STOPPED = ['BTCPay Server', 'Wasabi Wallet'];
           <h2>{{ wallet.name }}</h2>
           <p class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="wallet.on === 'Phone' ? 'M7 2.500h10v19H7zM11 18.500h2' : 'M3 4h18v12H3zM8 20.500h8M12 16v4.500'" /></svg>{{ wallet.on }}</p>
           <ul class="can">
-            <li [class.no]="!wallet.pay"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="wallet.pay ? tick : cross" /></svg><span *ngIf="!wallet.pay" class="visually-hidden">Can't: </span>Pay</li>
-            <li [class.no]="!wallet.receive"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="wallet.receive ? tick : cross" /></svg><span *ngIf="!wallet.receive" class="visually-hidden">Can't: </span>Get paid</li>
+            <li [class.no]="!wallet.pay"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="wallet.pay ? tick : cross" /></svg><span *ngIf="!wallet.pay" class="visually-hidden" i18n="@@mempool.pj-wallets.can-t">Can't: </span><ng-container i18n="@@mempool.pj-wallets.pay">Pay</ng-container></li>
+            <li [class.no]="!wallet.receive"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="wallet.receive ? tick : cross" /></svg><span *ngIf="!wallet.receive" class="visually-hidden" i18n="@@mempool.pj-wallets.can-t">Can't: </span><ng-container i18n="@@mempool.pj-wallets.get-paid">Get paid</ng-container></li>
           </ul>
-          <a class="site" [href]="wallet.site" target="_blank" rel="noopener noreferrer">Open website<span class="visually-hidden"> of {{ wallet.name }} (opens in a new tab)</span></a>
+          <a class="site" [href]="wallet.site" target="_blank" rel="noopener noreferrer"><ng-container i18n="@@mempool.pj-wallets.open-website">Open website</ng-container><span class="visually-hidden" i18n="@@mempool.pj-wallets.of-n-opens-in-a-new-tab"> of {{ wallet.name }} (opens in a new tab)</span></a>
         </li>
       </ul>
 
       <app-joinmarket-warning></app-joinmarket-warning>
-      <p class="stopped">No longer do Payjoin: {{ stopped.join(', ') }}.<br />Checked {{ checked | date: 'mediumDate' }}.</p>
-      <p class="back"><a [routerLink]="'/payments/payjoin' | relativeUrl">How Payjoin works</a></p>
+      <p class="stopped"><ng-container i18n="@@mempool.pj-wallets.no-longer-do-payjoin-n">No longer do Payjoin: {{ stopped.join(', ') }}.</ng-container><br /><ng-container i18n="@@mempool.pj-wallets.checked-n">Checked {{ checked | date: 'mediumDate' }}.</ng-container></p>
+      <p class="back"><a [routerLink]="'/payments/payjoin' | relativeUrl" i18n="@@mempool.pj-wallets.how-payjoin-works">How Payjoin works</a></p>
     </div>
   `,
   styles: [`

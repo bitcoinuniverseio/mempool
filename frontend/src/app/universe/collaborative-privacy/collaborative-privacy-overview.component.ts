@@ -13,11 +13,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl mixing">
-      <h1>Hide in a crowd</h1>
-      <p class="lead-in">People mix equal coins in one payment. That is a CoinJoin.</p>
+      <h1 i18n="@@mempool.mix.hide-in-a-crowd">Hide in a crowd</h1>
+      <p class="lead-in" i18n="@@mempool.mix.people-mix-equal-coins-in-one-paym">People mix equal coins in one payment. That is a CoinJoin.</p>
 
       <figure>
-        <svg viewBox="0 0 320 236" role="img" aria-label="You, Ana and Ben each put in 0.05 BTC. Three equal coins of 0.05 come out, and nobody can see whose is whose.">
+        <svg viewBox="0 0 320 236" role="img" aria-label="You, Ana and Ben each put in 0.05 BTC. Three equal coins of 0.05 come out, and nobody can see whose is whose." i18n-aria-label="@@mempool.mix.you-ana-and-ben-each-put-in-0-05-b">
           <ng-container *ngFor="let person of people; let i = index">
             <path class="way" [attr.d]="'M108 ' + (38 + i * 80) + 'C140 ' + (38 + i * 80) + ' 132 118 160 118C188 118 180 ' + (38 + i * 80) + ' 212 ' + (38 + i * 80)" />
             <g [class.you]="i === 0"><rect x="2" [attr.y]="10 + i * 80" width="106" height="56" rx="10" /><text x="12" [attr.y]="33 + i * 80">{{ person }}</text><text class="much" x="12" [attr.y]="54 + i * 80">0.05</text><image href="/resources/universe/chains/bitcoin.svg" x="70" [attr.y]="24 + i * 80" width="28" height="28" /></g>
@@ -25,24 +25,24 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           </ng-container>
           <circle cx="160" cy="118" r="20" /><path class="swap" d="M151 113h18l-5-5M169 123h-18l5 5" />
         </svg>
-        <figcaption>Which one is yours? Nobody can tell.</figcaption>
+        <figcaption i18n="@@mempool.mix.which-one-is-yours-nobody-can-tell">Which one is yours? Nobody can tell.</figcaption>
       </figure>
-      <p class="example">Example in BTC, without the fee. Leftover change can still give you away.</p>
+      <p class="example" i18n="@@mempool.mix.example-in-btc-without-the-fee-lef">Example in BTC, without the fee. Leftover change can still give you away.</p>
 
-      <a class="main" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 21 21" /></svg>Was my payment mixed?</a>
+      <a class="main" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 21 21" /></svg><ng-container i18n="@@mempool.mix.was-my-payment-mixed">Was my payment mixed?</ng-container></a>
 
-      <h2>Ways to mix</h2>
-      <nav aria-label="Ways to mix">
-        <a [routerLink]="'/privacy/collaborative/wabisabi' | relativeUrl"><strong>WabiSabi</strong><span>Any amount</span></a>
-        <a [routerLink]="'/privacy/collaborative/whirlpool' | relativeUrl"><strong>Whirlpool</strong><span>First one closed</span></a>
-        <a class="danger" [routerLink]="'/privacy/collaborative/joinmarket' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20.500h20zM12 10v5M12 17.900v.100" /></svg><strong>JoinMarket</strong><span>Unsafe</span></a>
+      <h2 i18n="@@mempool.mix.ways-to-mix">Ways to mix</h2>
+      <nav aria-label="Ways to mix" i18n-aria-label="@@mempool.mix.ways-to-mix">
+        <a [routerLink]="'/privacy/collaborative/wabisabi' | relativeUrl"><strong>WabiSabi</strong><span i18n="@@mempool.paylink.any-amount">Any amount</span></a>
+        <a [routerLink]="'/privacy/collaborative/whirlpool' | relativeUrl"><strong>Whirlpool</strong><span i18n="@@mempool.mix.first-one-closed">First one closed</span></a>
+        <a class="danger" [routerLink]="'/privacy/collaborative/joinmarket' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20.500h20zM12 10v5M12 17.900v.100" /></svg><strong>JoinMarket</strong><span i18n="@@mempool.mix.unsafe">Unsafe</span></a>
       </nav>
 
       <ng-container *ngIf="overview?.recent_rounds?.length">
-        <h2>Latest mixes</h2>
-        <ul><li *ngFor="let r of overview.recent_rounds"><a [routerLink]="['/privacy/collaborative/round' | relativeUrl, r.round_id]"><strong>{{ btc(r.registered_amount_sats) }}</strong><span>{{ way(r.protocol) }}, crowd of {{ r.effective_anonymity_set_min | number }}</span></a></li></ul>
+        <h2 i18n="@@mempool.mix.latest-mixes">Latest mixes</h2>
+        <ul><li *ngFor="let r of overview.recent_rounds"><a [routerLink]="['/privacy/collaborative/round' | relativeUrl, r.round_id]"><strong>{{ btc(r.registered_amount_sats) }}</strong><span i18n="@@mempool.mix.n-crowd-of-n">{{ way(r.protocol) }}, crowd of {{ r.effective_anonymity_set_min | number }}</span></a></li></ul>
       </ng-container>
-      <p class="more"><a [routerLink]="'/privacy/collaborative/coordinators' | relativeUrl">Who runs the mixes</a></p>
+      <p class="more"><a [routerLink]="'/privacy/collaborative/coordinators' | relativeUrl" i18n="@@mempool.mix.who-runs-the-mixes">Who runs the mixes</a></p>
     </div>
   `,
   styles: [`

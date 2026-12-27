@@ -25166,6 +25166,502 @@
         <source>Progress</source>
         <target>进度</target>
       </trans-unit>
+      <trans-unit id="mempool.held.coins-held" datatype="html">
+        <source>Coins held</source>
+        <target>持有的币</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.progress" datatype="html">
+        <source>Progress</source>
+        <target>进度</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.held" datatype="html">
+        <source>Held</source>
+        <target>持有</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.on-its-way-out" datatype="html">
+        <source>On its way out</source>
+        <target>正在转出</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.still-in-held" datatype="html">
+        <source>Still in Held</source>
+        <target>仍计入持有</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.on-its-way-in" datatype="html">
+        <source>On its way in</source>
+        <target>正在转入</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.not-in-held-yet" datatype="html">
+        <source>Not in Held yet</source>
+        <target>尚未计入持有</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.at-block-n-n" datatype="html">
+        <source>at block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target>截至区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>。<x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.held.check-waiting-payments" datatype="html">
+        <source>Check waiting payments</source>
+        <target>查看等待中的付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.reading" datatype="html">
+        <source>Reading…</source>
+        <target>读取中…</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.show-more-n-of-n" datatype="html">
+        <source>Show more (<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>)</source>
+        <target>显示更多（<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> / <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>）</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.proof-details" datatype="html">
+        <source>Proof details</source>
+        <target>证明详情</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.other-ways-to-count" datatype="html">
+        <source>Other ways to count</source>
+        <target>其他统计方式</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.method" datatype="html">
+        <source>Method</source>
+        <target>方式</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.confirmed-coins" datatype="html">
+        <source>Confirmed coins</source>
+        <target>已确认的币</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.with-waiting-payments-quick" datatype="html">
+        <source>With waiting payments, quick</source>
+        <target>含等待付款，快速</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.with-waiting-payments-careful" datatype="html">
+        <source>With waiting payments, careful</source>
+        <target>含等待付款，仔细</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.with-waiting-payments-thorough" datatype="html">
+        <source>With waiting payments, thorough</source>
+        <target>含等待付款，深入</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.with-waiting-payments-most-thoroug" datatype="html">
+        <source>With waiting payments, most thorough</source>
+        <target>含等待付款，最深入</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.a-method-with-waiting-payments-sto" datatype="html">
+        <source>A method with waiting payments stops when they change while it reads.</source>
+        <target>含等待付款的方式在读取期间若付款变化就会停止。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.light-wallets" datatype="html">
+        <source>Light wallets</source>
+        <target>轻钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.bitcoin-blocks-pass-through-a-filt" datatype="html">
+        <source>Bitcoin blocks pass through a filter. Your phone keeps only your own payment.</source>
+        <target>比特币区块经过过滤器，您的手机只保留自己的付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.your-phone-finds-your-payments-its" datatype="html">
+        <source>Your phone finds your payments itself</source>
+        <target>您的手机自行查找付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.no-server-learns-which-addresses-a" datatype="html">
+        <source>No server learns which addresses are yours.</source>
+        <target>没有服务器知道哪些地址属于您。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.check-an-address-privately" datatype="html">
+        <source>Check an address privately</source>
+        <target>私密查询地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.used-by" datatype="html">
+        <source>Used by</source>
+        <target>使用者</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.filter-servers" datatype="html">
+        <source>Filter servers</source>
+        <target>过滤器服务器</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.see-all" datatype="html">
+        <source>See all</source>
+        <target>查看全部</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.bitcoin-address" datatype="html">
+        <source>Bitcoin address</source>
+        <target>比特币地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.the-address-stays-on-this-device-w" datatype="html">
+        <source>The address stays on this device. We never see it.</source>
+        <target>地址只留在此设备上，我们看不到。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.from-block" datatype="html">
+        <source>From block</source>
+        <target>起始区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.to-block" datatype="html">
+        <source>To block</source>
+        <target>结束区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.network" datatype="html">
+        <source>Network</source>
+        <target>网络</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.your-own-filter-data" datatype="html">
+        <source>Your own filter data</source>
+        <target>您自己的过滤器数据</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.leave-empty-to-use-ours" datatype="html">
+        <source>Leave empty to use ours</source>
+        <target>留空则使用我们的</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.blocks-n-to-n-about-n" datatype="html">
+        <source>Blocks <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> to <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>, about <x id="INTERPOLATION_2" equiv-text="INTERPOLATION"/>.</source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 至 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>，约 <x id="INTERPOLATION_2" equiv-text="INTERPOLATION"/>。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.look-further-back" datatype="html">
+        <source>Look further back</source>
+        <target>继续往前查找</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.show-payments" datatype="html">
+        <source>Show payments</source>
+        <target>显示付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.we-will-see-the-address" datatype="html">
+        <source>We will see the address</source>
+        <target>我们将看到该地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.who-can-see-my-payments" datatype="html">
+        <source>Who can see my payments?</source>
+        <target>谁能看到我的付款？</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.most-light-wallets" datatype="html">
+        <source>Most light wallets</source>
+        <target>多数轻钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.the-server-learns-your-addresses" datatype="html">
+        <source>× The server learns your addresses</source>
+        <target>× 服务器知道您的地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.with-filters" datatype="html">
+        <source>With filters</source>
+        <target>使用过滤器</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.your-phone-looks-by-itself" datatype="html">
+        <source>✓ Your phone looks by itself</source>
+        <target>✓ 您的手机自行查找</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.hide-even-more" datatype="html">
+        <source>Hide even more</source>
+        <target>进一步隐藏</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.use-tor" datatype="html">
+        <source>Use Tor</source>
+        <target>使用 Tor</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.hides-where-you-are" datatype="html">
+        <source>Hides where you are</source>
+        <target>隐藏您的位置</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.use-several-servers" datatype="html">
+        <source>Use several servers</source>
+        <target>使用多个服务器</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.none-sees-everything" datatype="html">
+        <source>None sees everything</source>
+        <target>没有一个能看到全部</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.get-extra-blocks" datatype="html">
+        <source>Get extra blocks</source>
+        <target>多下载一些区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.hides-which-ones-are-yours" datatype="html">
+        <source>Hides which ones are yours</source>
+        <target>隐藏哪些属于您</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.what-your-phone-downloads" datatype="html">
+        <source>What your phone downloads</source>
+        <target>您的手机下载的内容</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.number-or-hash" datatype="html">
+        <source>Number or hash</source>
+        <target>编号或哈希</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.for-block-n-not-the-whole-block" datatype="html">
+        <source>for block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, not the whole block.</source>
+        <target>用于区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>，而非整个区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.whole-blocks-are-often-over-1-mb" datatype="html">
+        <source>Whole blocks are often over 1 MB.</source>
+        <target>完整区块通常超过 1 MB。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.checked-on-this-device" datatype="html">
+        <source>✓ Checked on this device</source>
+        <target>✓ 已在此设备核对</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.entries" datatype="html">
+        <source>Entries</source>
+        <target>条目</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.filter-hash" datatype="html">
+        <source>Filter hash</source>
+        <target>过滤器哈希</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.filter-header" datatype="html">
+        <source>Filter header</source>
+        <target>过滤器头</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-srv.no-servers-yet" datatype="html">
+        <source>No servers yet.</source>
+        <target>暂无服务器。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.hide-what-you-paid" datatype="html">
+        <source>Hide what you paid</source>
+        <target>隐藏您付了多少</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.with-payjoin-the-shop-adds-a-coin" datatype="html">
+        <source>With Payjoin, the shop adds a coin to your payment.</source>
+        <target>使用 Payjoin 时，商店会在您的付款中加入一个币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.example-in-btc-without-the-fee" datatype="html">
+        <source>Example in BTC, without the fee.</source>
+        <target>以 BTC 为例，不含手续费。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.payjoin-tools" datatype="html">
+        <source>Payjoin tools</source>
+        <target>Payjoin 工具</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.find-a-wallet" datatype="html">
+        <source>Find a wallet</source>
+        <target>查找钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.which-ones-can-do-this" datatype="html">
+        <source>Which ones can do this.</source>
+        <target>哪些钱包支持。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.practice" datatype="html">
+        <source>Practice</source>
+        <target>练习</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.no-real-money" datatype="html">
+        <source>No real money.</source>
+        <target>不涉及真钱。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.check-a-payjoin" datatype="html">
+        <source>Check a Payjoin</source>
+        <target>检查 Payjoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.before-you-sign" datatype="html">
+        <source>Before you sign.</source>
+        <target>签名之前。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.pick-a-payjoin-wallet" datatype="html">
+        <source>Pick a Payjoin wallet</source>
+        <target>选择支持 Payjoin 的钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.the-person-you-pay-needs-one-too" datatype="html">
+        <source>The person you pay needs one too.</source>
+        <target>收款方也需要支持。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.can-t" datatype="html">
+        <source>Can't:</source>
+        <target>不支持：</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.pay" datatype="html">
+        <source>Pay</source>
+        <target>付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.get-paid" datatype="html">
+        <source>Get paid</source>
+        <target>收款</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.open-website" datatype="html">
+        <source>Open website</source>
+        <target>打开网站</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.of-n-opens-in-a-new-tab" datatype="html">
+        <source>of <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> (opens in a new tab)</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>（在新标签页中打开）</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.no-longer-do-payjoin-n" datatype="html">
+        <source>No longer do Payjoin: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</source>
+        <target>已不再支持 Payjoin：<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.checked-n" datatype="html">
+        <source>Checked <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</source>
+        <target>核对日期 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.how-payjoin-works" datatype="html">
+        <source>How Payjoin works</source>
+        <target>Payjoin 如何运作</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.cash-on-your-phone-backed-by-bitco" datatype="html">
+        <source>Cash on your phone, backed by bitcoin</source>
+        <target>手机里的现金，由比特币支持</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.a-mint-keeps-the-bitcoin-and-gives" datatype="html">
+        <source>A mint keeps the bitcoin and gives you ecash. You hand the ecash to a friend.</source>
+        <target>铸币方保管比特币并给您 ecash，您再把 ecash 交给朋友。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.how-much-is-my-ecash-worth" datatype="html">
+        <source>How much is my ecash worth?</source>
+        <target>我的 ecash 值多少？</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.the-mint-keeps-the-bitcoin-if-it-d" datatype="html">
+        <source>The mint keeps the bitcoin. If it disappears, your ecash is worth nothing.</source>
+        <target>比特币由铸币方保管。若它消失，您的 ecash 将一文不值。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.who-keeps-the-bitcoin" datatype="html">
+        <source>Who keeps the bitcoin?</source>
+        <target>谁保管比特币？</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.one-operator-keeps-it" datatype="html">
+        <source>One operator keeps it.</source>
+        <target>由单一运营方保管。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.see-cashu-mints" datatype="html">
+        <source>See Cashu mints</source>
+        <target>查看 Cashu 铸币方</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.a-group-keeps-it-together" datatype="html">
+        <source>A group keeps it together.</source>
+        <target>由一个群组共同保管。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.see-fedimint-groups" datatype="html">
+        <source>See Fedimint groups</source>
+        <target>查看 Fedimint 群组</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.hide-in-a-crowd" datatype="html">
+        <source>Hide in a crowd</source>
+        <target>藏身人群</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.people-mix-equal-coins-in-one-paym" datatype="html">
+        <source>People mix equal coins in one payment. That is a CoinJoin.</source>
+        <target>多人在一笔付款中混合等额的币，这就是 CoinJoin。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.you-ana-and-ben-each-put-in-0-05-b" datatype="html">
+        <source>You, Ana and Ben each put in 0.05 BTC. Three equal coins of 0.05 come out, and nobody can see whose is whose.</source>
+        <target>您、Ana 和 Ben 各放入 0.05 BTC，得到三个相同的 0.05 币，没人能看出归属。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.which-one-is-yours-nobody-can-tell" datatype="html">
+        <source>Which one is yours? Nobody can tell.</source>
+        <target>哪个是您的？没人知道。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.example-in-btc-without-the-fee-lef" datatype="html">
+        <source>Example in BTC, without the fee. Leftover change can still give you away.</source>
+        <target>以 BTC 为例，不含手续费。剩余找零仍可能暴露您。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.was-my-payment-mixed" datatype="html">
+        <source>Was my payment mixed?</source>
+        <target>我的付款被混合了吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.ways-to-mix" datatype="html">
+        <source>Ways to mix</source>
+        <target>混合方式</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.first-one-closed" datatype="html">
+        <source>First one closed</source>
+        <target>首个服务已关闭</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.unsafe" datatype="html">
+        <source>Unsafe</source>
+        <target>不安全</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.latest-mixes" datatype="html">
+        <source>Latest mixes</source>
+        <target>最新混合</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.n-crowd-of-n" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, crowd of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>，<x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> 人</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.who-runs-the-mixes" datatype="html">
+        <source>Who runs the mixes</source>
+        <target>谁在组织混合</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.was-this-payment-mixed" datatype="html">
+        <source>Was this payment mixed?</source>
+        <target>这笔付款被混合了吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.payment-id-or-link" datatype="html">
+        <source>Payment ID or link</source>
+        <target>付款 ID 或链接</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.try-a-real-one" datatype="html">
+        <source>Try a real one</source>
+        <target>试试真实付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.and-n-more-sizes" datatype="html">
+        <source>And <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> more sizes</source>
+        <target>还有 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 种金额</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.a-guess-from-the-sizes-not-proof" datatype="html">
+        <source>A guess from the sizes, not proof.</source>
+        <target>根据金额推测，并非证明。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.check-a-proof-file" datatype="html">
+        <source>Check a proof file</source>
+        <target>检查证明文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.public-data-only-never-paste-keys" datatype="html">
+        <source>Public data only. Never paste keys.</source>
+        <target>仅限公开数据，切勿粘贴密钥。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.how-mixing-works" datatype="html">
+        <source>How mixing works</source>
+        <target>混合如何运作</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.put-in-any-amount-get-common-sizes" datatype="html">
+        <source>Put in any amount. Get common sizes back.</source>
+        <target>放入任意金额，取回常见面额。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.your-0-07-and-a-stranger-s-0-08-go" datatype="html">
+        <source>Your 0.07 and a stranger's 0.08 go in. Three coins of 0.05 come out. Nobody else can tell which are yours.</source>
+        <target>您的 0.07 与陌生人的 0.08 放入，得到三个 0.05 的币，别人无法分辨哪些是您的。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.same-size-so-they-look-alike" datatype="html">
+        <source>Same size, so they look alike</source>
+        <target>面额相同，看起来都一样</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.you-choose-who-runs-the-mix" datatype="html">
+        <source>You choose who runs the mix</source>
+        <target>由您选择混合的组织者</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.wasabi-s-own-service-closed-in-jun" datatype="html">
+        <source>Wasabi's own service closed in June 2024. Whoever runs it may find out which coins are yours.</source>
+        <target>Wasabi 自家服务已于 2024 年 6 月关闭。组织者可能查出哪些币属于您。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.next" datatype="html">
+        <source>Next</source>
+        <target>下一步</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.open-wasabi-wallet" datatype="html">
+        <source>Open Wasabi Wallet</source>
+        <target>打开 Wasabi Wallet</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.opens-in-a-new-tab" datatype="html">
+        <source>(opens in a new tab)</source>
+        <target>（在新标签页中打开）</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.back-to-coinjoin" datatype="html">
+        <source>Back to CoinJoin</source>
+        <target>返回 CoinJoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-whirl.five-equal-coins-in-five-equal-coi" datatype="html">
+        <source>Five equal coins in. Five equal coins out.</source>
+        <target>五个等额币进，五个等额币出。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-whirl.five-equal-coins-go-in-one-of-them" datatype="html">
+        <source>Five equal coins go in, one of them yours. Five equal coins come out, and nobody can see which is yours.</source>
+        <target>五个等额币进入，其中一个是您的；出来五个等额币，没人能看出哪个属于您。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-whirl.mix-again-to-hide-better" datatype="html">
+        <source>Mix again to hide better</source>
+        <target>再次混合，隐藏更好</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-whirl.the-first-whirlpool-is-closed" datatype="html">
+        <source>The first Whirlpool is closed</source>
+        <target>首个 Whirlpool 已关闭</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-whirl.it-shut-down-in-april-2024-we-have" datatype="html">
+        <source>It shut down in April 2024. We have not checked newer versions.</source>
+        <target>它已于 2024 年 4 月关闭。我们未检查更新的版本。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-whirl.see-payjoin-wallets" datatype="html">
+        <source>See Payjoin wallets</source>
+        <target>查看支持 Payjoin 的钱包</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

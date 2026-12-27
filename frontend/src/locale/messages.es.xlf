@@ -25166,6 +25166,502 @@
         <source>Progress</source>
         <target>Avance</target>
       </trans-unit>
+      <trans-unit id="mempool.held.coins-held" datatype="html">
+        <source>Coins held</source>
+        <target>Monedas que tiene</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.progress" datatype="html">
+        <source>Progress</source>
+        <target>Avance</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.held" datatype="html">
+        <source>Held</source>
+        <target>Tiene</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.on-its-way-out" datatype="html">
+        <source>On its way out</source>
+        <target>Saliendo</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.still-in-held" datatype="html">
+        <source>Still in Held</source>
+        <target>Aún cuenta en «Tiene»</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.on-its-way-in" datatype="html">
+        <source>On its way in</source>
+        <target>Llegando</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.not-in-held-yet" datatype="html">
+        <source>Not in Held yet</source>
+        <target>Aún no cuenta en «Tiene»</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.at-block-n-n" datatype="html">
+        <source>at block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target>en el bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.held.check-waiting-payments" datatype="html">
+        <source>Check waiting payments</source>
+        <target>Ver los pagos en espera</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.reading" datatype="html">
+        <source>Reading…</source>
+        <target>Leyendo…</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.show-more-n-of-n" datatype="html">
+        <source>Show more (<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>)</source>
+        <target>Mostrar más (<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>)</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.proof-details" datatype="html">
+        <source>Proof details</source>
+        <target>Detalles de la prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.other-ways-to-count" datatype="html">
+        <source>Other ways to count</source>
+        <target>Otras formas de contar</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.method" datatype="html">
+        <source>Method</source>
+        <target>Método</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.confirmed-coins" datatype="html">
+        <source>Confirmed coins</source>
+        <target>Monedas confirmadas</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.with-waiting-payments-quick" datatype="html">
+        <source>With waiting payments, quick</source>
+        <target>Con pagos en espera, rápido</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.with-waiting-payments-careful" datatype="html">
+        <source>With waiting payments, careful</source>
+        <target>Con pagos en espera, con cuidado</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.with-waiting-payments-thorough" datatype="html">
+        <source>With waiting payments, thorough</source>
+        <target>Con pagos en espera, a fondo</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.with-waiting-payments-most-thoroug" datatype="html">
+        <source>With waiting payments, most thorough</source>
+        <target>Con pagos en espera, muy a fondo</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.a-method-with-waiting-payments-sto" datatype="html">
+        <source>A method with waiting payments stops when they change while it reads.</source>
+        <target>Un método con pagos en espera se detiene si cambian mientras lee.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.light-wallets" datatype="html">
+        <source>Light wallets</source>
+        <target>Billeteras ligeras</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.bitcoin-blocks-pass-through-a-filt" datatype="html">
+        <source>Bitcoin blocks pass through a filter. Your phone keeps only your own payment.</source>
+        <target>Los bloques de Bitcoin pasan por un filtro. Tu teléfono guarda solo tu pago.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.your-phone-finds-your-payments-its" datatype="html">
+        <source>Your phone finds your payments itself</source>
+        <target>Tu teléfono encuentra tus pagos solo</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.no-server-learns-which-addresses-a" datatype="html">
+        <source>No server learns which addresses are yours.</source>
+        <target>Ningún servidor sabe qué direcciones son tuyas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.check-an-address-privately" datatype="html">
+        <source>Check an address privately</source>
+        <target>Comprobar una dirección en privado</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.used-by" datatype="html">
+        <source>Used by</source>
+        <target>Lo usan</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.filter-servers" datatype="html">
+        <source>Filter servers</source>
+        <target>Servidores de filtros</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.see-all" datatype="html">
+        <source>See all</source>
+        <target>Ver todos</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.bitcoin-address" datatype="html">
+        <source>Bitcoin address</source>
+        <target>Dirección de Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.the-address-stays-on-this-device-w" datatype="html">
+        <source>The address stays on this device. We never see it.</source>
+        <target>La dirección se queda en este dispositivo. Nunca la vemos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.from-block" datatype="html">
+        <source>From block</source>
+        <target>Desde el bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.to-block" datatype="html">
+        <source>To block</source>
+        <target>Hasta el bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.network" datatype="html">
+        <source>Network</source>
+        <target>Red</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.your-own-filter-data" datatype="html">
+        <source>Your own filter data</source>
+        <target>Tus propios datos de filtro</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.leave-empty-to-use-ours" datatype="html">
+        <source>Leave empty to use ours</source>
+        <target>Déjalo vacío para usar los nuestros</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.blocks-n-to-n-about-n" datatype="html">
+        <source>Blocks <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> to <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>, about <x id="INTERPOLATION_2" equiv-text="INTERPOLATION"/>.</source>
+        <target>Bloques <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> a <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>, unos <x id="INTERPOLATION_2" equiv-text="INTERPOLATION"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.look-further-back" datatype="html">
+        <source>Look further back</source>
+        <target>Buscar más atrás</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.show-payments" datatype="html">
+        <source>Show payments</source>
+        <target>Mostrar los pagos</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.we-will-see-the-address" datatype="html">
+        <source>We will see the address</source>
+        <target>Veremos la dirección</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.who-can-see-my-payments" datatype="html">
+        <source>Who can see my payments?</source>
+        <target>¿Quién puede ver mis pagos?</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.most-light-wallets" datatype="html">
+        <source>Most light wallets</source>
+        <target>La mayoría de billeteras ligeras</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.the-server-learns-your-addresses" datatype="html">
+        <source>× The server learns your addresses</source>
+        <target>× El servidor conoce tus direcciones</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.with-filters" datatype="html">
+        <source>With filters</source>
+        <target>Con filtros</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.your-phone-looks-by-itself" datatype="html">
+        <source>✓ Your phone looks by itself</source>
+        <target>✓ Tu teléfono busca solo</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.hide-even-more" datatype="html">
+        <source>Hide even more</source>
+        <target>Ocultar aún más</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.use-tor" datatype="html">
+        <source>Use Tor</source>
+        <target>Usa Tor</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.hides-where-you-are" datatype="html">
+        <source>Hides where you are</source>
+        <target>Oculta dónde estás</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.use-several-servers" datatype="html">
+        <source>Use several servers</source>
+        <target>Usa varios servidores</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.none-sees-everything" datatype="html">
+        <source>None sees everything</source>
+        <target>Ninguno lo ve todo</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.get-extra-blocks" datatype="html">
+        <source>Get extra blocks</source>
+        <target>Pide bloques de más</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-priv.hides-which-ones-are-yours" datatype="html">
+        <source>Hides which ones are yours</source>
+        <target>Oculta cuáles son tuyos</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.what-your-phone-downloads" datatype="html">
+        <source>What your phone downloads</source>
+        <target>Lo que descarga tu teléfono</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.number-or-hash" datatype="html">
+        <source>Number or hash</source>
+        <target>Número o hash</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.for-block-n-not-the-whole-block" datatype="html">
+        <source>for block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, not the whole block.</source>
+        <target>para el bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, no el bloque entero.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.whole-blocks-are-often-over-1-mb" datatype="html">
+        <source>Whole blocks are often over 1 MB.</source>
+        <target>Un bloque entero suele pasar de 1 MB.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.checked-on-this-device" datatype="html">
+        <source>✓ Checked on this device</source>
+        <target>✓ Comprobado en este dispositivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.entries" datatype="html">
+        <source>Entries</source>
+        <target>Entradas</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.filter-hash" datatype="html">
+        <source>Filter hash</source>
+        <target>Hash del filtro</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-file.filter-header" datatype="html">
+        <source>Filter header</source>
+        <target>Cabecera del filtro</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-srv.no-servers-yet" datatype="html">
+        <source>No servers yet.</source>
+        <target>Aún no hay servidores.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.hide-what-you-paid" datatype="html">
+        <source>Hide what you paid</source>
+        <target>Oculta cuánto pagaste</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.with-payjoin-the-shop-adds-a-coin" datatype="html">
+        <source>With Payjoin, the shop adds a coin to your payment.</source>
+        <target>Con Payjoin, la tienda añade una moneda a tu pago.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.example-in-btc-without-the-fee" datatype="html">
+        <source>Example in BTC, without the fee.</source>
+        <target>Ejemplo en BTC, sin la comisión.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.payjoin-tools" datatype="html">
+        <source>Payjoin tools</source>
+        <target>Herramientas de Payjoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.find-a-wallet" datatype="html">
+        <source>Find a wallet</source>
+        <target>Buscar una billetera</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.which-ones-can-do-this" datatype="html">
+        <source>Which ones can do this.</source>
+        <target>Cuáles pueden hacerlo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.practice" datatype="html">
+        <source>Practice</source>
+        <target>Practicar</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.no-real-money" datatype="html">
+        <source>No real money.</source>
+        <target>Sin dinero real.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.check-a-payjoin" datatype="html">
+        <source>Check a Payjoin</source>
+        <target>Comprobar un Payjoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.before-you-sign" datatype="html">
+        <source>Before you sign.</source>
+        <target>Antes de firmar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.pick-a-payjoin-wallet" datatype="html">
+        <source>Pick a Payjoin wallet</source>
+        <target>Elige una billetera con Payjoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.the-person-you-pay-needs-one-too" datatype="html">
+        <source>The person you pay needs one too.</source>
+        <target>Quien cobra también necesita una.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.can-t" datatype="html">
+        <source>Can't:</source>
+        <target>No puede:</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.pay" datatype="html">
+        <source>Pay</source>
+        <target>Pagar</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.get-paid" datatype="html">
+        <source>Get paid</source>
+        <target>Cobrar</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.open-website" datatype="html">
+        <source>Open website</source>
+        <target>Abrir su web</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.of-n-opens-in-a-new-tab" datatype="html">
+        <source>of <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> (opens in a new tab)</source>
+        <target>de <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> (se abre en otra pestaña)</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.no-longer-do-payjoin-n" datatype="html">
+        <source>No longer do Payjoin: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</source>
+        <target>Ya no hacen Payjoin: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.checked-n" datatype="html">
+        <source>Checked <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</source>
+        <target>Comprobado el <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-wallets.how-payjoin-works" datatype="html">
+        <source>How Payjoin works</source>
+        <target>Cómo funciona Payjoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.cash-on-your-phone-backed-by-bitco" datatype="html">
+        <source>Cash on your phone, backed by bitcoin</source>
+        <target>Efectivo en tu teléfono, respaldado por bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.a-mint-keeps-the-bitcoin-and-gives" datatype="html">
+        <source>A mint keeps the bitcoin and gives you ecash. You hand the ecash to a friend.</source>
+        <target>Una casa emisora guarda los bitcoins y te da ecash. Tú le das el ecash a un amigo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.how-much-is-my-ecash-worth" datatype="html">
+        <source>How much is my ecash worth?</source>
+        <target>¿Cuánto vale mi ecash?</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.the-mint-keeps-the-bitcoin-if-it-d" datatype="html">
+        <source>The mint keeps the bitcoin. If it disappears, your ecash is worth nothing.</source>
+        <target>La casa emisora guarda los bitcoins. Si desaparece, tu ecash no vale nada.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.who-keeps-the-bitcoin" datatype="html">
+        <source>Who keeps the bitcoin?</source>
+        <target>¿Quién guarda los bitcoins?</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.one-operator-keeps-it" datatype="html">
+        <source>One operator keeps it.</source>
+        <target>Los guarda un solo operador.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.see-cashu-mints" datatype="html">
+        <source>See Cashu mints</source>
+        <target>Ver emisores de Cashu</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.a-group-keeps-it-together" datatype="html">
+        <source>A group keeps it together.</source>
+        <target>Los guarda un grupo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-home.see-fedimint-groups" datatype="html">
+        <source>See Fedimint groups</source>
+        <target>Ver grupos de Fedimint</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.hide-in-a-crowd" datatype="html">
+        <source>Hide in a crowd</source>
+        <target>Escóndete entre la gente</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.people-mix-equal-coins-in-one-paym" datatype="html">
+        <source>People mix equal coins in one payment. That is a CoinJoin.</source>
+        <target>Varias personas mezclan monedas iguales en un pago. Eso es un CoinJoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.you-ana-and-ben-each-put-in-0-05-b" datatype="html">
+        <source>You, Ana and Ben each put in 0.05 BTC. Three equal coins of 0.05 come out, and nobody can see whose is whose.</source>
+        <target>Tú, Ana y Ben ponéis 0.05 BTC cada uno. Salen tres monedas iguales de 0.05 y nadie ve cuál es de quién.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.which-one-is-yours-nobody-can-tell" datatype="html">
+        <source>Which one is yours? Nobody can tell.</source>
+        <target>¿Cuál es la tuya? Nadie lo sabe.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.example-in-btc-without-the-fee-lef" datatype="html">
+        <source>Example in BTC, without the fee. Leftover change can still give you away.</source>
+        <target>Ejemplo en BTC, sin la comisión. El cambio sobrante aún puede delatarte.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.was-my-payment-mixed" datatype="html">
+        <source>Was my payment mixed?</source>
+        <target>¿Se mezcló mi pago?</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.ways-to-mix" datatype="html">
+        <source>Ways to mix</source>
+        <target>Formas de mezclar</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.first-one-closed" datatype="html">
+        <source>First one closed</source>
+        <target>El primero cerró</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.unsafe" datatype="html">
+        <source>Unsafe</source>
+        <target>No es seguro</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.latest-mixes" datatype="html">
+        <source>Latest mixes</source>
+        <target>Últimas mezclas</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.n-crowd-of-n" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, crowd of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, grupo de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.mix.who-runs-the-mixes" datatype="html">
+        <source>Who runs the mixes</source>
+        <target>Quién organiza las mezclas</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.was-this-payment-mixed" datatype="html">
+        <source>Was this payment mixed?</source>
+        <target>¿Se mezcló este pago?</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.payment-id-or-link" datatype="html">
+        <source>Payment ID or link</source>
+        <target>ID o enlace del pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.try-a-real-one" datatype="html">
+        <source>Try a real one</source>
+        <target>Probar uno real</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.and-n-more-sizes" datatype="html">
+        <source>And <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> more sizes</source>
+        <target>Y <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> tamaños más</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.a-guess-from-the-sizes-not-proof" datatype="html">
+        <source>A guess from the sizes, not proof.</source>
+        <target>Una suposición por los tamaños, no una prueba.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.check-a-proof-file" datatype="html">
+        <source>Check a proof file</source>
+        <target>Comprobar un archivo de prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.public-data-only-never-paste-keys" datatype="html">
+        <source>Public data only. Never paste keys.</source>
+        <target>Solo datos públicos. Nunca pegues claves.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.how-mixing-works" datatype="html">
+        <source>How mixing works</source>
+        <target>Cómo funciona la mezcla</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.put-in-any-amount-get-common-sizes" datatype="html">
+        <source>Put in any amount. Get common sizes back.</source>
+        <target>Pon cualquier importe. Recibe tamaños comunes.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.your-0-07-and-a-stranger-s-0-08-go" datatype="html">
+        <source>Your 0.07 and a stranger's 0.08 go in. Three coins of 0.05 come out. Nobody else can tell which are yours.</source>
+        <target>Entran tus 0.07 y los 0.08 de otra persona. Salen tres monedas de 0.05. Nadie más sabe cuáles son tuyas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.same-size-so-they-look-alike" datatype="html">
+        <source>Same size, so they look alike</source>
+        <target>Mismo tamaño, así que se parecen</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.you-choose-who-runs-the-mix" datatype="html">
+        <source>You choose who runs the mix</source>
+        <target>Tú eliges quién organiza la mezcla</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.wasabi-s-own-service-closed-in-jun" datatype="html">
+        <source>Wasabi's own service closed in June 2024. Whoever runs it may find out which coins are yours.</source>
+        <target>El servicio de Wasabi cerró en junio de 2024. Quien lo organice puede averiguar qué monedas son tuyas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.next" datatype="html">
+        <source>Next</source>
+        <target>Siguiente</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.open-wasabi-wallet" datatype="html">
+        <source>Open Wasabi Wallet</source>
+        <target>Abrir Wasabi Wallet</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.opens-in-a-new-tab" datatype="html">
+        <source>(opens in a new tab)</source>
+        <target>(se abre en otra pestaña)</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-wabi.back-to-coinjoin" datatype="html">
+        <source>Back to CoinJoin</source>
+        <target>Volver a CoinJoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-whirl.five-equal-coins-in-five-equal-coi" datatype="html">
+        <source>Five equal coins in. Five equal coins out.</source>
+        <target>Entran cinco monedas iguales. Salen cinco iguales.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-whirl.five-equal-coins-go-in-one-of-them" datatype="html">
+        <source>Five equal coins go in, one of them yours. Five equal coins come out, and nobody can see which is yours.</source>
+        <target>Entran cinco monedas iguales, una es tuya. Salen cinco iguales y nadie ve cuál es la tuya.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-whirl.mix-again-to-hide-better" datatype="html">
+        <source>Mix again to hide better</source>
+        <target>Mezcla otra vez para ocultarte mejor</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-whirl.the-first-whirlpool-is-closed" datatype="html">
+        <source>The first Whirlpool is closed</source>
+        <target>El primer Whirlpool está cerrado</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-whirl.it-shut-down-in-april-2024-we-have" datatype="html">
+        <source>It shut down in April 2024. We have not checked newer versions.</source>
+        <target>Cerró en abril de 2024. No hemos comprobado versiones más nuevas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-whirl.see-payjoin-wallets" datatype="html">
+        <source>See Payjoin wallets</source>
+        <target>Ver billeteras con Payjoin</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -21,25 +21,25 @@ interface Seen { height: number; hash: string | null }
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl private">
-      <app-light-head heading="Check an address privately"></app-light-head>
+      <app-light-head heading="Check an address privately" i18n-heading="@@mempool.light.check-an-address-privately"></app-light-head>
 
       <form class="card" (ngSubmit)="startScan()">
-        <label for="light-client-scan-descriptor">Bitcoin address</label>
+        <label for="light-client-scan-descriptor" i18n="@@mempool.light-scan.bitcoin-address">Bitcoin address</label>
         <textarea id="light-client-scan-descriptor" name="descriptor" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="bc1..." [(ngModel)]="descriptor" (ngModelChange)="edited()"></textarea>
-        <p class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /></svg>The address stays on this device. We never see it.</p>
-        <details [open]="!known"><summary>Options</summary>
+        <p class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /></svg><ng-container i18n="@@mempool.light-scan.the-address-stays-on-this-device-w">The address stays on this device. We never see it.</ng-container></p>
+        <details [open]="!known"><summary i18n="@@mempool.plan-node.options">Options</summary>
           <div class="range">
-            <div><label for="light-client-scan-start">From block</label><input type="number" inputmode="numeric" id="light-client-scan-start" name="start" [(ngModel)]="startHeight" (ngModelChange)="chose()"></div>
-            <div><label for="light-client-scan-end">To block</label><input type="number" inputmode="numeric" id="light-client-scan-end" name="end" [(ngModel)]="endHeight" (ngModelChange)="chose()"></div>
+            <div><label for="light-client-scan-start" i18n="@@mempool.light-scan.from-block">From block</label><input type="number" inputmode="numeric" id="light-client-scan-start" name="start" [(ngModel)]="startHeight" (ngModelChange)="chose()"></div>
+            <div><label for="light-client-scan-end" i18n="@@mempool.light-scan.to-block">To block</label><input type="number" inputmode="numeric" id="light-client-scan-end" name="end" [(ngModel)]="endHeight" (ngModelChange)="chose()"></div>
           </div>
-          <label for="filter-scan-network">Network</label>
+          <label for="filter-scan-network" i18n="@@mempool.light-scan.network">Network</label>
           <select id="filter-scan-network" name="network" [(ngModel)]="network" (ngModelChange)="chose()"><option value="main">Bitcoin</option><option value="test">Testnet</option><option value="testnet4">Testnet4</option><option value="signet">Signet</option><option value="regtest">Regtest</option></select>
-          <label for="filter-offline">Your own filter data</label>
-          <textarea id="filter-offline" name="offline" rows="2" spellcheck="false" placeholder="Leave empty to use ours" [(ngModel)]="offlineRange" (ngModelChange)="edited()"></textarea>
+          <label for="filter-offline" i18n="@@mempool.light-scan.your-own-filter-data">Your own filter data</label>
+          <textarea id="filter-offline" name="offline" rows="2" spellcheck="false" placeholder="Leave empty to use ours" i18n-placeholder="@@mempool.light-scan.leave-empty-to-use-ours" [(ngModel)]="offlineRange" (ngModelChange)="edited()"></textarea>
         </details>
         <div class="go">
-          <button type="submit" class="btn btn-primary" *ngIf="!scanning" [disabled]="!descriptor.trim()">Check</button>
-          <button type="button" class="btn btn-outline-secondary" *ngIf="scanning" (click)="cancelScan()">Stop</button>
+          <button type="submit" class="btn btn-primary" *ngIf="!scanning" [disabled]="!descriptor.trim()" i18n="@@mempool.common.check">Check</button>
+          <button type="button" class="btn btn-outline-secondary" *ngIf="scanning" (click)="cancelScan()" i18n="@@mempool.common.stop">Stop</button>
         </div>
       </form>
 
@@ -47,15 +47,15 @@ interface Seen { height: number; hash: string | null }
 
       <section *ngIf="scanning || blocks.length" class="card" aria-live="polite">
         <h2>{{ headline }}</h2>
-        <p *ngIf="blocks.length">Blocks {{ blocks[0].height | number }} to {{ blocks[blocks.length - 1].height | number }}, about {{ reach }}.</p>
+        <p *ngIf="blocks.length" i18n="@@mempool.light-scan.blocks-n-to-n-about-n">Blocks {{ blocks[0].height | number }} to {{ blocks[blocks.length - 1].height | number }}, about {{ reach }}.</p>
         <div class="chain" aria-hidden="true"><span *ngFor="let block of drawn" [class.wait]="!block" [class.hit]="block?.hash"></span></div>
         <ul *ngIf="hits.length"><li *ngFor="let hit of hits"><a [routerLink]="['/block/' | relativeUrl, hit.hash]">
-          <img src="/resources/universe/chains/bitcoin.svg" alt="" width="40" height="40"><strong>Block {{ hit.height | number }}</strong>
+          <img src="/resources/universe/chains/bitcoin.svg" alt="" width="40" height="40"><strong i18n="@@mempool.snapshot.block-n">Block {{ hit.height | number }}</strong>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
         </a></li></ul>
         <div class="go" *ngIf="blocks.length && !scanning">
-          <button type="button" class="btn btn-outline-secondary" *ngIf="blocks[0].height > 0 && !offlineRange.trim()" (click)="earlier()">Look further back</button>
-          <a *ngIf="hits.length && plainAddress" class="btn btn-outline-secondary" [routerLink]="['/address/' | relativeUrl, plainAddress]">Show payments<small>We will see the address</small></a>
+          <button type="button" class="btn btn-outline-secondary" *ngIf="blocks[0].height > 0 && !offlineRange.trim()" (click)="earlier()" i18n="@@mempool.light-scan.look-further-back">Look further back</button>
+          <a *ngIf="hits.length && plainAddress" class="btn btn-outline-secondary" [routerLink]="['/address/' | relativeUrl, plainAddress]"><ng-container i18n="@@mempool.light-scan.show-payments">Show payments</ng-container><small i18n="@@mempool.light-scan.we-will-see-the-address">We will see the address</small></a>
         </div>
       </section>
     </div>

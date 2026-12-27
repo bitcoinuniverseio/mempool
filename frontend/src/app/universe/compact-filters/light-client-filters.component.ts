@@ -18,19 +18,19 @@ import { verifyLocalFilter } from './local-filter-scan';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-light-head heading="What your phone downloads"></app-light-head>
+      <app-light-head heading="What your phone downloads" i18n-heading="@@mempool.light-file.what-your-phone-downloads"></app-light-head>
       <form class="panel ask" (ngSubmit)="fetchFilter()">
-        <div class="field"><label for="light-client-filters-block">Block</label><input type="text" class="form-control" id="light-client-filters-block" name="block" placeholder="Number or hash" autocomplete="off" spellcheck="false" [(ngModel)]="blockHash" (ngModelChange)="typed()"></div>
+        <div class="field"><label for="light-client-filters-block" i18n="@@mempool.supply.block">Block</label><input type="text" class="form-control" id="light-client-filters-block" name="block" placeholder="Number or hash" i18n-placeholder="@@mempool.light-file.number-or-hash" autocomplete="off" spellcheck="false" [(ngModel)]="blockHash" (ngModelChange)="typed()"></div>
         <button type="submit" class="btn btn-primary wide" [disabled]="fetching || !blockHash.trim()">{{ fetching ? 'Looking…' : 'Look' }}</button>
         <p *ngIf="error" role="alert"><b>{{ error }}</b></p>
       </form>
       <section *ngIf="filter as f" class="panel" aria-live="polite">
         <svg class="picture" viewBox="0 0 360 150" aria-hidden="true"><rect x="24" y="15" width="120" height="120" rx="12" /><path d="M24 55h120M24 95h120M64 15v120M104 15v120" /><path class="wire" d="M164 75h92M246 65l10 10-10 10" /><rect x="272" y="12" width="70" height="126" rx="13" /><path d="M298 126h18" /><rect class="mine" x="299" y="60" width="16" height="16" rx="3" /></svg>
         <p class="big">{{ size(f.filter_size_bytes) }}</p>
-        <p>for block {{ f.block_height | number }}, not the whole block.<br>Whole blocks are often over 1 MB.</p>
-        <p class="good">✓ Checked on this device</p>
-        <div class="go"><a class="btn btn-primary" [routerLink]="'/network/light-client/scan' | relativeUrl">Find my payments</a><a class="btn btn-outline-primary" [routerLink]="['/block/' | relativeUrl, f.block_hash]">Open the block</a></div>
-        <details><summary>Details</summary><dl class="more"><dt>Block hash</dt><dd>{{ f.block_hash }}</dd><dt>Entries</dt><dd>{{ f.element_count | number }}</dd><dt>Filter hash</dt><dd>{{ f.filter_hash }}</dd><dt>Filter header</dt><dd>{{ f.filter_header }}</dd></dl></details>
+        <p><ng-container i18n="@@mempool.light-file.for-block-n-not-the-whole-block">for block {{ f.block_height | number }}, not the whole block.</ng-container><br><ng-container i18n="@@mempool.light-file.whole-blocks-are-often-over-1-mb">Whole blocks are often over 1 MB.</ng-container></p>
+        <p class="good" i18n="@@mempool.light-file.checked-on-this-device">✓ Checked on this device</p>
+        <div class="go"><a class="btn btn-primary" [routerLink]="'/network/light-client/scan' | relativeUrl" i18n="@@mempool.silent.find">Find my payments</a><a class="btn btn-outline-primary" [routerLink]="['/block/' | relativeUrl, f.block_hash]" i18n="@@mempool.incident.open-block">Open the block</a></div>
+        <details><summary i18n="@@mempool.common.details">Details</summary><dl class="more"><dt i18n="@@mempool.supply.hash">Block hash</dt><dd>{{ f.block_hash }}</dd><dt i18n="@@mempool.light-file.entries">Entries</dt><dd>{{ f.element_count | number }}</dd><dt i18n="@@mempool.light-file.filter-hash">Filter hash</dt><dd>{{ f.filter_hash }}</dd><dt i18n="@@mempool.light-file.filter-header">Filter header</dt><dd>{{ f.filter_header }}</dd></dl></details>
       </section>
     </div>
   `,

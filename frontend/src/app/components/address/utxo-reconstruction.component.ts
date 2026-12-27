@@ -17,49 +17,49 @@ const AUTO_PAGES = 50, AUTO_PAUSE_MS = 1000;
   selector: 'app-utxo-reconstruction', standalone: true, imports: [CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="recon" aria-label="Coins held">
+    <section class="recon" aria-label="Coins held" i18n-aria-label="@@mempool.held.coins-held">
       <p *ngIf="!view?.result" class="recon-lede">{{ lede }}</p>
       <div *ngIf="view && !view.result && view.status === 'PARTIAL'" class="recon-running">
         <p class="recon-step">{{ stepLabel }}</p>
-        <div class="progress recon-bar" role="progressbar" aria-label="Progress" [attr.aria-valuenow]="progressPct" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress recon-bar" role="progressbar" aria-label="Progress" i18n-aria-label="@@mempool.held.progress" [attr.aria-valuenow]="progressPct" aria-valuemin="0" aria-valuemax="100">
           <div class="progress-bar" [style.width.%]="progressPct"></div>
         </div>
         <p class="recon-hint">Not complete yet.{{ auto || pending || error ? '' : wasHidden ? ' Paused while this tab was hidden.' : ' Press Continue to read on.' }}</p>
       </div>
       <div *ngIf="error || stopReason" class="alert alert-warning recon-alert" role="alert">
         <strong>{{ plain(error || stopReason) }}</strong>
-        <details class="recon-why"><summary>Details</summary><p class="text-break">{{ error || stopReason }}</p></details>
+        <details class="recon-why"><summary i18n="@@mempool.common.details">Details</summary><p class="text-break">{{ error || stopReason }}</p></details>
       </div>
       <div *ngIf="view?.result as result" class="recon-result">
         <div class="recon-total">
-          <div class="recon-tile recon-held"><span class="recon-total-l">Held</span>
+          <div class="recon-tile recon-held"><span class="recon-total-l" i18n="@@mempool.held.held">Held</span>
             <span class="recon-total-n">{{ btc(result.balanceAtomic) }} <small>BTC</small></span>
             <span class="recon-total-l">{{ result.outputCount | number }} {{ result.outputCount === 1 ? 'coin' : 'coins' }}</span></div>
           <ng-container *ngIf="v5View && waiting(v5View) as wait">
-            <div *ngIf="wait.leaving" class="recon-tile"><span class="recon-total-l">On its way out</span><span class="recon-total-n">{{ wait.leaving }} <small>BTC</small></span><span class="recon-total-l">Still in Held</span></div>
-            <div *ngIf="wait.arriving" class="recon-tile"><span class="recon-total-l">On its way in</span><span class="recon-total-n">{{ wait.arriving }} <small>BTC</small></span><span class="recon-total-l">Not in Held yet</span></div>
+            <div *ngIf="wait.leaving" class="recon-tile"><span class="recon-total-l" i18n="@@mempool.held.on-its-way-out">On its way out</span><span class="recon-total-n">{{ wait.leaving }} <small>BTC</small></span><span class="recon-total-l" i18n="@@mempool.held.still-in-held">Still in Held</span></div>
+            <div *ngIf="wait.arriving" class="recon-tile"><span class="recon-total-l" i18n="@@mempool.held.on-its-way-in">On its way in</span><span class="recon-total-n">{{ wait.arriving }} <small>BTC</small></span><span class="recon-total-l" i18n="@@mempool.held.not-in-held-yet">Not in Held yet</span></div>
           </ng-container>
         </div>
-        <p class="recon-hint">{{ stepLabel }}<ng-container *ngIf="v5View as v5"> at block {{ v5.latestObservedTip.blockHeight | number }}. {{ waiting(v5).note }}</ng-container></p>
+        <p class="recon-hint">{{ stepLabel }}<ng-container *ngIf="v5View as v5" i18n="@@mempool.held.at-block-n-n"> at block {{ v5.latestObservedTip.blockHeight | number }}. {{ waiting(v5).note }}</ng-container></p>
       </div>
       <div class="recon-controls">
         <button class="btn" [class.btn-primary]="!view?.result" [class.btn-outline-secondary]="!!view?.result" (click)="press()" [disabled]="pending && !auto">{{ mainLabel }}</button>
-        <button *ngIf="view?.status === 'PARTIAL' || pending && !view" class="btn btn-outline-secondary" (click)="cancel()">Stop</button>
-        <button *ngIf="v5View?.result" class="btn btn-outline-secondary" (click)="advance()" [disabled]="pending">Check waiting payments</button>
-        <span *ngIf="pending || auto" class="recon-reading" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Reading…</span>
+        <button *ngIf="view?.status === 'PARTIAL' || pending && !view" class="btn btn-outline-secondary" (click)="cancel()" i18n="@@mempool.common.stop">Stop</button>
+        <button *ngIf="v5View?.result" class="btn btn-outline-secondary" (click)="advance()" [disabled]="pending" i18n="@@mempool.held.check-waiting-payments">Check waiting payments</button>
+        <span *ngIf="pending || auto" class="recon-reading" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span>&ngsp;<ng-container i18n="@@mempool.held.reading">Reading…</ng-container></span>
       </div>
       <ng-container *ngIf="view?.result as result">
-        <ul class="recon-list" aria-label="Coins held">
+        <ul class="recon-list" aria-label="Coins held" i18n-aria-label="@@mempool.held.coins-held">
           <li *ngFor="let output of visibleOutputs">
             <span class="recon-coin"><a [routerLink]="txPath(output.txid)" [title]="output.txid + ':' + output.vout">{{ output.txid.slice(0, 8) }}…{{ output.txid.slice(-6) }}:{{ output.vout }}</a>
               <small>{{ output.status.confirmed ? 'Block ' + (output.status.block_height | number) : 'Not in a block yet' }}</small></span>
-            <span class="recon-amount">{{ btc(output.valueAtomic) }} BTC<small *ngIf="leaving(output)">On its way out</small></span>
+            <span class="recon-amount">{{ btc(output.valueAtomic) }} BTC<small *ngIf="leaving(output)" i18n="@@mempool.held.on-its-way-out">On its way out</small></span>
           </li>
         </ul>
-        <button class="btn btn-outline-secondary" *ngIf="visibleOutputs.length < result.outputCount" (click)="showMore()">Show more ({{ visibleOutputs.length | number }} of {{ result.outputCount | number }})</button>
+        <button class="btn btn-outline-secondary" *ngIf="visibleOutputs.length < result.outputCount" (click)="showMore()" i18n="@@mempool.held.show-more-n-of-n">Show more ({{ visibleOutputs.length | number }} of {{ result.outputCount | number }})</button>
       </ng-container>
       <div *ngIf="view" class="recon-body">
-        <details class="recon-proof small text-break"><summary>Proof details</summary>
+        <details class="recon-proof small text-break"><summary i18n="@@mempool.held.proof-details">Proof details</summary>
         <p><strong>{{ view.status }}</strong> {{ view.reason }}</p>
         <p>Phase: {{ view.progress.phase }}. Confirmed transactions: {{ view.progress.confirmedTransactionsProcessed | number }} / {{ view.progress.confirmedTransactionsExpected | number }}.
           <ng-container *ngIf="exactView as exact">Mempool transactions: {{ exact.progress.mempoolTransactionsProcessed | number }} / {{ exact.progress.mempoolTransactionsExpected === null ? 'not acquired' : (exact.progress.mempoolTransactionsExpected | number) }}.</ng-container>
@@ -108,18 +108,18 @@ const AUTO_PAGES = 50, AUTO_PAUSE_MS = 1000;
           </div>
         </details>
       </div>
-      <details class="recon-proof small"><summary>Other ways to count</summary>
+      <details class="recon-proof small"><summary i18n="@@mempool.held.other-ways-to-count">Other ways to count</summary>
         <div class="recon-controls">
-          <label for="reconstruction-version" class="recon-label">Method</label>
+          <label for="reconstruction-version" class="recon-label" i18n="@@mempool.held.method">Method</label>
           <select id="reconstruction-version" class="form-select form-select-sm recon-select" [value]="version" (change)="selectVersion($any($event.target).value)" [disabled]="pending || view?.status === 'PARTIAL'">
-            <option value="v5">Confirmed coins</option>
-            <option value="v1">With waiting payments, quick</option>
-            <option value="v2">With waiting payments, careful</option>
-            <option value="v3">With waiting payments, thorough</option>
-            <option value="v4">With waiting payments, most thorough</option>
+            <option value="v5" i18n="@@mempool.held.confirmed-coins">Confirmed coins</option>
+            <option value="v1" i18n="@@mempool.held.with-waiting-payments-quick">With waiting payments, quick</option>
+            <option value="v2" i18n="@@mempool.held.with-waiting-payments-careful">With waiting payments, careful</option>
+            <option value="v3" i18n="@@mempool.held.with-waiting-payments-thorough">With waiting payments, thorough</option>
+            <option value="v4" i18n="@@mempool.held.with-waiting-payments-most-thoroug">With waiting payments, most thorough</option>
           </select>
         </div>
-        <p>A method with waiting payments stops when they change while it reads.</p>
+        <p i18n="@@mempool.held.a-method-with-waiting-payments-sto">A method with waiting payments stops when they change while it reads.</p>
       </details>
     </section>`,
 })

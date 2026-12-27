@@ -16,25 +16,25 @@ import { LightHeadComponent, serverGood, serverSays } from './light-client-look'
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-light-head heading="Light wallets"></app-light-head>
+      <app-light-head heading="Light wallets" i18n-heading="@@mempool.light.light-wallets"></app-light-head>
 
       <section class="how">
-        <svg class="picture" viewBox="0 0 360 170" role="img" aria-label="Bitcoin blocks pass through a filter. Your phone keeps only your own payment.">
+        <svg class="picture" viewBox="0 0 360 170" role="img" aria-label="Bitcoin blocks pass through a filter. Your phone keeps only your own payment." i18n-aria-label="@@mempool.light.bitcoin-blocks-pass-through-a-filt">
           <g class="blocks"><rect x="12" y="18" width="34" height="34" rx="6" /><rect x="12" y="68" width="34" height="34" rx="6" /><rect x="12" y="118" width="34" height="34" rx="6" /><rect x="62" y="18" width="34" height="34" rx="6" /><rect class="mine" x="62" y="68" width="34" height="34" rx="6" /><rect x="62" y="118" width="34" height="34" rx="6" /></g>
           <path class="wire" d="M110 85h34M232 85h32M256 77l8 8-8 8" /><path class="funnel" d="M150 44h76l-28 38v36l-20 12V82z" />
           <rect x="280" y="20" width="66" height="130" rx="12" /><path d="M304 138h18" /><rect class="mine" x="296" y="64" width="34" height="34" rx="6" />
         </svg>
-        <h2>Your phone finds your payments itself</h2>
-        <p>No server learns which addresses are yours.</p>
-        <a class="btn btn-primary" [routerLink]="'/network/light-client/scan' | relativeUrl">Check an address privately</a>
-        <div class="used"><span>Used by</span>
+        <h2 i18n="@@mempool.light.your-phone-finds-your-payments-its">Your phone finds your payments itself</h2>
+        <p i18n="@@mempool.light.no-server-learns-which-addresses-a">No server learns which addresses are yours.</p>
+        <a class="btn btn-primary" [routerLink]="'/network/light-client/scan' | relativeUrl" i18n="@@mempool.light.check-an-address-privately">Check an address privately</a>
+        <div class="used"><span i18n="@@mempool.light.used-by">Used by</span>
           <a href="https://wasabiwallet.io" target="_blank" rel="noopener noreferrer"><img src="/resources/universe/brands/wasabi.png" alt="" width="36" height="36">Wasabi</a>
           <a href="https://github.com/lightninglabs/neutrino" target="_blank" rel="noopener noreferrer"><span class="tile"><img src="/resources/universe/brands/lightninglabs.png" alt="" width="36" height="36"></span>Neutrino</a>
         </div>
       </section>
 
       <ng-container *ngIf="loading || (error && !off) || overview?.providers?.length">
-        <div class="top"><h2>Filter servers</h2><a [routerLink]="'/network/light-client/providers' | relativeUrl">See all</a></div>
+        <div class="top"><h2 i18n="@@mempool.light.filter-servers">Filter servers</h2><a [routerLink]="'/network/light-client/providers' | relativeUrl" i18n="@@mempool.light.see-all">See all</a></div>
         <app-page-state [loading]="loading" [error]="!off && error" (retry)="load()"></app-page-state>
           <ul>
           <li *ngFor="let p of overview?.providers ?? []"><a [routerLink]="['/network/light-client/provider' | relativeUrl, p.provider_id]">

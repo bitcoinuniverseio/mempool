@@ -16,11 +16,11 @@ import { LightHeadComponent, LightOffComponent, serverGood, serverSays } from '.
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-light-head heading="Filter servers"></app-light-head>
+      <app-light-head heading="Filter servers" i18n-heading="@@mempool.light.filter-servers"></app-light-head>
       <app-page-state [loading]="loading" [error]="!off && error" (retry)="load()"></app-page-state>
       <app-light-off *ngIf="off"></app-light-off>
       <ng-container *ngIf="!loading && !error">
-        <p *ngIf="!providers.length">No servers yet.</p>
+        <p *ngIf="!providers.length" i18n="@@mempool.light-srv.no-servers-yet">No servers yet.</p>
           <ul>
           <li *ngFor="let p of providers"><a [routerLink]="['/network/light-client/provider' | relativeUrl, p.provider_id]">
             <svg viewBox="0 0 24 24" aria-hidden="true" [class.good]="good(p)" [class.wrong]="p.has_conflicting_headers"><circle cx="12" cy="12" r="10" /><path [attr.d]="good(p) ? 'm7.500 12.500 3 3 6-7' : p.has_conflicting_headers ? 'm9 9 6 6M15 9l-6 6' : 'M8 12h8'" /></svg>
