@@ -21,7 +21,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
         <section class="panel">
           <h2>We have not checked this service</h2><p>Keep your backup file, and check every transfer.</p>
           <a class="btn btn-primary" [routerLink]="'/offchain/statechains/verify' | relativeUrl">Check a transfer</a>
-          <dl class="terms"><div class="p-3"><dt>Fee</dt><dd>Not reported</dd></div><div class="p-3"><dt>Min deposit</dt><dd>Not reported</dd></div><div class="p-3"><dt>Max deposit</dt><dd>Not reported</dd></div></dl>
+          <p>We do not know its fee or limits. Ask before you send coins.</p>
           <details><summary>Details</summary><dl>
             <dt>Web address</dt><dd>{{ endpoint('clearnet') }}</dd><dt>Onion address</dt><dd>{{ endpoint('tor_onion') }}</dd>
             <dt>Versions</dt><dd>{{ supportedVersions() }}</dd><dt>Key</dt><dd>{{ operator.operator_public_key }}</dd>
@@ -36,9 +36,6 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
     dl { margin: 0; }
     dt { color: var(--u-text-secondary); font-weight: 400; }
     dd { margin: 0 0 8px; overflow-wrap: anywhere; }
-    .terms { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); width: 100%; }
-    .terms div { background: var(--u-surface-inset); border-radius: var(--u-radius-md); }
-    .terms dd { font-weight: 700; margin: 0; }
   `],
 })
 export class StatechainOperatorDetailComponent implements OnInit, OnDestroy {
