@@ -1,8 +1,41 @@
 <div class="container-xl product-page">
- <header class="page-head"><nav class="crumbs"><a [routerLink]="['/' | relativeUrl]">Home</a><span class="divider">/</span><span>RGB</span></nav><h1>RGB</h1><p class="summary">Check an RGB contract and its history.</p></header>
- <section class="panel"><h2>Check a contract file</h2><p>Your file stays in your browser. Only transaction IDs are sent.</p>
- <div class="form-group"><label for="consignmentFile">Upload a file (up to 2 MB)</label><input id="consignmentFile" type="file" (change)="importFile($event)"></div>
- <div class="form-group"><label for="consignmentInput">Or paste it</label><textarea id="consignmentInput" [(ngModel)]="consignmentHex" (ngModelChange)="invalidate()" rows="6" placeholder="Paste the contract file text"></textarea></div>
- <button type="button" class="btn-primary" (click)="validate()" [disabled]="loading || !consignmentHex.trim()">{{ loading ? 'Checking…' : 'Check file' }}</button></section>
- <section class="panel" *ngIf="result as res"><h2>Result: {{res.status}}</h2><p *ngIf="res.reason" role="alert">{{res.reason}}</p><p *ngIf="res.contract_id">Contract: <code>{{res.contract_id}}</code></p><p *ngIf="res.schema_id">Schema: <code>{{res.schema_id}}</code></p><p *ngIf="res.engine">Engine: {{res.engine}}</p><p>This checks the history only, not who owns the asset.</p><app-fact-list [record]="res"></app-fact-list></section>
+ <header class="page-head">
+  <h1 i18n="@@mempool.rgb.title">Is this RGB transfer right?</h1>
+  <p class="summary" i18n="@@mempool.rgb.summary">RGB tokens live in a file, not on Bitcoin. Check the file before you accept it.</p>
+ </header>
+
+ <section class="panel answer" #answer tabindex="-1" *ngIf="result as res; else ask" [ngClass]="res.status" aria-label="Result" i18n-aria-label="@@mempool.rgb.result">
+  <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" /><path [attr.d]="marks[res.status]" /></svg>
+  <h2>{{ words[res.status].title }}</h2>
+  <p>{{ words[res.status].next }}</p>
+  <p *ngIf="plain(res.reason) as reason"><strong>{{ reason }}</strong></p>
+  <p class="limit" *ngIf="res.status === 'valid' || res.status === 'warnings'" i18n="@@mempool.rgb.limit">This does not tell you who made the token or who owns it now.</p>
+  <div class="go">
+   <button type="button" class="btn btn-primary" *ngIf="res.status === 'unresolved' && consignmentHex.trim()" (click)="validate()" i18n="@@mempool.rgb.again">Check again</button>
+   <button type="button" class="btn" [ngClass]="res.status === 'unresolved' && consignmentHex.trim() ? 'btn-secondary' : 'btn-primary'" (click)="another()" i18n="@@mempool.rgb.another">Check another file</button>
+  </div>
+  <details *ngIf="res.engine || res.contract_id"><summary i18n="@@mempool.common.details">Details</summary><app-fact-list [record]="res"></app-fact-list></details>
+ </section>
+
+ <ng-template #ask>
+  <section class="panel drop" [class.over]="over" (dragover)="$event.preventDefault(); over = true" (dragleave)="over = false" (drop)="drop($event)" [attr.aria-busy]="loading">
+   <svg class="picture" viewBox="0 0 320 96" aria-hidden="true">
+    <circle cx="40" cy="34" r="13" /><path d="M16 74c0-30 48-30 48 0" />
+    <path class="hot" d="M78 50h40M110 42l8 8-8 8M202 50h40M234 42l8 8-8 8" />
+    <path d="M136 14h34l16 16v52h-50zM170 14v16h16" /><path class="hot" d="M148 52l9 9 17-19" />
+    <circle cx="280" cy="34" r="13" /><path d="M256 74c0-30 48-30 48 0" />
+   </svg>
+   <h2 role="status">{{ loading ? say.checking : say.file }}</h2>
+   <label class="btn btn-primary" [class.disabled]="loading"><span i18n="@@mempool.rgb.choose">Choose a file</span><input #pick id="consignmentFile" class="visually-hidden" type="file" (change)="importFile($event)" [disabled]="loading"></label>
+   <p class="help"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.500" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg><span i18n="@@mempool.rgb.private">The file stays on this device. We only look up its transaction IDs.</span></p>
+   <details>
+    <summary i18n="@@mempool.rgb.paste">Paste it instead</summary>
+    <form (ngSubmit)="validate()">
+     <label for="consignmentInput" i18n="@@mempool.rgb.text">Text of the file</label>
+     <textarea id="consignmentInput" name="text" class="form-control" [(ngModel)]="consignmentHex" (ngModelChange)="invalidate()" rows="5" spellcheck="false" autocomplete="off" placeholder="-----BEGIN RGB CONSIGNMENT-----"></textarea>
+     <button type="submit" class="btn btn-secondary" [disabled]="loading || !consignmentHex.trim()" i18n="@@mempool.rgb.check">Check</button>
+    </form>
+   </details>
+  </section>
+ </ng-template>
 </div>

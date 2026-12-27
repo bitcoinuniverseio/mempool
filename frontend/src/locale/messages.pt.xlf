@@ -23881,6 +23881,110 @@
         <source>The check did not work. Try again.</source>
         <target>A verificação não funcionou. Tente de novo.</target>
       </trans-unit>
+      <trans-unit id="mempool.rgb.title" datatype="html">
+        <source>Is this RGB transfer right?</source>
+        <target>Esta transferência RGB está certa?</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.summary" datatype="html">
+        <source>RGB tokens live in a file, not on Bitcoin. Check the file before you accept it.</source>
+        <target>Os tokens RGB vivem num arquivo, não no Bitcoin. Verifique o arquivo antes de aceitar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.result" datatype="html">
+        <source>Result</source>
+        <target>Resultado</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.limit" datatype="html">
+        <source>This does not tell you who made the token or who owns it now.</source>
+        <target>Isto não diz quem criou o token nem quem o tem agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.again" datatype="html">
+        <source>Check again</source>
+        <target>Verificar de novo</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.another" datatype="html">
+        <source>Check another file</source>
+        <target>Verificar outro arquivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.choose" datatype="html">
+        <source>Choose a file</source>
+        <target>Escolher um arquivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.private" datatype="html">
+        <source>The file stays on this device. We only look up its transaction IDs.</source>
+        <target>O arquivo fica neste dispositivo. Só consultamos os IDs das suas transações.</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.paste" datatype="html">
+        <source>Paste it instead</source>
+        <target>Colar em vez disso</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.text" datatype="html">
+        <source>Text of the file</source>
+        <target>Texto do arquivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.check" datatype="html">
+        <source>Check</source>
+        <target>Verificar</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.file" datatype="html">
+        <source>The file you were sent</source>
+        <target>O arquivo que lhe enviaram</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.valid" datatype="html">
+        <source>The history is right</source>
+        <target>O histórico está certo</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.valid-next" datatype="html">
+        <source>Every step in this file follows the rules of its token.</source>
+        <target>Cada passo deste arquivo segue as regras do seu token.</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.warnings" datatype="html">
+        <source>The history is right, with a warning</source>
+        <target>O histórico está certo, com um aviso</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.warnings-next" datatype="html">
+        <source>Read the details before you accept it.</source>
+        <target>Leia os detalhes antes de aceitar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.invalid" datatype="html">
+        <source>Do not accept this file</source>
+        <target>Não aceite este arquivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.invalid-next" datatype="html">
+        <source>It breaks the rules of its token, or it was made for another Bitcoin network.</source>
+        <target>Quebra as regras do seu token ou foi feito para outra rede do Bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.unresolved" datatype="html">
+        <source>We cannot tell</source>
+        <target>Não conseguimos saber</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.unresolved-next" datatype="html">
+        <source>The check did not finish. Do not accept the file yet.</source>
+        <target>A verificação não terminou. Não aceite o arquivo ainda.</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.malformed" datatype="html">
+        <source>We cannot read this file</source>
+        <target>Não conseguimos ler este arquivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.malformed-next" datatype="html">
+        <source>Choose the transfer file from your RGB wallet, up to 2 MB.</source>
+        <target>Escolha o arquivo de transferência da sua carteira RGB, até 2 MB.</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.too-big" datatype="html">
+        <source>This file is over 2 MB.</source>
+        <target>Este arquivo passa de 2 MB.</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.too-long" datatype="html">
+        <source>It took too long.</source>
+        <target>Demorou demais.</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.too-many" datatype="html">
+        <source>The file has too many transactions for this page.</source>
+        <target>O arquivo tem transações demais para esta página.</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.browser" datatype="html">
+        <source>This browser cannot check RGB files. Try another one.</source>
+        <target>Este navegador não consegue verificar arquivos RGB. Tente outro.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

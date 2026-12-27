@@ -23882,6 +23882,110 @@
         <source>The check did not work. Try again.</source>
         <target>检查未成功。请重试。</target>
       </trans-unit>
+      <trans-unit id="mempool.rgb.title" datatype="html">
+        <source>Is this RGB transfer right?</source>
+        <target>这笔 RGB 转账正确吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.summary" datatype="html">
+        <source>RGB tokens live in a file, not on Bitcoin. Check the file before you accept it.</source>
+        <target>RGB 代币保存在文件里，而不在比特币链上。接受之前请先检查文件。</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.result" datatype="html">
+        <source>Result</source>
+        <target>结果</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.limit" datatype="html">
+        <source>This does not tell you who made the token or who owns it now.</source>
+        <target>这不能说明代币由谁创建，也不能说明现在归谁所有。</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.again" datatype="html">
+        <source>Check again</source>
+        <target>重新检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.another" datatype="html">
+        <source>Check another file</source>
+        <target>检查另一个文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.choose" datatype="html">
+        <source>Choose a file</source>
+        <target>选择文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.private" datatype="html">
+        <source>The file stays on this device. We only look up its transaction IDs.</source>
+        <target>文件只留在此设备上。我们只查询其中的交易 ID。</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.paste" datatype="html">
+        <source>Paste it instead</source>
+        <target>改为粘贴</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.text" datatype="html">
+        <source>Text of the file</source>
+        <target>文件内容</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.check" datatype="html">
+        <source>Check</source>
+        <target>检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.file" datatype="html">
+        <source>The file you were sent</source>
+        <target>别人发给你的文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.valid" datatype="html">
+        <source>The history is right</source>
+        <target>历史记录正确</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.valid-next" datatype="html">
+        <source>Every step in this file follows the rules of its token.</source>
+        <target>文件中的每一步都符合该代币的规则。</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.warnings" datatype="html">
+        <source>The history is right, with a warning</source>
+        <target>历史记录正确，但有警告</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.warnings-next" datatype="html">
+        <source>Read the details before you accept it.</source>
+        <target>接受之前请先阅读详情。</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.invalid" datatype="html">
+        <source>Do not accept this file</source>
+        <target>不要接受此文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.invalid-next" datatype="html">
+        <source>It breaks the rules of its token, or it was made for another Bitcoin network.</source>
+        <target>它违反了代币规则，或者属于另一个比特币网络。</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.unresolved" datatype="html">
+        <source>We cannot tell</source>
+        <target>无法判断</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.unresolved-next" datatype="html">
+        <source>The check did not finish. Do not accept the file yet.</source>
+        <target>检查未完成。请先不要接受此文件。</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.malformed" datatype="html">
+        <source>We cannot read this file</source>
+        <target>无法读取此文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.malformed-next" datatype="html">
+        <source>Choose the transfer file from your RGB wallet, up to 2 MB.</source>
+        <target>请选择 RGB 钱包生成的转账文件，最大 2 MB。</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.too-big" datatype="html">
+        <source>This file is over 2 MB.</source>
+        <target>此文件超过 2 MB。</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.too-long" datatype="html">
+        <source>It took too long.</source>
+        <target>耗时过长。</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.too-many" datatype="html">
+        <source>The file has too many transactions for this page.</source>
+        <target>文件中的交易太多，此页面无法检查。</target>
+      </trans-unit>
+      <trans-unit id="mempool.rgb.browser" datatype="html">
+        <source>This browser cannot check RGB files. Try another one.</source>
+        <target>此浏览器无法检查 RGB 文件。请换一个浏览器。</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
