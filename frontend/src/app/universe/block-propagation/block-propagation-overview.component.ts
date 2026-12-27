@@ -13,19 +13,19 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule, RelayPageComponent],
   styleUrls: ['./relay-page.scss'],
   template: `
-    <app-relay-page heading="How fast blocks travel" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
+    <app-relay-page heading="How fast blocks travel" i18n-heading="@@mempool.speed.how-fast-blocks-travel" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
       <ng-container *ngIf="overview">
         <div class="big">
-          <div><strong>{{ time(overview.average_propagation_time_50_pct_ms) }}</strong>to reach half our nodes</div>
-          <div><strong>{{ time(overview.average_propagation_time_90_pct_ms) }}</strong>to reach nearly all</div>
-          <div><strong>{{ overview.active_sensors_count | number }}</strong>nodes watching</div>
+          <div><strong>{{ time(overview.average_propagation_time_50_pct_ms) }}</strong><ng-container i18n="@@mempool.travel.to-reach-half-our-nodes">to reach half our nodes</ng-container></div>
+          <div><strong>{{ time(overview.average_propagation_time_90_pct_ms) }}</strong><ng-container i18n="@@mempool.travel.to-reach-nearly-all">to reach nearly all</ng-container></div>
+          <div><strong>{{ overview.active_sensors_count | number }}</strong><ng-container i18n="@@mempool.speed.nodes-watching">nodes watching</ng-container></div>
         </div>
-        <h2>Latest blocks</h2>
-        <p *ngIf="!overview.recent_blocks.length" class="none">No blocks yet.</p>
+        <h2 i18n="@@mempool.speed.latest-blocks">Latest blocks</h2>
+        <p *ngIf="!overview.recent_blocks.length" class="none" i18n="@@mempool.speed.no-blocks-yet">No blocks yet.</p>
         <ul><li *ngFor="let b of overview.recent_blocks"><a class="card" [routerLink]="['/network/blocks' | relativeUrl, b.block_hash]">
-          <b>Block {{ b.height | number }}</b>
-          <span class="lane"><span>Half</span><span>{{ time(b.time_to_50_pct_sensors_ms) }}</span><i [style.--w.%]="share(b.time_to_50_pct_sensors_ms)"></i></span>
-          <span class="lane soft"><span>Nearly all</span><span>{{ time(b.time_to_90_pct_sensors_ms) }}</span><i [style.--w.%]="share(b.time_to_90_pct_sensors_ms)"></i></span>
+          <b i18n="@@mempool.snapshot.block-n">Block {{ b.height | number }}</b>
+          <span class="lane"><span i18n="@@mempool.speed.half">Half</span><span>{{ time(b.time_to_50_pct_sensors_ms) }}</span><i [style.--w.%]="share(b.time_to_50_pct_sensors_ms)"></i></span>
+          <span class="lane soft"><span i18n="@@mempool.speed.nearly-all">Nearly all</span><span>{{ time(b.time_to_90_pct_sensors_ms) }}</span><i [style.--w.%]="share(b.time_to_90_pct_sensors_ms)"></i></span>
         </a></li></ul>
       </ng-container>
     </app-relay-page>

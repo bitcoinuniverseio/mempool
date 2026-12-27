@@ -19,7 +19,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
       <h2 i18n="universe.developer.new">New account</h2>
       <label for="ownerName" i18n="universe.developer.name">Name</label>
-      <input id="ownerName" name="ownerName" type="text" autocomplete="off" [(ngModel)]="ownerName" placeholder="My app" />
+      <input id="ownerName" name="ownerName" type="text" autocomplete="off" [(ngModel)]="ownerName" placeholder="My app" i18n-placeholder="@@mempool.dev-key.my-app" />
       <button type="submit" class="act main" [disabled]="!ownerName.trim() || busy">{{ busy ? 'Creating…' : 'Get a key' }}</button>
     </form>
     <form class="card-box" (ngSubmit)="useKey()">
@@ -43,7 +43,7 @@
           <i class="good" *ngIf="seen.responses_2xx" [style.flex-grow]="seen.responses_2xx"></i>
           <i class="bad" *ngIf="seen.responses_4xx + seen.responses_5xx" [style.flex-grow]="seen.responses_4xx + seen.responses_5xx"></i>
         </div>
-        <p class="keyline"><span><i class="good"></i>Worked <b>{{ seen.responses_2xx | number }}</b></span><span><i class="bad"></i>Failed <b>{{ seen.responses_4xx + seen.responses_5xx | number }}</b></span><span *ngIf="seen.rate_limited">Over the limit <b>{{ seen.rate_limited | number }}</b></span></p>
+        <p class="keyline"><span><i class="good"></i><ng-container i18n="@@mempool.dev-key.worked">Worked</ng-container>&ngsp;<b>{{ seen.responses_2xx | number }}</b></span><span><i class="bad"></i><ng-container i18n="@@mempool.dev-key.failed">Failed</ng-container>&ngsp;<b>{{ seen.responses_4xx + seen.responses_5xx | number }}</b></span><span *ngIf="seen.rate_limited"><ng-container i18n="@@mempool.dev-key.over-the-limit">Over the limit</ng-container>&ngsp;<b>{{ seen.rate_limited | number }}</b></span></p>
         <p class="soft">Since {{ seen.first_observed_at | date:'mediumDate' }}</p>
       </ng-container>
       <p *ngIf="usage?.state === 'no-observations'" i18n="universe.developer.no-requests">No requests yet.</p>
@@ -58,7 +58,7 @@
       </div>
       <form class="add" *ngIf="showNewKeyForm" (ngSubmit)="createKey()">
         <label for="newKeyLabelInput" i18n="universe.developer.key-name">Name</label>
-        <input id="newKeyLabelInput" name="newKeyLabel" type="text" autocomplete="off" [(ngModel)]="newKeyLabel" placeholder="Dashboard" />
+        <input id="newKeyLabelInput" name="newKeyLabel" type="text" autocomplete="off" [(ngModel)]="newKeyLabel" placeholder="Dashboard" i18n-placeholder="@@f65253954b66e929a8b4d5ecaf61f9129f8cec64" />
         <fieldset>
           <legend i18n="universe.developer.can">This key can</legend>
           <label class="pick" *ngFor="let scope of scopes" [class.on]="selectedScopes.has(scope)">
@@ -74,7 +74,7 @@
           <div class="who">
             <strong>{{ key.name }}</strong>
             <span>{{ scopeNames(key.scopes) }}</span>
-            <span class="soft">{{ key.last_used_at ? 'Used ' + (key.last_used_at | date:'mediumDate') : 'Never used' }}<ng-container *ngIf="limitOf(key.key_id) as limit"> · {{ limit | number }} a minute</ng-container></span>
+            <span class="soft">{{ key.last_used_at ? 'Used ' + (key.last_used_at | date:'mediumDate') : 'Never used' }}<ng-container *ngIf="limitOf(key.key_id) as limit" i18n="@@mempool.dev-key.n-a-minute"> · {{ limit | number }} a minute</ng-container></span>
           </div>
           <span class="tag" *ngIf="key.revoked" i18n="universe.developer.stopped">Stopped</span>
           <button type="button" class="act" *ngIf="!key.revoked && confirming !== key.key_id" [disabled]="busy" (click)="confirming = key.key_id" [attr.aria-label]="'Stop key ' + key.name" i18n="universe.developer.stop">Stop</button>
@@ -83,7 +83,7 @@
             <button type="button" class="act" (click)="confirming = null" i18n="universe.developer.keep">Keep</button>
             <button type="button" class="act danger" [disabled]="busy" (click)="confirming = null; revokeKey(key.key_id)" i18n="universe.developer.stop-yes">Stop key</button>
           </div>
-          <details><summary i18n="universe.developer.details">Details</summary><dl><dt>Key ID</dt><dd>{{ key.key_id }}</dd><dt>Created</dt><dd>{{ key.created_at | date:'medium' }}</dd><dt>Permissions</dt><dd>{{ key.scopes?.join(', ') }}</dd></dl></details>
+          <details><summary i18n="universe.developer.details">Details</summary><dl><dt i18n="@@mempool.dev-key.key-id">Key ID</dt><dd>{{ key.key_id }}</dd><dt i18n="@@mempool.absp.k-created">Created</dt><dd>{{ key.created_at | date:'medium' }}</dd><dt i18n="@@mempool.dev-key.permissions">Permissions</dt><dd>{{ key.scopes?.join(', ') }}</dd></dl></details>
         </li>
       </ul>
     </section>
@@ -100,7 +100,7 @@
       </form>
       <div class="secret" *ngIf="generatedWebhookSecret as secret" role="status">
         <strong i18n="universe.developer.save-secret">Save this secret now. It is shown only once.</strong>
-        <span>It proves an alert is from us: check the <code>X-Universe-Signature</code> header.</span>
+        <span><ng-container i18n="@@mempool.dev-key.it-proves-an-alert-is-from-us-chec">It proves an alert is from us: check the</ng-container>&ngsp;<code>X-Universe-Signature</code></span>
         <code>{{ secret }}</code>
         <button type="button" class="act main" (click)="copy(secret)">{{ copied === secret ? 'Copied' : 'Copy secret' }}</button>
       </div>
@@ -120,9 +120,9 @@
     </section>
 
     <section class="card-box leave">
-      <div class="who"><strong i18n="universe.developer.this-device">Key on this device</strong><span class="soft" *ngIf="ownerId">Account {{ ownerId }}</span></div>
+      <div class="who"><strong i18n="universe.developer.this-device">Key on this device</strong><span class="soft" *ngIf="ownerId" i18n="@@mempool.dev-key.account-n">Account {{ ownerId }}</span></div>
       <button type="button" class="act" *ngIf="confirming !== 'forget'" (click)="confirming = 'forget'" i18n="universe.developer.forget">Forget key</button>
-      <div class="sure" *ngIf="confirming === 'forget'" role="alertdialog" aria-label="Forget key">
+      <div class="sure" *ngIf="confirming === 'forget'" role="alertdialog" aria-label="Forget key" i18n-aria-label="@@mempool.dev-key.forget-key">
         <p i18n="universe.developer.forget-sure">Do you have your own copy? Without it you can't get back in.</p>
         <button type="button" class="act" (click)="confirming = null" i18n="universe.developer.keep">Keep</button>
         <button type="button" class="act danger" (click)="confirming = null; forgetKey()" i18n="universe.developer.forget-yes">Forget key</button>

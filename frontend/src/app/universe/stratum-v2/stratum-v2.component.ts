@@ -1,17 +1,16 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { BehaviorSubject, Observable, Subscription, distinctUntilChanged, startWith } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { MiningWayComponent } from '@app/universe/mining-decentralized/mining-look';
 import { Sv2ConfiguredSource, Sv2Family, Sv2Page } from './stratum-v2.types';
 import { appendSv2Page, configuredSv2Profile, validateSv2Page } from './stratum-v2.evidence';
 interface Panel { items:any[]; page?:Sv2Page<any>; pending:boolean; error?:string; restartRequired?:boolean; }
 interface View { kind:'loading'|'ready'|'error'; configured?:Sv2ConfiguredSource; message?:string; panels:Record<Sv2Family,Panel>; }
 const empty=():Record<Sv2Family,Panel>=>({roles:{items:[],pending:false},templates:{items:[],pending:false},declarations:{items:[],pending:false}});
-@Component({selector:'app-stratum-v2',templateUrl:'./stratum-v2.component.html',styleUrls:['../product-page.scss'],standalone:true,imports:[RelativeUrlPipe,CommonModule,RouterModule],changeDetection:ChangeDetectionStrategy.OnPush})
+@Component({selector:'app-stratum-v2',templateUrl:'./stratum-v2.component.html',styleUrls:['../product-page.scss'],styles:['.test-data { margin-bottom: 24px; } summary { cursor: pointer; font-weight: 700; min-height: 44px; padding-block: 10px; }'],standalone:true,imports:[CommonModule,MiningWayComponent],changeDetection:ChangeDetectionStrategy.OnPush})
 export class StratumV2Component implements OnInit,OnDestroy {
  private scope?:Subscription;private reads=new Map<Sv2Family,Subscription>();private revision=0;private destroyed=false;
  private readonly state=new BehaviorSubject<View>({kind:'loading',panels:empty()});readonly vm$:Observable<View>=this.state.asObservable();readonly families:Sv2Family[]=['roles','templates','declarations'];

@@ -22,7 +22,7 @@ export const SUPPLY_STYLES = `
     dd { margin: 0 0 12px; overflow-wrap: anywhere; }
 `;
 
-const KINDS = new Map([['p2tr', 'Taproot, bc1p…'], ['p2wpkh', 'SegWit, bc1q…'], ['p2wsh', $localize`:@@mempool.supply.k-script:SegWit script, bc1q…`], ['p2sh', $localize`:@@mempool.supply.k-sh:Script, 3…`], ['p2pkh', $localize`:@@mempool.supply.k-old:Oldest, 1…`], ['p2pk', $localize`:@@mempool.supply.k-bare:Bare key, no address`], ['other', $localize`:@@mempool.supply.k-other:Other`]]);
+const KINDS = new Map([['p2tr', $localize`:@@mempool.supply-word.taproot-bc1p:Taproot, bc1p…`], ['p2wpkh', $localize`:@@mempool.supply-word.segwit-bc1q:SegWit, bc1q…`], ['p2wsh', $localize`:@@mempool.supply.k-script:SegWit script, bc1q…`], ['p2sh', $localize`:@@mempool.supply.k-sh:Script, 3…`], ['p2pkh', $localize`:@@mempool.supply.k-old:Oldest, 1…`], ['p2pk', $localize`:@@mempool.supply.k-bare:Bare key, no address`], ['other', $localize`:@@mempool.supply.k-other:Other`]]);
 /** The kind of address, by how it starts. */
 export const kind = (type: unknown): string => KINDS.get(String(type).toLowerCase()) ?? String(type);
 

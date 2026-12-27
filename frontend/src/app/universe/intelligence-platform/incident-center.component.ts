@@ -46,13 +46,13 @@ import { StateService } from '@app/services/state.service';
           <p>{{ incident.title }}. {{ incident.summary }}</p>
           <p *ngIf="incident.technical_postmortem">{{ incident.technical_postmortem }}</p>
           <dl>
-            <dt>Kind</dt><dd>{{ incident.incident_type }}</dd>
-            <dt>Block hash</dt><dd>{{ incident.block_hash }}</dd>
-            <dt>Resolved</dt><dd>{{ incident.resolved_at_utc || 'Not resolved' }}<ng-container *ngIf="incident.duration_seconds !== null">, {{ incident.duration_seconds | number }} s</ng-container></dd>
-            <dt>Seen by</dt><dd>{{ incident.source_ids.join(', ') }}</dd>
+            <dt i18n="@@mempool.inc-more.kind">Kind</dt><dd>{{ incident.incident_type }}</dd>
+            <dt i18n="@@mempool.time.hash">Block hash</dt><dd>{{ incident.block_hash }}</dd>
+            <dt i18n="@@mempool.inc-more.resolved">Resolved</dt><dd>{{ incident.resolved_at_utc || 'Not resolved' }}<ng-container *ngIf="incident.duration_seconds !== null">, {{ incident.duration_seconds | number }} s</ng-container></dd>
+            <dt i18n="@@mempool.inc-more.seen-by">Seen by</dt><dd>{{ incident.source_ids.join(', ') }}</dd>
             <ng-container *ngFor="let event of incident.timeline"><dt>{{ event.stage }}</dt><dd>{{ event.observed_at_utc }} ({{ event.source_ids.join(', ') }})</dd></ng-container>
-            <ng-container *ngFor="let header of incident.evidence.before"><dt>Before, {{ header.height }}</dt><dd>{{ header.hash }}</dd></ng-container>
-            <ng-container *ngFor="let header of incident.evidence.after"><dt>After, {{ header.height }}</dt><dd>{{ header.hash }}</dd></ng-container>
+            <ng-container *ngFor="let header of incident.evidence.before"><dt i18n="@@mempool.inc-more.before-n">Before, {{ header.height }}</dt><dd>{{ header.hash }}</dd></ng-container>
+            <ng-container *ngFor="let header of incident.evidence.after"><dt i18n="@@mempool.inc-more.after-n">After, {{ header.height }}</dt><dd>{{ header.hash }}</dd></ng-container>
           </dl>
         </details>
       </article>
@@ -61,13 +61,13 @@ import { StateService } from '@app/services/state.service';
         <summary i18n="@@mempool.incident.from">Where this comes from</summary>
         <p>Our own nodes, {{ r.network }}. We can miss some. We did not check which chain is right, or whether anyone spent coins twice.</p>
         <dl>
-          <dt>Watching since</dt><dd>{{ r.coverage.started_at_utc }}</dd>
-          <dt>Last look</dt><dd>{{ r.coverage.last_observed_at_utc || unknownWord }}</dd>
-          <dt>Looks</dt><dd>{{ r.coverage.observation_count | number }}</dd>
+          <dt i18n="@@mempool.inc-more.watching-since">Watching since</dt><dd>{{ r.coverage.started_at_utc }}</dd>
+          <dt i18n="@@mempool.inc-more.last-look">Last look</dt><dd>{{ r.coverage.last_observed_at_utc || unknownWord }}</dd>
+          <dt i18n="@@mempool.inc-more.looks">Looks</dt><dd>{{ r.coverage.observation_count | number }}</dd>
           <dt>Profile SHA256</dt><dd>{{ r.profile_sha256 }}</dd>
           <ng-container *ngFor="let source of r.sources"><dt>{{ source.source_id }}</dt><dd>{{ source.status }}, {{ source.observed_at_utc || unknownWord }}<ng-container *ngIf="source.checkpoint as checkpoint">. Checkpoint {{ checkpoint.height }}: {{ checkpoint.hash }}</ng-container></dd></ng-container>
           <ng-container *ngFor="let source of r.profile.sources"><dt>{{ source.source_id }}, {{ source.implementation }}</dt><dd>Host {{ source.independence_id }}. Revision {{ source.source_revision || unknownWord }}. Binary SHA256 {{ source.binary_sha256 }}. Configuration SHA256 {{ source.configuration_sha256 }}. Genesis {{ source.genesis_hash }}. Block one {{ source.block_one_hash }}.<ng-container *ngIf="source.signet_challenge"> Signet challenge {{ source.signet_challenge }}.</ng-container></dd></ng-container>
-          <ng-container *ngFor="let gap of r.coverage.gaps"><dt>Not watching</dt><dd>{{ gap.at_utc }}, {{ gap.reason }}</dd></ng-container>
+          <ng-container *ngFor="let gap of r.coverage.gaps"><dt i18n="@@mempool.inc-more.not-watching">Not watching</dt><dd>{{ gap.at_utc }}, {{ gap.reason }}</dd></ng-container>
         </dl>
       </details>
     </div>

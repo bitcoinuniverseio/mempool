@@ -13,20 +13,27 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule, RelayPageComponent],
   styleUrls: ['./relay-page.scss'],
   template: `
-    <app-relay-page heading="Compact blocks" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
+    <app-relay-page heading="Compact blocks" i18n-heading="@@mempool.compact.compact-blocks" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
       <ng-container *ngIf="compactBlocks">
-        <p *ngIf="!compactBlocks.length" class="none">No blocks yet.</p>
+        <p *ngIf="!compactBlocks.length" class="none" i18n="@@mempool.speed.no-blocks-yet">No blocks yet.</p>
         <ul><li *ngFor="let cb of compactBlocks"><a class="card" [routerLink]="['/network/blocks' | relativeUrl, cb.block_hash]">
-          <b>Block {{ cb.height | number }}</b>
-          <span class="lane"><span>Already here</span><span>{{ known(cb) | number:'1.0-1' }}%</span><i [style.--w.%]="known(cb)"></i></span>
-          <span>{{ cb.missing_tx_count | number }} {{ cb.missing_tx_count === 1 ? 'transaction' : 'transactions' }} had to be fetched</span>
-          <span class="state" [class.good]="cb.reconstruction_success && !cb.full_block_fallback">{{ cb.full_block_fallback ? 'Downloaded whole' : cb.reconstruction_success ? 'Put together here' : 'Could not be put together' }}</span>
+          <b i18n="@@mempool.snapshot.block-n">Block {{ cb.height | number }}</b>
+          <span class="lane"><span i18n="@@mempool.compact.already-here">Already here</span><span>{{ known(cb) | number:'1.0-1' }}%</span><i [style.--w.%]="known(cb)"></i></span>
+          <span>{{ fetched(cb.missing_tx_count) }}</span>
+          <span class="state" [class.good]="cb.reconstruction_success && !cb.full_block_fallback">{{ cb.full_block_fallback ? say.downloadedWhole : cb.reconstruction_success ? say.putTogetherHere : say.couldNotBePutTogether }}</span>
         </a></li></ul>
       </ng-container>
     </app-relay-page>
   `,
 })
 export class BlockPropagationCompactBlocksComponent implements OnInit, OnDestroy {
+  fetched(count: number): string { return count === 1 ? $localize`:@@mempool.compact.fetched-one:1 transaction had to be fetched` : $localize`:@@mempool.compact.fetched:${count.toLocaleString('en-US')}:n: transactions had to be fetched`; }
+  /** Words the page switches between. */
+  readonly say = {
+    downloadedWhole: $localize`:@@mempool.compact.downloaded-whole:Downloaded whole`,
+    putTogetherHere: $localize`:@@mempool.compact.put-together-here:Put together here`,
+    couldNotBePutTogether: $localize`:@@mempool.compact.could-not-be-put-together:Could not be put together`,
+  };
   compactBlocks: CompactBlockDetail[] | null = null;
   loading = false;
   loadError: string | null = null;

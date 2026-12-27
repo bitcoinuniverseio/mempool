@@ -14,11 +14,11 @@ import { UniverseApiService } from '../universe-api.service';
 import { looksSecretLike } from '../command-center/command-candidates';
 
 const KEY_KINDS = [
- { type: 'unified-full', name: 'Full viewing key', mainnet: /^uview1/, testnet: /^uviewtest1/ },
- { type: 'unified-incoming', name: 'Incoming viewing key', mainnet: /^uivk1/, testnet: /^uivktest1/ },
- { type: 'sapling-extended-full', name: 'Sapling viewing key', mainnet: /^zxviews1/, testnet: /^zxviewtestsapling1/ },
- { type: 'sapling-incoming-hex', name: 'Sapling incoming key', mainnet: /^[0-9a-f]{64}$/i, testnet: null },
- { type: 'orchard-incoming-hex', name: 'Orchard incoming key', mainnet: /^[0-9a-f]{128}$/i, testnet: null },
+ { type: 'unified-full', name: $localize`:@@mempool.zkey-say.full-viewing-key:Full viewing key`, mainnet: /^uview1/, testnet: /^uviewtest1/ },
+ { type: 'unified-incoming', name: $localize`:@@mempool.zkey-say.incoming-viewing-key:Incoming viewing key`, mainnet: /^uivk1/, testnet: /^uivktest1/ },
+ { type: 'sapling-extended-full', name: $localize`:@@mempool.zkey-say.sapling-viewing-key:Sapling viewing key`, mainnet: /^zxviews1/, testnet: /^zxviewtestsapling1/ },
+ { type: 'sapling-incoming-hex', name: $localize`:@@mempool.zkey-say.sapling-incoming-key:Sapling incoming key`, mainnet: /^[0-9a-f]{64}$/i, testnet: null },
+ { type: 'orchard-incoming-hex', name: $localize`:@@mempool.zkey-say.orchard-incoming-key:Orchard incoming key`, mainnet: /^[0-9a-f]{128}$/i, testnet: null },
 ] as const;
 
 /** What a pasted key says about itself. Raw hex keys do not name a network. */
@@ -42,12 +42,13 @@ export function exactZec(zatoshis: string): string {
 
 @Component({selector:'app-zcash-viewing-key-workspace',templateUrl:'./zcash-viewing-key-workspace.component.html',styleUrls:['../product-page.scss','./zcash-viewing-key-workspace.component.scss'],standalone:true,imports: [FactListComponent, RelativeUrlPipe,CommonModule,FormsModule,RouterModule],changeDetection:ChangeDetectionStrategy.OnPush})
 export class ZcashViewingKeyWorkspaceComponent implements OnInit,OnDestroy {
+  receivedIn(count: number): string { return count === 1 ? $localize`:@@mempool.zkey-say.in-one:Received in 1 payment` : $localize`:@@mempool.zkey-say.in:Received in ${count.toLocaleString('en-US')}:n: payments`; }
  viewingKey='';keyType='unified-full';network='mainnet';mode='owned-blocks';startHeight=2500000;blockCount=1;artifactInput='[]';scanning=false;error:string|null=null;
  private resultSubject=new BehaviorSubject<ZcashScanResult|null>(null);readonly result$=this.resultSubject.asObservable();
  private active?:{promise:Promise<ZcashScanResult>;cancel:()=>void};private abort?:AbortController;private generation=0;private networkSubscription:Subscription;
  resume:{hash:string;height:number}|null=null;
  readonly keyKinds=KEY_KINDS;readonly zec=exactZec;touched=false;spendingKey=false;private tipSubscription?:Subscription;
- constructor(seo:SeoService,private scanner:ZcashScannerService,private cdr:ChangeDetectorRef,state:StateService,@Optional() private api:UniverseApiService|null=null){seo.setTitle('Private Zcash view');const resolved=resolveChainNetwork('zcash','mainnet',state.env);this.network=resolved.network??'';this.error=resolved.reason?resolved.reason+' Choose a Zcash network before scanning.':null;this.networkSubscription=state.networkChanged$.subscribe(()=>this.clear());}
+ constructor(seo:SeoService,private scanner:ZcashScannerService,private cdr:ChangeDetectorRef,state:StateService,@Optional() private api:UniverseApiService|null=null){seo.setTitle($localize`:@@mempool.zkey-say.private-zcash-view:Private Zcash view`);const resolved=resolveChainNetwork('zcash','mainnet',state.env);this.network=resolved.network??'';this.error=resolved.reason?resolved.reason+' Choose a Zcash network before scanning.':null;this.networkSubscription=state.networkChanged$.subscribe(()=>this.clear());}
  /** Start with the newest blocks, unless a person already chose where to look. */
  ngOnInit():void{
   const network=this.network;
@@ -57,7 +58,7 @@ export class ZcashViewingKeyWorkspaceComponent implements OnInit,OnDestroy {
    this.blockCount=10;this.startHeight=tip-9;this.cdr.markForCheck();
   },error:()=>{/* The block fields keep their values and can be filled in by hand. */}});
  }
- get keyName():string{return KEY_KINDS.find(kind=>kind.type===this.keyType)?.name??'Viewing key';}
+ get keyName():string{return KEY_KINDS.find(kind=>kind.type===this.keyType)?.name??$localize`:@@mempool.zkey-say.viewing-key:Viewing key`;}
  keyChanged(text:string):void{
   const key=(text||'').trim(),found=recogniseKey(key);
   if(found){this.keyType=found.type;if(found.network)this.network=found.network;}
@@ -68,11 +69,11 @@ export class ZcashViewingKeyWorkspaceComponent implements OnInit,OnDestroy {
  /** The scanner's own words are for logs; a person needs to know what to do. */
  get message():string{
   const error=this.error??'';
-  if(/^Viewing key exceeds/.test(error))return 'This key could not be read. Check it, or pick its type in Options.';
-  if(/scanner (artifact|failed|allocation|attempted)|Unexpected scanner/i.test(error))return 'The search could not run. Reload the page and try again.';
-  if(/source|unavailable|fetch|network ?error|abort/i.test(error))return 'Zcash blocks are not available right now.';
-  if(/30 seconds|memory|limit/i.test(error))return 'That was too much at once. Try fewer blocks.';
-  if(/key/i.test(error))return 'This key could not be read. Check it, or pick its type in Options.';
+  if(/^Viewing key exceeds/.test(error))return $localize`:@@mempool.zkey-say.this-key-could-not-be-read-check-it:This key could not be read. Check it, or pick its type in Options.`;
+  if(/scanner (artifact|failed|allocation|attempted)|Unexpected scanner/i.test(error))return $localize`:@@mempool.zkey-say.the-search-could-not-run-reload-the:The search could not run. Reload the page and try again.`;
+  if(/source|unavailable|fetch|network ?error|abort/i.test(error))return $localize`:@@mempool.zkey-say.zcash-blocks-are-not-available-right:Zcash blocks are not available right now.`;
+  if(/30 seconds|memory|limit/i.test(error))return $localize`:@@mempool.zkey-say.that-was-too-much-at-once-try-fewer:That was too much at once. Try fewer blocks.`;
+  if(/key/i.test(error))return $localize`:@@mempool.zkey-say.this-key-could-not-be-read-check-it:This key could not be read. Check it, or pick its type in Options.`;
   return error;
  }
  clear(resetResume=true){this.generation++;this.active?.cancel();this.abort?.abort();this.scanning=false;this.error=null;this.resultSubject.next(null);if(resetResume)this.resume=null;this.cdr.markForCheck();}

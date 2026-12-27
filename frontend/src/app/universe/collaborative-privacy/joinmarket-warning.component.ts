@@ -13,9 +13,9 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     <section aria-labelledby="joinmarket-warning">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20.500h20zM12 10v5M12 17.900v.100" /></svg>
       <div>
-        <h2 id="joinmarket-warning">Don't pay with JoinMarket</h2>
-        <p>You can lose all the coins you use. It is no longer fixed.</p>
-        <a href="https://github.com/JoinMarket-Org/joinmarket-clientserver#readme" target="_blank" rel="noopener noreferrer">Read their warning<span class="visually-hidden"> (opens in a new tab)</span></a>
+        <h2 id="joinmarket-warning" i18n="@@mempool.jm.don-t-pay-with-joinmarket">Don't pay with JoinMarket</h2>
+        <p i18n="@@mempool.jm.you-can-lose-all-the-coins-you-use">You can lose all the coins you use. It is no longer fixed.</p>
+        <a href="https://github.com/JoinMarket-Org/joinmarket-clientserver#readme" target="_blank" rel="noopener noreferrer"><ng-container i18n="@@mempool.jm.read-their-warning">Read their warning</ng-container><span class="visually-hidden" i18n="@@mempool.mix-wabi.opens-in-a-new-tab"> (opens in a new tab)</span></a>
       </div>
     </section>
   `,

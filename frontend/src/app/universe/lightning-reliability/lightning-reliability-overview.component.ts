@@ -16,20 +16,20 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, ShareR
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-lightning-head heading="Is this node reliable?"></app-lightning-head>
+      <app-lightning-head heading="Is this node reliable?" i18n-heading="@@mempool.ln-rel.is-this-node-reliable"></app-lightning-head>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-lightning-off *ngIf="off" says="We do not watch Lightning nodes yet"></app-lightning-off>
       <ng-container *ngIf="!loading && overview">
         <section class="panel">
-          <app-share-ring [value]="overview.fleet_average_uptime_percentage" label="online"></app-share-ring>
-          <p>Across {{ overview.total_probed_nodes | number }} nodes, last 30 days</p>
+          <app-share-ring [value]="overview.fleet_average_uptime_percentage" label="online" i18n-label="@@mempool.ln-rel.online"></app-share-ring>
+          <p i18n="@@mempool.ln-rel.across-n-nodes-last-30-days">Across {{ overview.total_probed_nodes | number }} nodes, last 30 days</p>
         </section>
-        <h2 class="mid">Most reliable</h2>
+        <h2 class="mid" i18n="@@mempool.ln-rel.most-reliable">Most reliable</h2>
         <ul class="rows">
-          <li class="link" *ngFor="let node of overview.top_reliable_nodes"><a [routerLink]="['/lightning/node' | relativeUrl, node.pubkey, 'reliability']"><b>{{ node.alias || node.pubkey.slice(0, 12) }}</b><span class="bar" aria-hidden="true"><i [style.width.%]="node.uptime"></i></span><span>{{ node.uptime.toFixed(2) }}% online</span></a></li>
+          <li class="link" *ngFor="let node of overview.top_reliable_nodes"><a [routerLink]="['/lightning/node' | relativeUrl, node.pubkey, 'reliability']"><b>{{ node.alias || node.pubkey.slice(0, 12) }}</b><span class="bar" aria-hidden="true"><i [style.width.%]="node.uptime"></i></span><span i18n="@@mempool.ln-rel.n-online">{{ node.uptime.toFixed(2) }}% online</span></a></li>
         </ul>
         <ng-container *ngIf="closed.total">
-          <h2 class="mid">Closed in the last 24 hours</h2>
+          <h2 class="mid" i18n="@@mempool.ln-rel.closed-in-the-last-24-hours">Closed in the last 24 hours</h2>
           <section class="panel">
             <div class="split" aria-hidden="true"><i *ngFor="let c of closed.parts" [ngClass]="c.look" [style.flex-grow]="c.count"></i></div>
             <ul class="rows"><li *ngFor="let c of closed.parts"><span class="key"><i [ngClass]="c.look" aria-hidden="true"></i>{{ c.name }}</span><b>{{ c.count | number }}</b></li></ul>
@@ -58,7 +58,7 @@ export class LightningReliabilityOverviewComponent implements OnInit, OnDestroy 
   /** How channels ended, only the ways that happened. */
   get closed(): { total: number; parts: { name: string; count: number; look: string }[] } {
     const c = this.overview?.recent_closures_24h;
-    const parts = [{ name: 'Both sides agreed', count: c?.cooperative ?? 0, look: 'agreed' }, { name: 'One side left alone', count: c?.unilateral ?? 0, look: 'alone' }, { name: 'Caught cheating', count: c?.penalty ?? 0, look: 'cheat' }].filter(p => p.count > 0);
+    const parts = [{ name: $localize`:@@mempool.ln-rel.both-sides-agreed:Both sides agreed`, count: c?.cooperative ?? 0, look: 'agreed' }, { name: $localize`:@@mempool.ln-rel.one-side-left-alone:One side left alone`, count: c?.unilateral ?? 0, look: 'alone' }, { name: $localize`:@@mempool.ln-rel.caught-cheating:Caught cheating`, count: c?.penalty ?? 0, look: 'cheat' }].filter(p => p.count > 0);
     return { total: parts.reduce((sum, p) => sum + p.count, 0), parts };
   }
   private sub = new Subscription();

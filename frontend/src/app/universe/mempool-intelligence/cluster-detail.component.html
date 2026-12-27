@@ -49,7 +49,7 @@
 
     <section class="graph-section" *ngIf="c.txCount > 1">
       <h2 i18n="mempool.cluster.graph-heading">Who waits for whom</h2>
-      <div class="graph-scroll" tabindex="0" role="group" aria-label="Picture of linked payments. The same payments are listed below.">
+      <div class="graph-scroll" tabindex="0" role="group" aria-label="Picture of linked payments. The same payments are listed below." i18n-aria-label="@@mempool.group.picture-of-linked-payments-the-sam">
         <svg *ngIf="layout as l" class="cluster-graph" role="presentation" aria-hidden="true"
           [attr.viewBox]="'0 0 ' + l.width + ' ' + l.height"
           [style.width.px]="l.width" [style.height.px]="l.height">

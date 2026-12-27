@@ -25,36 +25,36 @@ const SAMPLE_SIG_B = '3045022100a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-staking-head heading="Did a provider cheat?"></app-staking-head>
+      <app-staking-head heading="Did a provider cheat?" i18n-heading="@@mempool.stake-cheat.did-a-provider-cheat"></app-staking-head>
       <app-page-state [loading]="loading" [error]="!off && loadError"></app-page-state>
       <app-staking-off *ngIf="off" says="We cannot list penalties yet"></app-staking-off>
-      <p *ngIf="!loading && !loadError && !evidenceList.length" class="mid quiet">No penalty reported.</p>
+      <p *ngIf="!loading && !loadError && !evidenceList.length" class="mid quiet" i18n="@@mempool.stake-cheat.no-penalty-reported">No penalty reported.</p>
       <ul class="rows">
-        <li *ngFor="let e of evidenceList"><a [routerLink]="['/protocols/bitcoin-staking/finality-provider' | relativeUrl, e.provider_id]"><span><b>{{ e.verified_status === 'equivocation_proven' ? 'Double vote' : 'Possible double vote' }}</b><small>Block {{ e.block_height | number }}</small><small>{{ e.submitted_at | date:'mediumDate' }}</small></span><span [class.bad]="e.verified_status === 'equivocation_proven'">{{ e.verified_status === 'equivocation_proven' ? 'Reported proven' : 'Not proven' }}</span></a></li>
+        <li *ngFor="let e of evidenceList"><a [routerLink]="['/protocols/bitcoin-staking/finality-provider' | relativeUrl, e.provider_id]"><span><b>{{ e.verified_status === 'equivocation_proven' ? say.doubleVote : say.possibleDoubleVote }}</b><small i18n="@@mempool.snapshot.block-n">Block {{ e.block_height | number }}</small><small>{{ e.submitted_at | date:'mediumDate' }}</small></span><span [class.bad]="e.verified_status === 'equivocation_proven'">{{ e.verified_status === 'equivocation_proven' ? say.reportedProven : say.notProven }}</span></a></li>
       </ul>
 
       <details class="panel">
-        <summary>I have a proof</summary>
+        <summary i18n="@@mempool.stake-cheat.i-have-a-proof">I have a proof</summary>
         <form (ngSubmit)="verifyEvidence()">
-          <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
-            <label for="staking-evidence-public-key">Provider key</label>
+          <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.payjoin-check.sample">Sample data</span>
+            <label for="staking-evidence-public-key" i18n="@@mempool.stake-cheat.provider-key">Provider key</label>
             <input id="staking-evidence-public-key" name="public-key" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4096" [(ngModel)]="eotsPk" (ngModelChange)="clearReport()">
-            <label for="staking-evidence-nonce">One-time code</label>
+            <label for="staking-evidence-nonce" i18n="@@mempool.stake-cheat.one-time-code">One-time code</label>
             <input id="staking-evidence-nonce" name="nonce" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4096" [(ngModel)]="noncePoint" (ngModelChange)="clearReport()">
-            <label for="staking-evidence-message-a">First vote</label>
+            <label for="staking-evidence-message-a" i18n="@@mempool.stake-cheat.first-vote">First vote</label>
             <input id="staking-evidence-message-a" name="message-a" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4096" [(ngModel)]="msgA" (ngModelChange)="clearReport()">
-            <label for="staking-evidence-signature-a">First signature</label>
+            <label for="staking-evidence-signature-a" i18n="@@mempool.stake-cheat.first-signature">First signature</label>
             <input id="staking-evidence-signature-a" name="signature-a" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4096" [(ngModel)]="sigA" (ngModelChange)="clearReport()">
-            <label for="staking-evidence-message-b">Second vote</label>
+            <label for="staking-evidence-message-b" i18n="@@mempool.stake-cheat.second-vote">Second vote</label>
             <input id="staking-evidence-message-b" name="message-b" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4096" [(ngModel)]="msgB" (ngModelChange)="clearReport()">
-            <label for="staking-evidence-signature-b">Second signature</label>
+            <label for="staking-evidence-signature-b" i18n="@@mempool.stake-cheat.second-signature">Second signature</label>
             <input id="staking-evidence-signature-b" name="signature-b" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4096" [(ngModel)]="sigB" (ngModelChange)="clearReport()">
-          <button type="submit" class="btn btn-primary" [disabled]="verifying || !eotsPk.trim()">{{ verifying ? 'Checking…' : 'Check' }}</button>
-          <button type="button" class="btn btn-outline-primary" (click)="loadSample()">Try an example</button>
+          <button type="submit" class="btn btn-primary" [disabled]="verifying || !eotsPk.trim()">{{ verifying ? say.checking : say.check }}</button>
+          <button type="button" class="btn btn-outline-primary" (click)="loadSample()" i18n="@@mempool.payjoin-check.example">Try an example</button>
         </form>
         <div aria-live="polite">
           <p *ngIf="error" class="result"><b>{{ error }}</b></p>
-          <p *ngIf="report" class="result"><b>{{ report.status === 'insufficient_evidence' ? 'Not enough to prove it' : 'This is not a proof' }}</b><br>{{ report.reason }}</p>
+          <p *ngIf="report" class="result"><b>{{ report.status === 'insufficient_evidence' ? say.notEnoughToProveIt : say.thisIsNotAProof }}</b><br>{{ report.reason }}</p>
         </div>
       </details>
     </div>
@@ -69,6 +69,17 @@ const SAMPLE_SIG_B = '3045022100a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4
   `],
 })
 export class StakingEvidenceComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    doubleVote: $localize`:@@mempool.stake-cheat.double-vote:Double vote`,
+    possibleDoubleVote: $localize`:@@mempool.stake-cheat.possible-double-vote:Possible double vote`,
+    reportedProven: $localize`:@@mempool.stake-cheat.reported-proven:Reported proven`,
+    notProven: $localize`:@@mempool.stake-cheat.not-proven:Not proven`,
+    checking: $localize`:@@mempool.common.checking:Checking…`,
+    check: $localize`:@@mempool.common.check:Check`,
+    notEnoughToProveIt: $localize`:@@mempool.stake-cheat.not-enough-to-prove-it:Not enough to prove it`,
+    thisIsNotAProof: $localize`:@@mempool.stake-cheat.this-is-not-a-proof:This is not a proof`,
+  };
   evidenceList: EotsSlashingEvidence[] = [];
   loading = true;
   /** Why the list is missing. Kept apart from a failed check of your own proof. */
@@ -142,7 +153,7 @@ export class StakingEvidenceComponent implements OnInit, OnDestroy {
         error: (err) => {
           this.verifying = false;
           this.report = null;
-          this.error = sourceOff(err) ? 'We cannot check this proof yet' : loadFailureMessage(classifyLoadFailure(err));
+          this.error = sourceOff(err) ? $localize`:@@mempool.stake-cheat.we-cannot-check-this-proof-yet:We cannot check this proof yet` : loadFailureMessage(classifyLoadFailure(err));
           this.cdr.markForCheck();
         },
       });

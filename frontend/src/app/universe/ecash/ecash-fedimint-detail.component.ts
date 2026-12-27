@@ -16,16 +16,16 @@ import { ECASH_STYLES, EcashHeadComponent, EcashOffComponent, GuardiansComponent
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-ecash-head [heading]="federation?.name || 'Fedimint group'"></app-ecash-head>
-      <app-page-state [loading]="loading" [error]="!off && error && 'We could not load this.'"></app-page-state>
+      <app-ecash-head [heading]="federation?.name || say.fedimintGroup"></app-ecash-head>
+      <app-page-state [loading]="loading" [error]="!off && error && say.weCouldNotLoadThis"></app-page-state>
       <app-ecash-off *ngIf="off" says="We do not watch this group yet"></app-ecash-off>
       <section *ngIf="!loading && federation as f" class="panel">
         <img src="/resources/universe/brands/fedimint.png" width="64" height="64" alt="">
         <app-guardians [need]="f.threshold" [of]="f.guardians_count"></app-guardians>
-        <p *ngIf="f.modules?.includes('ln')" class="good">Can pay over Lightning</p>
-        <p class="quiet">This group keeps the bitcoin. Join only if you trust it.</p>
-        <a class="btn btn-primary" [routerLink]="'/ecash/inspect' | relativeUrl">Check an invitation</a>
-        <details><summary>Details</summary><dl class="keys"><dt>Group</dt><dd>{{ f.federation_id }}</dd><dt>Last step</dt><dd>{{ f.current_epoch | number }}<ng-container *ngIf="f.last_epoch_at">, {{ f.last_epoch_at | date:'medium' }}</ng-container></dd></dl></details>
+        <p *ngIf="f.modules?.includes('ln')" class="good" i18n="@@mempool.fedi.can-pay-over-lightning">Can pay over Lightning</p>
+        <p class="quiet" i18n="@@mempool.fedi.this-group-keeps-the-bitcoin-join">This group keeps the bitcoin. Join only if you trust it.</p>
+        <a class="btn btn-primary" [routerLink]="'/ecash/inspect' | relativeUrl" i18n="@@mempool.fedi.check-an-invitation">Check an invitation</a>
+        <details><summary i18n="@@mempool.common.details">Details</summary><dl class="keys"><dt i18n="@@mempool.fedi.group">Group</dt><dd>{{ f.federation_id }}</dd><dt i18n="@@mempool.fedi.last-step">Last step</dt><dd>{{ f.current_epoch | number }}<ng-container *ngIf="f.last_epoch_at">, {{ f.last_epoch_at | date:'medium' }}</ng-container></dd></dl></details>
       </section>
     </div>
   `,
@@ -34,6 +34,11 @@ import { ECASH_STYLES, EcashHeadComponent, EcashOffComponent, GuardiansComponent
   `],
 })
 export class EcashFedimintDetailComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    fedimintGroup: $localize`:@@mempool.fedi.fedimint-group:Fedimint group`,
+    weCouldNotLoadThis: $localize`:@@mempool.mint.we-could-not-load-this:We could not load this.`,
+  };
   federation: FedimintFederation | null = null;
   loading = true;
   error: string | null = null;

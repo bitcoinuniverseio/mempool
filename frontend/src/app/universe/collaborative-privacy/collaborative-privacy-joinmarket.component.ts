@@ -12,9 +12,9 @@ import { JoinmarketWarningComponent } from './joinmarket-warning.component';
     <div class="container-xl joinmarket">
       <h1>JoinMarket</h1>
       <app-joinmarket-warning></app-joinmarket-warning>
-      <nav aria-label="Other choices">
-        <a class="main" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">See Payjoin wallets</a>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl">Back to CoinJoin</a>
+      <nav aria-label="Other choices" i18n-aria-label="@@mempool.jm-page.other-choices">
+        <a class="main" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl" i18n="@@mempool.mix-whirl.see-payjoin-wallets">See Payjoin wallets</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl" i18n="@@mempool.mix-wabi.back-to-coinjoin">Back to CoinJoin</a>
       </nav>
     </div>
   `,

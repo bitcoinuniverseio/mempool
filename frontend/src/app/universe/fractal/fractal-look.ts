@@ -28,15 +28,15 @@ export const FRACTAL_STYLES = `
 
 /** A token amount with its decimals in place. */
 export function tokens(atomic: string | null, decimals: number): string {
-  return atomic === null ? 'Unknown' : formatAtomicAmount(atomic, decimals) || 'Unknown';
+  return atomic === null ? $localize`:@@mempool.common.unknown:Unknown` : formatAtomicAmount(atomic, decimals) || $localize`:@@mempool.common.unknown:Unknown`;
 }
 /** How far the minting is, in percent. Only when both numbers are really known. */
 export function minted(supply: string, max: string | null): number | null {
   if (max === null || !/^\d+$/.test(max) || !/^\d+$/.test(supply) || BigInt(max) === 0n || BigInt(supply) > BigInt(max)) { return null; }
   return Number(BigInt(supply) * 1000n / BigInt(max)) / 10;
 }
-const STATES: Record<string, string> = { active: 'Being used', minting: 'Can still be made', capped: 'All made' };
-export const stateSays = (state: string | null): string => state === null ? 'Unknown' : STATES[state] ?? 'Unknown';
+const STATES: Record<string, string> = { active: $localize`:@@mempool.fractal-word.being-used:Being used`, minting: $localize`:@@mempool.fractal-word.can-still-be-made:Can still be made`, capped: $localize`:@@mempool.fractal-word.all-made:All made` };
+export const stateSays = (state: string | null): string => state === null ? $localize`:@@mempool.common.unknown:Unknown` : STATES[state] ?? $localize`:@@mempool.common.unknown:Unknown`;
 
 /** The heading and tabs of the Fractal pages. */
 @Component({
@@ -44,9 +44,9 @@ export const stateSays = (state: string | null): string => state === null ? 'Unk
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Fractal pages">
-      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/fractal' | relativeUrl">Blocks</a>
-      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="'/fractal/cat20' | relativeUrl">Tokens</a>
+    <nav class="nav nav-pills" aria-label="Fractal pages" i18n-aria-label="@@mempool.fractal-tab.fractal-pages">
+      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/fractal' | relativeUrl" i18n="@@mempool.room.t-blocks">Blocks</a>
+      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="'/fractal/cat20' | relativeUrl" i18n="@@mempool.show.tokens">Tokens</a>
     </nav>
   `,
   styles: [`
@@ -62,7 +62,7 @@ export class FractalHeadComponent { @Input() heading = ''; }
   selector: 'app-fractal-picture', standalone: true, imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="race" role="img" aria-label="In ten minutes: one Bitcoin block, twenty Fractal blocks">
+    <div class="race" role="img" aria-label="In ten minutes: one Bitcoin block, twenty Fractal blocks" i18n-aria-label="@@mempool.fractal-tab.in-ten-minutes-one-bitcoin-block-t">
       <div><img src="/resources/universe/chains/bitcoin.svg" alt="" width="44" height="44"><span class="one"></span></div>
       <div><img src="/resources/universe/brands/fractal.svg" alt="" width="44" height="44"><span class="many"><i *ngFor="let b of blocks"></i></span></div>
     </div>

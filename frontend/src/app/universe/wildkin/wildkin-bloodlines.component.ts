@@ -35,6 +35,7 @@ interface BloodlinesViewModel {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WildkinBloodlinesComponent implements OnInit, OnDestroy {
+  readonly off = $localize`:@@mempool.common.off:Not available right now.`;
   private request?: Subscription;
   private readonly state = new BehaviorSubject<BloodlinesViewModel>({ kind: 'loading' });
   readonly vm$: Observable<BloodlinesViewModel> = this.state.asObservable();
@@ -47,7 +48,7 @@ export class WildkinBloodlinesComponent implements OnInit, OnDestroy {
   }
 
   braidVerdict(valid: unknown): string {
-    return valid === true ? 'This family is real' : valid === false ? 'This does not follow the rules' : 'Not checked';
+    return valid === true ? $localize`:@@mempool.wk-real.this-family-is-real:This family is real` : valid === false ? $localize`:@@mempool.wk-real.this-does-not-follow-the-rules:This does not follow the rules` : $localize`:@@mempool.payjoin-check.unchecked:Not checked`;
   }
 
   private readonly again = new BehaviorSubject<void>(undefined);

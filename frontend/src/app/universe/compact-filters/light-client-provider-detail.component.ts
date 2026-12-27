@@ -16,7 +16,7 @@ import { LightOffComponent, serverGood, serverSays } from './light-client-look';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <a class="back" [routerLink]="'/network/light-client/providers' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>All servers</a>
+      <a class="back" [routerLink]="'/network/light-client/providers' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><ng-container i18n="@@mempool.light-one.all-servers">All servers</ng-container></a>
       <app-page-state [loading]="loading" [error]="!off && error" (retry)="load()"></app-page-state>
       <app-light-off *ngIf="off"></app-light-off>
       <article *ngIf="provider">
@@ -27,7 +27,7 @@ import { LightOffComponent, serverGood, serverSays } from './light-client-look';
         <h1>{{ place }}</h1>
         <p class="state" [class.good]="good(provider)" [class.wrong]="provider.has_conflicting_headers"><span aria-hidden="true"></span>{{ says(provider) }}</p>
         <dl *ngIf="facts.length"><div *ngFor="let fact of facts"><dt>{{ fact[0] }}</dt><dd>{{ fact[1] }}</dd></div></dl>
-        <a class="btn btn-primary" [routerLink]="'/network/light-client/verify' | relativeUrl">Check a filter</a>
+        <a class="btn btn-primary" [routerLink]="'/network/light-client/verify' | relativeUrl" i18n="@@mempool.light-one.check-a-filter">Check a filter</a>
       </article>
     </div>
   `,
@@ -72,9 +72,9 @@ export class LightClientProviderDetailComponent implements OnInit, OnDestroy {
   /** Only what was measured. */
   get facts(): [string, string][] {
     const p = this.provider, list: [string, string][] = [];
-    if (p?.filter_tip_height > 0) { list.push(['Filters up to block', p.filter_tip_height.toLocaleString('en-US')]); }
-    if (p?.response_latency_ms > 0) { list.push(['Answers in', p.response_latency_ms.toLocaleString('en-US') + ' ms']); }
-    if (p?.software_version) { list.push(['Software', p.software_version.replace(/^\/|\/$/g, '').replace(/^Satoshi:/, 'Bitcoin Core ')]); }
+    if (p?.filter_tip_height > 0) { list.push([$localize`:@@mempool.light-one.filters-up-to-block:Filters up to block`, p.filter_tip_height.toLocaleString('en-US')]); }
+    if (p?.response_latency_ms > 0) { list.push([$localize`:@@mempool.light-one.answers-in:Answers in`, p.response_latency_ms.toLocaleString('en-US') + ' ms']); }
+    if (p?.software_version) { list.push([$localize`:@@mempool.light-one.software:Software`, p.software_version.replace(/^\/|\/$/g, '').replace(/^Satoshi:/, 'Bitcoin Core ')]); }
     return list;
   }
 

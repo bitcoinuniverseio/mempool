@@ -23,7 +23,7 @@ export const EXAMPLE = '323df21f0b0756f98336437aa3d2fb87e02b59f1946b714a7b09df04
       <form (ngSubmit)="inspect()">
         <label for="cj-txid" i18n="@@mempool.mix-check.payment-id-or-link">Payment ID or link</label>
         <input id="cj-txid" name="txid" autocomplete="off" spellcheck="false" [(ngModel)]="txid" (ngModelChange)="clear()" />
-        <button type="submit" class="main" [disabled]="looking || !txid.trim()">{{ looking ? 'Checking…' : 'Check' }}</button>
+        <button type="submit" class="main" [disabled]="looking || !txid.trim()">{{ looking ? say.checking : say.check }}</button>
         <button type="button" *ngIf="!txid" (click)="example()" i18n="@@mempool.mix-check.try-a-real-one">Try a real one</button>
       </form>
       <p class="problem" role="alert" *ngIf="lookError">{{ lookError }}</p>
@@ -32,8 +32,8 @@ export const EXAMPLE = '323df21f0b0756f98336437aa3d2fb87e02b59f1946b714a7b09df04
         <div class="verdict" [class.yes]="seen.mixed === 'likely'">
           <svg viewBox="0 0 48 48" aria-hidden="true"><g *ngIf="seen.mixed !== 'no'"><circle cx="17" cy="18" r="10" /><circle cx="31" cy="18" r="10" /><circle cx="24" cy="30" r="10" /></g><g *ngIf="seen.mixed === 'no'"><circle cx="14" cy="24" r="10" /><path d="M27 24h15M36 18l6 6-6 6" /></g></svg>
           <div>
-            <h2>{{ seen.mixed === 'likely' ? 'It looks mixed' : seen.mixed === 'maybe' ? 'It may be mixed' : 'It does not look mixed' }}</h2>
-            <p>{{ seen.mixed === 'no' ? 'Its coins are easier to follow.' : 'Coins of the same size hide each other.' }}</p>
+            <h2>{{ seen.mixed === 'likely' ? say.itLooksMixed : seen.mixed === 'maybe' ? say.itMayBeMixed : say.itDoesNotLookMixed }}</h2>
+            <p>{{ seen.mixed === 'no' ? say.itsCoinsAreEasierToFollow : say.coinsOfTheSameSizeHideEachOth }}</p>
           </div>
         </div>
         <ul class="groups" *ngIf="seen.mixed !== 'no'">
@@ -42,7 +42,7 @@ export const EXAMPLE = '323df21f0b0756f98336437aa3d2fb87e02b59f1946b714a7b09df04
             <strong>{{ group.count }} × {{ btc(group.value) }} BTC</strong>
           </li>
           <li *ngIf="seen.groups.length > 5" i18n="@@mempool.mix-check.and-n-more-sizes">And {{ seen.groups.length - 5 }} more sizes</li>
-          <li *ngIf="seen.alone" class="alone">{{ seen.alone }} {{ seen.alone === 1 ? 'coin stands' : 'coins stand' }} out by size</li>
+          <li *ngIf="seen.alone" class="alone">{{ standsOut(seen.alone) }}</li>
         </ul>
         <p class="soft" i18n="@@mempool.mix-check.a-guess-from-the-sizes-not-proof">A guess from the sizes, not proof.</p>
         <a [routerLink]="['/tx' | relativeUrl, seenTxid]" i18n="@@mempool.written.open-the-payment">Open the payment</a>
@@ -52,7 +52,7 @@ export const EXAMPLE = '323df21f0b0756f98336437aa3d2fb87e02b59f1946b714a7b09df04
         <summary i18n="@@mempool.mix-check.check-a-proof-file">Check a proof file</summary>
         <label for="cj-package" i18n="@@mempool.mix-check.public-data-only-never-paste-keys">Public data only. Never paste keys.</label>
         <textarea id="cj-package" name="package" spellcheck="false" [(ngModel)]="packageText" (ngModelChange)="clear()" rows="5"></textarea>
-        <button type="button" (click)="verifyPackage()" [disabled]="inspecting || !packageText.trim()">{{ inspecting ? 'Checking…' : 'Check file' }}</button>
+        <button type="button" (click)="verifyPackage()" [disabled]="inspecting || !packageText.trim()">{{ inspecting ? say.checking : say.checkFile }}</button>
         <p class="problem" role="alert" *ngIf="loadError">{{ loadError }}</p>
       </details>
       <p class="back"><a [routerLink]="'/privacy/collaborative' | relativeUrl" i18n="@@mempool.mix-check.how-mixing-works">How mixing works</a></p>
@@ -92,6 +92,18 @@ export const EXAMPLE = '323df21f0b0756f98336437aa3d2fb87e02b59f1946b714a7b09df04
   `],
 })
 export class CollaborativePrivacyInspectComponent implements OnInit, OnDestroy {
+  standsOut(count: number): string { return count === 1 ? $localize`:@@mempool.mix-check.alone-one:1 coin stands out by size` : $localize`:@@mempool.mix-check.alone:${count}:n: coins stand out by size`; }
+  /** Words the page switches between. */
+  readonly say = {
+    checking: $localize`:@@mempool.common.checking:Checking…`,
+    check: $localize`:@@mempool.common.check:Check`,
+    itLooksMixed: $localize`:@@mempool.mix-check.it-looks-mixed:It looks mixed`,
+    itMayBeMixed: $localize`:@@mempool.mix-check.it-may-be-mixed:It may be mixed`,
+    itDoesNotLookMixed: $localize`:@@mempool.mix-check.it-does-not-look-mixed:It does not look mixed`,
+    itsCoinsAreEasierToFollow: $localize`:@@mempool.mix-check.its-coins-are-easier-to-follow:Its coins are easier to follow.`,
+    coinsOfTheSameSizeHideEachOth: $localize`:@@mempool.mix-check.coins-of-the-same-size-hide-each-oth:Coins of the same size hide each other.`,
+    checkFile: $localize`:@@mempool.mix-check.check-file:Check file`,
+  };
   txid = '';
   packageText = '';
   inspecting = false;
@@ -123,13 +135,13 @@ export class CollaborativePrivacyInspectComponent implements OnInit, OnDestroy {
   inspect(): void {
     this.clear();
     const txid = readTxid(this.txid);
-    if (!txid) { this.lookError = 'That is not a payment ID.'; return; }
+    if (!txid) { this.lookError = $localize`:@@mempool.mix-check.that-is-not-a-payment-id:That is not a payment ID.`; return; }
     this.looking = true;
     this.request = this.electrs.getTransaction$(txid).subscribe({
       next: payment => { this.looking = false; this.seenTxid = txid; this.look = lookForCoinjoin(payment); this.cd.markForCheck(); },
       error: err => {
         this.looking = false;
-        this.lookError = err?.status === 404 ? 'We cannot find this payment.' : 'Not available right now. Try again.';
+        this.lookError = err?.status === 404 ? $localize`:@@mempool.mix-check.we-cannot-find-this-payment:We cannot find this payment.` : $localize`:@@mempool.mix-check.not-available-right-now-try-again:Not available right now. Try again.`;
         this.cd.markForCheck();
       },
     });
@@ -142,13 +154,13 @@ export class CollaborativePrivacyInspectComponent implements OnInit, OnDestroy {
       if (this.packageText.length > 262144) { throw new Error(); }
       payload = JSON.parse(this.packageText);
       if (!payload || typeof payload !== 'object' || Array.isArray(payload) || typeof payload.protocol !== 'string' || !payload.protocol.trim() || payload.protocol.length > 128) { throw new Error(); }
-    } catch { this.loadError = 'This is not a proof file.'; return; }
+    } catch { this.loadError = $localize`:@@mempool.mix-check.this-is-not-a-proof-file:This is not a proof file.`; return; }
     this.inspecting = true;
     this.request = this.api.verifyPublicPackage$(payload).subscribe({
-      next: () => { this.inspecting = false; this.loadError = 'This file could not be verified.'; },
+      next: () => { this.inspecting = false; this.loadError = $localize`:@@mempool.mix-check.this-file-could-not-be-verified:This file could not be verified.`; },
       error: err => {
         this.inspecting = false;
-        this.loadError = err?.status === 503 ? 'File checks are unavailable right now.' : err?.status === 400 ? 'This file could not be read.' : 'Not available right now.';
+        this.loadError = err?.status === 503 ? $localize`:@@mempool.mix-check.file-checks-are-unavailable-right-no:File checks are unavailable right now.` : err?.status === 400 ? $localize`:@@mempool.mix-check.this-file-could-not-be-read:This file could not be read.` : $localize`:@@mempool.common.off:Not available right now.`;
       },
     });
   }

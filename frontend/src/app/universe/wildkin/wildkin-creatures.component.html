@@ -1,26 +1,26 @@
 <div class="container-xl page">
-  <app-wildkin-head heading="Wildkin creatures"></app-wildkin-head>
+  <app-wildkin-head heading="Wildkin creatures" i18n-heading="@@mempool.wk-one.wildkin-creatures"></app-wildkin-head>
   <ng-container *ngIf="vm$ | async as vm">
     <section class="card-box" *ngIf="vm.off"><app-wildkin-picture [quiet]="true"></app-wildkin-picture></section>
-    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'The creatures are not loading right now.'" (retry)="retry()"></app-page-state>
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && off" (retry)="retry()"></app-page-state>
 
     <section class="card-box mid" *ngIf="vm.kind === 'detail' && vm.selected as c">
       <span class="face large" aria-hidden="true">{{ c.name.slice(0, 1) }}</span>
       <h2>{{ c.name }}</h2>
       <p>{{ generation(c.generation) }} · {{ says(c.status) }}</p>
       <ng-container *ngIf="c.parentAId && c.parentBId">
-        <h3>Parents</h3>
+        <h3 i18n="@@3b5a01452f69c3aace016de63d4022209e1884b6">Parents</h3>
         <div class="go"><a class="btn btn-outline-primary" [routerLink]="['/wildkin/creature' | relativeUrl, c.parentAId]">{{ c.parentAId }}</a><a class="btn btn-outline-primary" [routerLink]="['/wildkin/creature' | relativeUrl, c.parentBId]">{{ c.parentBId }}</a></div>
       </ng-container>
-      <p *ngIf="c.hasBraided === false">It can still have one child.</p>
-      <div class="go"><a class="btn btn-primary" [routerLink]="['/inscription' | relativeUrl, c.inscriptionId]">See it on Bitcoin</a></div>
-      <details><summary>Details</summary><dl>
-        <dt>Name on Bitcoin</dt><dd>Inscription {{ c.inscriptionNumber | number }}</dd><dt>Owner</dt><dd>{{ c.ownerAddress }}</dd><dt>Coin that carries it</dt><dd>{{ c.bindingUtxo }}</dd><dt>Born in block</dt><dd>{{ c.birthBlockHeight | number }}</dd><dt>Genes</dt><dd>{{ c.genomeHex }}</dd><dt>Rules</dt><dd>Version {{ c.rulesetVersion }}</dd>
+      <p *ngIf="c.hasBraided === false" i18n="@@mempool.wk-one.it-can-still-have-one-child">It can still have one child.</p>
+      <div class="go"><a class="btn btn-primary" [routerLink]="['/inscription' | relativeUrl, c.inscriptionId]" i18n="@@mempool.wk-one.see-it-on-bitcoin">See it on Bitcoin</a></div>
+      <details><summary i18n="@@mempool.common.details">Details</summary><dl>
+        <dt i18n="@@mempool.wk-one.name-on-bitcoin">Name on Bitcoin</dt><dd i18n="@@mempool.wk-one.inscription-n">Inscription {{ c.inscriptionNumber | number }}</dd><dt i18n="@@mempool.wk-one.owner">Owner</dt><dd>{{ c.ownerAddress }}</dd><dt i18n="@@mempool.wk-one.coin-that-carries-it">Coin that carries it</dt><dd>{{ c.bindingUtxo }}</dd><dt i18n="@@mempool.wk-one.born-in-block">Born in block</dt><dd>{{ c.birthBlockHeight | number }}</dd><dt i18n="@@mempool.wk-one.genes">Genes</dt><dd>{{ c.genomeHex }}</dd><dt i18n="@@mempool.liquid.rules">Rules</dt><dd i18n="@@mempool.wk-one.version-n">Version {{ c.rulesetVersion }}</dd>
       </dl></details>
     </section>
 
     <section class="card-box" *ngIf="vm.kind === 'ready' && vm.creatures">
-      <p *ngIf="!vm.creatures.length" class="mid">None yet.</p>
+      <p *ngIf="!vm.creatures.length" class="mid" i18n="@@mempool.wk-one.none-yet">None yet.</p>
       <ul class="cards"><li *ngFor="let c of vm.creatures"><a class="item" [routerLink]="['/wildkin/creature' | relativeUrl, c.creatureId]"><span class="face" aria-hidden="true">{{ c.name.slice(0, 1) }}</span><span><b>{{ c.name }}</b><span class="quiet">{{ generation(c.generation) }} · {{ says(c.status) }}</span></span></a></li></ul>
     </section>
   </ng-container>

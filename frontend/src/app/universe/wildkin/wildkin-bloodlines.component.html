@@ -1,11 +1,11 @@
 <div class="container-xl page">
-  <app-wildkin-head heading="Wildkin families"></app-wildkin-head>
+  <app-wildkin-head heading="Wildkin families" i18n-heading="@@mempool.wk-fam.wildkin-families"></app-wildkin-head>
   <ng-container *ngIf="vm$ | async as vm">
     <section class="card-box" *ngIf="vm.off"><app-wildkin-picture [quiet]="true"></app-wildkin-picture></section>
-    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'The families are not loading right now.'" (retry)="retry()"></app-page-state>
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && off" (retry)="retry()"></app-page-state>
 
     <ng-container *ngIf="vm.kind === 'ready'">
-      <section class="card-box mid" *ngIf="!vm.braids?.length"><p>No children yet.</p></section>
+      <section class="card-box mid" *ngIf="!vm.braids?.length"><p i18n="@@mempool.wk-fam.no-children-yet">No children yet.</p></section>
       <section class="card-box mid" *ngFor="let b of vm.braids">
         <div class="tree">
           <a class="btn btn-outline-primary" [routerLink]="['/wildkin/creature' | relativeUrl, b.parentAId]">{{ b.parentAId }}</a><a class="btn btn-outline-primary" [routerLink]="['/wildkin/creature' | relativeUrl, b.parentBId]">{{ b.parentBId }}</a>
@@ -13,7 +13,7 @@
           <a class="btn btn-primary child" [routerLink]="['/wildkin/creature' | relativeUrl, b.heirCreatureId]">{{ b.heirCreatureId }}</a>
         </div>
         <p [class.good]="b.valid === true" [class.bad]="b.valid === false"><b>{{ braidVerdict(b.valid) }}</b></p>
-        <details><summary>Details</summary><dl><dt>Payment</dt><dd><a [routerLink]="['/tx' | relativeUrl, b.braidTxid]">{{ b.braidTxid }}</a></dd><dt>Block</dt><dd>{{ b.blockHeight | number }}</dd><dt>What was passed on</dt><dd>{{ b.inheritanceManifestHash }}</dd></dl></details>
+        <details><summary i18n="@@mempool.common.details">Details</summary><dl><dt i18n="@@mempool.follow.payment">Payment</dt><dd><a [routerLink]="['/tx' | relativeUrl, b.braidTxid]">{{ b.braidTxid }}</a></dd><dt i18n="@@universe.docs.api-block">Block</dt><dd>{{ b.blockHeight | number }}</dd><dt i18n="@@mempool.wk-fam.what-was-passed-on">What was passed on</dt><dd>{{ b.inheritanceManifestHash }}</dd></dl></details>
       </section>
     </ng-container>
   </ng-container>

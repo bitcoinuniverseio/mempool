@@ -28,19 +28,19 @@ export const WILDKIN_STYLES = `
   dt { color: var(--u-text-secondary); font-weight: 400; }
   dd { margin: 0 0 12px; overflow-wrap: anywhere; }
 `;
-const STATES: Record<string, string> = { active: 'At home', transferred: 'Moved to a new owner', braided: 'Has a child' };
-export const creatureSays = (status: unknown): string => STATES[String(status)] ?? 'Not known';
-export const generationSays = (generation: number): string => generation === 0 ? 'First family' : `Generation ${generation}`;
+const STATES: Record<string, string> = { active: $localize`:@@mempool.wildkin-word.at-home:At home`, transferred: $localize`:@@mempool.wildkin-word.moved-to-a-new-owner:Moved to a new owner`, braided: $localize`:@@mempool.wildkin-word.has-a-child:Has a child` };
+export const creatureSays = (status: unknown): string => STATES[String(status)] ?? $localize`:@@mempool.absp.not-known:Not known`;
+export const generationSays = (generation: number): string => generation === 0 ? $localize`:@@mempool.wildkin-word.first-family:First family` : $localize`:@@mempool.wildkin-word.generation:Generation ${generation}:n:`;
 
 @Component({
   selector: 'app-wildkin-head', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Wildkin pages">
-      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/wildkin' | relativeUrl">Start</a>
-      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="'/wildkin/creatures' | relativeUrl">Creatures</a>
-      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="'/wildkin/bloodlines' | relativeUrl">Families</a>
+    <nav class="nav nav-pills" aria-label="Wildkin pages" i18n-aria-label="@@mempool.wildkin-tab.wildkin-pages">
+      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/wildkin' | relativeUrl" i18n="@@mempool.stamp.t-start">Start</a>
+      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="'/wildkin/creatures' | relativeUrl" i18n="@@mempool.wildkin-tab.creatures">Creatures</a>
+      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="'/wildkin/bloodlines' | relativeUrl" i18n="@@mempool.wildkin-tab.families">Families</a>
     </nav>
   `,
   styles: [`
@@ -62,10 +62,10 @@ export class WildkinHeadComponent { @Input() heading = ''; }
       <path class="hot" d="M73 90c0 24 77 2 77 26M227 90c0 24-77 2-77 26" />
       <g transform="translate(101 104) scale(.68)"><path class="body kid" d="M42 30l8-16 12 12h22l12-12 8 16v26c0 34-62 34-62 0z" /><path d="M61 46v.1M85 46v.1M68 60c3 4 7 4 10 0" /></g>
     </svg>
-    <h2>Creatures with a family tree</h2>
+    <h2 i18n="@@mempool.wildkin-tab.creatures-with-a-family-tree">Creatures with a family tree</h2>
     <ng-container *ngIf="quiet">
-      <p>This is still an idea. There are none to show yet.</p>
-      <div class="go"><a class="btn btn-primary" [routerLink]="'/collections' | relativeUrl">See Bitcoin art</a></div>
+      <p i18n="@@mempool.wildkin-tab.this-is-still-an-idea-there-are-no">This is still an idea. There are none to show yet.</p>
+      <div class="go"><a class="btn btn-primary" [routerLink]="'/collections' | relativeUrl" i18n="@@mempool.wildkin-tab.see-bitcoin-art">See Bitcoin art</a></div>
     </ng-container>
   `,
   styles: [WILDKIN_STYLES, `

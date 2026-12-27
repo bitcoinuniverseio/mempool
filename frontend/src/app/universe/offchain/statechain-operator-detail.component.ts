@@ -19,12 +19,12 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
       <ng-container *ngIf="!loading && operator">
         <h1>{{ operator.display_name }}</h1>
         <section class="panel">
-          <h2>We have not checked this service</h2><p>Keep your backup file, and check every transfer.</p>
-          <a class="btn btn-primary" [routerLink]="'/offchain/statechains/verify' | relativeUrl">Check a transfer</a>
-          <p>We do not know its fee or limits. Ask before you send coins.</p>
-          <details><summary>Details</summary><dl>
-            <dt>Web address</dt><dd>{{ endpoint('clearnet') }}</dd><dt>Onion address</dt><dd>{{ endpoint('tor_onion') }}</dd>
-            <dt>Versions</dt><dd>{{ supportedVersions() }}</dd><dt>Key</dt><dd>{{ operator.operator_public_key }}</dd>
+          <h2 i18n="@@mempool.sc-service.we-have-not-checked-this-service">We have not checked this service</h2><p i18n="@@mempool.sc-service.keep-your-backup-file-and-check-ev">Keep your backup file, and check every transfer.</p>
+          <a class="btn btn-primary" [routerLink]="'/offchain/statechains/verify' | relativeUrl" i18n="@@mempool.off-home.check-a-transfer">Check a transfer</a>
+          <p i18n="@@mempool.sc-service.we-do-not-know-its-fee-or-limits-a">We do not know its fee or limits. Ask before you send coins.</p>
+          <details><summary i18n="@@mempool.common.details">Details</summary><dl>
+            <dt i18n="@@mempool.sc-service.web-address">Web address</dt><dd>{{ endpoint('clearnet') }}</dd><dt i18n="@@mempool.sc-service.onion-address">Onion address</dt><dd>{{ endpoint('tor_onion') }}</dd>
+            <dt i18n="@@mempool.sc-service.versions">Versions</dt><dd>{{ supportedVersions() }}</dd><dt i18n="@@mempool.payjoin-relay.key">Key</dt><dd>{{ operator.operator_public_key }}</dd>
           </dl></details>
         </section>
       </ng-container>
@@ -52,14 +52,14 @@ export class StatechainOperatorDetailComponent implements OnInit, OnDestroy {
 
   endpoint(kind: 'clearnet' | 'tor_onion'): string {
     const value = this.operator?.endpoints?.[kind];
-    return typeof value === 'string' && value.trim() ? value : 'Not reported';
+    return typeof value === 'string' && value.trim() ? value : $localize`:@@mempool.sc-service.not-reported:Not reported`;
   }
 
   supportedVersions(): string {
     const versions = this.operator?.supported_versions;
     return Array.isArray(versions) && versions.length > 0
       && versions.every(version => typeof version === 'string' && version.trim())
-      ? versions.join(', ') : 'Not reported';
+      ? versions.join(', ') : $localize`:@@mempool.sc-service.not-reported:Not reported`;
   }
 
   ngOnInit(): void { this.load(); }

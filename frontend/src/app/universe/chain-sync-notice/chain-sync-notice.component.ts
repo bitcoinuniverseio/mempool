@@ -33,6 +33,9 @@ export interface ChainSyncNotice {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChainSyncNoticeComponent {
+  endAt(chain: string, block: string): string { return $localize`:@@mempool.sync.end:${chain}:chain: blocks here end at ${block}:block:.`; }
+  comingIn(chain: string): string { return $localize`:@@mempool.sync.in:The newest ${chain}:chain: blocks are still coming in.`; }
+  onTheWay(count: string): string { return count === '1' ? $localize`:@@mempool.sync.one:1 newer one is on the way.` : $localize`:@@mempool.sync.many:${count}:n: newer ones are on the way.`; }
   notice$: Observable<IndependentChainNotice>;
   readonly name = explorerChainName;
 

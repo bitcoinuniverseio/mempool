@@ -27594,6 +27594,2878 @@
         <source>Turn on the alert</source>
         <target>开启提醒</target>
       </trans-unit>
+      <trans-unit id="mempool.jam.can-you-block-a-channel" datatype="html">
+        <source>Can you block a channel?</source>
+        <target>能堵住一个通道吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.of-n-slots-taken" datatype="html">
+        <source>of <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> slots taken</source>
+        <target>/ <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 个名额已占用</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.stuck" datatype="html">
+        <source>stuck</source>
+        <target>被卡住</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.it-would-cost" datatype="html">
+        <source>It would cost</source>
+        <target>将花费</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.in-fees" datatype="html">
+        <source>in fees.</source>
+        <target>手续费。</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.payments-that-never-finish" datatype="html">
+        <source>Payments that never finish</source>
+        <target>永不完成的付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.size-of-each" datatype="html">
+        <source>Size of each</source>
+        <target>每笔金额</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.protect-the-channel" datatype="html">
+        <source>Protect the channel</source>
+        <target>保护通道</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.slots-one-sender-may-take" datatype="html">
+        <source>Slots one sender may take</source>
+        <target>单个发送者可占名额</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.more-settings" datatype="html">
+        <source>More settings</source>
+        <target>更多设置</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.this-is-a-calculation-nothing-is-s" datatype="html">
+        <source>This is a calculation. Nothing is sent.</source>
+        <target>这只是计算，不会发送任何内容。</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.check-a-connection" datatype="html">
+        <source>Check a connection</source>
+        <target>检查连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.whoever-has-it-can-use-your-wallet" datatype="html">
+        <source>Whoever has it can use your wallet.</source>
+        <target>持有此链接的人都能使用您的钱包。</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.set-a-limit-in-the-wallet" datatype="html">
+        <source>Set a limit in the wallet.</source>
+        <target>请在钱包中设置限额。</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.it-talks-through-n" datatype="html">
+        <source>It talks through <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</source>
+        <target>通过 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 通信。</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.wallet-key" datatype="html">
+        <source>Wallet key</source>
+        <target>钱包密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.link-secret-hidden" datatype="html">
+        <source>Link, secret hidden</source>
+        <target>链接（已隐藏机密）</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.copy-the-whole-link-from-your-wall" datatype="html">
+        <source>Copy the whole link from your wallet and try again.</source>
+        <target>请从钱包复制完整链接后重试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.connection-link" datatype="html">
+        <source>Connection link</source>
+        <target>连接链接</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.stays-on-this-device" datatype="html">
+        <source>Stays on this device</source>
+        <target>仅留在此设备</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.did-a-provider-cheat" datatype="html">
+        <source>Did a provider cheat?</source>
+        <target>服务商作弊了吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.no-penalty-reported" datatype="html">
+        <source>No penalty reported.</source>
+        <target>未报告任何罚金。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.i-have-a-proof" datatype="html">
+        <source>I have a proof</source>
+        <target>我有证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.provider-key" datatype="html">
+        <source>Provider key</source>
+        <target>服务商密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.one-time-code" datatype="html">
+        <source>One-time code</source>
+        <target>一次性代码</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.first-vote" datatype="html">
+        <source>First vote</source>
+        <target>第一次投票</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.first-signature" datatype="html">
+        <source>First signature</source>
+        <target>第一个签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.second-vote" datatype="html">
+        <source>Second vote</source>
+        <target>第二次投票</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.second-signature" datatype="html">
+        <source>Second signature</source>
+        <target>第二个签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.a-miner-s-work" datatype="html">
+        <source>A miner's work</source>
+        <target>矿工的工作量</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.who-decides-what-gets-in" datatype="html">
+        <source>Who decides what gets in?</source>
+        <target>谁决定收录内容？</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.made-with" datatype="html">
+        <source>Made with</source>
+        <target>使用工具</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.number" datatype="html">
+        <source>Number</source>
+        <target>编号</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.when" datatype="html">
+        <source>When</source>
+        <target>时间</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.work" datatype="html">
+        <source>Work</source>
+        <target>工作量</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.difficulty" datatype="html">
+        <source>Difficulty</source>
+        <target>难度</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.pays-to" datatype="html">
+        <source>Pays to</source>
+        <target>付给</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.builds-on" datatype="html">
+        <source>Builds on</source>
+        <target>基于</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.we-have-not-checked-this-service" datatype="html">
+        <source>We have not checked this service</source>
+        <target>我们未核对此服务</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.keep-your-backup-file-and-check-ev" datatype="html">
+        <source>Keep your backup file, and check every transfer.</source>
+        <target>请保留备份文件，并检查每次转交。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.we-do-not-know-its-fee-or-limits-a" datatype="html">
+        <source>We do not know its fee or limits. Ask before you send coins.</source>
+        <target>我们不清楚其费用和限额，发送前请先询问。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.web-address" datatype="html">
+        <source>Web address</source>
+        <target>网址</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.onion-address" datatype="html">
+        <source>Onion address</source>
+        <target>洋葱地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.versions" datatype="html">
+        <source>Versions</source>
+        <target>版本</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.who-decides-what-gets-into-a-block" datatype="html">
+        <source>Who decides what gets into a block?</source>
+        <target>谁决定区块收录什么？</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.mostly-the-pool" datatype="html">
+        <source>Mostly, the pool</source>
+        <target>多数情况下是矿池</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.it-can-be-the-miner" datatype="html">
+        <source>It can be the miner</source>
+        <target>也可以是矿工</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.miners-can-decide-here" datatype="html">
+        <source>Miners can decide here</source>
+        <target>矿工可在此自行决定</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.we-could-not-load-this-week-s-bloc" datatype="html">
+        <source>We could not load this week's blocks.</source>
+        <target>无法加载本周的区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.see-all-the-ways" datatype="html">
+        <source>See all the ways</source>
+        <target>查看所有方式</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.way-to-mix" datatype="html">
+        <source>Way to mix</source>
+        <target>混合方式</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.coins-in" datatype="html">
+        <source>Coins in</source>
+        <target>放入的币</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.coins-out" datatype="html">
+        <source>Coins out</source>
+        <target>取出的币</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.network-fee" datatype="html">
+        <source>Network fee</source>
+        <target>网络手续费</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.mixing-fee" datatype="html">
+        <source>Mixing fee</source>
+        <target>混合费用</target>
+      </trans-unit>
+      <trans-unit id="mempool.speed.how-fast-blocks-travel" datatype="html">
+        <source>How fast blocks travel</source>
+        <target>区块传播有多快</target>
+      </trans-unit>
+      <trans-unit id="mempool.speed.nodes-watching" datatype="html">
+        <source>nodes watching</source>
+        <target>个节点在观察</target>
+      </trans-unit>
+      <trans-unit id="mempool.speed.latest-blocks" datatype="html">
+        <source>Latest blocks</source>
+        <target>最新区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.speed.no-blocks-yet" datatype="html">
+        <source>No blocks yet.</source>
+        <target>暂无区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.speed.half" datatype="html">
+        <source>Half</source>
+        <target>一半</target>
+      </trans-unit>
+      <trans-unit id="mempool.speed.nearly-all" datatype="html">
+        <source>Nearly all</source>
+        <target>几乎全部</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-lock.locked-coins" datatype="html">
+        <source>Locked coins</source>
+        <target>已锁定的币</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-lock.joinmarket-sellers-lock-coins-to-s" datatype="html">
+        <source>JoinMarket sellers lock coins to show they are real.</source>
+        <target>JoinMarket 卖家锁定币以表明其真实性。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-lock.no-locked-coins-to-show-right-now" datatype="html">
+        <source>No locked coins to show right now.</source>
+        <target>目前没有可显示的锁定币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-lock.locked-until-block" datatype="html">
+        <source>Locked until block</source>
+        <target>锁定至区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-lock.seller" datatype="html">
+        <source>Seller</source>
+        <target>卖家</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.practice-a-payjoin" datatype="html">
+        <source>Practice a Payjoin</source>
+        <target>练习 Payjoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.practice-only-no-real-payment-is-m" datatype="html">
+        <source>Practice only. No real payment is made.</source>
+        <target>仅供练习，不会产生真实付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.how-much-do-you-pay" datatype="html">
+        <source>How much do you pay?</source>
+        <target>您付多少？</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.do-it-for-real-pick-a-wallet" datatype="html">
+        <source>Do it for real: pick a wallet</source>
+        <target>真实操作：选择钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.start-over" datatype="html">
+        <source>Start over</source>
+        <target>重新开始</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.real-payjoins-need-two-compatible" datatype="html">
+        <source>Real Payjoins need two compatible wallets with funds. You cannot send one here.</source>
+        <target>真实 Payjoin 需要两个兼容且有余额的钱包，此处无法发送。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-start.the-coin-stays-the-key-moves" datatype="html">
+        <source>The coin stays. The key moves.</source>
+        <target>币不动，密钥转手。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-start.a-service-helps-and-must-forget-th" datatype="html">
+        <source>A service helps, and must forget the old key.</source>
+        <target>由服务协助，且必须忘记旧密钥。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-start.we-do-not-list-any-service-yet" datatype="html">
+        <source>We do not list any service yet.</source>
+        <target>我们尚未列出任何服务。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-start.check-a-service-s-file" datatype="html">
+        <source>Check a service's file</source>
+        <target>检查服务文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.our-node" datatype="html">
+        <source>Our node</source>
+        <target>我们的节点</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.other-node" datatype="html">
+        <source>Other node</source>
+        <target>对方节点</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.of-n" datatype="html">
+        <source>of <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>/ <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.slots-taken" datatype="html">
+        <source>slots taken</source>
+        <target>个名额已占用</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.waiting" datatype="html">
+        <source>waiting</source>
+        <target>等待中</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.counts-in-n" datatype="html">
+        <source>Counts in: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>计价单位：<x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.this-mint-keeps-the-bitcoin-keep-o" datatype="html">
+        <source>This mint keeps the bitcoin. Keep only small amounts here.</source>
+        <target>比特币由此铸币方保管，请仅存放小额。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.address" datatype="html">
+        <source>Address</source>
+        <target>地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.last-answer" datatype="html">
+        <source>Last answer</source>
+        <target>最近应答</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.money-it-made" datatype="html">
+        <source>Money it made</source>
+        <target>已发行货币</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.can-i-trust-these-filters" datatype="html">
+        <source>Can I trust these filters?</source>
+        <target>这些过滤器可信吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.a-changed-filter-would-break-the-c" datatype="html">
+        <source>A changed filter would break the chain.</source>
+        <target>被改动的过滤器会使链断开。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.your-device-checked-our-filters-fo" datatype="html">
+        <source>Your device checked our filters for blocks <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> to <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>.</source>
+        <target>您的设备已核对区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 至 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> 的过滤器。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.choose-blocks" datatype="html">
+        <source>Choose blocks</source>
+        <target>选择区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.from" datatype="html">
+        <source>From</source>
+        <target>从</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.to" datatype="html">
+        <source>To</source>
+        <target>到</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.do-other-servers-say-the-same" datatype="html">
+        <source>Do other servers say the same?</source>
+        <target>其他服务器的答案一样吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.ask-them" datatype="html">
+        <source>Ask them</source>
+        <target>询问它们</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-who.they-bring-people-together-they-ne" datatype="html">
+        <source>They bring people together. They never hold your coins.</source>
+        <target>他们把人聚在一起，从不保管您的币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-who.nobody-to-show-right-now" datatype="html">
+        <source>Nobody to show right now.</source>
+        <target>目前没有可显示的对象。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pool-vs.n-the-same-payments" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>% the same payments</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>% 的付款相同</target>
+      </trans-unit>
+      <trans-unit id="mempool.pool-vs.a-miner-s-block-next-to-a-pool-s-b" datatype="html">
+        <source>A miner's block next to a pool's, block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>矿工的区块与矿池的区块对比，区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.pool-vs.picks-the-payments" datatype="html">
+        <source>Picks the payments</source>
+        <target>选择付款者</target>
+      </trans-unit>
+      <trans-unit id="mempool.pool-vs.pays-you" datatype="html">
+        <source>Pays you</source>
+        <target>付款给您者</target>
+      </trans-unit>
+      <trans-unit id="mempool.pool-vs.use-it-today" datatype="html">
+        <source>Use it today?</source>
+        <target>现在可用？</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.is-this-node-reliable" datatype="html">
+        <source>Is this node reliable?</source>
+        <target>此节点可靠吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.online" datatype="html">
+        <source>online</source>
+        <target>在线</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.across-n-nodes-last-30-days" datatype="html">
+        <source>Across <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> nodes, last 30 days</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 个节点，最近 30 天</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.most-reliable" datatype="html">
+        <source>Most reliable</source>
+        <target>最可靠</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.n-online" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>% online</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>% 在线</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.closed-in-the-last-24-hours" datatype="html">
+        <source>Closed in the last 24 hours</source>
+        <target>最近 24 小时关闭</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-closed.a-channel-closed" datatype="html">
+        <source>A channel closed</source>
+        <target>通道已关闭</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-closed.not-settled-yet" datatype="html">
+        <source>Not settled yet</source>
+        <target>尚未结算</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-closed.lock-lasts" datatype="html">
+        <source>Lock lasts</source>
+        <target>锁定时长</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-closed.n-blocks-about-n" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> blocks, about <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 个区块，约 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.fedi.can-pay-over-lightning" datatype="html">
+        <source>Can pay over Lightning</source>
+        <target>可通过闪电网络付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedi.this-group-keeps-the-bitcoin-join" datatype="html">
+        <source>This group keeps the bitcoin. Join only if you trust it.</source>
+        <target>比特币由此群组保管，信任它再加入。</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedi.check-an-invitation" datatype="html">
+        <source>Check an invitation</source>
+        <target>检查邀请</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedi.group" datatype="html">
+        <source>Group</source>
+        <target>群组</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedi.last-step" datatype="html">
+        <source>Last step</source>
+        <target>最近进度</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-far.how-far-is-our-node" datatype="html">
+        <source>How far is our node?</source>
+        <target>我们的节点进展如何？</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-far.we-do-not-show-our-node-yet" datatype="html">
+        <source>We do not show our node yet</source>
+        <target>暂不显示我们的节点</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-far.no-node-yet" datatype="html">
+        <source>No node yet.</source>
+        <target>暂无节点。</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-far.newest-block" datatype="html">
+        <source>newest block</source>
+        <target>最新区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-far.old-blocks-checked" datatype="html">
+        <source>old blocks checked</source>
+        <target>已核对的旧区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-far.seen-n" datatype="html">
+        <source>Seen <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>观察于 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-home.your-coin-s-past-goes-to-a-strange" datatype="html">
+        <source>Your coin's past goes to a stranger</source>
+        <target>您的币的历史转给陌生人</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-home.you-get-a-coin-with-a-different-pa" datatype="html">
+        <source>You get a coin with a different past.</source>
+        <target>您得到一个历史不同的币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.race.block-race" datatype="html">
+        <source>Block race</source>
+        <target>区块竞争</target>
+      </trans-unit>
+      <trans-unit id="mempool.race.both-blocks" datatype="html">
+        <source>Both blocks</source>
+        <target>两个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.race.first-seen" datatype="html">
+        <source>First seen</source>
+        <target>首次发现</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.fast-relay" datatype="html">
+        <source>Fast relay</source>
+        <target>快速中继</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.normal" datatype="html">
+        <source>Normal</source>
+        <target>普通</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.compact-blocks" datatype="html">
+        <source>Compact blocks</source>
+        <target>紧凑区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.already-here" datatype="html">
+        <source>Already here</source>
+        <target>已在本地</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.lock-bitcoin-help-another-chain" datatype="html">
+        <source>Lock bitcoin, help another chain</source>
+        <target>锁定比特币，助力另一条链</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.locked-right-now" datatype="html">
+        <source>locked right now</source>
+        <target>目前已锁定</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.n-providers-vote-for-you-if-yours" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> providers vote for you. If yours cheats, you can lose part of your bitcoin.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 个服务商代您投票。若您的服务商作弊，您可能损失部分比特币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.see-the-providers" datatype="html">
+        <source>See the providers</source>
+        <target>查看服务商</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.compare-both-chains" datatype="html">
+        <source>Compare both chains</source>
+        <target>对比两条链</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-who.who-votes-for-me" datatype="html">
+        <source>Who votes for me?</source>
+        <target>谁代我投票？</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-who.no-providers-yet" datatype="html">
+        <source>No providers yet.</source>
+        <target>暂无服务商。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-who.trusted-with" datatype="html">
+        <source>Trusted with</source>
+        <target>受托金额</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-who.penalty" datatype="html">
+        <source>Penalty</source>
+        <target>罚金</target>
+      </trans-unit>
+      <trans-unit id="mempool.mints.cashu-mints" datatype="html">
+        <source>Cashu mints</source>
+        <target>Cashu 铸币方</target>
+      </trans-unit>
+      <trans-unit id="mempool.mints.no-mint-yet" datatype="html">
+        <source>No mint yet.</source>
+        <target>暂无铸币方。</target>
+      </trans-unit>
+      <trans-unit id="mempool.jm.don-t-pay-with-joinmarket" datatype="html">
+        <source>Don't pay with JoinMarket</source>
+        <target>请勿使用 JoinMarket 付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.jm.you-can-lose-all-the-coins-you-use" datatype="html">
+        <source>You can lose all the coins you use. It is no longer fixed.</source>
+        <target>您可能损失所用的全部币，它已不再修复。</target>
+      </trans-unit>
+      <trans-unit id="mempool.jm.read-their-warning" datatype="html">
+        <source>Read their warning</source>
+        <target>阅读其警告</target>
+      </trans-unit>
+      <trans-unit id="mempool.jm-page.other-choices" datatype="html">
+        <source>Other choices</source>
+        <target>其他选择</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-both.do-both-chains-agree" datatype="html">
+        <source>Do both chains agree?</source>
+        <target>两条链一致吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-both.locked-on-bitcoin" datatype="html">
+        <source>Locked on Bitcoin</source>
+        <target>比特币上已锁定</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-both.counted-by-the-other-chain" datatype="html">
+        <source>Counted by the other chain</source>
+        <target>另一条链统计</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-both.as-reported-the-same-total-does-no" datatype="html">
+        <source>As reported. The same total does not prove every stake matches.</source>
+        <target>按上报内容显示，总额相同不代表每笔都相符。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-node.online-30-days" datatype="html">
+        <source>online, 30 days</source>
+        <target>在线，30 天</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-node.does-it-answer" datatype="html">
+        <source>Does it answer?</source>
+        <target>有应答吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-sell.who-sells-lightning-channels" datatype="html">
+        <source>Who sells Lightning channels?</source>
+        <target>谁出售闪电通道？</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-sell.in-channels" datatype="html">
+        <source>in channels</source>
+        <target>在通道中</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-sell.is-it-reliable" datatype="html">
+        <source>Is it reliable?</source>
+        <target>可靠吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedis.fedimint-groups" datatype="html">
+        <source>Fedimint groups</source>
+        <target>Fedimint 群组</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedis.no-group-yet" datatype="html">
+        <source>No group yet.</source>
+        <target>暂无群组。</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-pick.pick-a-snapshot" datatype="html">
+        <source>Pick a snapshot</source>
+        <target>选择快照</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-pick.no-snapshot-yet" datatype="html">
+        <source>No snapshot yet.</source>
+        <target>暂无快照。</target>
+      </trans-unit>
+      <trans-unit id="mempool.races.block-races" datatype="html">
+        <source>Block races</source>
+        <target>区块竞争</target>
+      </trans-unit>
+      <trans-unit id="mempool.races.no-races-seen" datatype="html">
+        <source>No races seen.</source>
+        <target>未发现竞争。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stakes.no-stakes-yet" datatype="html">
+        <source>No stakes yet.</source>
+        <target>暂无质押。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stakes.lock-n" datatype="html">
+        <source>Lock: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>锁定：<x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-svc.swap-services" datatype="html">
+        <source>Swap services</source>
+        <target>兑换服务</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-svc.fees-and-limits" datatype="html">
+        <source>Fees and limits</source>
+        <target>费用与限额</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-one.see-all-services" datatype="html">
+        <source>See all services</source>
+        <target>查看所有服务</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-one.its-key-not-checked-by-us" datatype="html">
+        <source>Its key, not checked by us</source>
+        <target>其密钥（我们未核对）</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.lightning-messages" datatype="html">
+        <source>Lightning messages</source>
+        <target>闪电消息</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.no-message-readings-yet" datatype="html">
+        <source>No message readings yet</source>
+        <target>暂无消息数据</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.lightning-node" datatype="html">
+        <source>Lightning node</source>
+        <target>闪电节点</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.keep-channels-open" datatype="html">
+        <source>Keep channels open</source>
+        <target>保持通道畅通</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.read-more" datatype="html">
+        <source>Read more</source>
+        <target>了解更多</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-one.all-servers" datatype="html">
+        <source>All servers</source>
+        <target>全部服务器</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-one.check-a-filter" datatype="html">
+        <source>Check a filter</source>
+        <target>检查过滤器</target>
+      </trans-unit>
+      <trans-unit id="mempool.plan-node.you-entered-n-gb-we-measured-n-gb" datatype="html">
+        <source>You entered <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> GB. We measured <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> GB.</source>
+        <target>您输入 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> GB，我们测得 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> GB。</target>
+      </trans-unit>
+      <trans-unit id="mempool.plan-node.bitcoin-core-n-block-n" datatype="html">
+        <source>Bitcoin Core <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, block <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target>Bitcoin Core <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>，区块 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-slots.payment-slots" datatype="html">
+        <source>Payment slots</source>
+        <target>付款名额</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.channel-size-sats" datatype="html">
+        <source>Channel size (sats)</source>
+        <target>通道大小（聪）</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.slots" datatype="html">
+        <source>Slots</source>
+        <target>名额</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.most-that-may-wait-sats" datatype="html">
+        <source>Most that may wait (sats)</source>
+        <target>最多可等待（聪）</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.stuck-for-seconds" datatype="html">
+        <source>Stuck for (seconds)</source>
+        <target>卡住时长（秒）</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.fee-to-enter-1-1000-sat" datatype="html">
+        <source>Fee to enter (1/1000 sat)</source>
+        <target>进入费用（1/1000 聪）</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.fee-per-second-1-1000-sat" datatype="html">
+        <source>Fee per second (1/1000 sat)</source>
+        <target>每秒费用（1/1000 聪）</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.blocked-no-free-slot" datatype="html">
+        <source>Blocked. No free slot.</source>
+        <target>已堵塞，没有空余名额。</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.protected-still-open" datatype="html">
+        <source>Protected. Still open.</source>
+        <target>已受保护，仍然畅通。</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.blocked-too-much-is-waiting" datatype="html">
+        <source>Blocked. Too much is waiting.</source>
+        <target>已堵塞，等待金额过多。</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.still-open" datatype="html">
+        <source>Still open</source>
+        <target>仍然畅通</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.that-did-not-work-check-the-numbers" datatype="html">
+        <source>That did not work. Check the numbers.</source>
+        <target>未成功，请检查数字。</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.the-link-is-complete" datatype="html">
+        <source>The link is complete</source>
+        <target>链接完整</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.this-link-does-not-work" datatype="html">
+        <source>This link does not work</source>
+        <target>此链接无效</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.we-cannot-check-this-proof-yet" datatype="html">
+        <source>We cannot check this proof yet</source>
+        <target>暂时无法检查此证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.double-vote" datatype="html">
+        <source>Double vote</source>
+        <target>重复投票</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.possible-double-vote" datatype="html">
+        <source>Possible double vote</source>
+        <target>可能重复投票</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.reported-proven" datatype="html">
+        <source>Reported proven</source>
+        <target>据报已证实</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.not-proven" datatype="html">
+        <source>Not proven</source>
+        <target>未证实</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.not-enough-to-prove-it" datatype="html">
+        <source>Not enough to prove it</source>
+        <target>不足以证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.this-is-not-a-proof" datatype="html">
+        <source>This is not a proof</source>
+        <target>这不是证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.we-do-not-know-this-work" datatype="html">
+        <source>We do not know this work</source>
+        <target>未找到此工作量</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.we-cannot-read-this-yet" datatype="html">
+        <source>We cannot read this yet</source>
+        <target>暂时无法读取</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.we-could-not-load-this-try-again" datatype="html">
+        <source>We could not load this. Try again.</source>
+        <target>无法加载，请重试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.not-reported" datatype="html">
+        <source>Not reported</source>
+        <target>未上报</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.no-mix-in-this-link" datatype="html">
+        <source>No mix in this link.</source>
+        <target>此链接中没有混合。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.a-mix" datatype="html">
+        <source>A mix</source>
+        <target>一次混合</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.we-do-not-follow-single-mixes-yet-yo" datatype="html">
+        <source>We do not follow single mixes yet. You can still check a payment.</source>
+        <target>暂不跟踪单次混合，您仍可检查付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.the-crowd-is-not-known" datatype="html">
+        <source>The crowd is not known</source>
+        <target>人数未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.finished" datatype="html">
+        <source>Finished</source>
+        <target>已完成</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.still-going" datatype="html">
+        <source>Still going</source>
+        <target>进行中</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.ended" datatype="html">
+        <source>Ended</source>
+        <target>结束时间</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.started" datatype="html">
+        <source>Started</source>
+        <target>开始时间</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-lock.open-again" datatype="html">
+        <source>Open again</source>
+        <target>已解锁</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.you-prepare-the-payment" datatype="html">
+        <source>You prepare the payment</source>
+        <target>您准备付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.next-the-shop-adds-a-coin" datatype="html">
+        <source>Next: the shop adds a coin</source>
+        <target>接下来：商店加入一个币</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.the-shop-adds-a-coin" datatype="html">
+        <source>The shop adds a coin</source>
+        <target>商店加入一个币</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.next-sign-and-send" datatype="html">
+        <source>Next: sign and send</source>
+        <target>接下来：签名并发送</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.you-sign-and-it-is-sent" datatype="html">
+        <source>You sign, and it is sent</source>
+        <target>您签名后即发送</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.enter-a-whole-number-of-sats" datatype="html">
+        <source>Enter a whole number of sats.</source>
+        <target>请输入整数聪。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.starting" datatype="html">
+        <source>Starting…</source>
+        <target>开始中…</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.one-moment" datatype="html">
+        <source>One moment…</source>
+        <target>请稍候…</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.channel-not-found" datatype="html">
+        <source>Channel not found.</source>
+        <target>未找到通道。</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.coming-in" datatype="html">
+        <source>Coming in</source>
+        <target>转入</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.going-out" datatype="html">
+        <source>Going out</source>
+        <target>转出</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.cashu-mint" datatype="html">
+        <source>Cashu mint</source>
+        <target>Cashu 铸币方</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.we-could-not-load-this" datatype="html">
+        <source>We could not load this.</source>
+        <target>无法加载。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.answers-now" datatype="html">
+        <source>Answers now</source>
+        <target>目前可应答</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.not-reached" datatype="html">
+        <source>Not reached</source>
+        <target>无法连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.not-checked" datatype="html">
+        <source>Not checked</source>
+        <target>未核对</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.in-use" datatype="html">
+        <source>in use</source>
+        <target>使用中</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.these-filters-do-not-fit-together-do" datatype="html">
+        <source>These filters do not fit together. Do not trust them.</source>
+        <target>这些过滤器不吻合，请勿信任。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.one-of-these-blocks-does-not-exist-y" datatype="html">
+        <source>One of these blocks does not exist yet.</source>
+        <target>其中某个区块尚不存在。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.we-only-have-filters-for-bitcoin-its" datatype="html">
+        <source>We only have filters for Bitcoin itself so far.</source>
+        <target>目前只有比特币主网的过滤器。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.checking" datatype="html">
+        <source>Checking</source>
+        <target>检查中</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.let-your-device-check-them" datatype="html">
+        <source>Let your device check them</source>
+        <target>让您的设备来核对</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.servers-gave-different-answers" datatype="html">
+        <source>Servers gave different answers</source>
+        <target>服务器给出不同答案</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.not-finished-yet" datatype="html">
+        <source>Not finished yet</source>
+        <target>尚未完成</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-who.no-name-given" datatype="html">
+        <source>No name given</source>
+        <target>未提供名称</target>
+      </trans-unit>
+      <trans-unit id="mempool.pool-vs.see-the-pools" datatype="html">
+        <source>See the pools</source>
+        <target>查看矿池</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.both-sides-agreed" datatype="html">
+        <source>Both sides agreed</source>
+        <target>双方一致同意</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.one-side-left-alone" datatype="html">
+        <source>One side left alone</source>
+        <target>一方单独退出</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.caught-cheating" datatype="html">
+        <source>Caught cheating</source>
+        <target>作弊被发现</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-closed.one-side-was-caught-cheating" datatype="html">
+        <source>One side was caught cheating</source>
+        <target>一方作弊被发现</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-closed.closed" datatype="html">
+        <source>Closed</source>
+        <target>已关闭</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedi.fedimint-group" datatype="html">
+        <source>Fedimint group</source>
+        <target>Fedimint 群组</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.looking" datatype="html">
+        <source>Looking</source>
+        <target>查找中</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.no-activity-in-these-blocks" datatype="html">
+        <source>No activity in these blocks</source>
+        <target>这些区块中没有活动</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.choose-which-blocks-to-check" datatype="html">
+        <source>Choose which blocks to check.</source>
+        <target>请选择要检查的区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.the-block-data-did-not-check-out-so" datatype="html">
+        <source>The block data did not check out, so there is no answer.</source>
+        <target>区块数据核对不符，因此没有答案。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.your-filter-data-is-not-valid" datatype="html">
+        <source>Your filter data is not valid.</source>
+        <target>您的过滤器数据无效。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.we-could-not-get-older-blocks-right" datatype="html">
+        <source>We could not get older blocks right now. There may be activity in them.</source>
+        <target>目前无法获取更早的区块，其中可能有活动。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.not-available-right-now-this-does-no" datatype="html">
+        <source>Not available right now. This does not mean there was no activity.</source>
+        <target>暂不可用，这并不表示没有活动。</target>
+      </trans-unit>
+      <trans-unit id="mempool.race.pool-not-known" datatype="html">
+        <source>Pool not known</source>
+        <target>未知矿池</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.same-speed" datatype="html">
+        <source>Same speed</source>
+        <target>速度相同</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.downloaded-whole" datatype="html">
+        <source>Downloaded whole</source>
+        <target>完整下载</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.put-together-here" datatype="html">
+        <source>Put together here</source>
+        <target>在本地拼合</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.could-not-be-put-together" datatype="html">
+        <source>Could not be put together</source>
+        <target>无法拼合</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.no-penalty-reported" datatype="html">
+        <source>No penalty reported</source>
+        <target>未报告罚金</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-who.no-name" datatype="html">
+        <source>No name</source>
+        <target>无名称</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-both.both-report-the-same-total" datatype="html">
+        <source>Both report the same total</source>
+        <target>两者上报总额相同</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-both.the-totals-differ" datatype="html">
+        <source>The totals differ</source>
+        <target>总额不一致</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-node.no-answer" datatype="html">
+        <source>No answer</source>
+        <target>无应答</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-sell.buy-a-channel" datatype="html">
+        <source>Buy a channel</source>
+        <target>购买通道</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-sell.get-paid-right-away" datatype="html">
+        <source>Get paid right away</source>
+        <target>即时收款</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-sell.wake-up-your-phone" datatype="html">
+        <source>Wake up your phone</source>
+        <target>唤醒您的手机</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-one.no-provider-in-this-link" datatype="html">
+        <source>No provider in this link.</source>
+        <target>此链接中没有服务。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-one.provider-not-found" datatype="html">
+        <source>Provider not found.</source>
+        <target>未找到服务。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-one.swap-service" datatype="html">
+        <source>Swap service</source>
+        <target>兑换服务</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.waiting" datatype="html">
+        <source>Waiting</source>
+        <target>等待中</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.queue-full" datatype="html">
+        <source>Queue full</source>
+        <target>队列占用</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.handled-per-second" datatype="html">
+        <source>Handled per second</source>
+        <target>每秒处理</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.dropped" datatype="html">
+        <source>Dropped</source>
+        <target>已丢弃</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.limit" datatype="html">
+        <source>Limit</source>
+        <target>限制</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.node-not-found" datatype="html">
+        <source>Node not found.</source>
+        <target>未找到节点。</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.circuit-breaker" datatype="html">
+        <source>Circuit breaker</source>
+        <target>熔断器</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.messages" datatype="html">
+        <source>Messages</source>
+        <target>消息</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.copy-key" datatype="html">
+        <source>Copy key</source>
+        <target>复制密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.slot-limit" datatype="html">
+        <source>Slot limit</source>
+        <target>名额上限</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.only-so-many-payments-may-wait-at-on" datatype="html">
+        <source>Only so many payments may wait at once.</source>
+        <target>同时等待的付款数量有限。</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.fee-for-waiting" datatype="html">
+        <source>Fee for waiting</source>
+        <target>等待费用</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.holding-a-slot-longer-costs-more" datatype="html">
+        <source>Holding a slot longer costs more.</source>
+        <target>占用名额越久，费用越高。</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.one-neighbour-cannot-fill-every-slot" datatype="html">
+        <source>One neighbour cannot fill every slot.</source>
+        <target>单个邻居无法占满所有名额。</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.message-limit" datatype="html">
+        <source>Message limit</source>
+        <target>消息上限</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.too-many-messages-are-turned-away" datatype="html">
+        <source>Too many messages are turned away.</source>
+        <target>过多的消息会被拒绝。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-arrive.we-cannot-estimate-this-yet" datatype="html">
+        <source>We cannot estimate this yet</source>
+        <target>暂时无法估算</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-arrive.we-could-not-check-it-try-again" datatype="html">
+        <source>We could not check it. Try again.</source>
+        <target>无法检查，请重试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-one.filters-up-to-block" datatype="html">
+        <source>Filters up to block</source>
+        <target>过滤器截至区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-one.answers-in" datatype="html">
+        <source>Answers in</source>
+        <target>应答时间</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-one.software" datatype="html">
+        <source>Software</source>
+        <target>软件</target>
+      </trans-unit>
+      <trans-unit id="mempool.plan-node.not-found" datatype="html">
+        <source>Not found</source>
+        <target>未找到</target>
+      </trans-unit>
+      <trans-unit id="mempool.plan-node.this-does-not-work" datatype="html">
+        <source>This does not work</source>
+        <target>不可行</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.that-is-not-a-payment-id" datatype="html">
+        <source>That is not a payment ID.</source>
+        <target>这不是付款 ID。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.we-cannot-find-this-payment" datatype="html">
+        <source>We cannot find this payment.</source>
+        <target>找不到此付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.not-available-right-now-try-again" datatype="html">
+        <source>Not available right now. Try again.</source>
+        <target>暂不可用，请重试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.this-is-not-a-proof-file" datatype="html">
+        <source>This is not a proof file.</source>
+        <target>这不是证明文件。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.this-file-could-not-be-verified" datatype="html">
+        <source>This file could not be verified.</source>
+        <target>无法验证此文件。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.file-checks-are-unavailable-right-no" datatype="html">
+        <source>File checks are unavailable right now.</source>
+        <target>目前无法检查文件。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.this-file-could-not-be-read" datatype="html">
+        <source>This file could not be read.</source>
+        <target>无法读取此文件。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.it-looks-mixed" datatype="html">
+        <source>It looks mixed</source>
+        <target>看起来已混合</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.it-may-be-mixed" datatype="html">
+        <source>It may be mixed</source>
+        <target>可能已混合</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.it-does-not-look-mixed" datatype="html">
+        <source>It does not look mixed</source>
+        <target>看起来未混合</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.its-coins-are-easier-to-follow" datatype="html">
+        <source>Its coins are easier to follow.</source>
+        <target>其中的币更容易追踪。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.coins-of-the-same-size-hide-each-oth" datatype="html">
+        <source>Coins of the same size hide each other.</source>
+        <target>相同金额的币可互相掩护。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.check-file" datatype="html">
+        <source>Check file</source>
+        <target>检查文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.the-run-did-not-report-this-check" datatype="html">
+        <source>The run did not report this check.</source>
+        <target>本次运行未报告此项检查。</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.a-fingerprint-has-64-characters-0-to" datatype="html">
+        <source>A fingerprint has 64 characters: 0 to 9 and a to f.</source>
+        <target>指纹为 64 个字符：0 至 9 和 a 至 f。</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.being-checked" datatype="html">
+        <source>being checked</source>
+        <target>检查中</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.not-checked" datatype="html">
+        <source>not checked</source>
+        <target>未检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.an-unknown-place" datatype="html">
+        <source>an unknown place</source>
+        <target>未知来源</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.faster" datatype="html">
+        <source><x id="by" equiv-text="by"/> faster</source>
+        <target>快 <x id="by" equiv-text="by"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.slower" datatype="html">
+        <source><x id="by" equiv-text="by"/> slower</source>
+        <target>慢 <x id="by" equiv-text="by"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.lost-fixed" datatype="html">
+        <source><x id="n" equiv-text="n"/>% lost on the way, repaired</source>
+        <target>途中丢失 <x id="n" equiv-text="n"/>%，已修复</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.lost" datatype="html">
+        <source><x id="n" equiv-text="n"/>% lost on the way, not repaired</source>
+        <target>途中丢失 <x id="n" equiv-text="n"/>%，未修复</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.fetched-one" datatype="html">
+        <source>1 transaction had to be fetched</source>
+        <target>需要补取 1 笔交易</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.fetched" datatype="html">
+        <source><x id="n" equiv-text="n"/> transactions had to be fetched</source>
+        <target>需要补取 <x id="n" equiv-text="n"/> 笔交易</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.penalised" datatype="html">
+        <source><x id="n" equiv-text="n"/> penalised</source>
+        <target><x id="n" equiv-text="n"/> 个被罚</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.found-one" datatype="html">
+        <source>1 pool found <x id="n" equiv-text="n"/>% of blocks this week</source>
+        <target>本周 1 个矿池挖出 <x id="n" equiv-text="n"/>% 的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.found" datatype="html">
+        <source><x id="count" equiv-text="count"/> pools found <x id="n" equiv-text="n"/>% of blocks this week</source>
+        <target>本周 <x id="count" equiv-text="count"/> 个矿池挖出 <x id="n" equiv-text="n"/>% 的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.one" datatype="html">
+        <source>channel with our node</source>
+        <target>个与我们节点的通道</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.many" datatype="html">
+        <source>channels with our node</source>
+        <target>个与我们节点的通道</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.on" datatype="html">
+        <source>on</source>
+        <target>开启</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.off" datatype="html">
+        <source>off</source>
+        <target>关闭</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.alone-one" datatype="html">
+        <source>1 coin stands out by size</source>
+        <target>1 个币因金额而显眼</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.alone" datatype="html">
+        <source><x id="n" equiv-text="n"/> coins stand out by size</source>
+        <target><x id="n" equiv-text="n"/> 个币因金额而显眼</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.of" datatype="html">
+        <source>A mix of <x id="n" equiv-text="n"/></source>
+        <target><x id="n" equiv-text="n"/> 的混合</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.hides" datatype="html">
+        <source>Each equal coin hides among <x id="n" equiv-text="n"/></source>
+        <target>每个等额币隐藏在 <x id="n" equiv-text="n"/> 个之中</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.choose" datatype="html">
+        <source>Choose 1 to <x id="n" equiv-text="n"/> blocks in a row.</source>
+        <target>请选择连续的 1 至 <x id="n" equiv-text="n"/> 个区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.fit" datatype="html">
+        <source>✓ All <x id="n" equiv-text="n"/> fit together</source>
+        <target>✓ 全部 <x id="n" equiv-text="n"/> 个均吻合</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.same" datatype="html">
+        <source>✓ All <x id="n" equiv-text="n"/> servers say the same</source>
+        <target>✓ 全部 <x id="n" equiv-text="n"/> 个服务器答案一致</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.found-one" datatype="html">
+        <source>Activity in 1 block</source>
+        <target>1 个区块中有活动</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.found" datatype="html">
+        <source>Activity in <x id="n" equiv-text="n"/> blocks</source>
+        <target><x id="n" equiv-text="n"/> 个区块中有活动</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.minutes" datatype="html">
+        <source><x id="n" equiv-text="n"/> minutes</source>
+        <target><x id="n" equiv-text="n"/> 分钟</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.hours" datatype="html">
+        <source><x id="n" equiv-text="n"/> hours</source>
+        <target><x id="n" equiv-text="n"/> 小时</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.days" datatype="html">
+        <source><x id="n" equiv-text="n"/> days</source>
+        <target><x id="n" equiv-text="n"/> 天</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.most" datatype="html">
+        <source>Check at most <x id="n" equiv-text="n"/> blocks at a time.</source>
+        <target>每次最多检查 <x id="n" equiv-text="n"/> 个区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-node.yes" datatype="html">
+        <source>Yes, in <x id="n" equiv-text="n"/> ms</source>
+        <target>有，<x id="n" equiv-text="n"/> 毫秒</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.old" datatype="html">
+        <source>old</source>
+        <target>旧</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.right" datatype="html">
+        <source>right</source>
+        <target>正确</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.wrong" datatype="html">
+        <source>wrong</source>
+        <target>错误</target>
+      </trans-unit>
+      <trans-unit id="mempool.plan-node.space" datatype="html">
+        <source><x id="need" equiv-text="need"/> of <x id="free" equiv-text="free"/> GB free space needed</source>
+        <target>需要 <x id="free" equiv-text="free"/> GB 可用空间中的 <x id="need" equiv-text="need"/> GB</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.relay" datatype="html">
+        <source>1 relay online</source>
+        <target>1 个中继在线</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.relays" datatype="html">
+        <source><x id="n" equiv-text="n"/> relays online</source>
+        <target><x id="n" equiv-text="n"/> 个中继在线</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.cheat" datatype="html">
+        <source>Watch out: 1 judge gave two answers to the same question.</source>
+        <target>注意：1 位裁判对同一问题给出两个答案。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.cheats" datatype="html">
+        <source>Watch out: <x id="n" equiv-text="n"/> judges gave two answers to the same question.</source>
+        <target>注意：<x id="n" equiv-text="n"/> 位裁判对同一问题给出两个答案。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.seen" datatype="html">
+        <source>Others could guess you pay <x id="n" equiv-text="n"/></source>
+        <target>别人可能猜到您付了 <x id="n" equiv-text="n"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.hidden" datatype="html">
+        <source>The <x id="n" equiv-text="n"/> shows up nowhere</source>
+        <target><x id="n" equiv-text="n"/> 不会出现在任何地方</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-tab.staking-pages" datatype="html">
+        <source>Staking pages</source>
+        <target>质押页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-tab.you-lock-bitcoin-it-stays-on-bitco" datatype="html">
+        <source>You lock bitcoin. It stays on Bitcoin and helps secure another chain. Later you take it back.</source>
+        <target>您锁定比特币。它留在比特币网络上，并帮助保护另一条链。之后您可以取回。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-tab.did-my-bitcoin-get-locked" datatype="html">
+        <source>Did my bitcoin get locked?</source>
+        <target>我的比特币锁定了吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-tab.see-my-payment" datatype="html">
+        <source>See my payment</source>
+        <target>查看我的付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-tab.if-your-provider-cheats-you-can-lo" datatype="html">
+        <source>If your provider cheats, you can lose part of it.</source>
+        <target>如果您的服务商作弊，您可能损失一部分。</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-tab.block-relay-pages" datatype="html">
+        <source>Block relay pages</source>
+        <target>区块传播页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-tab.we-do-not-measure-this-yet" datatype="html">
+        <source>We do not measure this yet</source>
+        <target>暂未测量此项</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-tab.see-new-blocks" datatype="html">
+        <source>See new blocks</source>
+        <target>查看新区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-tab.node-setup-pages" datatype="html">
+        <source>Node setup pages</source>
+        <target>节点设置页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-tab.bitcoin-core-can-load-one-from-any" datatype="html">
+        <source>Bitcoin Core can load one from anywhere, and checks it itself.</source>
+        <target>Bitcoin Core 可从任何来源加载快照，并会自行核对。</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-tab.see-how" datatype="html">
+        <source>See how</source>
+        <target>查看方法</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-tab.at-bitcoin-core-opens-a-new-tab" datatype="html">
+        <source>at Bitcoin Core (opens a new tab)</source>
+        <target>前往 Bitcoin Core（打开新标签页）</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-tab.light-wallet-pages" datatype="html">
+        <source>Light wallet pages</source>
+        <target>轻钱包页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-tab.we-do-not-list-servers-yet" datatype="html">
+        <source>We do not list servers yet</source>
+        <target>暂未列出服务器</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-tab.you-can-still-look-for-your-paymen" datatype="html">
+        <source>You can still look for your payments with ours.</source>
+        <target>您仍可通过我们的服务器查找付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-tab.check-an-address-privately" datatype="html">
+        <source>Check an address privately</source>
+        <target>私密查询地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-tab.contract-pages" datatype="html">
+        <source>Contract pages</source>
+        <target>合约页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-tab.friend" datatype="html">
+        <source>Friend</source>
+        <target>朋友</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-tab.what-the-judge-says" datatype="html">
+        <source>What the judge says</source>
+        <target>裁判的答案</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-tab.we-do-not-watch-any-judge-yet" datatype="html">
+        <source>We do not watch any judge yet</source>
+        <target>暂未关注任何裁判</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-tab.you-can-still-check-your-own-contr" datatype="html">
+        <source>You can still check your own contract.</source>
+        <target>您仍可检查自己的合约。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-tab.check-my-contract" datatype="html">
+        <source>Check my contract</source>
+        <target>检查我的合约</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-tab.ecash-pages" datatype="html">
+        <source>Ecash pages</source>
+        <target>电子现金页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-tab.must-agree-to-move-the-bitcoin" datatype="html">
+        <source>must agree to move the bitcoin</source>
+        <target>必须同意才能动用比特币</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-tab.what-it-can-do-not-known" datatype="html">
+        <source>What it can do: Not known</source>
+        <target>可用功能：未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-tab.you-can-still-check-ecash-you-have" datatype="html">
+        <source>You can still check ecash you have.</source>
+        <target>您仍可检查已有的电子现金。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-tab.check-my-ecash" datatype="html">
+        <source>Check my ecash</source>
+        <target>检查我的电子现金</target>
+      </trans-unit>
+      <trans-unit id="mempool.fractal-tab.fractal-pages" datatype="html">
+        <source>Fractal pages</source>
+        <target>Fractal 页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.fractal-tab.in-ten-minutes-one-bitcoin-block-t" datatype="html">
+        <source>In ten minutes: one Bitcoin block, twenty Fractal blocks</source>
+        <target>十分钟内：1 个比特币区块，20 个 Fractal 区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-tab.lightning-pages" datatype="html">
+        <source>Lightning pages</source>
+        <target>闪电网络页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-tab.a-payment-hops-from-you-through-ot" datatype="html">
+        <source>A payment hops from you through other nodes to the shop.</source>
+        <target>付款从您出发，经过其他节点到达商店。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-tab.check-a-lightning-bill" datatype="html">
+        <source>Check a Lightning bill</source>
+        <target>检查闪电账单</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-tab.mining-pages" datatype="html">
+        <source>Mining pages</source>
+        <target>挖矿页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-tab.pays-you" datatype="html">
+        <source>Pays you</source>
+        <target>向您付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-tab.use-it-today" datatype="html">
+        <source>Use it today?</source>
+        <target>现在能用吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-tab.blocks-ocean-found" datatype="html">
+        <source>Blocks OCEAN found</source>
+        <target>OCEAN 挖出的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-tab.latest-work" datatype="html">
+        <source>Latest work</source>
+        <target>最新工作量</target>
+      </trans-unit>
+      <trans-unit id="mempool.sw-tab.shared-wallet-pages" datatype="html">
+        <source>Shared wallet pages</source>
+        <target>共享钱包页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-tab.off-chain-pages" datatype="html">
+        <source>Off-chain pages</source>
+        <target>链下页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-tab.one-coin-stays-where-it-is-while-i" datatype="html">
+        <source>One coin stays where it is while its key passes from you to a friend.</source>
+        <target>币留在原处，密钥由您转交给朋友。</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-tab.you-and-a-stranger-trade-coins-of" datatype="html">
+        <source>You and a stranger trade coins of the same size.</source>
+        <target>您与陌生人交换相同金额的币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-tab.simplicity-pages" datatype="html">
+        <source>Simplicity pages</source>
+        <target>Simplicity 页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-tab.wildkin-pages" datatype="html">
+        <source>Wildkin pages</source>
+        <target>Wildkin 页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-tab.creatures" datatype="html">
+        <source>Creatures</source>
+        <target>生物</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-tab.families" datatype="html">
+        <source>Families</source>
+        <target>家族</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-tab.creatures-with-a-family-tree" datatype="html">
+        <source>Creatures with a family tree</source>
+        <target>拥有家谱的生物</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-tab.this-is-still-an-idea-there-are-no" datatype="html">
+        <source>This is still an idea. There are none to show yet.</source>
+        <target>目前仍是构想，尚无可展示的内容。</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-tab.see-bitcoin-art" datatype="html">
+        <source>See Bitcoin art</source>
+        <target>查看比特币艺术品</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.starting" datatype="html">
+        <source>Starting</source>
+        <target>启动中</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.coming-back" datatype="html">
+        <source>Coming back</source>
+        <target>返还中</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.ready-to-take-back" datatype="html">
+        <source>Ready to take back</source>
+        <target>可取回</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.taken-back" datatype="html">
+        <source>Taken back</source>
+        <target>已取回</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.penalised" datatype="html">
+        <source>Penalised</source>
+        <target>已被罚</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.not-accepted" datatype="html">
+        <source>Not accepted</source>
+        <target>未接受</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.staking" datatype="html">
+        <source>Staking</source>
+        <target>质押</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.stakes" datatype="html">
+        <source>Stakes</source>
+        <target>质押记录</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.penalties" datatype="html">
+        <source>Penalties</source>
+        <target>罚金</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.a-payment-id-has-64-letters-and-numb" datatype="html">
+        <source>A payment ID has 64 letters and numbers.</source>
+        <target>付款 ID 由 64 个字母和数字组成。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.your-wallet-shows-it-after-you-stake" datatype="html">
+        <source>Your wallet shows it after you stake.</source>
+        <target>质押后，您的钱包会显示它。</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.kept" datatype="html">
+        <source>Kept</source>
+        <target>保留</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.orphaned" datatype="html">
+        <source>Orphaned</source>
+        <target>孤块</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.invalid" datatype="html">
+        <source>Invalid</source>
+        <target>无效</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.in-the-race" datatype="html">
+        <source>In the race</source>
+        <target>竞争中</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.our-nodes-disagree" datatype="html">
+        <source>Our nodes disagree</source>
+        <target>我们的节点意见不一</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.our-node-was-behind" datatype="html">
+        <source>Our node was behind</source>
+        <target>我们的节点落后</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.not-decided" datatype="html">
+        <source>Not decided</source>
+        <target>未定</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.compact-fast" datatype="html">
+        <source>Compact, fast</source>
+        <target>紧凑，快速</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.compact" datatype="html">
+        <source>Compact</source>
+        <target>紧凑</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.whole-block" datatype="html">
+        <source>Whole block</source>
+        <target>完整区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.fast-relay" datatype="html">
+        <source>Fast relay</source>
+        <target>快速中继</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.us-east" datatype="html">
+        <source>US East</source>
+        <target>美国东部</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.us-west" datatype="html">
+        <source>US West</source>
+        <target>美国西部</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.central-europe" datatype="html">
+        <source>Central Europe</source>
+        <target>中欧</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.northern-europe" datatype="html">
+        <source>Northern Europe</source>
+        <target>北欧</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.southeast-asia" datatype="html">
+        <source>Southeast Asia</source>
+        <target>东南亚</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.speed" datatype="html">
+        <source>Speed</source>
+        <target>速度</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.new-blocks" datatype="html">
+        <source>New blocks</source>
+        <target>新区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.races" datatype="html">
+        <source>Races</source>
+        <target>竞争</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.orphans" datatype="html">
+        <source>Orphans</source>
+        <target>孤块列表</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.checked-and-right" datatype="html">
+        <source>Checked and right</source>
+        <target>已核对，正确</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.wrong-do-not-use-it" datatype="html">
+        <source>Wrong. Do not use it.</source>
+        <target>有误，请勿使用。</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.being-checked" datatype="html">
+        <source>Being checked</source>
+        <target>检查中</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.getting-every-block" datatype="html">
+        <source>Getting every block</source>
+        <target>正在获取全部区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.loading-the-snapshot" datatype="html">
+        <source>Loading the snapshot</source>
+        <target>正在加载快照</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.catching-up" datatype="html">
+        <source>Catching up</source>
+        <target>正在追赶</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.up-to-date-old-blocks-to-check" datatype="html">
+        <source>Up to date, old blocks to check</source>
+        <target>已同步，旧区块待核对</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.in-use-checking-old-blocks" datatype="html">
+        <source>In use, checking old blocks</source>
+        <target>使用中，正在核对旧区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.everything-checked" datatype="html">
+        <source>Everything checked</source>
+        <target>全部核对完毕</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.the-snapshot-was-wrong" datatype="html">
+        <source>The snapshot was wrong</source>
+        <target>快照有误</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.size-of-the-file" datatype="html">
+        <source>Size of the file</source>
+        <target>文件大小</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.fingerprint-of-the-file" datatype="html">
+        <source>Fingerprint of the file</source>
+        <target>文件指纹</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.signed-by-its-maker" datatype="html">
+        <source>Signed by its maker</source>
+        <target>由制作者签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.made-for-this-network" datatype="html">
+        <source>Made for this network</source>
+        <target>适用于此网络</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.taken-at-the-right-block" datatype="html">
+        <source>Taken at the right block</source>
+        <target>取自正确的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.right-block-number" datatype="html">
+        <source>Right block number</source>
+        <target>区块编号正确</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.number-of-coins" datatype="html">
+        <source>Number of coins</source>
+        <target>币的数量</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.the-one-bitcoin-core-expects" datatype="html">
+        <source>The one Bitcoin Core expects</source>
+        <target>符合 Bitcoin Core 的预期</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.size-not-known" datatype="html">
+        <source>Size not known</source>
+        <target>大小未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.we-have-no-snapshot-to-offer-yet" datatype="html">
+        <source>We have no snapshot to offer yet</source>
+        <target>暂无可提供的快照</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.slow" datatype="html">
+        <source>Slow</source>
+        <target>缓慢</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.offline" datatype="html">
+        <source>Offline</source>
+        <target>离线</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.proven-to-be-a-mix" datatype="html">
+        <source>Proven to be a mix</source>
+        <target>已证实为混合</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.said-to-be-a-mix" datatype="html">
+        <source>Said to be a mix</source>
+        <target>据称为混合</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.looks-like-a-mix" datatype="html">
+        <source>Looks like a mix</source>
+        <target>看似混合</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.does-not-look-like-a-mix" datatype="html">
+        <source>Does not look like a mix</source>
+        <target>不像混合</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.we-can-t-say-if-this-is-a-mix" datatype="html">
+        <source>We can’t say if this is a mix</source>
+        <target>无法判断是否为混合</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.one-of-a-few-answers" datatype="html">
+        <source>One of a few answers</source>
+        <target>几个答案之一</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.a-number" datatype="html">
+        <source>A number</source>
+        <target>一个数字</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.a-question-for-the-judge" datatype="html">
+        <source>A question for the judge</source>
+        <target>给裁判的问题</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.signature-fits" datatype="html">
+        <source>Signature fits</source>
+        <target>签名吻合</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.signature-not-confirmed" datatype="html">
+        <source>Signature not confirmed</source>
+        <target>签名未确认</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.signature-not-checked" datatype="html">
+        <source>Signature not checked</source>
+        <target>签名未核对</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.answers-now" datatype="html">
+        <source>Answers now</source>
+        <target>目前可应答</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.answers-slowly" datatype="html">
+        <source>Answers slowly</source>
+        <target>应答缓慢</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.does-not-answer" datatype="html">
+        <source>Does not answer</source>
+        <target>不应答</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.no-answer-from-the-judge" datatype="html">
+        <source>No answer from the judge</source>
+        <target>裁判未作答</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.judges" datatype="html">
+        <source>Judges</source>
+        <target>裁判</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.test" datatype="html">
+        <source>Test</source>
+        <target>测试</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.paid-out" datatype="html">
+        <source>Paid out</source>
+        <target>已支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.up" datatype="html">
+        <source>Up</source>
+        <target>上涨</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.down" datatype="html">
+        <source>Down</source>
+        <target>下跌</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.no-answer" datatype="html">
+        <source>No answer</source>
+        <target>无答案</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.you-bet-the-price-goes-up-your-frien" datatype="html">
+        <source>You bet the price goes up. Your friend bets down.</source>
+        <target>您赌价格上涨，朋友赌下跌。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.it-went-up-you-get-both" datatype="html">
+        <source>It went up. You get both.</source>
+        <target>价格上涨，两份都归您。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.it-went-down-your-friend-gets-both" datatype="html">
+        <source>It went down. Your friend gets both.</source>
+        <target>价格下跌，两份都归朋友。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.the-judge-is-silent-you-both-get-you" datatype="html">
+        <source>The judge is silent. You both get your coin back.</source>
+        <target>裁判未作答，双方各自取回自己的币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-word.fill-it-over-lightning" datatype="html">
+        <source>Fill it over Lightning</source>
+        <target>通过闪电网络充值</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-word.pay-lightning-bills" datatype="html">
+        <source>Pay Lightning bills</source>
+        <target>支付闪电账单</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-word.restore-a-lost-wallet" datatype="html">
+        <source>Restore a lost wallet</source>
+        <target>恢复丢失的钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-word.lock-it-to-one-person" datatype="html">
+        <source>Lock it to one person</source>
+        <target>锁定给特定的人</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-word.ecash" datatype="html">
+        <source>Ecash</source>
+        <target>电子现金</target>
+      </trans-unit>
+      <trans-unit id="mempool.fractal-word.being-used" datatype="html">
+        <source>Being used</source>
+        <target>使用中</target>
+      </trans-unit>
+      <trans-unit id="mempool.fractal-word.can-still-be-made" datatype="html">
+        <source>Can still be made</source>
+        <target>仍可铸造</target>
+      </trans-unit>
+      <trans-unit id="mempool.fractal-word.all-made" datatype="html">
+        <source>All made</source>
+        <target>已全部铸造</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-word.will-it-arrive" datatype="html">
+        <source>Will it arrive?</source>
+        <target>能到账吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-word.sellers" datatype="html">
+        <source>Sellers</source>
+        <target>卖家</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-word.not-connected-yet" datatype="html">
+        <source>Not connected yet</source>
+        <target>尚未连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.usual-pool" datatype="html">
+        <source>Usual pool</source>
+        <target>普通矿池</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.the-pool" datatype="html">
+        <source>The pool</source>
+        <target>矿池</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.one-company-picks-the-payments-for-e" datatype="html">
+        <source>One company picks the payments for everyone.</source>
+        <target>一家公司替所有人挑选付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.yes-in-beta" datatype="html">
+        <source>Yes, in beta</source>
+        <target>可以，测试版</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.you-build-the-block-ocean-shares-out" datatype="html">
+        <source>You build the block. OCEAN shares out the reward.</source>
+        <target>您构建区块，OCEAN 分配奖励。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.set-up-datum" datatype="html">
+        <source>Set up DATUM</source>
+        <target>设置 DATUM</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.the-block-itself" datatype="html">
+        <source>The block itself</source>
+        <target>区块本身</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.on-a-test-network" datatype="html">
+        <source>On a test network</source>
+        <target>在测试网络上</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.miners-check-each-other-there-is-no" datatype="html">
+        <source>Miners check each other. There is no company.</source>
+        <target>矿工互相核对，没有公司。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.try-the-test-network" datatype="html">
+        <source>Try the test network</source>
+        <target>试用测试网络</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.all-miners-together" datatype="html">
+        <source>All miners together</source>
+        <target>全体矿工共同</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.still-being-built" datatype="html">
+        <source>Still being built</source>
+        <target>仍在开发</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.many-small-blocks-woven-together-so" datatype="html">
+        <source>Many small blocks, woven together, so less work is lost.</source>
+        <target>许多小区块交织在一起，减少工作量损失。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.follow-the-project" datatype="html">
+        <source>Follow the project</source>
+        <target>关注项目</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.paid-on-bitcoin" datatype="html">
+        <source>Paid on Bitcoin</source>
+        <target>已在比特币上支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.not-counted" datatype="html">
+        <source>Not counted</source>
+        <target>未计入</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.came-too-late" datatype="html">
+        <source>Came too late</source>
+        <target>来得太晚</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.who-decides" datatype="html">
+        <source>Who decides?</source>
+        <target>谁来决定？</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.three-miners-work-for-one-pool-the-p" datatype="html">
+        <source>Three miners work for one pool. The pool fills the block.</source>
+        <target>三个矿工为一个矿池工作，由矿池填充区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.each-miner-fills-their-own-block-the" datatype="html">
+        <source>Each miner fills their own block. The pool only shares out the reward.</source>
+        <target>每个矿工填充自己的区块，矿池只分配奖励。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.each-miner-fills-their-own-block-and" datatype="html">
+        <source>Each miner fills their own block, and the blocks form one chain. There is no pool.</source>
+        <target>每个矿工填充自己的区块，区块连成一条链，没有矿池。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.many-small-blocks-linked-to-several" datatype="html">
+        <source>Many small blocks linked to several others at once, like a braid. There is no pool.</source>
+        <target>许多小区块同时与多个区块相连，如同辫子，没有矿池。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sw-word.set-up" datatype="html">
+        <source>Set up</source>
+        <target>设置</target>
+      </trans-unit>
+      <trans-unit id="mempool.sw-word.time-lock" datatype="html">
+        <source>Time lock</source>
+        <target>时间锁</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-word.get-coins-back" datatype="html">
+        <source>Get coins back</source>
+        <target>取回币</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.build" datatype="html">
+        <source>Build</source>
+        <target>构建</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.on-liquid" datatype="html">
+        <source>On Liquid</source>
+        <target>在 Liquid 上</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.check-a-proof" datatype="html">
+        <source>Check a proof</source>
+        <target>检查证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.time" datatype="html">
+        <source>Time</source>
+        <target>时间条件</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.a-secret-number" datatype="html">
+        <source>A secret number</source>
+        <target>一个秘密数字</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.a-key" datatype="html">
+        <source>A key</source>
+        <target>一把密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.supply-word.taproot-bc1p" datatype="html">
+        <source>Taproot, bc1p…</source>
+        <target>Taproot，bc1p…</target>
+      </trans-unit>
+      <trans-unit id="mempool.supply-word.segwit-bc1q" datatype="html">
+        <source>SegWit, bc1q…</source>
+        <target>SegWit，bc1q…</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-word.at-home" datatype="html">
+        <source>At home</source>
+        <target>在家</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-word.moved-to-a-new-owner" datatype="html">
+        <source>Moved to a new owner</source>
+        <target>已转给新主人</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-word.has-a-child" datatype="html">
+        <source>Has a child</source>
+        <target>有后代</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-word.first-family" datatype="html">
+        <source>First family</source>
+        <target>第一代家族</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.either" datatype="html">
+        <source><x id="some" equiv-text="some"/> or <x id="last" equiv-text="last"/>?</source>
+        <target><x id="some" equiv-text="some"/> 还是 <x id="last" equiv-text="last"/>？</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.one-of" datatype="html">
+        <source>One of <x id="n" equiv-text="n"/> answers</source>
+        <target><x id="n" equiv-text="n"/> 个答案之一</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.number-in" datatype="html">
+        <source>A number in <x id="unit" equiv-text="unit"/></source>
+        <target>以 <x id="unit" equiv-text="unit"/> 为单位的数字</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.result" datatype="html">
+        <source>Result <x id="n" equiv-text="n"/></source>
+        <target>结果 <x id="n" equiv-text="n"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-word.generation" datatype="html">
+        <source>Generation <x id="n" equiv-text="n"/></source>
+        <target>第 <x id="n" equiv-text="n"/> 代</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-word.share" datatype="html">
+        <source><x id="need" equiv-text="need"/> of <x id="of" equiv-text="of"/></source>
+        <target><x id="of" equiv-text="of"/> 位中的 <x id="need" equiv-text="need"/> 位</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.used" datatype="html">
+        <source>Used <x id="n" equiv-text="n"/> times</source>
+        <target>使用过 <x id="n" equiv-text="n"/> 次</target>
+      </trans-unit>
+      <trans-unit id="mempool.lasts.months" datatype="html">
+        <source>about <x id="n" equiv-text="n"/> months</source>
+        <target>约 <x id="n" equiv-text="n"/> 个月</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.used-once" datatype="html">
+        <source>Used once</source>
+        <target>使用过 1 次</target>
+      </trans-unit>
+      <trans-unit id="mempool.lasts.days" datatype="html">
+        <source>about <x id="n" equiv-text="n"/> days</source>
+        <target>约 <x id="n" equiv-text="n"/> 天</target>
+      </trans-unit>
+      <trans-unit id="mempool.lasts.hours-one" datatype="html">
+        <source>about 1 hour</source>
+        <target>约 1 小时</target>
+      </trans-unit>
+      <trans-unit id="mempool.lasts.hours" datatype="html">
+        <source>about <x id="n" equiv-text="n"/> hours</source>
+        <target>约 <x id="n" equiv-text="n"/> 小时</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.at-dmnd" datatype="html">
+        <source>Yes, at DMND</source>
+        <target>可以，在 DMND</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.sv2-says" datatype="html">
+        <source>You build the block. The pool only pays out.</source>
+        <target>您构建区块，矿池只负责付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.sv2-start" datatype="html">
+        <source>Set up Stratum V2</source>
+        <target>设置 Stratum V2</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.test-data" datatype="html">
+        <source>Test network data</source>
+        <target>测试网络数据</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-home.the-rules-are-a-draft-and-can-stil" datatype="html">
+        <source>The rules are a draft and can still change.</source>
+        <target>规则仍是草案，可能会更改。</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-home.creatures" datatype="html">
+        <source>creatures</source>
+        <target>个生物</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-home.born-to-two-parents" datatype="html">
+        <source>born to two parents</source>
+        <target>由双亲所生</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-home.generations" datatype="html">
+        <source>generations</source>
+        <target>代</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-fam.wildkin-families" datatype="html">
+        <source>Wildkin families</source>
+        <target>Wildkin 家族</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-fam.no-children-yet" datatype="html">
+        <source>No children yet.</source>
+        <target>尚无后代。</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-fam.what-was-passed-on" datatype="html">
+        <source>What was passed on</source>
+        <target>遗传内容</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.wildkin-creatures" datatype="html">
+        <source>Wildkin creatures</source>
+        <target>Wildkin 生物</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.it-can-still-have-one-child" datatype="html">
+        <source>It can still have one child.</source>
+        <target>仍可有一个后代。</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.see-it-on-bitcoin" datatype="html">
+        <source>See it on Bitcoin</source>
+        <target>在比特币上查看</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.name-on-bitcoin" datatype="html">
+        <source>Name on Bitcoin</source>
+        <target>比特币上的名称</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.inscription-n" datatype="html">
+        <source>Inscription <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>铭文 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.owner" datatype="html">
+        <source>Owner</source>
+        <target>所有者</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.coin-that-carries-it" datatype="html">
+        <source>Coin that carries it</source>
+        <target>承载它的币</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.born-in-block" datatype="html">
+        <source>Born in block</source>
+        <target>诞生区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.genes" datatype="html">
+        <source>Genes</source>
+        <target>基因</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.version-n" datatype="html">
+        <source>Version <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>版本 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.none-yet" datatype="html">
+        <source>None yet.</source>
+        <target>暂无。</target>
+      </trans-unit>
+      <trans-unit id="mempool.rbf-list.replacement-history-filter" datatype="html">
+        <source>Replacement history filter</source>
+        <target>替换记录筛选</target>
+      </trans-unit>
+      <trans-unit id="mempool.rbf-list.earlier-replacement-history-may-be" datatype="html">
+        <source>Earlier replacement history may be incomplete.</source>
+        <target>较早的替换记录可能不完整。</target>
+      </trans-unit>
+      <trans-unit id="mempool.invoice.payment-successful-you-can-close-t" datatype="html">
+        <source>Payment successful. You can close this page.</source>
+        <target>付款成功，您可以关闭此页面。</target>
+      </trans-unit>
+      <trans-unit id="mempool.invoice.waiting-for-transaction" datatype="html">
+        <source>Waiting for transaction...</source>
+        <target>正在等待付款…</target>
+      </trans-unit>
+      <trans-unit id="mempool.treas.all-treasuries" datatype="html">
+        <source>All Treasuries</source>
+        <target>所有储备</target>
+      </trans-unit>
+      <trans-unit id="mempool.treas-all.in-treasuries" datatype="html">
+        <source>In Treasuries</source>
+        <target>储备中</target>
+      </trans-unit>
+      <trans-unit id="mempool.treas-all.lost" datatype="html">
+        <source>Lost</source>
+        <target>已丢失</target>
+      </trans-unit>
+      <trans-unit id="mempool.treas-all.yet-to-be-mined" datatype="html">
+        <source>Yet to be mined</source>
+        <target>尚未开采</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.zcash-privacy-pages" datatype="html">
+        <source>Zcash privacy pages</source>
+        <target>Zcash 隐私页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.your-key" datatype="html">
+        <source>Your key</source>
+        <target>您的密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.this-device" datatype="html">
+        <source>This device</source>
+        <target>此设备</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.your-payments" datatype="html">
+        <source>Your payments</source>
+        <target>您的付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.a-file" datatype="html">
+        <source>A file</source>
+        <target>文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.blocks-n-to-n" datatype="html">
+        <source>Blocks <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> to <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 至 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.last-block" datatype="html">
+        <source>Last block</source>
+        <target>最后区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.consensus-test-pages" datatype="html">
+        <source>Consensus test pages</source>
+        <target>共识测试页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.n-nodes-gave-their-answer-to-n-tes" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> nodes gave their answer to <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> tests.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 个节点回答了 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> 项测试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.see-the-differences" datatype="html">
+        <source>See the differences</source>
+        <target>查看差异</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.see-proposed-upgrades" datatype="html">
+        <source>See proposed upgrades</source>
+        <target>查看升级提案</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.run-a-test" datatype="html">
+        <source>Run a test</source>
+        <target>运行测试</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.what-to-test" datatype="html">
+        <source>What to test</source>
+        <target>测试内容</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.starting-number" datatype="html">
+        <source>Starting number</source>
+        <target>起始数字</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.access-token" datatype="html">
+        <source>Access token</source>
+        <target>访问令牌</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.n-gave-the-wrong-answer" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> gave the wrong answer.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 回答错误。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.what-was-tested" datatype="html">
+        <source>What was tested</source>
+        <target>测试了什么</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.test-again" datatype="html">
+        <source>Test again</source>
+        <target>再次测试</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.n-tested-n-different" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> tested, <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> different.</source>
+        <target>已测试 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 项，<x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> 项不同。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.see-the-tests" datatype="html">
+        <source>See the tests</source>
+        <target>查看测试</target>
+      </trans-unit>
+      <trans-unit id="mempool.doge-lab.dogecoin-header" datatype="html">
+        <source>Dogecoin header</source>
+        <target>狗狗币区块头</target>
+      </trans-unit>
+      <trans-unit id="mempool.doge-lab.parent-block" datatype="html">
+        <source>Parent block</source>
+        <target>父区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.doge-lab.parent-payout" datatype="html">
+        <source>Parent payout</source>
+        <target>父区块支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.doge-lab.readable-text" datatype="html">
+        <source>Readable text</source>
+        <target>可读文本</target>
+      </trans-unit>
+      <trans-unit id="mempool.doge-lab.proof-path" datatype="html">
+        <source>Proof path</source>
+        <target>证明路径</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.collected-mining-templates" datatype="html">
+        <source>Collected mining templates</source>
+        <target>已收集的挖矿模板</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.n-of-n-live" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> live</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> / <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> 在线</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.newest-n-of-n" datatype="html">
+        <source>Newest <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>.</source>
+        <target>共 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> 个，显示最新 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 个。</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.txs" datatype="html">
+        <source>Txs</source>
+        <target>交易</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.template" datatype="html">
+        <source>Template</source>
+        <target>模板</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.listed" datatype="html">
+        <source>Listed</source>
+        <target>已列出</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.n-of-n" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> / <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.seen-utc" datatype="html">
+        <source>Seen (UTC)</source>
+        <target>发现时间（UTC）</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.kind" datatype="html">
+        <source>Kind</source>
+        <target>类型</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.resolved" datatype="html">
+        <source>Resolved</source>
+        <target>已解决</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.seen-by" datatype="html">
+        <source>Seen by</source>
+        <target>发现者</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.before-n" datatype="html">
+        <source>Before, <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>之前，<x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.after-n" datatype="html">
+        <source>After, <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>之后，<x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.watching-since" datatype="html">
+        <source>Watching since</source>
+        <target>开始监测</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.last-look" datatype="html">
+        <source>Last look</source>
+        <target>最近查看</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.looks" datatype="html">
+        <source>Looks</source>
+        <target>查看次数</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.not-watching" datatype="html">
+        <source>Not watching</source>
+        <target>未监测</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.my-app" datatype="html">
+        <source>My app</source>
+        <target>我的应用</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.worked" datatype="html">
+        <source>Worked</source>
+        <target>成功</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.failed" datatype="html">
+        <source>Failed</source>
+        <target>失败</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.over-the-limit" datatype="html">
+        <source>Over the limit</source>
+        <target>超出限额</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.n-a-minute" datatype="html">
+        <source>· <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> a minute</source>
+        <target>· 每分钟 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 次</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.key-id" datatype="html">
+        <source>Key ID</source>
+        <target>密钥 ID</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.permissions" datatype="html">
+        <source>Permissions</source>
+        <target>权限</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.it-proves-an-alert-is-from-us-chec" datatype="html">
+        <source>It proves an alert is from us: check the</source>
+        <target>用于证明提醒来自我们，请查看请求头</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.account-n" datatype="html">
+        <source>Account <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>账户 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.forget-key" datatype="html">
+        <source>Forget key</source>
+        <target>忘记密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-ch.no-channel-found-for-id-n" datatype="html">
+        <source>No channel found for ID "<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>"</source>
+        <target>未找到 ID 为“<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>”的通道</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-ch.retry-channel" datatype="html">
+        <source>Retry channel</source>
+        <target>重试</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-nd.no-node-found-for-public-key-n" datatype="html">
+        <source>No node found for public key "<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>"</source>
+        <target>未找到公钥为“<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>”的节点</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-nd.retry-node" datatype="html">
+        <source>Retry node</source>
+        <target>重试</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-nd.raw-bits" datatype="html">
+        <source>Raw bits</source>
+        <target>原始位</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-nd.bit" datatype="html">
+        <source>Bit</source>
+        <target>位</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-nd.required" datatype="html">
+        <source>Required</source>
+        <target>必需</target>
+      </trans-unit>
+      <trans-unit id="mempool.group.picture-of-linked-payments-the-sam" datatype="html">
+        <source>Picture of linked payments. The same payments are listed below.</source>
+        <target>关联付款示意图，相同的付款列于下方。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.tests" datatype="html">
+        <source>Tests</source>
+        <target>测试</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.schnorr-signatures" datatype="html">
+        <source>Schnorr signatures</source>
+        <target>Schnorr 签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.taproot-scripts" datatype="html">
+        <source>Taproot scripts</source>
+        <target>Taproot 脚本</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.said-yes" datatype="html">
+        <source>Said yes</source>
+        <target>认可</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.said-no" datatype="html">
+        <source>Said no</source>
+        <target>拒绝</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.crashed" datatype="html">
+        <source>Crashed</source>
+        <target>崩溃</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.took-too-long" datatype="html">
+        <source>Took too long</source>
+        <target>超时</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.cannot-test-this" datatype="html">
+        <source>Cannot test this</source>
+        <target>无法测试</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.node-tests" datatype="html">
+        <source>Node tests</source>
+        <target>节点测试</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.node-test" datatype="html">
+        <source>Node test</source>
+        <target>节点测试项</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.proofs" datatype="html">
+        <source>Proofs</source>
+        <target>证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.the-written-rules" datatype="html">
+        <source>The written rules</source>
+        <target>成文规则</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.do-bitcoin-nodes-agree" datatype="html">
+        <source>Do Bitcoin nodes agree?</source>
+        <target>比特币节点意见一致吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.case-not-found" datatype="html">
+        <source>Case not found.</source>
+        <target>未找到该测试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.enter-a-whole-number-of-0-or-more" datatype="html">
+        <source>Enter a whole number of 0 or more.</source>
+        <target>请输入 0 或更大的整数。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.access-token-rejected" datatype="html">
+        <source>Access token rejected.</source>
+        <target>访问令牌被拒绝。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.could-not-run-this-check" datatype="html">
+        <source>Could not run this check.</source>
+        <target>无法运行此检查。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.no-results-yet" datatype="html">
+        <source>No results yet</source>
+        <target>暂无结果</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.they-all-agree" datatype="html">
+        <source>They all agree</source>
+        <target>全部一致</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.running" datatype="html">
+        <source>Running…</source>
+        <target>运行中…</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.run-test" datatype="html">
+        <source>Run test</source>
+        <target>运行测试</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.different-answers" datatype="html">
+        <source>Different answers</source>
+        <target>答案不同</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.same-answer" datatype="html">
+        <source>Same answer</source>
+        <target>答案相同</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.same-result-again" datatype="html">
+        <source>Same result again</source>
+        <target>结果相同</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.a-different-result-this-time" datatype="html">
+        <source>A different result this time</source>
+        <target>这次结果不同</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.read" datatype="html">
+        <source>Read</source>
+        <target>读取</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.alerts" datatype="html">
+        <source>Alerts</source>
+        <target>提醒</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.queries" datatype="html">
+        <source>Queries</source>
+        <target>查询</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.cases" datatype="html">
+        <source>Cases</source>
+        <target>案例</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.knowledge" datatype="html">
+        <source>Knowledge</source>
+        <target>知识</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.manage-keys" datatype="html">
+        <source>Manage keys</source>
+        <target>管理密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.ask-the-node" datatype="html">
+        <source>Ask the node</source>
+        <target>询问节点</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.key-not-accepted-forget-it-and-use-a" datatype="html">
+        <source>Key not accepted. Forget it and use a valid key.</source>
+        <target>密钥未被接受，请忘记它并使用有效密钥。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.no-key-was-returned-try-again" datatype="html">
+        <source>No key was returned. Try again.</source>
+        <target>未收到密钥，请重试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.could-not-confirm-the-network-try-ag" datatype="html">
+        <source>Could not confirm the network. Try again.</source>
+        <target>无法确认网络，请重试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.this-key-is-for-a-different-network" datatype="html">
+        <source>This key is for a different network.</source>
+        <target>此密钥属于其他网络。</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.full-viewing-key" datatype="html">
+        <source>Full viewing key</source>
+        <target>完整查看密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.incoming-viewing-key" datatype="html">
+        <source>Incoming viewing key</source>
+        <target>收款查看密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.sapling-viewing-key" datatype="html">
+        <source>Sapling viewing key</source>
+        <target>Sapling 查看密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.sapling-incoming-key" datatype="html">
+        <source>Sapling incoming key</source>
+        <target>Sapling 收款密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.orchard-incoming-key" datatype="html">
+        <source>Orchard incoming key</source>
+        <target>Orchard 收款密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.private-zcash-view" datatype="html">
+        <source>Private Zcash view</source>
+        <target>Zcash 私密视图</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.viewing-key" datatype="html">
+        <source>Viewing key</source>
+        <target>查看密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.this-key-could-not-be-read-check-it" datatype="html">
+        <source>This key could not be read. Check it, or pick its type in Options.</source>
+        <target>无法读取此密钥，请检查，或在选项中选择其类型。</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.the-search-could-not-run-reload-the" datatype="html">
+        <source>The search could not run. Reload the page and try again.</source>
+        <target>无法开始搜索，请重新加载页面后重试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.zcash-blocks-are-not-available-right" datatype="html">
+        <source>Zcash blocks are not available right now.</source>
+        <target>Zcash 区块暂不可用。</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.that-was-too-much-at-once-try-fewer" datatype="html">
+        <source>That was too much at once. Try fewer blocks.</source>
+        <target>一次过多，请减少区块数量。</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-real.this-family-is-real" datatype="html">
+        <source>This family is real</source>
+        <target>此家族真实有效</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-real.this-does-not-follow-the-rules" datatype="html">
+        <source>This does not follow the rules</source>
+        <target>这不符合规则</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-say.that-is-too-large-to-test" datatype="html">
+        <source>That is too large to test.</source>
+        <target>内容过大，无法测试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-say.this-is-not-a-complete-transaction" datatype="html">
+        <source>This is not a complete transaction.</source>
+        <target>这不是完整的交易。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.it-spends-coins-that-are-already-spe" datatype="html">
+        <source>It spends coins that are already spent or do not exist.</source>
+        <target>它花费的币已被花掉或不存在。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.it-is-already-waiting-for-a-block" datatype="html">
+        <source>It is already waiting for a block.</source>
+        <target>它已在等待区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.it-is-already-in-a-block" datatype="html">
+        <source>It is already in a block.</source>
+        <target>它已在区块中。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.the-fee-is-too-low-to-replace-the-ea" datatype="html">
+        <source>The fee is too low to replace the earlier payment.</source>
+        <target>手续费过低，无法替换先前的付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.the-fee-is-too-low" datatype="html">
+        <source>The fee is too low.</source>
+        <target>手续费过低。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.the-fee-is-suspiciously-high" datatype="html">
+        <source>The fee is suspiciously high.</source>
+        <target>手续费高得可疑。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.it-conflicts-with-a-payment-that-is" datatype="html">
+        <source>It conflicts with a payment that is already waiting.</source>
+        <target>它与一笔等待中的付款冲突。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.it-is-locked-until-a-later-time" datatype="html">
+        <source>It is locked until a later time.</source>
+        <target>它被锁定，稍后才可用。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.one-of-the-amounts-is-too-small-to-s" datatype="html">
+        <source>One of the amounts is too small to send.</source>
+        <target>其中一笔金额过小，无法发送。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.a-signature-is-missing-or-wrong" datatype="html">
+        <source>A signature is missing or wrong.</source>
+        <target>签名缺失或有误。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.too-many-unconfirmed-payments-are-li" datatype="html">
+        <source>Too many unconfirmed payments are linked together.</source>
+        <target>关联的未确认付款过多。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.our-node-would-take-it" datatype="html">
+        <source>Our node would take it</source>
+        <target>我们的节点会接受</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.our-node-would-refuse-it" datatype="html">
+        <source>Our node would refuse it</source>
+        <target>我们的节点会拒绝</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.these-transactions-spend-each-other" datatype="html">
+        <source>These transactions spend each other in a loop.</source>
+        <target>这些交易互相循环花费。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.we-cannot-tell-yet" datatype="html">
+        <source>We cannot tell yet</source>
+        <target>暂时无法判断</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.a-fee-it-depends-on-is-not-known-her" datatype="html">
+        <source>A fee it depends on is not known here.</source>
+        <target>它所依赖的一笔手续费未知。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.in-line-for-the-next-block" datatype="html">
+        <source>In line for the next block</source>
+        <target>排在下一个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.about-1-block-ahead-of-it" datatype="html">
+        <source>About 1 block ahead of it</source>
+        <target>前面约有 1 个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.low" datatype="html">
+        <source>The fee is too low</source>
+        <target>手续费太低</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.replaces-one" datatype="html">
+        <source>It replaces 1 waiting payment.</source>
+        <target>它会替换 1 笔等待中的付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.replaces" datatype="html">
+        <source>It replaces <x id="n" equiv-text="n"/> waiting payments.</source>
+        <target>它会替换 <x id="n" equiv-text="n"/> 笔等待中的付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.add" datatype="html">
+        <source>Add <x id="n" equiv-text="n"/> sat to replace the earlier payment.</source>
+        <target>再加 <x id="n" equiv-text="n"/> 聪即可替换先前的付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.some" datatype="html">
+        <source>Our node would refuse <x id="n" equiv-text="n"/> of <x id="total" equiv-text="total"/></source>
+        <target>我们的节点会拒绝 <x id="total" equiv-text="total"/> 笔中的 <x id="n" equiv-text="n"/> 笔</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.said" datatype="html">
+        <source>It said: <x id="why" equiv-text="why"/></source>
+        <target>节点回复：<x id="why" equiv-text="why"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.ahead" datatype="html">
+        <source>About <x id="n" equiv-text="n"/> blocks ahead of it</source>
+        <target>前面约有 <x id="n" equiv-text="n"/> 个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.one" datatype="html">
+        <source>1 different answer</source>
+        <target>1 个不同答案</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.many" datatype="html">
+        <source><x id="n" equiv-text="n"/> different answers</source>
+        <target><x id="n" equiv-text="n"/> 个不同答案</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.in-one" datatype="html">
+        <source>Received in 1 payment</source>
+        <target>通过 1 笔付款收到</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.in" datatype="html">
+        <source>Received in <x id="n" equiv-text="n"/> payments</source>
+        <target>通过 <x id="n" equiv-text="n"/> 笔付款收到</target>
+      </trans-unit>
+      <trans-unit id="mempool.sync.end" datatype="html">
+        <source><x id="chain" equiv-text="chain"/> blocks here end at <x id="block" equiv-text="block"/>.</source>
+        <target>此处的 <x id="chain" equiv-text="chain"/> 区块截至 <x id="block" equiv-text="block"/>。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sync.in" datatype="html">
+        <source>The newest <x id="chain" equiv-text="chain"/> blocks are still coming in.</source>
+        <target>最新的 <x id="chain" equiv-text="chain"/> 区块仍在接收中。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sync.one" datatype="html">
+        <source>1 newer one is on the way.</source>
+        <target>还有 1 个新区块即将到达。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sync.many" datatype="html">
+        <source><x id="n" equiv-text="n"/> newer ones are on the way.</source>
+        <target>还有 <x id="n" equiv-text="n"/> 个新区块即将到达。</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.newest" datatype="html">
+        <source>The newest block we know is</source>
+        <target>我们已知的最新区块是</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.see" datatype="html">
+        <source>See the newest block</source>
+        <target>查看最新区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.not-here" datatype="html">
+        <source>Not here yet</source>
+        <target>尚未到达</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.not-mined" datatype="html">
+        <source>Not mined yet</source>
+        <target>尚未开采</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.around" datatype="html">
+        <source>Expected around</source>
+        <target>预计时间约为</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.in" datatype="html">
+        <source>Expected in</source>
+        <target>预计于</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.any" datatype="html">
+        <source>It can arrive any minute.</source>
+        <target>随时可能到达。</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.go" datatype="html">
+        <source><x id="n" equiv-text="n"/> blocks to go</source>
+        <target>还需 <x id="n" equiv-text="n"/> 个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.graph.no-usd" datatype="html">
+        <source>No dollar prices right now.</source>
+        <target>暂无美元价格。</target>
+      </trans-unit>
+      <trans-unit id="mempool.graph.again" datatype="html">
+        <source>Try again</source>
+        <target>重试</target>
+      </trans-unit>
+      <trans-unit id="mempool.graph.earlier" datatype="html">
+        <source>Load earlier</source>
+        <target>加载更早记录</target>
+      </trans-unit>
+      <trans-unit id="mempool.graph.all" datatype="html">
+        <source><x id="n" equiv-text="n"/> payments</source>
+        <target><x id="n" equiv-text="n"/> 笔付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.graph.some" datatype="html">
+        <source><x id="n" equiv-text="n"/> of <x id="all" equiv-text="all"/> payments</source>
+        <target><x id="all" equiv-text="all"/> 笔付款中的 <x id="n" equiv-text="n"/> 笔</target>
+      </trans-unit>
+      <trans-unit id="mempool.invoice.seen" datatype="html">
+        <source>Your payment arrived. Waiting for a block.</source>
+        <target>付款已收到，正在等待区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.invoice.see" datatype="html">
+        <source>See it</source>
+        <target>查看</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

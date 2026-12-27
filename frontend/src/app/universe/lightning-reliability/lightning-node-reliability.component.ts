@@ -15,18 +15,18 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, ShareR
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-lightning-head [heading]="node?.alias || 'Lightning node'"></app-lightning-head>
+      <app-lightning-head [heading]="node?.alias || say.lightningNode"></app-lightning-head>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-lightning-off *ngIf="off" says="We do not watch this node yet"></app-lightning-off>
       <ng-container *ngIf="!loading && node">
         <section class="panel">
-          <app-share-ring [value]="node.uptime_30d_percentage" label="online, 30 days"></app-share-ring>
-          <details><summary>Node key</summary><code>{{ node.node_pubkey }}</code></details>
+          <app-share-ring [value]="node.uptime_30d_percentage" label="online, 30 days" i18n-label="@@mempool.ln-node.online-30-days"></app-share-ring>
+          <details><summary i18n="@@mempool.ln-arrive.node-key">Node key</summary><code>{{ node.node_pubkey }}</code></details>
         </section>
         <ng-container *ngIf="node.probes?.length">
-          <h2 class="mid">Does it answer?</h2>
+          <h2 class="mid" i18n="@@mempool.ln-node.does-it-answer">Does it answer?</h2>
           <ul class="rows">
-            <li *ngFor="let p of node.probes"><b>{{ place(p.sensor_region) }}</b><span [class.good]="p.handshake_success" [class.bad]="!p.handshake_success">{{ p.handshake_success ? 'Yes, in ' + p.latency_ms + ' ms' : 'No answer' }}</span></li>
+            <li *ngFor="let p of node.probes"><b>{{ place(p.sensor_region) }}</b><span [class.good]="p.handshake_success" [class.bad]="!p.handshake_success">{{ p.handshake_success ? yes(p.latency_ms) : say.noAnswer }}</span></li>
           </ul>
         </ng-container>
       </ng-container>
@@ -35,6 +35,12 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, ShareR
   styles: [LIGHTNING_STYLES],
 })
 export class LightningNodeReliabilityComponent implements OnInit, OnDestroy {
+  yes(ms: number): string { return $localize`:@@mempool.ln-node.yes:Yes, in ${ms}:n: ms`; }
+  /** Words the page switches between. */
+  readonly say = {
+    lightningNode: $localize`:@@mempool.jam-node.lightning-node:Lightning node`,
+    noAnswer: $localize`:@@mempool.ln-node.no-answer:No answer`,
+  };
   node: LightningNodeReliability | null = null;
   loading = true;
   error: string | null = null;

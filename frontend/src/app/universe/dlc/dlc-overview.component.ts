@@ -24,7 +24,7 @@ import { DLC_STYLES, DlcHeadComponent, DlcTryComponent, count, questionOf, signe
       </section>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <ng-container *ngIf="!loading && overview as o">
-        <p *ngIf="o.verified_conflicts > 0" class="panel alarm" role="alert"><b>Watch out: {{ o.verified_conflicts | number }} {{ o.verified_conflicts === 1 ? 'judge gave' : 'judges gave' }} two answers to the same question.</b></p>
+        <p *ngIf="o.verified_conflicts > 0" class="panel alarm" role="alert"><b>{{ cheats(o.verified_conflicts) }}</b></p>
         <h2 class="mid" i18n="@@mempool.dlc.judges-and-their-questions">Judges and their questions</h2>
         <p class="mid" i18n="@@mempool.dlc.n-of-n-judges-answer-now">{{ count(o.healthy_oracles) }} of {{ count(o.total_oracles) }} judges answer now</p>
         <ul class="cards"><li *ngFor="let ev of o.recent_events" class="question"><a [routerLink]="['/contracts/dlc/event' | relativeUrl, ev.event_id]"><span>{{ questionOf(ev) }}</span></a><span class="code">{{ ev.event_id }}</span><span *ngIf="ev.maturity_formatted" class="quiet">{{ ev.maturity_formatted }}</span><span class="signed" [class.good]="ev.verified === true">{{ signedSays(ev.verified) }}</span></li></ul>
@@ -37,6 +37,7 @@ import { DLC_STYLES, DlcHeadComponent, DlcTryComponent, count, questionOf, signe
   `],
 })
 export class DlcOverviewComponent implements OnInit, OnDestroy {
+  cheats(count: number): string { return count === 1 ? $localize`:@@mempool.dlc.cheat:Watch out: 1 judge gave two answers to the same question.` : $localize`:@@mempool.dlc.cheats:Watch out: ${count.toLocaleString('en-US')}:n: judges gave two answers to the same question.`; }
   readonly count = count;
   readonly questionOf = questionOf;
   readonly signedSays = signedSays;

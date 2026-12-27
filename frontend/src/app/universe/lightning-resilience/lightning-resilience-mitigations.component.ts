@@ -7,10 +7,10 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
 
 /** Each idea in one line and one picture. The rest comes from its own document. */
 const WAYS: Record<string, { name: string; text: string; icon: string }> = {
-  htlc_slot_caps: { name: 'Slot limit', text: 'Only so many payments may wait at once.', icon: 'M8 10h8M8 16h8M8 22h8M22 6v20M26 16h-8' },
-  hold_time_fees: { name: 'Fee for waiting', text: 'Holding a slot longer costs more.', icon: 'M16 5a11 11 0 1 1 0 22a11 11 0 0 1 0-22M16 10v6l4 3' },
-  circuit_breaker: { name: 'Circuit breaker', text: 'One neighbour cannot fill every slot.', icon: 'M4 16h7l8-7M21 16h7M11 14v4M21 14v4' },
-  onion_rate_limiting: { name: 'Message limit', text: 'Too many messages are turned away.', icon: 'M5 8h22v14H15l-6 5v-5H5zM11 15h10' },
+  htlc_slot_caps: { name: $localize`:@@mempool.jam-guard.slot-limit:Slot limit`, text: $localize`:@@mempool.jam-guard.only-so-many-payments-may-wait-at-on:Only so many payments may wait at once.`, icon: 'M8 10h8M8 16h8M8 22h8M22 6v20M26 16h-8' },
+  hold_time_fees: { name: $localize`:@@mempool.jam-guard.fee-for-waiting:Fee for waiting`, text: $localize`:@@mempool.jam-guard.holding-a-slot-longer-costs-more:Holding a slot longer costs more.`, icon: 'M16 5a11 11 0 1 1 0 22a11 11 0 0 1 0-22M16 10v6l4 3' },
+  circuit_breaker: { name: $localize`:@@mempool.jam-node.circuit-breaker:Circuit breaker`, text: $localize`:@@mempool.jam-guard.one-neighbour-cannot-fill-every-slot:One neighbour cannot fill every slot.`, icon: 'M4 16h7l8-7M21 16h7M11 14v4M21 14v4' },
+  onion_rate_limiting: { name: $localize`:@@mempool.jam-guard.message-limit:Message limit`, text: $localize`:@@mempool.jam-guard.too-many-messages-are-turned-away:Too many messages are turned away.`, icon: 'M5 8h22v14H15l-6 5v-5H5zM11 15h10' },
 };
 
 @Component({
@@ -19,7 +19,7 @@ const WAYS: Record<string, { name: string; text: string; icon: string }> = {
   imports: [CommonModule, PageStateComponent, LightningHeadComponent],
   template: `
     <div class="container-xl py-4">
-      <app-lightning-head title="Keep channels open"></app-lightning-head>
+      <app-lightning-head title="Keep channels open" i18n-title="@@mempool.jam-guard.keep-channels-open"></app-lightning-head>
       <app-page-state [loading]="loading" [error]="loadError" (retry)="load()"></app-page-state>
       <ul>
         <li *ngFor="let m of mitigations">
@@ -27,7 +27,7 @@ const WAYS: Record<string, { name: string; text: string; icon: string }> = {
             <svg viewBox="0 0 32 32" aria-hidden="true"><path [attr.d]="way(m).icon" /></svg>
             <strong>{{ way(m).name }}</strong>
             <span>{{ way(m).text }}</span>
-            <em>Read more</em>
+            <em i18n="@@mempool.jam-guard.read-more">Read more</em>
           </a>
         </li>
       </ul>

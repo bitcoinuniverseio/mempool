@@ -6,11 +6,11 @@
 
     <ng-container *ngIf="vm.kind === 'ready' && vm.status as s">
       <section class="card-box mid">
-        <p *ngIf="s.activationStatus !== 'active'" role="status"><b>The rules are a draft and can still change.</b></p>
-        <ul class="tiles"><li><b>{{ s.totalCreaturesCount | number }}</b>creatures</li><li><b>{{ s.totalBraidsCount | number }}</b>born to two parents</li><li><b>{{ s.maxAncestryDepth | number }}</b>generations</li></ul>
+        <p *ngIf="s.activationStatus !== 'active'" role="status"><b i18n="@@mempool.wk-home.the-rules-are-a-draft-and-can-stil">The rules are a draft and can still change.</b></p>
+        <ul class="tiles"><li><b>{{ s.totalCreaturesCount | number }}</b><ng-container i18n="@@mempool.wk-home.creatures">creatures</ng-container></li><li><b>{{ s.totalBraidsCount | number }}</b><ng-container i18n="@@mempool.wk-home.born-to-two-parents">born to two parents</ng-container></li><li><b>{{ s.maxAncestryDepth | number }}</b><ng-container i18n="@@mempool.wk-home.generations">generations</ng-container></li></ul>
       </section>
       <section class="card-box" *ngIf="s.latestCreatures?.length">
-        <h2>Newest</h2>
+        <h2 i18n="@@mempool.silent.newest">Newest</h2>
         <ul class="cards"><li *ngFor="let c of s.latestCreatures"><a class="item" [routerLink]="['/wildkin/creature' | relativeUrl, c.creatureId]"><span class="face" aria-hidden="true">{{ c.name.slice(0, 1) }}</span><span><b>{{ c.name }}</b><span class="quiet">{{ generation(c.generation) }}</span></span></a></li></ul>
       </section>
     </ng-container>

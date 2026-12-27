@@ -19,7 +19,7 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, ShareR
           <div class="unit"><input id="amountSats" name="amountSats" type="number" inputmode="numeric" min="1" class="form-control" aria-describedby="unit" [ngModel]="amountSats" (ngModelChange)="pickAmount($event)"><span id="unit">sats</span></div>
         </div>
         <div class="field"><label for="targetPubkey" i18n="@@mempool.ln-arrive.to-which-node">To which node?</label><input id="targetPubkey" name="targetPubkey" type="text" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Node key" i18n-placeholder="@@mempool.ln-arrive.node-key" [ngModel]="targetPubkey" (ngModelChange)="pickNode($event)"></div>
-        <button type="submit" class="btn btn-primary" [disabled]="simulating || !ready">{{ simulating ? 'Checking…' : 'Check' }}</button>
+        <button type="submit" class="btn btn-primary" [disabled]="simulating || !ready">{{ simulating ? say.checking : say.check }}</button>
       </form>
       <app-lightning-off *ngIf="errorMessage" [says]="errorMessage"></app-lightning-off>
       <section *ngIf="result" class="panel" aria-live="polite">
@@ -43,6 +43,11 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, ShareR
   `],
 })
 export class LightningLiquidityComponent implements OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    checking: $localize`:@@mempool.common.checking:Checking…`,
+    check: $localize`:@@mempool.common.check:Check`,
+  };
   private sub?: Subscription;
   readonly amounts = [10_000, 100_000, 1_000_000];
   targetPubkey = '';
@@ -77,7 +82,7 @@ export class LightningLiquidityComponent implements OnDestroy {
         this.cd.markForCheck();
       },
       error: err => {
-        this.errorMessage = err?.error?.stage === 'unavailable-pathfinder' ? 'We cannot estimate this yet' : 'We could not check it. Try again.';
+        this.errorMessage = err?.error?.stage === 'unavailable-pathfinder' ? $localize`:@@mempool.ln-arrive.we-cannot-estimate-this-yet:We cannot estimate this yet` : $localize`:@@mempool.ln-arrive.we-could-not-check-it-try-again:We could not check it. Try again.`;
         this.simulating = false;
         this.cd.markForCheck();
       },

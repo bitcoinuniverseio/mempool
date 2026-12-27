@@ -5,12 +5,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 
 const whole = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
-export const count = (n: unknown): string => whole(n) ? n.toLocaleString('en-US') : 'Not known';
+export const count = (n: unknown): string => whole(n) ? n.toLocaleString('en-US') : $localize`:@@mempool.absp.not-known:Not known`;
 
 /** What kind of answer a question wants. */
 export function kindOf(event: { event_descriptor?: unknown } | null | undefined): string {
   const type = (event?.event_descriptor as { type?: unknown } | null | undefined)?.type;
-  return type === 'enumerated' ? 'One of a few answers' : type === 'numeric' ? 'A number' : 'Not known';
+  return type === 'enumerated' ? $localize`:@@mempool.dlc-word.one-of-a-few-answers:One of a few answers` : type === 'numeric' ? $localize`:@@mempool.dlc-word.a-number:A number` : $localize`:@@mempool.absp.not-known:Not known`;
 }
 /**
  * A question in the words we were given: its possible answers, or the number it wants. A judge names a question with a
@@ -22,16 +22,15 @@ export function questionOf(event: { event_descriptor?: unknown } | null | undefi
   if (asked?.type === 'enumerated' && Array.isArray(asked.outcomes)) {
     const answers = asked.outcomes.map(text);
     if ((answers.length === 2 || answers.length === 3) && answers.every(Boolean)) {
-      return `${answers.slice(0, -1).join(', ')} or ${answers[answers.length - 1]}?`;
+      return $localize`:@@mempool.dlc-word.either:${answers.slice(0, -1).join(', ')}:some: or ${answers[answers.length - 1]}:last:?`;
     }
-    if (answers.length > 3) { return `One of ${answers.length} answers`; }
+    if (answers.length > 3) { return $localize`:@@mempool.dlc-word.one-of:One of ${answers.length}:n: answers`; }
   }
-  if (asked?.type === 'numeric' && text(asked.unit)) { return `A number in ${text(asked.unit)}`; }
-  const kind = kindOf(event);
-  return kind === 'Not known' ? 'A question for the judge' : kind;
+  if (asked?.type === 'numeric' && text(asked.unit)) { return $localize`:@@mempool.dlc-word.number-in:A number in ${text(asked.unit)}:unit:`; }
+  return asked?.type === 'enumerated' || asked?.type === 'numeric' ? kindOf(event) : $localize`:@@mempool.dlc-word.a-question-for-the-judge:A question for the judge`;
 }
-export const signedSays = (verified: unknown): string => verified === true ? 'Signature fits' : verified === false ? 'Signature not confirmed' : 'Signature not checked';
-export const healthSays = (health: unknown): string => ({ healthy: 'Answers now', degraded: 'Answers slowly', inactive: 'Does not answer' } as Record<string, string>)[String(health)] ?? 'Not known';
+export const signedSays = (verified: unknown): string => verified === true ? $localize`:@@mempool.dlc-word.signature-fits:Signature fits` : verified === false ? $localize`:@@mempool.dlc-word.signature-not-confirmed:Signature not confirmed` : $localize`:@@mempool.dlc-word.signature-not-checked:Signature not checked`;
+export const healthSays = (health: unknown): string => ({ healthy: $localize`:@@mempool.dlc-word.answers-now:Answers now`, degraded: $localize`:@@mempool.dlc-word.answers-slowly:Answers slowly`, inactive: $localize`:@@mempool.dlc-word.does-not-answer:Does not answer` } as Record<string, string>)[String(health)] ?? $localize`:@@mempool.absp.not-known:Not known`;
 
 export interface Payout { name: string; first: number; second: number; share: number; }
 /** Who gets what in each result, from the contract itself. A row with a strange amount is left out, not guessed. */
@@ -39,7 +38,7 @@ export function payouts(contract: any): Payout[] {
   const row = (r: any, name: string): Payout | null => whole(r?.local_payout_sats) && whole(r?.remote_payout_sats)
     ? { name, first: r.local_payout_sats, second: r.remote_payout_sats, share: r.local_payout_sats + r.remote_payout_sats ? r.local_payout_sats / (r.local_payout_sats + r.remote_payout_sats) * 100 : 0 } : null;
   const list = Array.isArray(contract?.cets) ? contract.cets : [];
-  return [...list.map((c: any, i: number) => row(c, typeof c?.outcome === 'string' && c.outcome.trim() ? c.outcome.slice(0, 80) : 'Result ' + (i + 1))), row(contract?.refund, 'No answer from the judge')]
+  return [...list.map((c: any, i: number) => row(c, typeof c?.outcome === 'string' && c.outcome.trim() ? c.outcome.slice(0, 80) : $localize`:@@mempool.dlc-word.result:Result ${i + 1}:n:`)), row(contract?.refund, $localize`:@@mempool.dlc-word.no-answer-from-the-judge:No answer from the judge`)]
     .filter((r): r is Payout => !!r);
 }
 
@@ -49,7 +48,7 @@ export function payouts(contract: any): Payout[] {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Contract pages">
+    <nav class="nav nav-pills" aria-label="Contract pages" i18n-aria-label="@@mempool.dlc-tab.contract-pages">
       <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/contracts/dlc' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -61,7 +60,7 @@ export function payouts(contract: any): Payout[] {
 })
 export class DlcHeadComponent {
   @Input() heading = '';
-  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: 'Contracts', path: '' }, { name: 'Check mine', path: '/inspect' }, { name: 'Judges', path: '/oracles', also: ['/contracts/dlc/oracle'] }, { name: 'Questions', path: '/events', also: ['/contracts/dlc/event'] }, { name: 'Test', path: '/simulate' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: $localize`:@@mempool.sc-home.contracts:Contracts`, path: '' }, { name: $localize`:@@mempool.nodes.t-mine:Check mine`, path: '/inspect' }, { name: $localize`:@@mempool.dlc-word.judges:Judges`, path: '/oracles', also: ['/contracts/dlc/oracle'] }, { name: $localize`:@@mempool.dlc-judge.questions:Questions`, path: '/events', also: ['/contracts/dlc/event'] }, { name: $localize`:@@mempool.dlc-word.test:Test`, path: '/simulate' }];
 }
 
 type Ending = 'open' | 'up' | 'down' | 'silent';
@@ -70,18 +69,18 @@ type Ending = 'open' | 'up' | 'down' | 'silent';
   selector: 'app-dlc-try', standalone: true, imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span class="u-sample-badge">Example</span>
+    <span class="u-sample-badge" i18n="@@mempool.dlc-check.example">Example</span>
     <svg viewBox="0 -34 340 210" aria-hidden="true" [attr.class]="ending">
-      <circle class="judge" cx="170" cy="-12" r="14" /><path class="judge" d="M144 26c0-26 52-26 52 0" /><text x="132" y="8" text-anchor="end">Judge</text><path class="talk" d="M170 38v28" />
+      <circle class="judge" cx="170" cy="-12" r="14" /><path class="judge" d="M144 26c0-26 52-26 52 0" /><text x="132" y="8" text-anchor="end">{{ judge }}</text><path class="talk" d="M170 38v28" />
       <path *ngIf="ending === 'up' || ending === 'down'" class="sign" d="M206 0l8 8 15-17" /><path *ngIf="ending === 'silent'" class="mute" d="M208 4h2M219 4h2M230 4h2" />
       <circle [class.wins]="ending === 'up'" cx="46" cy="84" r="17" /><path [class.wins]="ending === 'up'" d="M14 134c0-38 64-38 64 0" />
       <circle [class.wins]="ending === 'down'" cx="294" cy="84" r="17" /><path [class.wins]="ending === 'down'" d="M262 134c0-38 64-38 64 0" />
       <rect x="126" y="98" width="88" height="52" rx="10" /><path d="M148 98v-8a22 16 0 0 1 44 0v8" />
       <image class="coin one" href="/resources/universe/chains/bitcoin.svg" x="134" y="108" width="32" height="32" /><image class="coin two" href="/resources/universe/chains/bitcoin.svg" x="174" y="108" width="32" height="32" />
     </svg>
-    <div class="who" aria-hidden="true"><b>You</b><b>{{ ending === 'open' ? 'Locked' : 'Paid out' }}</b><b>Friend</b></div>
+    <div class="who" aria-hidden="true"><b i18n="@@mempool.pj-home.you">You</b><b>{{ ending === 'open' ? say.locked : say.paidOut }}</b><b i18n="@@mempool.dlc-tab.friend">Friend</b></div>
     <p aria-live="polite"><b>{{ says[ending] }}</b></p>
-    <div class="picks" role="group" aria-label="What the judge says"><button *ngFor="let c of choices" type="button" class="btn" [class.btn-primary]="ending === c.id" [class.btn-outline-primary]="ending !== c.id" [attr.aria-pressed]="ending === c.id" (click)="ending = c.id">{{ c.name }}</button></div>
+    <div class="picks" role="group" aria-label="What the judge says" i18n-aria-label="@@mempool.dlc-tab.what-the-judge-says"><button *ngFor="let c of choices" type="button" class="btn" [class.btn-primary]="ending === c.id" [class.btn-outline-primary]="ending !== c.id" [attr.aria-pressed]="ending === c.id" (click)="ending = c.id">{{ c.name }}</button></div>
   `,
   styles: [`
     :host { display: grid; gap: 12px; justify-items: center; text-align: center; width: 100%; }
@@ -104,16 +103,22 @@ type Ending = 'open' | 'up' | 'down' | 'silent';
   `],
 })
 export class DlcTryComponent {
+  readonly judge = $localize`:@@mempool.dlc-event.judge:Judge`;
+  /** Words the page switches between. */
+  readonly say = {
+    locked: $localize`:@@mempool.vault-path.locked:Locked`,
+    paidOut: $localize`:@@mempool.dlc-word.paid-out:Paid out`,
+  };
   ending: Ending = 'open';
-  readonly choices: { id: Ending; name: string }[] = [{ id: 'up', name: 'Up' }, { id: 'down', name: 'Down' }, { id: 'silent', name: 'No answer' }];
-  readonly says: Record<Ending, string> = { open: 'You bet the price goes up. Your friend bets down.', up: 'It went up. You get both.', down: 'It went down. Your friend gets both.', silent: 'The judge is silent. You both get your coin back.' };
+  readonly choices: { id: Ending; name: string }[] = [{ id: 'up', name: $localize`:@@mempool.dlc-word.up:Up` }, { id: 'down', name: $localize`:@@mempool.dlc-word.down:Down` }, { id: 'silent', name: $localize`:@@mempool.dlc-word.no-answer:No answer` }];
+  readonly says: Record<Ending, string> = { open: $localize`:@@mempool.dlc-word.you-bet-the-price-goes-up-your-frien:You bet the price goes up. Your friend bets down.`, up: $localize`:@@mempool.dlc-word.it-went-up-you-get-both:It went up. You get both.`, down: $localize`:@@mempool.dlc-word.it-went-down-your-friend-gets-both:It went down. Your friend gets both.`, silent: $localize`:@@mempool.dlc-word.the-judge-is-silent-you-both-get-you:The judge is silent. You both get your coin back.` };
 }
 
 /** What a list shows while nobody watches the judges. */
 @Component({
   selector: 'app-dlc-off', standalone: true, imports: [RouterModule, RelativeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<section class="panel"><div role="status"><h2>We do not watch any judge yet</h2></div><p>You can still check your own contract.</p><a class="btn btn-primary" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check my contract</a></section>`,
+  template: `<section class="panel"><div role="status"><h2 i18n="@@mempool.dlc-tab.we-do-not-watch-any-judge-yet">We do not watch any judge yet</h2></div><p i18n="@@mempool.dlc-tab.you-can-still-check-your-own-contr">You can still check your own contract.</p><a class="btn btn-primary" [routerLink]="'/contracts/dlc/inspect' | relativeUrl" i18n="@@mempool.dlc-tab.check-my-contract">Check my contract</a></section>`,
   styles: [`
     .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 32px 16px; text-align: center; }
     h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }

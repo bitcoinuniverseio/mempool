@@ -14,22 +14,22 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [CommonModule, RouterModule, RelativeUrlPipe, PageStateComponent, LightningHeadComponent, SlotGridComponent],
   template: `
     <div class="container-xl py-4">
-      <app-lightning-head title="Channel"></app-lightning-head>
+      <app-lightning-head title="Channel" i18n-title="@@mempool.ln-chan.channel"></app-lightning-head>
       <app-page-state [loading]="loading" [error]="loadError" (retry)="load()"></app-page-state>
       <article *ngIf="channel">
         <div class="ends">
-          <a [routerLink]="['/lightning/resilience/node' | relativeUrl, channel.node1_pubkey]"><b>Our node</b><span>{{ short(channel.node1_pubkey) }}</span></a>
+          <a [routerLink]="['/lightning/resilience/node' | relativeUrl, channel.node1_pubkey]"><b i18n="@@mempool.jam-chan.our-node">Our node</b><span>{{ short(channel.node1_pubkey) }}</span></a>
           <strong>{{ channel.capacity_sats | number }} sats<small>{{ channel.short_channel_id }}</small></strong>
-          <a [routerLink]="['/lightning/resilience/node' | relativeUrl, channel.node2_pubkey]"><b>Other node</b><span>{{ short(channel.node2_pubkey) }}</span></a>
+          <a [routerLink]="['/lightning/resilience/node' | relativeUrl, channel.node2_pubkey]"><b i18n="@@mempool.jam-chan.other-node">Other node</b><span>{{ short(channel.node2_pubkey) }}</span></a>
         </div>
         <div class="ways">
           <section *ngFor="let way of ways">
             <h2>{{ way.name }}</h2>
             <app-slot-grid *ngIf="way.side?.slot_capacity" [used]="way.side.slots_in_use" [total]="way.side.slot_capacity"></app-slot-grid>
-            <p>{{ way.side?.slots_in_use | number }}<ng-container *ngIf="way.side?.slot_capacity"> of {{ way.side.slot_capacity | number }}</ng-container> slots taken</p>
+            <p>{{ way.side?.slots_in_use | number }}<ng-container *ngIf="way.side?.slot_capacity" i18n="@@mempool.jam-chan.of-n"> of {{ way.side.slot_capacity | number }}</ng-container>&ngsp;<ng-container i18n="@@mempool.jam-chan.slots-taken">slots taken</ng-container></p>
           </section>
         </div>
-        <p class="held"><b>{{ channel.pending_htlc_value_sats | number }} sats</b> waiting<ng-container *ngIf="channel.observed_at_utc"> · {{ channel.observed_at_utc | date:'MMM d, HH:mm' }}</ng-container></p>
+        <p class="held"><b>{{ channel.pending_htlc_value_sats | number }} sats</b>&ngsp;<ng-container i18n="@@mempool.jam-chan.waiting">waiting</ng-container><ng-container *ngIf="channel.observed_at_utc"> · {{ channel.observed_at_utc | date:'MMM d, HH:mm' }}</ng-container></p>
       </article>
     </div>
   `,
@@ -58,10 +58,10 @@ export class LightningResilienceChannelDetailComponent implements OnInit, OnDest
     this.subscription?.unsubscribe();
     this.subscription = this.route.paramMap.pipe(switchMap(params => {
       const id = params.get('shortId');
-      return id ? this.api.watch$<any>(() => this.api.getChannel$(id), null) : of({ value: null, error: 'Channel not found.', loading: false });
+      return id ? this.api.watch$<any>(() => this.api.getChannel$(id), null) : of({ value: null, error: $localize`:@@mempool.jam-chan.channel-not-found:Channel not found.`, loading: false });
     })).subscribe(state => { this.channel = state.value; this.loadError = state.error; this.loading = state.loading; this.cdr.markForCheck(); });
   }
-  get ways(): { name: string; side: any }[] { return [{ name: 'Coming in', side: this.channel?.incoming }, { name: 'Going out', side: this.channel?.outgoing }]; }
+  get ways(): { name: string; side: any }[] { return [{ name: $localize`:@@mempool.jam-chan.coming-in:Coming in`, side: this.channel?.incoming }, { name: $localize`:@@mempool.jam-chan.going-out:Going out`, side: this.channel?.outgoing }]; }
   short(key: string): string { return key ? key.slice(0, 8) + '…' + key.slice(-6) : ''; }
   ngOnDestroy(): void { this.subscription?.unsubscribe(); }
 }

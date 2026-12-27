@@ -6,7 +6,9 @@ import { RouterModule } from '@angular/router';
 import { PayjoinApiService, PayjoinPlaygroundSession } from './payjoin.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
-interface Coin { who: 'You' | 'Shop'; btc: string; y: number }
+const YOU = $localize`:@@mempool.pj-home.you:You`;
+const SHOP = $localize`:@@mempool.pj-home.shop:Shop`;
+interface Coin { who: string; btc: string; y: number }
 interface Scene { name: string; ins: Coin[]; outs: Coin[]; seen: string; hidden: boolean; next: string }
 
 /** Sats as bitcoin, without trailing zeros. */
@@ -17,12 +19,12 @@ export function inBtc(sats: number): string { return (sats / 1e8).toFixed(8).rep
  * you hold five times as much and the shop adds twice as much. Fees are left out.
  */
 export function sceneFor(step: PayjoinPlaygroundSession['step'], sats: number): Scene {
-  const you = { who: 'You' as const, btc: inBtc(sats * 5) }, change = { who: 'You' as const, btc: inBtc(sats * 4) };
+  const you = { who: YOU, btc: inBtc(sats * 5) }, change = { who: YOU, btc: inBtc(sats * 4) };
   if (step === 'original_created') {
-    return { name: 'You prepare the payment', ins: [{ ...you, y: 62 }], outs: [{ who: 'Shop', btc: inBtc(sats), y: 28 }, { ...change, y: 96 }], seen: `Others could guess you pay ${inBtc(sats)}`, hidden: false, next: 'Next: the shop adds a coin' };
+    return { name: $localize`:@@mempool.pj-try.you-prepare-the-payment:You prepare the payment`, ins: [{ ...you, y: 62 }], outs: [{ who: SHOP, btc: inBtc(sats), y: 28 }, { ...change, y: 96 }], seen: $localize`:@@mempool.pj-try.seen:Others could guess you pay ${inBtc(sats)}:n:`, hidden: false, next: $localize`:@@mempool.pj-try.next-the-shop-adds-a-coin:Next: the shop adds a coin` };
   }
-  const joined = { ins: [{ ...you, y: 28 }, { who: 'Shop' as const, btc: inBtc(sats * 2), y: 96 }], outs: [{ who: 'Shop' as const, btc: inBtc(sats * 3), y: 28 }, { ...change, y: 96 }], seen: `The ${inBtc(sats)} shows up nowhere`, hidden: true };
-  return step === 'proposal_generated' ? { ...joined, name: 'The shop adds a coin', next: 'Next: sign and send' } : { ...joined, name: 'You sign, and it is sent', next: '' };
+  const joined = { ins: [{ ...you, y: 28 }, { who: SHOP, btc: inBtc(sats * 2), y: 96 }], outs: [{ who: SHOP, btc: inBtc(sats * 3), y: 28 }, { ...change, y: 96 }], seen: $localize`:@@mempool.pj-try.hidden:The ${inBtc(sats)}:n: shows up nowhere`, hidden: true };
+  return step === 'proposal_generated' ? { ...joined, name: $localize`:@@mempool.pj-try.the-shop-adds-a-coin:The shop adds a coin`, next: $localize`:@@mempool.pj-try.next-sign-and-send:Next: sign and send` } : { ...joined, name: $localize`:@@mempool.pj-try.you-sign-and-it-is-sent:You sign, and it is sent`, next: '' };
 }
 
 @Component({
@@ -32,14 +34,14 @@ export function sceneFor(step: PayjoinPlaygroundSession['step'], sats: number): 
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl practice">
-      <h1>Practice a Payjoin</h1>
-      <p class="lead-in" id="payjoin-wallet-prerequisites">Practice only. No real payment is made.</p>
+      <h1 i18n="@@mempool.pj-try.practice-a-payjoin">Practice a Payjoin</h1>
+      <p class="lead-in" id="payjoin-wallet-prerequisites" i18n="@@mempool.pj-try.practice-only-no-real-payment-is-m">Practice only. No real payment is made.</p>
       <div *ngIf="errorMessage" class="wrong" role="alert">{{ errorMessage }}</div>
 
       <section *ngIf="!session" class="stage">
-        <h2 id="how-much">How much do you pay?</h2>
+        <h2 id="how-much" i18n="@@mempool.pj-try.how-much-do-you-pay">How much do you pay?</h2>
         <div class="picks" role="group" aria-labelledby="how-much"><button *ngFor="let sats of amounts" type="button" [attr.aria-pressed]="sats === amountSats" (click)="amountSats = sats">{{ btc(sats) }} BTC</button></div>
-        <button type="button" class="btn btn-primary" (click)="startSession()" [disabled]="starting">{{ starting ? 'Starting…' : 'Start' }}</button>
+        <button type="button" class="btn btn-primary" (click)="startSession()" [disabled]="starting">{{ starting ? say.starting : say.tStart }}</button>
       </section>
 
       <section *ngIf="session && scene as now" class="stage" [class.good]="now.hidden">
@@ -49,18 +51,18 @@ export function sceneFor(step: PayjoinPlaygroundSession['step'], sats: number): 
           <svg class="flow" viewBox="0 0 320 152" role="img" [attr.aria-label]="words">
             <path *ngFor="let coin of now.ins" class="way" [attr.d]="'M122 ' + (coin.y + 14) + 'C146 ' + (coin.y + 14) + ' 140 76 160 76'" />
             <path *ngFor="let coin of now.outs" class="way" [attr.d]="'M160 76C180 76 174 ' + (coin.y + 14) + ' 198 ' + (coin.y + 14)" />
-            <g *ngFor="let coin of now.ins" [class.shop]="coin.who === 'Shop'"><rect x="2" [attr.y]="coin.y - 12" width="120" height="52" rx="10" /><image href="/resources/universe/chains/bitcoin.svg" x="12" [attr.y]="coin.y - 2" width="32" height="32" /><text x="52" [attr.y]="coin.y + 11">{{ coin.who }}</text><text class="much" x="52" [attr.y]="coin.y + 30">{{ coin.btc }}</text></g>
-            <g *ngFor="let coin of now.outs" [class.shop]="coin.who === 'Shop'"><rect x="198" [attr.y]="coin.y - 12" width="120" height="52" rx="10" /><image href="/resources/universe/chains/bitcoin.svg" x="208" [attr.y]="coin.y - 2" width="32" height="32" /><text x="248" [attr.y]="coin.y + 11">{{ coin.who }}</text><text class="much" x="248" [attr.y]="coin.y + 30">{{ coin.btc }}</text></g>
+            <g *ngFor="let coin of now.ins" [class.shop]="coin.who === shop"><rect x="2" [attr.y]="coin.y - 12" width="120" height="52" rx="10" /><image href="/resources/universe/chains/bitcoin.svg" x="12" [attr.y]="coin.y - 2" width="32" height="32" /><text x="52" [attr.y]="coin.y + 11">{{ coin.who }}</text><text class="much" x="52" [attr.y]="coin.y + 30">{{ coin.btc }}</text></g>
+            <g *ngFor="let coin of now.outs" [class.shop]="coin.who === shop"><rect x="198" [attr.y]="coin.y - 12" width="120" height="52" rx="10" /><image href="/resources/universe/chains/bitcoin.svg" x="208" [attr.y]="coin.y - 2" width="32" height="32" /><text x="248" [attr.y]="coin.y + 11">{{ coin.who }}</text><text class="much" x="248" [attr.y]="coin.y + 30">{{ coin.btc }}</text></g>
           </svg>
           <p class="seen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" /><path *ngIf="now.hidden" d="M4 3l16 18" /></svg>{{ now.seen }}</p>
         </div>
-        <button *ngIf="now.next" type="button" class="btn btn-primary" (click)="advanceSession()" [disabled]="advancing">{{ advancing ? 'One moment…' : now.next }}</button>
-        <a *ngIf="!now.next" class="btn btn-primary" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">Do it for real: pick a wallet</a>
-        <button type="button" class="btn btn-outline-secondary" (click)="resetSession()">Start over</button>
+        <button *ngIf="now.next" type="button" class="btn btn-primary" (click)="advanceSession()" [disabled]="advancing">{{ advancing ? say.oneMoment : now.next }}</button>
+        <a *ngIf="!now.next" class="btn btn-primary" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl" i18n="@@mempool.pj-try.do-it-for-real-pick-a-wallet">Do it for real: pick a wallet</a>
+        <button type="button" class="btn btn-outline-secondary" (click)="resetSession()" i18n="@@mempool.pj-try.start-over">Start over</button>
       </section>
 
-      <p class="lead-in">Real Payjoins need two compatible wallets with funds. You cannot send one here.</p>
-      <p class="back"><a [routerLink]="'/payments/payjoin' | relativeUrl">How Payjoin works</a></p>
+      <p class="lead-in" i18n="@@mempool.pj-try.real-payjoins-need-two-compatible">Real Payjoins need two compatible wallets with funds. You cannot send one here.</p>
+      <p class="back"><a [routerLink]="'/payments/payjoin' | relativeUrl" i18n="@@mempool.payjoin-relay.how">How Payjoin works</a></p>
     </div>
   `,
   styles: [`
@@ -93,6 +95,13 @@ export function sceneFor(step: PayjoinPlaygroundSession['step'], sats: number): 
   `],
 })
 export class PayjoinPlaygroundComponent implements OnDestroy {
+  readonly shop = SHOP;
+  /** Words the page switches between. */
+  readonly say = {
+    starting: $localize`:@@mempool.pj-try.starting:Starting…`,
+    tStart: $localize`:@@mempool.ark.t-start:Start`,
+    oneMoment: $localize`:@@mempool.pj-try.one-moment:One moment…`,
+  };
   readonly amounts = [100_000, 1_000_000, 10_000_000];
   readonly steps = ['original_created', 'proposal_generated', 'signed_and_broadcast'] as const;
   readonly btc = inBtc;
@@ -139,7 +148,7 @@ export class PayjoinPlaygroundComponent implements OnDestroy {
   startSession(): void {
     if (this.starting || this.advancing) return;
     if (!Number.isSafeInteger(this.amountSats) || this.amountSats <= 0 || this.amountSats > 21e14) {
-      this.errorMessage = 'Enter a whole number of sats.';
+      this.errorMessage = $localize`:@@mempool.pj-try.enter-a-whole-number-of-sats:Enter a whole number of sats.`;
       return;
     }
     this.cancelPending();

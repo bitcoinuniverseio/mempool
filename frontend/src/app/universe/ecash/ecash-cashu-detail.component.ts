@@ -16,23 +16,34 @@ import { ECASH_STYLES, EcashHeadComponent, EcashOffComponent, MintCanComponent, 
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-ecash-head [heading]="mint?.name || (mint ? host(mint.mint_url) : 'Cashu mint')"></app-ecash-head>
-      <app-page-state [loading]="loading" [error]="!off && error && 'We could not load this.'"></app-page-state>
+      <app-ecash-head [heading]="mint?.name || (mint ? host(mint.mint_url) : say.cashuMint)"></app-ecash-head>
+      <app-page-state [loading]="loading" [error]="!off && error && say.weCouldNotLoadThis"></app-page-state>
       <app-ecash-off *ngIf="off" says="We do not watch this mint yet"></app-ecash-off>
       <section *ngIf="!loading && mint as m" class="cards"><div>
           <div class="who"><img src="/resources/universe/brands/cashu.png" width="52" height="52" alt=""><span><b>{{ m.name || host(m.mint_url) }}</b><small *ngIf="m.name">{{ host(m.mint_url) }}</small></span></div>
-          <p [class.good]="m.reachable === true" [class.bad]="m.reachable === false">{{ m.reachable === true ? 'Answers now' : m.reachable === false ? 'Not reached' : 'Not checked' }}</p>
+          <p [class.good]="m.reachable === true" [class.bad]="m.reachable === false">{{ m.reachable === true ? say.answersNow : m.reachable === false ? say.notReached : say.notChecked }}</p>
           <app-mint-can [nuts]="m.nuts_supported"></app-mint-can>
-          <p>Counts in: {{ units(m) }}</p>
-          <p class="quiet">This mint keeps the bitcoin. Keep only small amounts here.</p>
-          <a class="btn btn-primary" [routerLink]="'/ecash/inspect' | relativeUrl">Check my ecash</a>
-          <details><summary>Details</summary><dl class="keys"><dt>Address</dt><dd>{{ m.mint_url }}</dd><dt>Last answer</dt><dd>{{ m.last_heartbeat ? (m.last_heartbeat | date:'medium') : 'Not known' }}</dd><ng-container *ngIf="m.keysets?.length"><dt>Money it made</dt><dd *ngFor="let k of m.keysets">{{ k.id }} ({{ k.unit }}, {{ k.active ? 'in use' : 'old' }})</dd></ng-container></dl></details>
+          <p i18n="@@mempool.mint.counts-in-n">Counts in: {{ units(m) }}</p>
+          <p class="quiet" i18n="@@mempool.mint.this-mint-keeps-the-bitcoin-keep-o">This mint keeps the bitcoin. Keep only small amounts here.</p>
+          <a class="btn btn-primary" [routerLink]="'/ecash/inspect' | relativeUrl" i18n="@@mempool.ecash-check.check-my-ecash">Check my ecash</a>
+          <details><summary i18n="@@mempool.common.details">Details</summary><dl class="keys"><dt i18n="@@mempool.mint.address">Address</dt><dd>{{ m.mint_url }}</dd><dt i18n="@@mempool.mint.last-answer">Last answer</dt><dd>{{ m.last_heartbeat ? (m.last_heartbeat | date:'medium') : say.notKnown }}</dd><ng-container *ngIf="m.keysets?.length"><dt i18n="@@mempool.mint.money-it-made">Money it made</dt><dd *ngFor="let k of m.keysets">{{ k.id }} ({{ k.unit }}, {{ k.active ? say.inUse : old }})</dd></ng-container></dl></details>
       </div></section>
     </div>
   `,
   styles: [ECASH_STYLES],
 })
 export class EcashCashuDetailComponent implements OnInit, OnDestroy {
+  readonly old = $localize`:@@mempool.mint.old:old`;
+  /** Words the page switches between. */
+  readonly say = {
+    notKnown: $localize`:@@mempool.absp.not-known:Not known`,
+    cashuMint: $localize`:@@mempool.mint.cashu-mint:Cashu mint`,
+    weCouldNotLoadThis: $localize`:@@mempool.mint.we-could-not-load-this:We could not load this.`,
+    answersNow: $localize`:@@mempool.mint.answers-now:Answers now`,
+    notReached: $localize`:@@mempool.mint.not-reached:Not reached`,
+    notChecked: $localize`:@@mempool.mint.not-checked:Not checked`,
+    inUse: $localize`:@@mempool.mint.in-use:in use`,
+  };
   mint: CashuMint | null = null;
   loading = true;
   error: string | null = null;
@@ -41,7 +52,7 @@ export class EcashCashuDetailComponent implements OnInit, OnDestroy {
   readonly host = hostOf;
   /** The currencies it still issues. */
   units(m: CashuMint): string {
-    if (!Array.isArray(m.keysets)) { return 'Not known'; }
+    if (!Array.isArray(m.keysets)) { return $localize`:@@mempool.absp.not-known:Not known`; }
     const all = [...new Set(m.keysets.filter(k => k.active).map(k => k.unit === 'sat' ? 'bitcoin' : k.unit.toUpperCase()))];
     return all.length ? all.join(', ') : 'nothing now';
   }

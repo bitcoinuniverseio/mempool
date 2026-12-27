@@ -10,7 +10,7 @@ import type { SimplicityProgram } from './simplicity.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Simplicity pages">
+    <nav class="nav nav-pills" aria-label="Simplicity pages" i18n-aria-label="@@mempool.simp-tab.simplicity-pages">
       <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -22,7 +22,7 @@ import type { SimplicityProgram } from './simplicity.service';
 })
 export class SimplicityHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Build', path: '/tools/simplicity' }, { name: 'On Liquid', path: '/liquid/simplicity' }, { name: 'Check a proof', path: '/tools/simplicity/verify' }];
+  readonly tabs = [{ name: $localize`:@@mempool.simp-word.build:Build`, path: '/tools/simplicity' }, { name: $localize`:@@mempool.simp-word.on-liquid:On Liquid`, path: '/liquid/simplicity' }, { name: $localize`:@@mempool.simp-word.check-a-proof:Check a proof`, path: '/tools/simplicity/verify' }];
 }
 
 export type LockKind = 'time' | 'number' | 'key';
@@ -51,7 +51,7 @@ export type LockKind = 'time' | 'number' | 'key';
 export class SimplicityPictureComponent {
   @Input() kind: LockKind = 'time';
   get label(): string {
-    const opener = { time: 'Time', number: 'A secret number', key: 'A key' }[this.kind];
+    const opener = { time: $localize`:@@mempool.simp-word.time:Time`, number: $localize`:@@mempool.simp-word.a-secret-number:A secret number`, key: $localize`:@@mempool.simp-word.a-key:A key` }[this.kind];
     return opener + ' opens the lock on the coins.';
   }
 }
@@ -65,8 +65,8 @@ export class SimplicityPictureComponent {
       <li *ngFor="let p of programs">
         <a [routerLink]="['/liquid/simplicity/program' | relativeUrl, p.program_id]">
           <img src="/resources/liquid-bitcoin.png" width="44" height="44" alt="">
-          <span><strong>{{ p.program_name || p.program_id }}</strong><span *ngIf="p.occurrences_count != null">Used {{ p.occurrences_count | number }} {{ p.occurrences_count === 1 ? 'time' : 'times' }}</span></span>
-          <span class="proof" *ngIf="p.formal_verification_state === 'proof_checked'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg>Checked</span>
+          <span><strong>{{ p.program_name || p.program_id }}</strong><span *ngIf="p.occurrences_count != null">{{ used(p.occurrences_count) }}</span></span>
+          <span class="proof" *ngIf="p.formal_verification_state === 'proof_checked'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg><ng-container i18n="@@mempool.stamp.checked">Checked</ng-container></span>
         </a>
       </li>
     </ul>
@@ -81,7 +81,9 @@ export class SimplicityPictureComponent {
     svg { fill: none; height: 24px; stroke: currentColor; stroke-linecap: round; stroke-width: 2; width: 24px; }
   `],
 })
-export class SimplicityProgramsComponent { @Input() programs: SimplicityProgram[] = []; }
+export class SimplicityProgramsComponent {
+  used(count: number): string { return count === 1 ? $localize`:@@mempool.simp-word.used-once:Used once` : $localize`:@@mempool.simp-word.used:Used ${count.toLocaleString('en-US')}:n: times`; }
+  @Input() programs: SimplicityProgram[] = []; }
 
 export const SIMPLICITY_STYLES = `
   .page { padding-bottom: 4rem; padding-top: 1.5rem; }

@@ -16,13 +16,13 @@ import { OFFCHAIN_STYLES, OffchainHeadComponent, OffchainPictureComponent } from
   template: `
     <div class="container-xl py-4">
       <app-offchain-head heading="Statechain"></app-offchain-head>
-      <section class="panel"><app-offchain-picture kind="statechain"></app-offchain-picture><h2>The coin stays. The key moves.</h2><p>A service helps, and must forget the old key.</p><a class="btn btn-primary" [routerLink]="'/offchain/statechains/verify' | relativeUrl">Check a transfer</a></section>
+      <section class="panel"><app-offchain-picture kind="statechain"></app-offchain-picture><h2 i18n="@@mempool.sc-start.the-coin-stays-the-key-moves">The coin stays. The key moves.</h2><p i18n="@@mempool.sc-start.a-service-helps-and-must-forget-th">A service helps, and must forget the old key.</p><a class="btn btn-primary" [routerLink]="'/offchain/statechains/verify' | relativeUrl" i18n="@@mempool.off-home.check-a-transfer">Check a transfer</a></section>
       <app-page-state *ngIf="loading" [loading]="true"></app-page-state>
-      <p *ngIf="!loading && (error || !operators.length)" class="none" role="status">We do not list any service yet.</p>
+      <p *ngIf="!loading && (error || !operators.length)" class="none" role="status" i18n="@@mempool.sc-start.we-do-not-list-any-service-yet">We do not list any service yet.</p>
       <ul class="people" *ngIf="operators.length">
-        <li *ngFor="let op of operators"><h2>{{ op.display_name }}</h2><p>{{ op.endpoint }}</p><a [routerLink]="['/offchain/statechains/operator' | relativeUrl, op.operator_id]">Details<span class="visually-hidden"> of {{ op.display_name }}</span></a></li>
+        <li *ngFor="let op of operators"><h2>{{ op.display_name }}</h2><p>{{ op.endpoint }}</p><a [routerLink]="['/offchain/statechains/operator' | relativeUrl, op.operator_id]"><ng-container i18n="@@mempool.common.details">Details</ng-container><span class="visually-hidden"> of {{ op.display_name }}</span></a></li>
       </ul>
-      <details class="panel"><summary>Check a service's file</summary><app-public-manifest></app-public-manifest></details>
+      <details class="panel"><summary i18n="@@mempool.sc-start.check-a-service-s-file">Check a service's file</summary><app-public-manifest></app-public-manifest></details>
     </div>
   `,
   styles: [OFFCHAIN_STYLES, `

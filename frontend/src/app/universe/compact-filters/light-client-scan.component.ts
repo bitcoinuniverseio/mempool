@@ -122,13 +122,13 @@ export class LightClientScanComponent implements OnInit, OnDestroy {
   /** Blocks still to come are drawn as waiting. */
   get drawn(): (Seen | null)[] { return [...Array.from({ length: this.left }, () => null), ...this.blocks]; }
   get headline(): string {
-    if (this.scanning) { return 'Looking'; }
+    if (this.scanning) { return $localize`:@@mempool.light-scan.looking:Looking`; }
     const found = this.hits.length;
-    return found ? `Activity in ${found} ${found === 1 ? 'block' : 'blocks'}` : 'No activity in these blocks';
+    return found === 1 ? $localize`:@@mempool.light-scan.found-one:Activity in 1 block` : found ? $localize`:@@mempool.light-scan.found:Activity in ${found}:n: blocks` : $localize`:@@mempool.light-scan.no-activity-in-these-blocks:No activity in these blocks`;
   }
   get reach(): string {
     const hours = this.blocks.length / 6;
-    return hours < 1.5 ? `${this.blocks.length * 10} minutes` : hours < 36 ? `${Math.round(hours)} hours` : `${Math.round(hours / 24)} days`;
+    return hours < 1.5 ? $localize`:@@mempool.light-scan.minutes:${this.blocks.length * 10}:n: minutes` : hours < 36 ? $localize`:@@mempool.light-scan.hours:${Math.round(hours)}:n: hours` : $localize`:@@mempool.light-scan.days:${Math.round(hours / 24)}:n: days`;
   }
   get plainAddress(): string { const text = this.descriptor.trim(); return this.network === 'main' && /^[a-z0-9]{25,90}$/i.test(text) ? text : ''; }
 
@@ -143,8 +143,8 @@ export class LightClientScanComponent implements OnInit, OnDestroy {
 
   private read(start: number | null, end: number | null): void {
     let script: Uint8Array;
-    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end < start) { this.error = 'Choose which blocks to check.'; return; }
-    if (end - start >= STEP) { this.error = `Check at most ${STEP} blocks at a time.`; return; }
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end < start) { this.error = $localize`:@@mempool.light-scan.choose-which-blocks-to-check:Choose which blocks to check.`; return; }
+    if (end - start >= STEP) { this.error = $localize`:@@mempool.light-scan.most:Check at most ${STEP}:n: blocks at a time.`; return; }
     try { script = scanScript(this.descriptor, this.network); } catch (error) { this.error = (error as Error).message; return; }
     // Throws when the filters do not check out, so nothing unchecked is ever drawn.
     const look = (ranges: any, from: number, to: number): void => {
@@ -153,12 +153,12 @@ export class LightClientScanComponent implements OnInit, OnDestroy {
       const seen = Array.from({ length: to - from + 1 }, (_, i) => ({ height: from + i, hash: found.matches.find(match => match.height === from + i)?.hash ?? null }));
       this.blocks = [...seen, ...this.blocks];
     };
-    const wrong = 'The block data did not check out, so there is no answer.';
+    const wrong = $localize`:@@mempool.light-scan.the-block-data-did-not-check-out-so:The block data did not check out, so there is no answer.`;
     const done = (error: string | null = null): void => { script.fill(0); this.scanning = false; this.left = 0; if (error) { this.error = error; } this.cdr.markForCheck(); };
     if (this.offlineRange.trim()) {
       let ranges: any;
       try { if (this.offlineRange.length > 4100000) { throw Error(); } ranges = JSON.parse(this.offlineRange); }
-      catch { done('Your filter data is not valid.'); return; }
+      catch { done($localize`:@@mempool.light-scan.your-filter-data-is-not-valid:Your filter data is not valid.`); return; }
       try { look(ranges, start, end); done(); } catch { done(wrong); }
       return;
     }
@@ -166,7 +166,7 @@ export class LightClientScanComponent implements OnInit, OnDestroy {
     const before = this.blocks.length;
     this.request = readInParts((from, to) => this.api.getRanges$(from, to, this.network), start, end).pipe(tap(part => look(part.ranges, part.start, part.end))).subscribe({
       next: part => { this.left = part.start - start; this.cdr.markForCheck(); },
-      error: error => done(cameWrong(error) ? wrong : this.blocks.length > before ? 'We could not get older blocks right now. There may be activity in them.' : 'Not available right now. This does not mean there was no activity.'),
+      error: error => done(cameWrong(error) ? wrong : this.blocks.length > before ? $localize`:@@mempool.light-scan.we-could-not-get-older-blocks-right:We could not get older blocks right now. There may be activity in them.` : $localize`:@@mempool.light-scan.not-available-right-now-this-does-no:Not available right now. This does not mean there was no activity.`),
       complete: () => done(),
     });
   }

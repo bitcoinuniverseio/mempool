@@ -15,17 +15,17 @@ import { ECASH_STYLES, EcashHeadComponent, EcashOffComponent, MintCanComponent, 
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-ecash-head heading="Cashu mints"></app-ecash-head>
-      <app-page-state [loading]="loading" [error]="!off && error && 'We could not load this.'"></app-page-state>
+      <app-ecash-head heading="Cashu mints" i18n-heading="@@mempool.mints.cashu-mints"></app-ecash-head>
+      <app-page-state [loading]="loading" [error]="!off && error && say.weCouldNotLoadThis"></app-page-state>
       <app-ecash-off *ngIf="off" says="We do not list any mint yet"></app-ecash-off>
-      <p *ngIf="!loading && !error && !mints.length" class="mid quiet">No mint yet.</p>
+      <p *ngIf="!loading && !error && !mints.length" class="mid quiet" i18n="@@mempool.mints.no-mint-yet">No mint yet.</p>
       <ul class="cards">
         <li *ngFor="let m of mints">
           <div class="who"><img src="/resources/universe/brands/cashu.png" width="52" height="52" alt=""><span><b>{{ m.name || host(m.mint_url) }}</b><small *ngIf="m.name">{{ host(m.mint_url) }}</small></span></div>
-          <p [class.good]="m.reachable === true" [class.bad]="m.reachable === false">{{ m.reachable === true ? 'Answers now' : m.reachable === false ? 'Not reached' : 'Not checked' }}</p>
+          <p [class.good]="m.reachable === true" [class.bad]="m.reachable === false">{{ m.reachable === true ? say.answersNow : m.reachable === false ? say.notReached : say.notChecked }}</p>
           <app-mint-can [nuts]="m.nuts_supported"></app-mint-can>
-          <p>Counts in: {{ units(m) }}</p>
-          <a class="btn btn-outline-primary" [routerLink]="['/ecash/cashu' | relativeUrl, m.mint_id]">Open<span class="visually-hidden"> {{ m.name || host(m.mint_url) }}</span></a>
+          <p i18n="@@mempool.mint.counts-in-n">Counts in: {{ units(m) }}</p>
+          <a class="btn btn-outline-primary" [routerLink]="['/ecash/cashu' | relativeUrl, m.mint_id]"><ng-container i18n="@@mempool.upgrades.open">Open</ng-container><span class="visually-hidden"> {{ m.name || host(m.mint_url) }}</span></a>
         </li>
       </ul>
     </div>
@@ -33,6 +33,13 @@ import { ECASH_STYLES, EcashHeadComponent, EcashOffComponent, MintCanComponent, 
   styles: [ECASH_STYLES],
 })
 export class EcashCashuComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    weCouldNotLoadThis: $localize`:@@mempool.mint.we-could-not-load-this:We could not load this.`,
+    answersNow: $localize`:@@mempool.mint.answers-now:Answers now`,
+    notReached: $localize`:@@mempool.mint.not-reached:Not reached`,
+    notChecked: $localize`:@@mempool.mint.not-checked:Not checked`,
+  };
   mints: CashuMint[] = [];
   loading = true;
   error: string | null = null;
@@ -41,7 +48,7 @@ export class EcashCashuComponent implements OnInit, OnDestroy {
   readonly host = hostOf;
   /** The currencies it still issues. */
   units(m: CashuMint): string {
-    if (!Array.isArray(m.keysets)) { return 'Not known'; }
+    if (!Array.isArray(m.keysets)) { return $localize`:@@mempool.absp.not-known:Not known`; }
     const all = [...new Set(m.keysets.filter(k => k.active).map(k => k.unit === 'sat' ? 'bitcoin' : k.unit.toUpperCase()))];
     return all.length ? all.join(', ') : 'nothing now';
   }

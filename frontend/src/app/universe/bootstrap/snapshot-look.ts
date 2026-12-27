@@ -7,16 +7,16 @@ import { NodeBootstrapCheckName } from './bootstrap.service';
 
 const from = (words: Record<string, string>, key: unknown, otherwise: string): string => new Map(Object.entries(words)).get(String(key)) ?? otherwise;
 /** "Checked" only when a run over the real file ended well. */
-export const snapshotSays = (status: unknown): string => from({ pinned_core: 'Checked and right', invalid: 'Wrong. Do not use it.', pending: 'Being checked', verifying: 'Being checked', unverified: 'Not checked yet' }, status, 'Not known');
+export const snapshotSays = (status: unknown): string => from({ pinned_core: $localize`:@@mempool.snap-word.checked-and-right:Checked and right`, invalid: $localize`:@@mempool.snap-word.wrong-do-not-use-it:Wrong. Do not use it.`, pending: $localize`:@@mempool.snap-word.being-checked:Being checked`, verifying: $localize`:@@mempool.snap-word.being-checked:Being checked`, unverified: $localize`:@@mempool.light.unchecked:Not checked yet` }, status, $localize`:@@mempool.absp.not-known:Not known`);
 export const phaseSays = (phase: unknown): string => from({
-  traditional_ibd: 'Getting every block', snapshot_loading: 'Loading the snapshot', snapshot_active_syncing_to_tip: 'Catching up', snapshot_at_tip: 'Up to date, old blocks to check',
-  background_validation: 'In use, checking old blocks', snapshot_validated_pending_cleanup: 'Everything checked', fully_validated: 'Everything checked', snapshot_failed: 'The snapshot was wrong',
-}, phase, 'Not known');
+  traditional_ibd: $localize`:@@mempool.snap-word.getting-every-block:Getting every block`, snapshot_loading: $localize`:@@mempool.snap-word.loading-the-snapshot:Loading the snapshot`, snapshot_active_syncing_to_tip: $localize`:@@mempool.snap-word.catching-up:Catching up`, snapshot_at_tip: $localize`:@@mempool.snap-word.up-to-date-old-blocks-to-check:Up to date, old blocks to check`,
+  background_validation: $localize`:@@mempool.snap-word.in-use-checking-old-blocks:In use, checking old blocks`, snapshot_validated_pending_cleanup: $localize`:@@mempool.snap-word.everything-checked:Everything checked`, fully_validated: $localize`:@@mempool.snap-word.everything-checked:Everything checked`, snapshot_failed: $localize`:@@mempool.snap-word.the-snapshot-was-wrong:The snapshot was wrong`,
+}, phase, $localize`:@@mempool.absp.not-known:Not known`);
 export const CHECK_NAMES: Record<NodeBootstrapCheckName, string> = {
-  file_size: 'Size of the file', sha256: 'Fingerprint of the file', manifest_signature: 'Signed by its maker', network_magic: 'Made for this network',
-  base_block_hash: 'Taken at the right block', base_height: 'Right block number', coins_count: 'Number of coins', utxo_commitment: 'The one Bitcoin Core expects',
+  file_size: $localize`:@@mempool.snap-word.size-of-the-file:Size of the file`, sha256: $localize`:@@mempool.snap-word.fingerprint-of-the-file:Fingerprint of the file`, manifest_signature: $localize`:@@mempool.snap-word.signed-by-its-maker:Signed by its maker`, network_magic: $localize`:@@mempool.snap-word.made-for-this-network:Made for this network`,
+  base_block_hash: $localize`:@@mempool.snap-word.taken-at-the-right-block:Taken at the right block`, base_height: $localize`:@@mempool.snap-word.right-block-number:Right block number`, coins_count: $localize`:@@mempool.snap-word.number-of-coins:Number of coins`, utxo_commitment: $localize`:@@mempool.snap-word.the-one-bitcoin-core-expects:The one Bitcoin Core expects`,
 };
-export const gigabytes = (bytes: unknown): string => typeof bytes === 'number' && Number.isFinite(bytes) && bytes > 0 ? (bytes / 1073741824).toFixed(1) + ' GB' : 'Size not known';
+export const gigabytes = (bytes: unknown): string => typeof bytes === 'number' && Number.isFinite(bytes) && bytes > 0 ? (bytes / 1073741824).toFixed(1) + ' GB' : $localize`:@@mempool.snap-word.size-not-known:Size not known`;
 
 /** The heading and tabs of the snapshot pages. */
 @Component({
@@ -24,7 +24,7 @@ export const gigabytes = (bytes: unknown): string => typeof bytes === 'number' &
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Node setup pages">
+    <nav class="nav nav-pills" aria-label="Node setup pages" i18n-aria-label="@@mempool.snap-tab.node-setup-pages">
       <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/node/bootstrap' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -47,8 +47,8 @@ export class SnapshotHeadComponent {
     <section class="panel">
       <img src="/resources/universe/brands/bitcoin-core.png" alt="" width="64" height="64">
       <div role="status"><h2>{{ title }}</h2></div>
-      <p>Bitcoin Core can load one from anywhere, and checks it itself.</p>
-      <a class="btn btn-primary" href="https://github.com/bitcoin/bitcoin/blob/master/doc/assumeutxo.md" target="_blank" rel="noopener noreferrer">See how<span class="visually-hidden"> at Bitcoin Core (opens a new tab)</span></a>
+      <p i18n="@@mempool.snap-tab.bitcoin-core-can-load-one-from-any">Bitcoin Core can load one from anywhere, and checks it itself.</p>
+      <a class="btn btn-primary" href="https://github.com/bitcoin/bitcoin/blob/master/doc/assumeutxo.md" target="_blank" rel="noopener noreferrer"><ng-container i18n="@@mempool.snap-tab.see-how">See how</ng-container><span class="visually-hidden" i18n="@@mempool.snap-tab.at-bitcoin-core-opens-a-new-tab"> at Bitcoin Core (opens a new tab)</span></a>
     </section>
   `,
   styles: [`
@@ -59,7 +59,7 @@ export class SnapshotHeadComponent {
     .btn { align-items: center; display: inline-flex; min-height: 52px; padding-inline: 24px; text-decoration: none; }
   `],
 })
-export class SnapshotOffComponent { @Input() title = 'We have no snapshot to offer yet'; }
+export class SnapshotOffComponent { @Input() title = $localize`:@@mempool.snap-word.we-have-no-snapshot-to-offer-yet:We have no snapshot to offer yet`; }
 
 export const SNAPSHOT_STYLES = `
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }

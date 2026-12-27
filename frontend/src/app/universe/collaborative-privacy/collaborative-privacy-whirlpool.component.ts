@@ -17,7 +17,7 @@ import { MIX_STYLES } from './mix-look';
         <svg viewBox="0 0 320 236" role="img" aria-label="Five equal coins go in, one of them yours. Five equal coins come out, and nobody can see which is yours." i18n-aria-label="@@mempool.mix-whirl.five-equal-coins-go-in-one-of-them">
           <ng-container *ngFor="let y of rows; let i = index">
             <path class="way" [attr.d]="'M92 ' + y + 'C136 ' + y + ' 130 118 160 118C190 118 184 ' + y + ' 228 ' + y" />
-            <g [class.you]="i === 0"><rect x="2" [attr.y]="y - 18" width="90" height="36" rx="10" /><text x="47" [attr.y]="y + 6">{{ i === 0 ? 'You' : '0.01' }}</text></g>
+            <g [class.you]="i === 0"><rect x="2" [attr.y]="y - 18" width="90" height="36" rx="10" /><text x="47" [attr.y]="y + 6">{{ i === 0 ? say.you : '0.01' }}</text></g>
             <g><rect x="228" [attr.y]="y - 18" width="90" height="36" rx="10" /><text x="273" [attr.y]="y + 6">?</text></g>
           </ng-container>
           <circle cx="160" cy="118" r="20" /><path class="swap" d="M151 113h18l-5-5M169 123h-18l5 5" />
@@ -34,5 +34,9 @@ import { MIX_STYLES } from './mix-look';
   styles: [MIX_STYLES],
 })
 export class CollaborativePrivacyWhirlpoolComponent {
+  /** Words the page switches between. */
+  readonly say = {
+    you: $localize`:@@mempool.pj-home.you:You`,
+  };
   readonly rows = [22, 70, 118, 166, 214];
 }

@@ -7,19 +7,23 @@ import { TabLightDirective } from '@app/universe/tab-light/tab-light.directive';
 import { StateService } from '@app/services/state.service';
 
 export const btc = (sats: number | null | undefined): string =>
-  Number.isSafeInteger(sats) ? (sats! / 1e8).toLocaleString('en-US', { maximumFractionDigits: 8 }) + ' BTC' : 'Not known';
+  Number.isSafeInteger(sats) ? (sats! / 1e8).toLocaleString('en-US', { maximumFractionDigits: 8 }) + ' BTC' : $localize`:@@mempool.absp.not-known:Not known`;
 
 /** Blocks as time, at ten minutes each. */
 export function lasts(blocks: number | null | undefined): string {
-  if (!Number.isSafeInteger(blocks) || blocks! < 0) { return 'Not known'; }
+  if (!Number.isSafeInteger(blocks) || blocks! < 0) { return $localize`:@@mempool.absp.not-known:Not known`; }
   const hours = blocks! / 6, days = hours / 24;
-  const say = (n: number, unit: string): string => 'about ' + n + ' ' + unit + (n === 1 ? '' : 's');
-  if (hours < 48) { return say(Math.max(1, Math.round(hours)), 'hour'); }
-  return days < 60 ? say(Math.round(days), 'day') : say(Math.round(days / 30.44), 'month');
+  if (hours < 48) {
+    const n = Math.max(1, Math.round(hours));
+    return n === 1 ? $localize`:@@mempool.lasts.hours-one:about 1 hour` : $localize`:@@mempool.lasts.hours:about ${n}:n: hours`;
+  }
+  if (days < 60) { const n = Math.round(days); return $localize`:@@mempool.lasts.days:about ${n}:n: days`; }
+  const n = Math.round(days / 30.44);
+  return $localize`:@@mempool.lasts.months:about ${n}:n: months`;
 }
 
 export type StakePhase = 'locked' | 'starting' | 'leaving' | 'free' | 'taken' | 'lost' | 'bad';
-const PHASES: Record<StakePhase, string> = { locked: 'Locked', starting: 'Starting', leaving: 'Coming back', free: 'Ready to take back', taken: 'Taken back', lost: 'Penalised', bad: 'Not accepted' };
+const PHASES: Record<StakePhase, string> = { locked: $localize`:@@mempool.vault-path.locked:Locked`, starting: $localize`:@@mempool.stake-say.starting:Starting`, leaving: $localize`:@@mempool.stake-say.coming-back:Coming back`, free: $localize`:@@mempool.stake-say.ready-to-take-back:Ready to take back`, taken: $localize`:@@mempool.stake-say.taken-back:Taken back`, lost: $localize`:@@mempool.stake-say.penalised:Penalised`, bad: $localize`:@@mempool.stake-say.not-accepted:Not accepted` };
 const PHASE_OF: Record<string, StakePhase> = {
   active: 'locked', registered: 'starting', submitted: 'starting', unbonding_requested: 'leaving', unbonding_active: 'leaving',
   unbonded: 'free', expired: 'free', withdrawn: 'taken', slashed: 'lost', slashed_pending: 'lost',
@@ -42,7 +46,7 @@ export function phases(summary: Record<string, number> | null | undefined): { ph
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Staking pages">
+    <nav class="nav nav-pills" aria-label="Staking pages" i18n-aria-label="@@mempool.stake-tab.staking-pages">
       <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/protocols/bitcoin-staking' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -54,7 +58,7 @@ export function phases(summary: Record<string, number> | null | undefined): { ph
 })
 export class StakingHeadComponent {
   @Input() heading = '';
-  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: 'Staking', path: '', also: ['/protocols/bitcoin-staking/reconciliation'] }, { name: 'Stakes', path: '/delegations', also: ['/protocols/bitcoin-staking/delegation'] }, { name: 'Providers', path: '/finality-providers', also: ['/protocols/bitcoin-staking/finality-provider'] }, { name: 'Rules', path: '/parameters' }, { name: 'Penalties', path: '/evidence' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: $localize`:@@mempool.stake-say.staking:Staking`, path: '', also: ['/protocols/bitcoin-staking/reconciliation'] }, { name: $localize`:@@mempool.stake-say.stakes:Stakes`, path: '/delegations', also: ['/protocols/bitcoin-staking/delegation'] }, { name: $localize`:@@mempool.stake-one.providers:Providers`, path: '/finality-providers', also: ['/protocols/bitcoin-staking/finality-provider'] }, { name: $localize`:@@mempool.liquid.rules:Rules`, path: '/parameters' }, { name: $localize`:@@mempool.stake-say.penalties:Penalties`, path: '/evidence' }];
 }
 
 /** Your bitcoin stays on Bitcoin, locked, while it helps another chain. */
@@ -62,7 +66,7 @@ export class StakingHeadComponent {
   selector: 'app-staking-picture', standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <svg viewBox="0 0 340 128" role="img" aria-label="You lock bitcoin. It stays on Bitcoin and helps secure another chain. Later you take it back.">
+    <svg viewBox="0 0 340 128" role="img" aria-label="You lock bitcoin. It stays on Bitcoin and helps secure another chain. Later you take it back." i18n-aria-label="@@mempool.stake-tab.you-lock-bitcoin-it-stays-on-bitco">
       <circle cx="36" cy="40" r="15" /><path d="M10 86c0-32 52-32 52 0" />
       <path class="hot" d="M76 50h40M107 42l9 8-9 8" /><path class="dash" d="M116 78H76M85 70l-9 8 9 8" />
       <rect class="hot tint" x="130" y="50" width="72" height="62" rx="12" /><path class="hot" d="M146 50V36a20 20 0 0 1 40 0v14" /><image href="/resources/universe/chains/bitcoin.svg" x="149" y="64" width="34" height="34" />
@@ -86,10 +90,10 @@ export class StakingPictureComponent {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form (ngSubmit)="open()">
-      <label for="stake-payment">Did my bitcoin get locked?</label>
-      <input id="stake-payment" name="payment" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Payment ID" [(ngModel)]="payment" [attr.aria-invalid]="wrong || null" aria-describedby="stake-hint">
-      <p id="stake-hint" role="status">{{ wrong ? 'A payment ID has 64 letters and numbers.' : 'Your wallet shows it after you stake.' }}</p>
-      <button type="submit" class="btn btn-primary" [disabled]="!payment.trim()">See my payment</button>
+      <label for="stake-payment" i18n="@@mempool.stake-tab.did-my-bitcoin-get-locked">Did my bitcoin get locked?</label>
+      <input id="stake-payment" name="payment" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Payment ID" i18n-placeholder="@@mempool.stuck.id" [(ngModel)]="payment" [attr.aria-invalid]="wrong || null" aria-describedby="stake-hint">
+      <p id="stake-hint" role="status">{{ wrong ? say.aPaymentIdHas64LettersAndNumb : say.yourWalletShowsItAfterYouStake }}</p>
+      <button type="submit" class="btn btn-primary" [disabled]="!payment.trim()" i18n="@@mempool.stake-tab.see-my-payment">See my payment</button>
     </form>
   `,
   styles: [`
@@ -102,6 +106,11 @@ export class StakingPictureComponent {}
   `],
 })
 export class StakingFindComponent {
+  /** Words the page switches between. */
+  readonly say = {
+    aPaymentIdHas64LettersAndNumb: $localize`:@@mempool.stake-say.a-payment-id-has-64-letters-and-numb:A payment ID has 64 letters and numbers.`,
+    yourWalletShowsItAfterYouStake: $localize`:@@mempool.stake-say.your-wallet-shows-it-after-you-stake:Your wallet shows it after you stake.`,
+  };
   payment = '';
   wrong = false;
   constructor(private router: Router, private state: StateService) {}
@@ -116,7 +125,7 @@ export class StakingFindComponent {
 @Component({
   selector: 'app-staking-off', standalone: true, imports: [CommonModule, StakingPictureComponent, StakingFindComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<section><app-staking-picture></app-staking-picture><div role="status"><h2>{{ says }}</h2></div><p *ngIf="risk">If your provider cheats, you can lose part of it.</p><app-staking-find></app-staking-find></section>`,
+  template: `<section><app-staking-picture></app-staking-picture><div role="status"><h2>{{ says }}</h2></div><p *ngIf="risk" i18n="@@mempool.stake-tab.if-your-provider-cheats-you-can-lo">If your provider cheats, you can lose part of it.</p><app-staking-find></app-staking-find></section>`,
   styles: [`
     section { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 20px; margin: 0 auto; max-width: 720px; padding: 24px 16px; }
     h2 { font-size: 1.35rem; font-weight: 700; margin: 0; text-align: center; }

@@ -1,19 +1,19 @@
 <div class="container-xl product-page keys">
  <header class="page-head"><h1 i18n="universe.zec-key.title">Your private Zcash payments</h1></header>
- <nav class="nav-tabs" aria-label="Zcash privacy pages"><a [routerLink]="['/zcash/privacy' | relativeUrl]" i18n="universe.zec-key.pools">Pools</a><a class="active" aria-current="page" [routerLink]="['/zcash/privacy/workspace' | relativeUrl]" i18n="universe.zec-key.yours">Your payments</a></nav>
+ <nav class="nav-tabs" aria-label="Zcash privacy pages" i18n-aria-label="@@mempool.zkey.zcash-privacy-pages"><a [routerLink]="['/zcash/privacy' | relativeUrl]" i18n="universe.zec-key.pools">Pools</a><a class="active" aria-current="page" [routerLink]="['/zcash/privacy/workspace' | relativeUrl]" i18n="universe.zec-key.yours">Your payments</a></nav>
 
  <!-- The whole promise in one picture: the key goes into this device and stays. -->
  <div class="panel path" role="img" aria-label="Your key stays on this device. Only you see your payments." i18n-aria-label="universe.zec-key.promise">
-  <span><svg viewBox="0 0 24 24"><path d="M15.500 3.500a5 5 0 1 0 0 10a5 5 0 0 0 0 -10M11.500 12 4 19.500V21h3v-2h2v-2l2.500-2.500" /></svg>Your key</span>
+  <span><svg viewBox="0 0 24 24"><path d="M15.500 3.500a5 5 0 1 0 0 10a5 5 0 0 0 0 -10M11.500 12 4 19.500V21h3v-2h2v-2l2.500-2.500" /></svg><ng-container i18n="@@mempool.zkey.your-key">Your key</ng-container></span>
   <i></i>
-  <span class="here"><svg viewBox="0 0 24 24"><path d="M6 11h12v9.500H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 15v2" /></svg>This device</span>
+  <span class="here"><svg viewBox="0 0 24 24"><path d="M6 11h12v9.500H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 15v2" /></svg><ng-container i18n="@@mempool.zkey.this-device">This device</ng-container></span>
   <i></i>
-  <span><img src="/resources/universe/chains/zcash.png" width="44" height="44" alt="">Your payments</span>
+  <span><img src="/resources/universe/chains/zcash.png" width="44" height="44" alt=""><ng-container i18n="@@mempool.zkey.your-payments">Your payments</ng-container></span>
  </div>
 
  <section class="panel">
   <form (ngSubmit)="scan()">
-   <label class="big" for="viewingKeyInput" i18n="universe.zec-key.key">Viewing key</label> <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+   <label class="big" for="viewingKeyInput" i18n="universe.zec-key.key">Viewing key</label> <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span>
    <input id="viewingKeyInput" name="viewingKey" type="password" autocomplete="off" spellcheck="false" [(ngModel)]="viewingKey" (ngModelChange)="keyChanged($event)" placeholder="uview1…" />
    <p class="found" *ngIf="viewingKey.trim() && !spendingKey" role="status">{{ keyName }} · {{ network === 'testnet' ? 'Testnet' : 'Mainnet' }}</p>
    <p class="stop" *ngIf="spendingKey" role="alert" i18n="universe.zec-key.spending">This looks like a key that can spend. Use a viewing key instead.</p>
@@ -33,7 +33,7 @@
    <details [open]="mode === 'compact-artifact' && !isSample">
     <summary i18n="universe.zec-key.options">Options</summary>
     <div class="options">
-     <label for="zcash-scan-mode"><span i18n="universe.zec-key.where">Look in</span><select id="zcash-scan-mode" name="mode" [(ngModel)]="mode" (ngModelChange)="clear()"><option value="owned-blocks">Blocks</option><option value="compact-artifact">A file</option></select></label>
+     <label for="zcash-scan-mode"><span i18n="universe.zec-key.where">Look in</span><select id="zcash-scan-mode" name="mode" [(ngModel)]="mode" (ngModelChange)="clear()"><option value="owned-blocks" i18n="@@mempool.room.t-blocks">Blocks</option><option value="compact-artifact" i18n="@@mempool.zkey.a-file">A file</option></select></label>
      <ng-container *ngIf="mode === 'owned-blocks'">
       <label for="startHeightInput"><span i18n="universe.zec-key.from">From block</span><input id="startHeightInput" name="startHeight" type="number" min="1" [(ngModel)]="startHeight" (ngModelChange)="touched = true; clear()" /></label>
       <label for="zcash-block-count"><span i18n="universe.zec-key.count">How many (up to 10)</span><input id="zcash-block-count" name="blockCount" type="number" min="1" max="10" [(ngModel)]="blockCount" (ngModelChange)="touched = true; clear()" /></label>
@@ -47,18 +47,18 @@
  </section>
 
  <section class="panel answer" *ngIf="result$ | async as res" aria-live="polite">
-  <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+  <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span>
   <ng-container *ngIf="res.notes_found > 0; else none">
    <p class="amount">{{ zec(res.received_zatoshis) }} <span>ZEC</span></p>
-   <p>Received in {{ res.notes_found | number }} {{ res.notes_found === 1 ? 'payment' : 'payments' }}</p>
+   <p>{{ receivedIn(res.notes_found) }}</p>
    <p class="soft" i18n="universe.zec-key.not-balance">Not your balance: spending isn't counted.</p>
   </ng-container>
   <ng-template #none><p class="amount small" i18n="universe.zec-key.none">No payments to you here</p></ng-template>
-  <p class="soft" *ngIf="res.mode !== 'compact-artifact' && res.next_height">Blocks {{ res.next_height - res.scanned_blocks | number:'1.0-0' }} to {{ res.next_height - 1 | number:'1.0-0' }}</p>
+  <p class="soft" *ngIf="res.mode !== 'compact-artifact' && res.next_height" i18n="@@mempool.zkey.blocks-n-to-n">Blocks {{ res.next_height - res.scanned_blocks | number:'1.0-0' }} to {{ res.next_height - 1 | number:'1.0-0' }}</p>
   <button type="button" class="btn-primary" *ngIf="resume" (click)="scan(true)" [disabled]="scanning" i18n="universe.zec-key.next">Look in the next blocks</button>
   <details class="left">
    <summary i18n="universe.zec-key.details">Details</summary>
-   <dl><dt>Key</dt><dd>{{ res.key_family }}</dd><dt>Pools</dt><dd>{{ res.sapling_supported ? 'Sapling ' : '' }}{{ res.orchard_supported ? 'Orchard' : '' }}</dd><ng-container *ngIf="res.last_hash"><dt>Last block</dt><dd>{{ res.last_hash }}</dd></ng-container></dl>
+   <dl><dt i18n="@@mempool.watch.key">Key</dt><dd>{{ res.key_family }}</dd><dt i18n="@@mempool.zpriv.pools">Pools</dt><dd>{{ res.sapling_supported ? 'Sapling ' : '' }}{{ res.orchard_supported ? 'Orchard' : '' }}</dd><ng-container *ngIf="res.last_hash"><dt i18n="@@mempool.zkey.last-block">Last block</dt><dd>{{ res.last_hash }}</dd></ng-container></dl>
    <app-fact-list *ngFor="let note of res.notes" [record]="note"></app-fact-list>
   </details>
  </section>

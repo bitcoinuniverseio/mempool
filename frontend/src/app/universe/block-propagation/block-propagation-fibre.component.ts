@@ -12,21 +12,31 @@ import { watchPropagation } from './propagation-load';
   imports: [CommonModule, RouterModule, RelayPageComponent],
   styleUrls: ['./relay-page.scss'],
   template: `
-    <app-relay-page heading="Fast relay" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
+    <app-relay-page heading="Fast relay" i18n-heading="@@mempool.relay-fast.fast-relay" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
       <ng-container *ngIf="fibre">
-        <p *ngIf="!fibre.length" class="none">No blocks yet.</p>
+        <p *ngIf="!fibre.length" class="none" i18n="@@mempool.speed.no-blocks-yet">No blocks yet.</p>
         <ul><li *ngFor="let f of fibre"><div class="card">
-          <b>Block {{ f.height | number }}</b>
-          <span class="lane"><span>Fast relay</span><span>{{ time(f.fibre_delivery_time_ms) }}</span><i [style.--w.%]="share(f, f.fibre_delivery_time_ms)"></i></span>
-          <span class="lane soft"><span>Normal</span><span>{{ time(f.bip152_delivery_time_ms) }}</span><i [style.--w.%]="share(f, f.bip152_delivery_time_ms)"></i></span>
-          <span class="state" [class.good]="f.time_saved_ms > 0">{{ f.time_saved_ms > 0 ? time(f.time_saved_ms) + ' faster' : f.time_saved_ms < 0 ? time(-f.time_saved_ms) + ' slower' : 'Same speed' }}</span>
-          <span *ngIf="f.chunk_loss_pct > 0">{{ f.chunk_loss_pct | number:'1.0-1' }}% lost on the way, {{ f.fec_recovery_succeeded ? 'repaired' : 'not repaired' }}</span>
+          <b i18n="@@mempool.snapshot.block-n">Block {{ f.height | number }}</b>
+          <span class="lane"><span i18n="@@mempool.relay-fast.fast-relay">Fast relay</span><span>{{ time(f.fibre_delivery_time_ms) }}</span><i [style.--w.%]="share(f, f.fibre_delivery_time_ms)"></i></span>
+          <span class="lane soft"><span i18n="@@mempool.relay-fast.normal">Normal</span><span>{{ time(f.bip152_delivery_time_ms) }}</span><i [style.--w.%]="share(f, f.bip152_delivery_time_ms)"></i></span>
+          <span class="state" [class.good]="f.time_saved_ms > 0">{{ f.time_saved_ms > 0 ? faster(time(f.time_saved_ms)) : f.time_saved_ms < 0 ? slower(time(-f.time_saved_ms)) : say.sameSpeed }}</span>
+          <span *ngIf="f.chunk_loss_pct > 0">{{ lost(f.chunk_loss_pct, f.fec_recovery_succeeded) }}</span>
         </div></li></ul>
       </ng-container>
     </app-relay-page>
   `,
 })
 export class BlockPropagationFibreComponent implements OnInit, OnDestroy {
+  faster(by: string): string { return $localize`:@@mempool.relay-fast.faster:${by}:by: faster`; }
+  slower(by: string): string { return $localize`:@@mempool.relay-fast.slower:${by}:by: slower`; }
+  lost(percent: number, repaired: boolean): string {
+    const n = +percent.toFixed(1);
+    return repaired ? $localize`:@@mempool.relay-fast.lost-fixed:${n}:n:% lost on the way, repaired` : $localize`:@@mempool.relay-fast.lost:${n}:n:% lost on the way, not repaired`;
+  }
+  /** Words the page switches between. */
+  readonly say = {
+    sameSpeed: $localize`:@@mempool.relay-fast.same-speed:Same speed`,
+  };
   fibre: FibreObservation[] | null = null;
   loading = false;
   loadError: string | null = null;

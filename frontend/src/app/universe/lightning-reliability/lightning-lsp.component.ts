@@ -16,15 +16,15 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, btc } 
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-lightning-head heading="Who sells Lightning channels?"></app-lightning-head>
+      <app-lightning-head heading="Who sells Lightning channels?" i18n-heading="@@mempool.ln-sell.who-sells-lightning-channels"></app-lightning-head>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-lightning-off *ngIf="off || (!loading && !error && !lsps.length)" says="We do not list any seller yet"></app-lightning-off>
       <ul class="cards">
         <li *ngFor="let lsp of lsps">
           <h2>{{ lsp.name }}</h2>
-          <p><b>{{ amount(lsp.active_channel_capacity_sats) }}</b> in channels</p>
+          <p><b>{{ amount(lsp.active_channel_capacity_sats) }}</b>&ngsp;<ng-container i18n="@@mempool.ln-sell.in-channels">in channels</ng-container></p>
           <ul class="can"><li *ngFor="let c of can(lsp)" [class.no]="!c.yes"><span aria-hidden="true">{{ c.yes ? '✓' : '×' }}</span>{{ c.name }}<span class="visually-hidden">{{ c.yes ? ': yes' : ': no' }}</span></li></ul>
-          <a class="btn btn-outline-primary" [routerLink]="['/lightning/node' | relativeUrl, lsp.node_pubkey, 'reliability']">Is it reliable?<span class="visually-hidden"> {{ lsp.name }}</span></a>
+          <a class="btn btn-outline-primary" [routerLink]="['/lightning/node' | relativeUrl, lsp.node_pubkey, 'reliability']"><ng-container i18n="@@mempool.ln-sell.is-it-reliable">Is it reliable?</ng-container><span class="visually-hidden"> {{ lsp.name }}</span></a>
         </li>
       </ul>
     </div>
@@ -45,7 +45,7 @@ export class LightningLspComponent implements OnInit, OnDestroy {
   off = false;
   readonly amount = btc;
   can(l: LightningLspProvider): { name: string; yes: boolean }[] {
-    return [{ name: 'Buy a channel', yes: l.lsps1_order_supported }, { name: 'Get paid right away', yes: l.lsps2_jit_supported }, { name: 'Wake up your phone', yes: l.lsps5_metrics_supported }];
+    return [{ name: $localize`:@@mempool.ln-sell.buy-a-channel:Buy a channel`, yes: l.lsps1_order_supported }, { name: $localize`:@@mempool.ln-sell.get-paid-right-away:Get paid right away`, yes: l.lsps2_jit_supported }, { name: $localize`:@@mempool.ln-sell.wake-up-your-phone:Wake up your phone`, yes: l.lsps5_metrics_supported }];
   }
   private sub = new Subscription();
 

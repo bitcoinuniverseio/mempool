@@ -16,26 +16,26 @@ interface PoolPart { name: string; slug: string; blocks: number; share: number; 
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-mining-head heading="Who decides what gets into a block?"></app-mining-head>
+      <app-mining-head heading="Who decides what gets into a block?" i18n-heading="@@mempool.decide.who-decides-what-gets-into-a-block"></app-mining-head>
       <div class="two">
-        <section class="panel"><app-mining-picture kind="pool"></app-mining-picture><h2>Mostly, the pool</h2></section>
-        <section class="panel"><app-mining-picture kind="datum"></app-mining-picture><h2>It can be the miner</h2></section>
+        <section class="panel"><app-mining-picture kind="pool"></app-mining-picture><h2 i18n="@@mempool.decide.mostly-the-pool">Mostly, the pool</h2></section>
+        <section class="panel"><app-mining-picture kind="datum"></app-mining-picture><h2 i18n="@@mempool.decide.it-can-be-the-miner">It can be the miner</h2></section>
       </div>
 
       <app-page-state *ngIf="loading" [loading]="true"></app-page-state>
       <section *ngIf="top.length" class="panel">
-        <h2>{{ top.length }} {{ top.length === 1 ? 'pool' : 'pools' }} found {{ together }}% of blocks this week</h2>
+        <h2>{{ found }}</h2>
         <div class="bar" aria-hidden="true"><i *ngFor="let p of top" [style.flex-grow]="p.blocks"></i><i class="rest" [style.flex-grow]="rest"></i></div>
         <ul class="rows">
-          <li *ngFor="let p of top"><a [routerLink]="['/mining/pool' | relativeUrl, p.slug]"><img [src]="'/resources/mining-pools/' + p.slug + '.svg'" (error)="plain($event)" width="36" height="36" alt=""><span><b>{{ p.name }}</b><small>{{ p.blocks | number }} blocks</small></span><span>{{ p.share }}%</span></a></li>
+          <li *ngFor="let p of top"><a [routerLink]="['/mining/pool' | relativeUrl, p.slug]"><img [src]="'/resources/mining-pools/' + p.slug + '.svg'" (error)="plain($event)" width="36" height="36" alt=""><span><b>{{ p.name }}</b><small i18n="@@mempool.stake-rules.n-blocks">{{ p.blocks | number }} blocks</small></span><span>{{ p.share }}%</span></a></li>
         </ul>
         <ng-container *ngIf="ocean">
-          <h2>Miners can decide here</h2>
+          <h2 i18n="@@mempool.decide.miners-can-decide-here">Miners can decide here</h2>
           <ul class="rows"><li><a [routerLink]="['/mining/pool' | relativeUrl, ocean.slug]"><img src="/resources/universe/brands/ocean.png" width="36" height="36" alt=""><span><b>{{ ocean.name }}</b><small>{{ ocean.blocks | number }} {{ ocean.blocks === 1 ? 'block' : 'blocks' }}</small></span><span>{{ ocean.share }}%</span></a></li></ul>
         </ng-container>
       </section>
-      <section *ngIf="error" class="panel" role="status"><p>We could not load this week's blocks.</p><button type="button" class="btn btn-outline-primary" (click)="load()">Try again</button></section>
-      <p class="go"><a class="btn btn-primary" [routerLink]="'/mining/decentralized/compare' | relativeUrl">See all the ways</a></p>
+      <section *ngIf="error" class="panel" role="status"><p i18n="@@mempool.decide.we-could-not-load-this-week-s-bloc">We could not load this week's blocks.</p><button type="button" class="btn btn-outline-primary" (click)="load()" i18n="@@mempool.common.try-again">Try again</button></section>
+      <p class="go"><a class="btn btn-primary" [routerLink]="'/mining/decentralized/compare' | relativeUrl" i18n="@@mempool.decide.see-all-the-ways">See all the ways</a></p>
     </div>
   `,
   styles: [MINING_STYLES, `
@@ -49,6 +49,7 @@ interface PoolPart { name: string; slug: string; blocks: number; share: number; 
   `],
 })
 export class DecentralizedMiningOverviewComponent implements OnInit, OnDestroy {
+  get found(): string { return this.top.length === 1 ? $localize`:@@mempool.decide.found-one:1 pool found ${this.together}:n:% of blocks this week` : $localize`:@@mempool.decide.found:${this.top.length}:count: pools found ${this.together}:n:% of blocks this week`; }
   loading = true;
   error: string | null = null;
   top: PoolPart[] = [];

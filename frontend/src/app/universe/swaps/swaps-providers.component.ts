@@ -26,10 +26,10 @@ import { providerFacts } from './swap-status';
   `],
   template: `
     <div class="container-xl py-4">
-      <app-swap-head heading="Swap services"></app-swap-head>
+      <app-swap-head heading="Swap services" i18n-heading="@@mempool.swap-svc.swap-services"></app-swap-head>
       <app-swap-services [services]="known"></app-swap-services>
       <ng-container *ngIf="reported.length">
-        <h2>Fees and limits</h2>
+        <h2 i18n="@@mempool.swap-svc.fees-and-limits">Fees and limits</h2>
         <ul><li *ngFor="let p of reported"><a [routerLink]="[('/swaps/provider' | relativeUrl), p.provider_id]"><b>{{ p.name }}</b><dl><ng-container *ngFor="let fact of facts(p)"><dt>{{ fact[0] }}</dt><dd>{{ fact[1] }}</dd></ng-container></dl></a></li></ul>
       </ng-container>
     </div>

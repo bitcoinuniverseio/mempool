@@ -30,10 +30,10 @@ export const MIX_STYLES = `
   @media (min-width: 576px) { nav { grid-template-columns: 1fr 1fr; } }
 `;
 
-const word = (words: Record<string, string>, key: unknown): string => new Map(Object.entries(words)).get(String(key)) ?? 'Not known';
+const word = (words: Record<string, string>, key: unknown): string => new Map(Object.entries(words)).get(String(key)) ?? $localize`:@@mempool.absp.not-known:Not known`;
 export const wayToMix = (protocol: unknown): string => word({ wabisabi: 'WabiSabi', joinmarket: 'JoinMarket', whirlpool_archival: 'Whirlpool' }, protocol);
-export const healthOf = (status: unknown): string => word({ online: 'Online', degraded: 'Slow', offline: 'Offline' }, status);
+export const healthOf = (status: unknown): string => word({ online: $localize`:@@mempool.connect.online:Online`, degraded: $localize`:@@mempool.mix-word.slow:Slow`, offline: $localize`:@@mempool.mix-word.offline:Offline` }, status);
 /** Only a full proof is called one. Everything else says how little is known. */
-export const howSure = (classification: unknown): string => new Map([['protocol_proven', 'Proven to be a mix'], ['protocol_claimed', 'Said to be a mix'], ['shape_consistent', 'Looks like a mix'], ['shape_inconsistent', 'Does not look like a mix']]).get(String(classification)) ?? 'We can’t say if this is a mix';
+export const howSure = (classification: unknown): string => new Map([['protocol_proven', $localize`:@@mempool.mix-word.proven-to-be-a-mix:Proven to be a mix`], ['protocol_claimed', $localize`:@@mempool.mix-word.said-to-be-a-mix:Said to be a mix`], ['shape_consistent', $localize`:@@mempool.mix-word.looks-like-a-mix:Looks like a mix`], ['shape_inconsistent', $localize`:@@mempool.mix-word.does-not-look-like-a-mix:Does not look like a mix`]]).get(String(classification)) ?? $localize`:@@mempool.mix-word.we-can-t-say-if-this-is-a-mix:We can’t say if this is a mix`;
 /** An exact amount in BTC without trailing zeros. */
-export const btcOf = (sats: unknown): string => typeof sats === 'number' && Number.isSafeInteger(sats) && sats >= 0 ? (sats / 1e8).toFixed(8).replace(/\.?0+$/, '') + ' BTC' : 'Not known';
+export const btcOf = (sats: unknown): string => typeof sats === 'number' && Number.isSafeInteger(sats) && sats >= 0 ? (sats / 1e8).toFixed(8).replace(/\.?0+$/, '') + ' BTC' : $localize`:@@mempool.absp.not-known:Not known`;

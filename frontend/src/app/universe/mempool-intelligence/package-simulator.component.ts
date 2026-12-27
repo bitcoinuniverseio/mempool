@@ -83,7 +83,7 @@ export class PackageSimulatorComponent implements OnInit, OnDestroy {
    */
   run(): void {
     this.reset();
-    if (this.input.length>4000000) {this.inputError='That is too large to test.';return;}
+    if (this.input.length>4000000) {this.inputError=$localize`:@@mempool.sim-say.that-is-too-large-to-test:That is too large to test.`;return;}
     const secret = looksLikeSecret(this.input);
     if (secret) {
       this.secretWarning = secret;
@@ -97,7 +97,7 @@ export class PackageSimulatorComponent implements OnInit, OnDestroy {
     }
     let expected: Set<string>;
     try {expected=new Set(split.rawTxs.map(rawTransactionId));if(expected.size!==split.rawTxs.length)throw Error('Duplicate transaction identity.');}
-    catch {this.inputError='This is not a complete transaction.';return;}
+    catch {this.inputError=$localize`:@@mempool.sim-say.this-is-not-a-complete-transaction:This is not a complete transaction.`;return;}
     this.running = true;
     this.subscription?.unsubscribe();
     this.subscription = this.api.simulatePackage$(split.rawTxs).subscribe({

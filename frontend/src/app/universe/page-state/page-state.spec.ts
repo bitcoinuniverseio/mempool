@@ -44,7 +44,8 @@ describe('a page that is waiting or failed', () => {
   it('never calls a failed ecash list empty', () => {
     for (const name of ['cashu', 'fedimint']) {
       const source = readFileSync(`src/app/universe/ecash/ecash-${name}.component.ts`, 'utf8');
-      expect(source).toMatch(/<app-page-state [^>]*\[error\]="!off && error && 'We could not load this\.'"/);
+      expect(source).toMatch(/<app-page-state [^>]*\[error\]="!off && error && say\.weCouldNotLoadThis"/);
+      expect(source).toMatch(/weCouldNotLoadThis: \$localize`:@@[\w.-]+:We could not load this\.`/);
       expect(source).toMatch(/<app-ecash-off \*ngIf="off"/);
       expect(source).toMatch(/\*ngIf="!loading && !error && !\w+\.length"[^>]*>No (mint|group) yet\./);
     }

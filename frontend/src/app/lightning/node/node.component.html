@@ -19,9 +19,9 @@
   <div class="clearfix"></div>
 
   <div *ngIf="error" class="d-flex flex-column justify-content-around align-items-center mt-5 w-100" style="min-height: 100px">
-    <span *ngIf="nodeMissing" class="text-center">No node found for public key "{{ node.public_key | shortenString : 12}}"</span>
-    <span *ngIf="!nodeMissing" class="text-center" role="alert">Lightning node data is unavailable. Retry when the selected provider is ready.</span>
-    <button class="btn btn-primary mt-2" type="button" (click)="retry()">Retry node</button>
+    <span *ngIf="nodeMissing" class="text-center" i18n="@@mempool.ln-nd.no-node-found-for-public-key-n">No node found for public key "{{ node.public_key | shortenString : 12}}"</span>
+    <span *ngIf="!nodeMissing" class="text-center" role="alert"><ng-container i18n="@@mempool.common.off">Not available right now.</ng-container></span>
+    <button class="btn btn-primary mt-2" type="button" (click)="retry()" i18n="@@mempool.ln-nd.retry-node">Retry node</button>
   </div>
 
   <div class="box" *ngIf="!error">
@@ -130,15 +130,15 @@
     <div class="row">
       <div class="col-md">
         <div class="mb-3">
-          <h5>Raw bits</h5>
+          <h5 i18n="@@mempool.ln-nd.raw-bits">Raw bits</h5>
           <span class="text-wrap w-100"><small>{{ node.featuresBits }}</small></span>
         </div>
         <h5 i18n="lightning.decoded|Decoded">Decoded</h5>
         <table class="table table-borderless table-striped table-fixed">
           <thead>
-            <th style="width: 13%">Bit</th>
+            <th style="width: 13%" i18n="@@mempool.ln-nd.bit">Bit</th>
             <th i18n="lightning.as-name">Name</th>
-            <th style="width: 25%; text-align: right">Required</th>
+            <th style="width: 25%; text-align: right" i18n="@@mempool.ln-nd.required">Required</th>
           </thead>
           <tbody>
             <tr *ngFor="let feature of node.features">

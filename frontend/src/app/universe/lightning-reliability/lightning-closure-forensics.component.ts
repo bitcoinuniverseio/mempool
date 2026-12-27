@@ -16,18 +16,18 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, sats }
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-lightning-head heading="A channel closed"></app-lightning-head>
+      <app-lightning-head heading="A channel closed" i18n-heading="@@mempool.ln-closed.a-channel-closed"></app-lightning-head>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-lightning-off *ngIf="off" says="We cannot read this closing yet"></app-lightning-off>
       <section *ngIf="!loading && forensics" class="panel">
         <h2>{{ how }}</h2>
         <div class="split" aria-hidden="true" *ngIf="forensics.reclaimed_balance_sats + forensics.contested_balance_sats > 0"><i class="paid" [style.flex-grow]="forensics.reclaimed_balance_sats"></i><i class="held" [style.flex-grow]="forensics.contested_balance_sats"></i></div>
         <ul class="rows">
-          <li><span class="key"><i class="paid" aria-hidden="true"></i>Paid out</span><b>{{ amount(forensics.reclaimed_balance_sats) }}</b></li>
-          <li><span class="key"><i class="held" aria-hidden="true"></i>Not settled yet</span><b>{{ amount(forensics.contested_balance_sats) }}</b></li>
-          <li *ngIf="forensics.timelock_delay_blocks > 0"><span>Lock lasts</span><b>{{ forensics.timelock_delay_blocks | number }} blocks, about {{ wait }}</b></li>
+          <li><span class="key"><i class="paid" aria-hidden="true"></i><ng-container i18n="@@mempool.swap.s-paid">Paid out</ng-container></span><b>{{ amount(forensics.reclaimed_balance_sats) }}</b></li>
+          <li><span class="key"><i class="held" aria-hidden="true"></i><ng-container i18n="@@mempool.ln-closed.not-settled-yet">Not settled yet</ng-container></span><b>{{ amount(forensics.contested_balance_sats) }}</b></li>
+          <li *ngIf="forensics.timelock_delay_blocks > 0"><span i18n="@@mempool.ln-closed.lock-lasts">Lock lasts</span><b i18n="@@mempool.ln-closed.n-blocks-about-n">{{ forensics.timelock_delay_blocks | number }} blocks, about {{ wait }}</b></li>
         </ul>
-        <a class="btn btn-primary" [routerLink]="['/tx' | relativeUrl, forensics.closure_txid]">See the payment</a>
+        <a class="btn btn-primary" [routerLink]="['/tx' | relativeUrl, forensics.closure_txid]" i18n="@@mempool.ark.see-payment">See the payment</a>
       </section>
     </div>
   `,
@@ -46,7 +46,7 @@ export class LightningClosureForensicsComponent implements OnInit, OnDestroy {
   error: string | null = null;
   off = false;
   readonly amount = sats;
-  get how(): string { return { cooperative: 'Both sides agreed', unilateral: 'One side left alone', penalty_breach: 'One side was caught cheating' }[this.forensics!.closure_type] ?? 'Closed'; }
+  get how(): string { return { cooperative: $localize`:@@mempool.ln-rel.both-sides-agreed:Both sides agreed`, unilateral: $localize`:@@mempool.ln-rel.one-side-left-alone:One side left alone`, penalty_breach: $localize`:@@mempool.ln-closed.one-side-was-caught-cheating:One side was caught cheating` }[this.forensics!.closure_type] ?? $localize`:@@mempool.ln-closed.closed:Closed`; }
   get wait(): string { const hours = this.forensics!.timelock_delay_blocks / 6; return hours < 48 ? Math.max(1, Math.round(hours)) + (Math.round(hours) > 1 ? ' hours' : ' hour') : Math.round(hours / 24) + ' days'; }
   private sub = new Subscription();
 

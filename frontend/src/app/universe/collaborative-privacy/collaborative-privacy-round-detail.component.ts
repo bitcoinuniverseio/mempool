@@ -18,31 +18,31 @@ const MOST = 60;
   imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   template: `
     <div class="container-xl mix">
-      <h1>{{ round ? 'A mix of ' + btc(round.registered_amount_sats) : 'A mix' }}</h1>
+      <h1>{{ round ? mixOf(btc(round.registered_amount_sats)) : say.aMix }}</h1>
       <ng-container *ngIf="!round">
-        <p *ngIf="off || loadError === noRound" class="lead-in" role="status">{{ off ? 'We do not follow single mixes yet. You can still check a payment.' : noRound }}</p>
-        <app-page-state [loading]="loading" [error]="!off && loadError !== noRound && loadError && 'Not available right now.'" (retry)="load()"></app-page-state>
+        <p *ngIf="off || loadError === noRound" class="lead-in" role="status">{{ off ? say.weDoNotFollowSingleMixesYetYo : noRound }}</p>
+        <app-page-state [loading]="loading" [error]="!off && loadError !== noRound && loadError && say.off" (retry)="load()"></app-page-state>
       </ng-container>
       <ng-container *ngIf="round as r">
         <p class="lead-in">{{ sure(r.classification) }}</p>
         <figure>
           <div class="crowd" aria-hidden="true"><i *ngFor="let coin of coins; let first = first" [class.one]="first"></i></div>
-          <figcaption>{{ crowd > 1 ? 'Each equal coin hides among ' + (crowd | number) : 'The crowd is not known' }}</figcaption>
+          <figcaption>{{ crowd > 1 ? hides(crowd) : say.theCrowdIsNotKnown }}</figcaption>
         </figure>
         <ul class="cards"><li><dl>
-          <dt>Way to mix</dt><dd>{{ way(r.protocol) }}</dd>
-          <dt>Now</dt><dd>{{ r.phase === 'ended' ? 'Finished' : 'Still going' }}</dd>
-          <dt>Coins in</dt><dd>{{ (r.input_count | number) || 'Not known' }}</dd>
-          <dt>Coins out</dt><dd>{{ (r.output_count | number) || 'Not known' }}</dd>
-          <dt>Network fee</dt><dd>{{ btc(r.mining_fee_sats) }}</dd>
-          <dt>Mixing fee</dt><dd>{{ btc(r.coordinator_fee_sats) }}</dd>
-          <ng-container *ngIf="r.completed_at_utc || r.started_at_utc as when"><dt>{{ r.completed_at_utc ? 'Ended' : 'Started' }}</dt><dd>{{ when | date:'d MMM y, HH:mm' }}</dd></ng-container>
+          <dt i18n="@@mempool.mix-one.way-to-mix">Way to mix</dt><dd>{{ way(r.protocol) }}</dd>
+          <dt i18n="@@mempool.ms-lock.now">Now</dt><dd>{{ r.phase === 'ended' ? say.finished : say.stillGoing }}</dd>
+          <dt i18n="@@mempool.mix-one.coins-in">Coins in</dt><dd>{{ (r.input_count | number) || say.notKnown }}</dd>
+          <dt i18n="@@mempool.mix-one.coins-out">Coins out</dt><dd>{{ (r.output_count | number) || say.notKnown }}</dd>
+          <dt i18n="@@mempool.mix-one.network-fee">Network fee</dt><dd>{{ btc(r.mining_fee_sats) }}</dd>
+          <dt i18n="@@mempool.mix-one.mixing-fee">Mixing fee</dt><dd>{{ btc(r.coordinator_fee_sats) }}</dd>
+          <ng-container *ngIf="r.completed_at_utc || r.started_at_utc as when"><dt>{{ r.completed_at_utc ? say.ended : say.started }}</dt><dd>{{ when | date:'d MMM y, HH:mm' }}</dd></ng-container>
         </dl></li></ul>
       </ng-container>
-      <nav aria-label="Next">
-        <a *ngIf="round?.final_txid" class="main" [routerLink]="['/tx/' | relativeUrl, round.final_txid]">See the payment</a>
-        <a [class.main]="!round?.final_txid" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl">Was my payment mixed?</a>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl">Back to CoinJoin</a>
+      <nav aria-label="Next" i18n-aria-label="@@mempool.mix-wabi.next">
+        <a *ngIf="round?.final_txid" class="main" [routerLink]="['/tx/' | relativeUrl, round.final_txid]" i18n="@@mempool.ark.see-payment">See the payment</a>
+        <a [class.main]="!round?.final_txid" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl" i18n="@@mempool.mix.was-my-payment-mixed">Was my payment mixed?</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl" i18n="@@mempool.mix-wabi.back-to-coinjoin">Back to CoinJoin</a>
       </nav>
     </div>
   `,
@@ -54,7 +54,21 @@ const MOST = 60;
   `],
 })
 export class CollaborativePrivacyRoundDetailComponent implements OnInit, OnDestroy {
-  readonly noRound = 'No mix in this link.';
+  mixOf(amount: string): string { return $localize`:@@mempool.mix-one.of:A mix of ${amount}:n:`; }
+  hides(count: number): string { return $localize`:@@mempool.mix-one.hides:Each equal coin hides among ${count.toLocaleString('en-US')}:n:`; }
+  /** Words the page switches between. */
+  readonly say = {
+    aMix: $localize`:@@mempool.mix-one.a-mix:A mix`,
+    weDoNotFollowSingleMixesYetYo: $localize`:@@mempool.mix-one.we-do-not-follow-single-mixes-yet-yo:We do not follow single mixes yet. You can still check a payment.`,
+    off: $localize`:@@mempool.common.off:Not available right now.`,
+    theCrowdIsNotKnown: $localize`:@@mempool.mix-one.the-crowd-is-not-known:The crowd is not known`,
+    finished: $localize`:@@mempool.mix-one.finished:Finished`,
+    stillGoing: $localize`:@@mempool.mix-one.still-going:Still going`,
+    notKnown: $localize`:@@mempool.absp.not-known:Not known`,
+    ended: $localize`:@@mempool.mix-one.ended:Ended`,
+    started: $localize`:@@mempool.mix-one.started:Started`,
+  };
+  readonly noRound = $localize`:@@mempool.mix-one.no-mix-in-this-link:No mix in this link.`;
   readonly btc = btcOf;
   readonly sure = howSure;
   readonly way = wayToMix;

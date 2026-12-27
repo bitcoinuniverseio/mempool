@@ -18,14 +18,14 @@ import { penalty } from './staking-view';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-staking-head heading="Who votes for me?"></app-staking-head>
+      <app-staking-head heading="Who votes for me?" i18n-heading="@@mempool.stake-who.who-votes-for-me"></app-staking-head>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-staking-off *ngIf="off" says="We cannot list providers yet"></app-staking-off>
-      <p *ngIf="!loading && !error && !providers.length" class="mid quiet">No providers yet.</p>
+      <p *ngIf="!loading && !error && !providers.length" class="mid quiet" i18n="@@mempool.stake-who.no-providers-yet">No providers yet.</p>
       <ul class="cards">
         <li *ngFor="let p of providers"><a [routerLink]="['/protocols/bitcoin-staking/finality-provider' | relativeUrl, p.provider_id]">
-          <span class="who"><span class="face" aria-hidden="true">{{ (p.moniker || '?').slice(0, 1) }}</span><b>{{ p.moniker || 'No name' }}</b></span>
-          <dl class="lines"><dt>Trusted with</dt><dd>{{ btc(p.active_tvl_sat) }}</dd><dt>Fee</dt><dd>{{ p.commission_rate_percent == null ? 'Not known' : p.commission_rate_percent + '%' }}</dd><dt>Online</dt><dd>{{ p.uptime_percent == null ? 'Not known' : p.uptime_percent + '%' }}</dd><dt>Penalty</dt><dd [class.bad]="p.is_slashed === true">{{ penalty(p.is_slashed) }}</dd></dl>
+          <span class="who"><span class="face" aria-hidden="true">{{ (p.moniker || '?').slice(0, 1) }}</span><b>{{ p.moniker || say.noName }}</b></span>
+          <dl class="lines"><dt i18n="@@mempool.stake-who.trusted-with">Trusted with</dt><dd>{{ btc(p.active_tvl_sat) }}</dd><dt i18n="@@mempool.payjoin-check.fee">Fee</dt><dd>{{ p.commission_rate_percent == null ? say.notKnown : p.commission_rate_percent + '%' }}</dd><dt i18n="@@mempool.connect.online">Online</dt><dd>{{ p.uptime_percent == null ? say.notKnown : p.uptime_percent + '%' }}</dd><dt i18n="@@mempool.stake-who.penalty">Penalty</dt><dd [class.bad]="p.is_slashed === true">{{ penalty(p.is_slashed) }}</dd></dl>
         </a></li>
       </ul>
     </div>
@@ -39,6 +39,11 @@ import { penalty } from './staking-view';
   `],
 })
 export class StakingFinalityProvidersComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    noName: $localize`:@@mempool.stake-who.no-name:No name`,
+    notKnown: $localize`:@@mempool.absp.not-known:Not known`,
+  };
   loading = true;
   error: string | null = null;
   /** The server has no staking source, which is not a failed read. */

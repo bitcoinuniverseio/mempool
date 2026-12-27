@@ -9,7 +9,7 @@ const DIGITS: Record<string, number> = { usd: 2, eur: 2, gbp: 2, chf: 2, cad: 2,
 
 /** What a token says it is worth. An unknown currency keeps its raw number, because guessing its cents could be 100 times wrong. */
 export function worth(amount: string, unit: string): string {
-  if (!/^\d+$/.test(amount)) { return 'Not known'; }
+  if (!/^\d+$/.test(amount)) { return $localize`:@@mempool.absp.not-known:Not known`; }
   const group = (n: string): string => n.replace(/\B(?=(\d{3})+$)/g, ',');
   const u = unit.toLowerCase();
   if (u === 'sat' || u === 'btc') { return group(amount) + (amount === '1' ? ' sat' : ' sats'); }
@@ -24,7 +24,7 @@ export function worth(amount: string, unit: string): string {
 /** The part of an address a person can recognise. */
 export function hostOf(url: string): string { try { return new URL(url).host || url; } catch { return url; } }
 
-const CAN: [number, string][] = [[4, 'Fill it over Lightning'], [5, 'Pay Lightning bills'], [9, 'Restore a lost wallet'], [11, 'Lock it to one person']];
+const CAN: [number, string][] = [[4, $localize`:@@mempool.ecash-word.fill-it-over-lightning:Fill it over Lightning`], [5, $localize`:@@mempool.ecash-word.pay-lightning-bills:Pay Lightning bills`], [9, $localize`:@@mempool.ecash-word.restore-a-lost-wallet:Restore a lost wallet`], [11, $localize`:@@mempool.ecash-word.lock-it-to-one-person:Lock it to one person`]];
 export const canOf = (nuts: number[] | null | undefined): { name: string; yes: boolean }[] | null =>
   Array.isArray(nuts) ? CAN.map(([n, name]) => ({ name, yes: nuts.includes(n) })) : null;
 
@@ -34,7 +34,7 @@ export const canOf = (nuts: number[] | null | undefined): { name: string; yes: b
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Ecash pages">
+    <nav class="nav nav-pills" aria-label="Ecash pages" i18n-aria-label="@@mempool.ecash-tab.ecash-pages">
       <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: tab.path ? 'subset' : 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/ecash' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -46,7 +46,7 @@ export const canOf = (nuts: number[] | null | undefined): { name: string; yes: b
 })
 export class EcashHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Ecash', path: '' }, { name: 'Check mine', path: '/inspect' }, { name: 'Cashu', path: '/cashu' }, { name: 'Fedimint', path: '/fedimint' }];
+  readonly tabs = [{ name: $localize`:@@mempool.ecash-word.ecash:Ecash`, path: '' }, { name: $localize`:@@mempool.nodes.t-mine:Check mine`, path: '/inspect' }, { name: 'Cashu', path: '/cashu' }, { name: 'Fedimint', path: '/fedimint' }];
 }
 
 /** Who must agree before the group's bitcoin moves. */
@@ -55,7 +55,7 @@ export class EcashHeadComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="people" *ngIf="shown.length" aria-hidden="true"><svg *ngFor="let hot of shown" [class.hot]="hot" viewBox="0 0 24 28"><circle cx="12" cy="8" r="5" /><path d="M2 26c0-13 20-13 20 0" /></svg></div>
-    <p><b>{{ known ? need + ' of ' + of : 'Not known' }}</b> must agree to move the bitcoin</p>
+    <p><b>{{ known ? share(need, of) : say.notKnown }}</b>&ngsp;<ng-container i18n="@@mempool.ecash-tab.must-agree-to-move-the-bitcoin">must agree to move the bitcoin</ng-container></p>
   `,
   styles: [`
     :host { display: grid; gap: 12px; justify-items: center; text-align: center; width: 100%; }
@@ -68,6 +68,11 @@ export class EcashHeadComponent {
   `],
 })
 export class GuardiansComponent {
+  share(need: number | string, of: number | string): string { return $localize`:@@mempool.ecash-word.share:${need}:need: of ${of}:of:`; }
+  /** Words the page switches between. */
+  readonly say = {
+    notKnown: $localize`:@@mempool.absp.not-known:Not known`,
+  };
   @Input() need: number | null = null;
   @Input() of: number | null = null;
   get known(): boolean { return Number.isInteger(this.need) && Number.isInteger(this.of) && this.need! > 0 && this.of! >= this.need!; }
@@ -80,7 +85,7 @@ export class GuardiansComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul *ngIf="can as list; else none"><li *ngFor="let c of list" [class.no]="!c.yes"><span aria-hidden="true">{{ c.yes ? '✓' : '×' }}</span>{{ c.name }}<span class="visually-hidden">{{ c.yes ? ': yes' : ': no' }}</span></li></ul>
-    <ng-template #none><p>What it can do: Not known</p></ng-template>
+    <ng-template #none><p i18n="@@mempool.ecash-tab.what-it-can-do-not-known">What it can do: Not known</p></ng-template>
   `,
   styles: [`
     ul { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; text-align: left; }
@@ -99,7 +104,7 @@ export class MintCanComponent {
 @Component({
   selector: 'app-ecash-off', standalone: true, imports: [RouterModule, RelativeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<section class="panel"><div role="status"><h2>{{ says }}</h2></div><p>You can still check ecash you have.</p><a class="btn btn-primary" [routerLink]="'/ecash/inspect' | relativeUrl">Check my ecash</a></section>`,
+  template: `<section class="panel"><div role="status"><h2>{{ says }}</h2></div><p i18n="@@mempool.ecash-tab.you-can-still-check-ecash-you-have">You can still check ecash you have.</p><a class="btn btn-primary" [routerLink]="'/ecash/inspect' | relativeUrl" i18n="@@mempool.ecash-tab.check-my-ecash">Check my ecash</a></section>`,
   styles: [`
     .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto; max-width: 720px; padding: 32px 16px; text-align: center; }
     h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }

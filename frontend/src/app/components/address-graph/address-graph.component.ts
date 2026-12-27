@@ -38,6 +38,11 @@ const periodSeconds = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddressGraphComponent implements OnChanges, OnDestroy {
+  readonly say = { again: $localize`:@@mempool.graph.again:Try again`, earlier: $localize`:@@mempool.graph.earlier:Load earlier` };
+  read(done: number, all: number | null): string {
+    const n = done.toLocaleString('en-US');
+    return all === null || all === done ? $localize`:@@mempool.graph.all:${n}:n: payments` : $localize`:@@mempool.graph.some:${n}:n: of ${all.toLocaleString('en-US')}:all: payments`;
+  }
   @Input() address: string;
   @Input() isPubkey: boolean = false;
   @Input() stats: ChainStats;

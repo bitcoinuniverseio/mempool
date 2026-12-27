@@ -16,27 +16,34 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [PageStateComponent, JoinmarketWarningComponent, RelativeUrlPipe, CommonModule, RouterModule],
   template: `
     <div class="container-xl mix">
-      <h1>Locked coins</h1>
-      <p class="lead-in">JoinMarket sellers lock coins to show they are real.</p>
+      <h1 i18n="@@mempool.mix-lock.locked-coins">Locked coins</h1>
+      <p class="lead-in" i18n="@@mempool.mix-lock.joinmarket-sellers-lock-coins-to-s">JoinMarket sellers lock coins to show they are real.</p>
       <app-joinmarket-warning></app-joinmarket-warning>
-      <app-page-state [loading]="loading" [error]="!off && loadError && 'Not available right now.'" (retry)="load()"></app-page-state>
-      <p class="lead-in" role="status" *ngIf="!loading && (off || !loadError) && !bonds.length">No locked coins to show right now.</p>
+      <app-page-state [loading]="loading" [error]="!off && loadError && say.off" (retry)="load()"></app-page-state>
+      <p class="lead-in" role="status" *ngIf="!loading && (off || !loadError) && !bonds.length" i18n="@@mempool.mix-lock.no-locked-coins-to-show-right-now">No locked coins to show right now.</p>
       <ul class="cards" *ngIf="bonds.length">
         <li *ngFor="let b of bonds"><h2>{{ btc(b.locked_sats) }}</h2><dl>
-          <dt>Locked until block</dt><dd>{{ (b.locktime_height | number) || 'Not known' }}</dd>
-          <dt>Now</dt><dd>{{ b.is_active === true ? 'Locked' : b.is_active === false ? 'Open again' : 'Not known' }}</dd>
-          <dt>Seller</dt><dd>{{ b.maker_pubkey || 'Not known' }}</dd>
+          <dt i18n="@@mempool.mix-lock.locked-until-block">Locked until block</dt><dd>{{ (b.locktime_height | number) || say.notKnown }}</dd>
+          <dt i18n="@@mempool.ms-lock.now">Now</dt><dd>{{ b.is_active === true ? say.locked : b.is_active === false ? say.openAgain : say.notKnown }}</dd>
+          <dt i18n="@@mempool.mix-lock.seller">Seller</dt><dd>{{ b.maker_pubkey || say.notKnown }}</dd>
         </dl></li>
       </ul>
-      <nav aria-label="Next">
-        <a class="main" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl">Was my payment mixed?</a>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl">Back to CoinJoin</a>
+      <nav aria-label="Next" i18n-aria-label="@@mempool.mix-wabi.next">
+        <a class="main" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl" i18n="@@mempool.mix.was-my-payment-mixed">Was my payment mixed?</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl" i18n="@@mempool.mix-wabi.back-to-coinjoin">Back to CoinJoin</a>
       </nav>
     </div>
   `,
   styles: [MIX_STYLES],
 })
 export class CollaborativePrivacyFidelityBondsComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    off: $localize`:@@mempool.common.off:Not available right now.`,
+    notKnown: $localize`:@@mempool.absp.not-known:Not known`,
+    locked: $localize`:@@mempool.vault-path.locked:Locked`,
+    openAgain: $localize`:@@mempool.mix-lock.open-again:Open again`,
+  };
   private networkSub?: Subscription; private request?: Subscription;
   ngOnDestroy(): void { this.networkSub?.unsubscribe(); this.request?.unsubscribe(); }
   public bonds: any[] = [];

@@ -15,9 +15,9 @@ import { OFFCHAIN_STYLES, OffchainHeadComponent, OffchainPictureComponent } from
   template: `
     <div class="container-xl py-4">
       <app-offchain-head heading="CoinSwap"></app-offchain-head>
-      <section class="panel"><app-offchain-picture kind="coinswap"></app-offchain-picture><h2>Your coin's past goes to a stranger</h2><p>You get a coin with a different past.</p><a class="btn btn-primary" [routerLink]="'/offchain/coinswap/inspect' | relativeUrl">Check a swap</a></section>
+      <section class="panel"><app-offchain-picture kind="coinswap"></app-offchain-picture><h2 i18n="@@mempool.swap-home.your-coin-s-past-goes-to-a-strange">Your coin's past goes to a stranger</h2><p i18n="@@mempool.swap-home.you-get-a-coin-with-a-different-pa">You get a coin with a different past.</p><a class="btn btn-primary" [routerLink]="'/offchain/coinswap/inspect' | relativeUrl" i18n="@@mempool.swap.i-title">Check a swap</a></section>
       <app-page-state *ngIf="loading" [loading]="true"></app-page-state>
-      <p *ngIf="!loading && (error || !makers.length)" class="none" role="status">We do not list any service yet.</p>
+      <p *ngIf="!loading && (error || !makers.length)" class="none" role="status" i18n="@@mempool.sc-start.we-do-not-list-any-service-yet">We do not list any service yet.</p>
       <ul class="people" *ngIf="makers.length">
         <li *ngFor="let op of makers"><h2>{{ op.display_name }}</h2><p>{{ op.endpoint }}</p></li>
       </ul>

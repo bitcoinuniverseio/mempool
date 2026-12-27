@@ -19,23 +19,23 @@ const STEP = 8, MOST = 32;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-light-head heading="Can I trust these filters?"></app-light-head>
+      <app-light-head heading="Can I trust these filters?" i18n-heading="@@mempool.light-trust.can-i-trust-these-filters"></app-light-head>
       <section class="panel">
-        <h2 *ngIf="!error" [class.good]="localHeaders !== null">{{ localHeaders !== null ? '✓ All ' + localHeaders + ' fit together' : verifying ? 'Checking' : 'Let your device check them' }}</h2>
+        <h2 *ngIf="!error" [class.good]="localHeaders !== null">{{ localHeaders !== null ? fit(localHeaders) : verifying ? say.checking : say.letYourDeviceCheckThem }}</h2>
         <div class="chain" [class.busy]="verifying" aria-hidden="true"><i *ngFor="let link of links" [class.done]="link >= links.length - checked"></i></div>
-        <p *ngIf="localHeaders === null && !error">A changed filter would break the chain.</p>
-        <p *ngIf="localHeaders !== null" role="status">Your device checked our filters for blocks {{ startHeight | number }} to {{ stopHeight | number }}.</p>
+        <p *ngIf="localHeaders === null && !error" i18n="@@mempool.light-trust.a-changed-filter-would-break-the-c">A changed filter would break the chain.</p>
+        <p *ngIf="localHeaders !== null" role="status" i18n="@@mempool.light-trust.your-device-checked-our-filters-fo">Your device checked our filters for blocks {{ startHeight | number }} to {{ stopHeight | number }}.</p>
         <p *ngIf="error" class="wrong" role="alert">{{ error }}</p>
-        <button type="button" class="btn btn-primary wide" (click)="verifyOwned()" [disabled]="verifying">{{ verifying ? 'Checking…' : localHeaders !== null ? 'Check again' : 'Check' }}</button>
-        <details><summary>Choose blocks</summary><div class="two">
-          <div class="field"><label for="light-client-verify-start">From</label><input type="number" inputmode="numeric" class="form-control" id="light-client-verify-start" [(ngModel)]="startHeight" (ngModelChange)="chose()"></div>
-          <div class="field"><label for="light-client-verify-stop">To</label><input type="number" inputmode="numeric" class="form-control" id="light-client-verify-stop" [(ngModel)]="stopHeight" (ngModelChange)="chose()"></div>
+        <button type="button" class="btn btn-primary wide" (click)="verifyOwned()" [disabled]="verifying">{{ verifying ? say.checking : localHeaders !== null ? say.checkAgain : say.check }}</button>
+        <details><summary i18n="@@mempool.light-trust.choose-blocks">Choose blocks</summary><div class="two">
+          <div class="field"><label for="light-client-verify-start" i18n="@@mempool.light-trust.from">From</label><input type="number" inputmode="numeric" class="form-control" id="light-client-verify-start" [(ngModel)]="startHeight" (ngModelChange)="chose()"></div>
+          <div class="field"><label for="light-client-verify-stop" i18n="@@mempool.light-trust.to">To</label><input type="number" inputmode="numeric" class="form-control" id="light-client-verify-stop" [(ngModel)]="stopHeight" (ngModelChange)="chose()"></div>
         </div></details>
       </section>
       <section *ngIf="canCompare" class="panel">
-        <h2 *ngIf="!report">Do other servers say the same?</h2>
-        <div *ngIf="report as r" role="status"><h2 [class.good]="agreed" [class.bad]="r.conflicts_found > 0">{{ agreed ? '✓ All ' + r.checked_providers.length + ' servers say the same' : r.conflicts_found > 0 ? 'Servers gave different answers' : 'Not finished yet' }}</h2></div>
-        <button type="button" class="btn btn-outline-primary" (click)="runVerification()" [disabled]="verifying">Ask them</button>
+        <h2 *ngIf="!report" i18n="@@mempool.light-trust.do-other-servers-say-the-same">Do other servers say the same?</h2>
+        <div *ngIf="report as r" role="status"><h2 [class.good]="agreed" [class.bad]="r.conflicts_found > 0">{{ agreed ? same(r.checked_providers.length) : r.conflicts_found > 0 ? say.serversGaveDifferentAnswers : say.notFinishedYet }}</h2></div>
+        <button type="button" class="btn btn-outline-primary" (click)="runVerification()" [disabled]="verifying" i18n="@@mempool.light-trust.ask-them">Ask them</button>
       </section>
     </div>
   `,
@@ -51,6 +51,17 @@ const STEP = 8, MOST = 32;
   `],
 })
 export class LightClientVerifyComponent implements OnInit, OnDestroy {
+  fit(count: number): string { return $localize`:@@mempool.light-trust.fit:✓ All ${count}:n: fit together`; }
+  same(count: number): string { return $localize`:@@mempool.light-trust.same:✓ All ${count}:n: servers say the same`; }
+  /** Words the page switches between. */
+  readonly say = {
+    checking: $localize`:@@mempool.common.checking:Checking…`,
+    letYourDeviceCheckThem: $localize`:@@mempool.light-trust.let-your-device-check-them:Let your device check them`,
+    checkAgain: $localize`:@@mempool.ms-devices.check-again:Check again`,
+    check: $localize`:@@mempool.common.check:Check`,
+    serversGaveDifferentAnswers: $localize`:@@mempool.light-trust.servers-gave-different-answers:Servers gave different answers`,
+    notFinishedYet: $localize`:@@mempool.light-trust.not-finished-yet:Not finished yet`,
+  };
   network = 'main';
   startHeight: number | null = 0;
   stopHeight: number | null = STEP - 1;
@@ -90,17 +101,17 @@ export class LightClientVerifyComponent implements OnInit, OnDestroy {
   verifyOwned(): void {
     this.edited();
     const start = this.startHeight, stop = this.stopHeight;
-    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(stop) || start < 0 || stop < start || stop - start >= MOST) { this.error = `Choose 1 to ${MOST} blocks in a row.`; return; }
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(stop) || start < 0 || stop < start || stop - start >= MOST) { this.error = $localize`:@@mempool.light-trust.choose:Choose 1 to ${MOST}:n: blocks in a row.`; return; }
     this.tip?.unsubscribe();
     this.verifying = true;
-    const wrong = 'These filters do not fit together. Do not trust them.';
+    const wrong = $localize`:@@mempool.light-trust.these-filters-do-not-fit-together-do:These filters do not fit together. Do not trust them.`;
     this.request = readInParts((from, to) => this.cfApi.getRanges$(from, to, this.network), start, stop).pipe(
       map((part) => scanFilterRange(part.ranges, new Uint8Array(), part.start, part.end, this.network).total_scanned),
     ).subscribe({
       next: (count) => { this.checked += count; this.cdr.markForCheck(); },
       error: (err) => {
         const stage = err?.error?.stage;
-        this.failed(cameWrong(err) ? wrong : stage === 'invalid-filter-height' ? 'One of these blocks does not exist yet.' : stage === 'invalid-filter-checkpoint' ? 'We only have filters for Bitcoin itself so far.' : $localize`:@@mempool.common.off:Not available right now.`);
+        this.failed(cameWrong(err) ? wrong : stage === 'invalid-filter-height' ? $localize`:@@mempool.light-trust.one-of-these-blocks-does-not-exist-y:One of these blocks does not exist yet.` : stage === 'invalid-filter-checkpoint' ? $localize`:@@mempool.light-trust.we-only-have-filters-for-bitcoin-its:We only have filters for Bitcoin itself so far.` : $localize`:@@mempool.common.off:Not available right now.`);
       },
       complete: () => { this.localHeaders = this.checked; this.verifying = false; this.cdr.markForCheck(); },
     });

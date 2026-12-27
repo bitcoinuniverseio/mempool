@@ -27,17 +27,21 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `],
   template: `
     <div class="container-xl py-4">
-      <app-swap-head [heading]="provider?.name || 'Swap service'"></app-swap-head>
+      <app-swap-head [heading]="provider?.name || say.swapService"></app-swap-head>
       <app-page-state [loading]="loading"></app-page-state>
-      <section *ngIf="error" role="status"><h2>{{ error }}</h2><a class="btn btn-primary" [routerLink]="'/swaps/providers' | relativeUrl">See all services</a></section>
+      <section *ngIf="error" role="status"><h2>{{ error }}</h2><a class="btn btn-primary" [routerLink]="'/swaps/providers' | relativeUrl" i18n="@@mempool.swap-one.see-all-services">See all services</a></section>
       <section *ngIf="provider as p">
         <dl><div *ngFor="let fact of facts(p)"><dt>{{ fact[0] }}</dt><dd>{{ fact[1] }}</dd></div></dl>
-        <details *ngIf="p.identity_key"><summary>Its key, not checked by us</summary><p>{{ p.identity_key }}</p></details>
+        <details *ngIf="p.identity_key"><summary i18n="@@mempool.swap-one.its-key-not-checked-by-us">Its key, not checked by us</summary><p>{{ p.identity_key }}</p></details>
       </section>
     </div>
   `,
 })
 export class SwapsProviderDetailComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    swapService: $localize`:@@mempool.swap-one.swap-service:Swap service`,
+  };
   public provider?: SwapProvider; public error = '';
   readonly facts = providerFacts;
   public loading = true;
@@ -54,9 +58,9 @@ export class SwapsProviderDetailComponent implements OnInit, OnDestroy {
       this.provider = undefined; this.error = ''; this.loading = true;
       this.cdr.markForCheck();
       const id = params.get('providerId');
-      if (!id) { this.error = 'No provider in this link.'; return of(null); }
+      if (!id) { this.error = $localize`:@@mempool.swap-one.no-provider-in-this-link:No provider in this link.`; return of(null); }
       return this.api.getProviderById$(id, network).pipe(catchError(err => {
-        this.error = err?.status === 404 ? 'Provider not found.' : $localize`:@@mempool.common.off:Not available right now.`;
+        this.error = err?.status === 404 ? $localize`:@@mempool.swap-one.provider-not-found:Provider not found.` : $localize`:@@mempool.common.off:Not available right now.`;
         return of(null);
       }));
     })).subscribe(p => {

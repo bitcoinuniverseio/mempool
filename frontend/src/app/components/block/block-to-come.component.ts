@@ -27,11 +27,11 @@ export function stillToCome(asked: number | null, tip: number, newest: readonly 
       <div class="way" aria-hidden="true">
         <span class="cube">{{ tip | number }}</span><i></i><span class="cube later">{{ height | number }}</span>
       </div>
-      <h2>{{ near ? 'Not here yet' : 'Not mined yet' }}</h2>
-      <p *ngIf="near">The newest block we know is <b>{{ tip | number }}</b></p>
-      <p *ngIf="when && !near">Expected {{ soon ? 'around' : 'in' }} <b>{{ when | date:format }}</b></p>
-      <p class="quiet">{{ near ? 'It can arrive any minute.' : (height - tip | number) + ' blocks to go' }}</p>
-      <a class="btn btn-primary" [routerLink]="['/block' | relativeUrl, tip]">See the newest block</a>
+      <h2>{{ near ? say.notHere : say.notMined }}</h2>
+      <p *ngIf="near"><ng-container i18n="@@mempool.to-come.newest">The newest block we know is</ng-container>&ngsp;<b>{{ tip | number }}</b></p>
+      <p *ngIf="when && !near">{{ soon ? say.around : say.in }}&ngsp;<b>{{ when | date:format }}</b></p>
+      <p class="quiet">{{ near ? say.anyMinute : toGo(height - tip) }}</p>
+      <a class="btn btn-primary" [routerLink]="['/block' | relativeUrl, tip]" i18n="@@mempool.to-come.see">See the newest block</a>
     </section>
   `,
   styles: [`
@@ -47,6 +47,14 @@ export function stillToCome(asked: number | null, tip: number, newest: readonly 
   `],
 })
 export class BlockToComeComponent {
+  readonly say = {
+    notHere: $localize`:@@mempool.to-come.not-here:Not here yet`,
+    notMined: $localize`:@@mempool.to-come.not-mined:Not mined yet`,
+    around: $localize`:@@mempool.to-come.around:Expected around`,
+    in: $localize`:@@mempool.to-come.in:Expected in`,
+    anyMinute: $localize`:@@mempool.to-come.any:It can arrive any minute.`,
+  };
+  toGo(blocks: number): string { return $localize`:@@mempool.to-come.go:${blocks.toLocaleString('en-US')}:n: blocks to go`; }
   @Input() tip = 0;
   @Input() height = 0;
   private readonly now = Date.now();

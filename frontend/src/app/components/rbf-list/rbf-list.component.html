@@ -3,7 +3,7 @@
   <header class="head">
     <h1 i18n="page.rbf-replacements">Replaced payments</h1>
     <div *ngIf="isLoading" class="spinner-border" role="status"><span class="visually-hidden" i18n="shared.loading">Loading…</span></div>
-    <div class="mode-toggle" role="group" aria-label="Replacement history filter">
+    <div class="mode-toggle" role="group" aria-label="Replacement history filter" i18n-aria-label="@@mempool.rbf-list.replacement-history-filter">
       <button type="button" [class.active]="!fullRbf"
         [attr.aria-pressed]="!fullRbf" fragment="" [routerLink]="[]" i18n="all">All</button>
       <button type="button" [class.active]="fullRbf"
@@ -14,7 +14,7 @@
   @if (loadError) {
     <div role="alert" class="notice">
       <p>{{ loadError }}</p>
-      <button type="button" class="btn btn-primary" [disabled]="isLoading" (click)="retryLoad()">Retry</button>
+      <button type="button" class="btn btn-primary" [disabled]="isLoading" (click)="retryLoad()" i18n="@@mempool.common.retry">Retry</button>
     </div>
   }
 
@@ -39,6 +39,6 @@
       </div>
   </div>
 
-  <p class="footnote" *ngIf="trees?.length">Earlier replacement history may be incomplete.</p>
+  <p class="footnote" *ngIf="trees?.length" i18n="@@mempool.rbf-list.earlier-replacement-history-may-be">Earlier replacement history may be incomplete.</p>
 </div>
 }

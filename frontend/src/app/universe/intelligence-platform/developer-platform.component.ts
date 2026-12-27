@@ -10,8 +10,8 @@ import { OwnerKeyService } from './owner-key.service';
 export const KEY_SCOPES = ['read', 'watchlists', 'webhooks', 'queries', 'cases', 'knowledge', 'keys:manage', 'node:rpc'] as const;
 
 const SCOPE_NAMES: Record<string, string> = {
-  read: 'Read', watchlists: 'Watch lists', webhooks: 'Alerts', queries: 'Queries', cases: 'Cases',
-  knowledge: 'Knowledge', 'keys:manage': 'Manage keys', 'node:rpc': 'Ask the node',
+  read: $localize`:@@mempool.dev-say.read:Read`, watchlists: $localize`:@@mempool.watch.title:Watch lists`, webhooks: $localize`:@@mempool.dev-say.alerts:Alerts`, queries: $localize`:@@mempool.dev-say.queries:Queries`, cases: $localize`:@@mempool.dev-say.cases:Cases`,
+  knowledge: $localize`:@@mempool.dev-say.knowledge:Knowledge`, 'keys:manage': $localize`:@@mempool.dev-say.manage-keys:Manage keys`, 'node:rpc': $localize`:@@mempool.dev-say.ask-the-node:Ask the node`,
 };
 
 /**
@@ -106,7 +106,7 @@ export class DeveloperPlatformComponent implements OnInit, OnDestroy {
   }
 
   private failure(err: any, _fallback: string): string {
-    if (err?.status === 401) { return 'Key not accepted. Forget it and use a valid key.'; }
+    if (err?.status === 401) { return $localize`:@@mempool.dev-say.key-not-accepted-forget-it-and-use-a:Key not accepted. Forget it and use a valid key.`; }
     return $localize`:@@mempool.common.off:Not available right now.`;
   }
 
@@ -147,9 +147,9 @@ export class DeveloperPlatformComponent implements OnInit, OnDestroy {
     this.track(this.api.createOwner$(this.ownerName.trim()), {
       next: (res) => {
         this.busy = false;
-        if (typeof res?.secret_key !== 'string'||!res.secret_key.startsWith('uip_live_')) { this.loadError = 'No key was returned. Try again.'; this.cdr.markForCheck(); return; }
-        if (typeof res.network !== 'string') { this.loadError = 'Could not confirm the network. Try again.'; this.cdr.markForCheck(); return; }
-        if (!this.ownerKey.set(res.secret_key, res.network)) { this.loadError = 'This key is for a different network.'; this.cdr.markForCheck(); return; }
+        if (typeof res?.secret_key !== 'string'||!res.secret_key.startsWith('uip_live_')) { this.loadError = $localize`:@@mempool.dev-say.no-key-was-returned-try-again:No key was returned. Try again.`; this.cdr.markForCheck(); return; }
+        if (typeof res.network !== 'string') { this.loadError = $localize`:@@mempool.dev-say.could-not-confirm-the-network-try-ag:Could not confirm the network. Try again.`; this.cdr.markForCheck(); return; }
+        if (!this.ownerKey.set(res.secret_key, res.network)) { this.loadError = $localize`:@@mempool.dev-say.this-key-is-for-a-different-network:This key is for a different network.`; this.cdr.markForCheck(); return; }
         this.generatedKeySecret = res.secret_key;
         this.ownerId = res.owner_id ?? null;
         this.ownerName = '';
@@ -187,7 +187,7 @@ export class DeveloperPlatformComponent implements OnInit, OnDestroy {
     this.track(this.api.generateDeveloperKey$(this.newKeyLabel.trim(), [...this.selectedScopes]), {
       next: (res) => {
         this.busy = false;
-        if (typeof res?.secret_key !== 'string'||!res.secret_key.startsWith('uip_live_')) { this.loadError = 'No key was returned. Try again.'; this.cdr.markForCheck(); return; }
+        if (typeof res?.secret_key !== 'string'||!res.secret_key.startsWith('uip_live_')) { this.loadError = $localize`:@@mempool.dev-say.no-key-was-returned-try-again:No key was returned. Try again.`; this.cdr.markForCheck(); return; }
         this.generatedKeySecret = res.secret_key;
         this.newKeyLabel = '';
         this.showNewKeyForm = false;

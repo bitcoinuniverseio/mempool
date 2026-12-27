@@ -9,7 +9,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Off-chain pages">
+    <nav class="nav nav-pills" aria-label="Off-chain pages" i18n-aria-label="@@mempool.off-tab.off-chain-pages">
       <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: tab.path ? 'subset' : 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/offchain/' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -21,7 +21,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 })
 export class OffchainHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Start', path: 'utxo' }, { name: 'Statechain', path: 'statechains' }, { name: 'CoinSwap', path: 'coinswap' }, { name: 'Get coins back', path: 'recovery' }];
+  readonly tabs = [{ name: $localize`:@@mempool.stamp.t-start:Start`, path: 'utxo' }, { name: 'Statechain', path: 'statechains' }, { name: 'CoinSwap', path: 'coinswap' }, { name: $localize`:@@mempool.off-word.get-coins-back:Get coins back`, path: 'recovery' }];
 }
 
 /** Two ways to pass coins on, drawn. */
@@ -29,14 +29,14 @@ export class OffchainHeadComponent {
   selector: 'app-offchain-picture', standalone: true, imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <svg *ngIf="kind === 'statechain'" viewBox="0 0 340 120" role="img" aria-label="One coin stays where it is while its key passes from you to a friend.">
+    <svg *ngIf="kind === 'statechain'" viewBox="0 0 340 120" role="img" aria-label="One coin stays where it is while its key passes from you to a friend." i18n-aria-label="@@mempool.off-tab.one-coin-stays-where-it-is-while-i">
       <circle cx="54" cy="36" r="15" /><path d="M28 80c0-32 52-32 52 0" />
       <circle cx="286" cy="36" r="15" /><path d="M260 80c0-32 52-32 52 0" />
       <image href="/resources/universe/chains/bitcoin.svg" x="146" y="14" width="48" height="48" />
       <path class="hot" d="M92 92h150M232 83l10 9-10 9" />
       <g class="hot"><circle class="fill" cx="156" cy="92" r="11" /><path class="fill" d="M167 92h24v9M181 92v7" /></g>
     </svg>
-    <svg *ngIf="kind === 'coinswap'" viewBox="0 0 340 120" role="img" aria-label="You and a stranger trade coins of the same size.">
+    <svg *ngIf="kind === 'coinswap'" viewBox="0 0 340 120" role="img" aria-label="You and a stranger trade coins of the same size." i18n-aria-label="@@mempool.off-tab.you-and-a-stranger-trade-coins-of">
       <circle cx="40" cy="42" r="15" /><path d="M14 86c0-32 52-32 52 0" />
       <circle cx="300" cy="42" r="15" /><path d="M274 86c0-32 52-32 52 0" />
       <path class="hot" d="M82 36h176M248 27l10 9-10 9M258 86H82M92 77l-10 9 10 9" />

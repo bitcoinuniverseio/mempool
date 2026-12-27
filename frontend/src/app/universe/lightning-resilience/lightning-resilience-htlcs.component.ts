@@ -11,7 +11,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
   imports: [CommonModule, PageStateComponent, LightningHeadComponent, LightningEmptyComponent, ChannelRowsComponent],
   template: `
     <div class="container-xl py-4">
-      <app-lightning-head title="Payment slots"></app-lightning-head>
+      <app-lightning-head title="Payment slots" i18n-title="@@mempool.jam-slots.payment-slots"></app-lightning-head>
       <app-page-state [loading]="loading"></app-page-state>
       <app-lightning-empty *ngIf="!loading && !channels.length"></app-lightning-empty>
       <app-channel-rows *ngIf="channels.length" [channels]="channels"></app-channel-rows>

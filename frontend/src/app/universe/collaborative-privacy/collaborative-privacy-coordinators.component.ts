@@ -15,26 +15,32 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   template: `
     <div class="container-xl mix">
-      <h1>Who runs the mixes</h1>
-      <p class="lead-in">They bring people together. They never hold your coins.</p>
-      <app-page-state [loading]="loading" [error]="!off && loadError && 'Not available right now.'" (retry)="load()"></app-page-state>
-      <p class="lead-in" role="status" *ngIf="!loading && (off || !loadError) && !coordinators.length">Nobody to show right now.</p>
+      <h1 i18n="@@mempool.mix.who-runs-the-mixes">Who runs the mixes</h1>
+      <p class="lead-in" i18n="@@mempool.mix-who.they-bring-people-together-they-ne">They bring people together. They never hold your coins.</p>
+      <app-page-state [loading]="loading" [error]="!off && loadError && say.off" (retry)="load()"></app-page-state>
+      <p class="lead-in" role="status" *ngIf="!loading && (off || !loadError) && !coordinators.length" i18n="@@mempool.mix-who.nobody-to-show-right-now">Nobody to show right now.</p>
       <ul class="cards" *ngIf="coordinators.length">
-        <li *ngFor="let c of coordinators"><h2>{{ c.name || 'No name given' }}</h2><dl>
-          <dt>Way to mix</dt><dd>{{ way(c.protocol) }}</dd>
-          <dt>Fee</dt><dd>{{ c.fee_policy_description || 'Not known' }}</dd>
-          <dt>Now</dt><dd>{{ health(c.health_status) }}</dd>
+        <li *ngFor="let c of coordinators"><h2>{{ c.name || say.noNameGiven }}</h2><dl>
+          <dt i18n="@@mempool.mix-one.way-to-mix">Way to mix</dt><dd>{{ way(c.protocol) }}</dd>
+          <dt i18n="@@mempool.payjoin-check.fee">Fee</dt><dd>{{ c.fee_policy_description || say.notKnown }}</dd>
+          <dt i18n="@@mempool.ms-lock.now">Now</dt><dd>{{ health(c.health_status) }}</dd>
         </dl></li>
       </ul>
-      <nav aria-label="Next">
-        <a class="main" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl">Was my payment mixed?</a>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl">Back to CoinJoin</a>
+      <nav aria-label="Next" i18n-aria-label="@@mempool.mix-wabi.next">
+        <a class="main" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl" i18n="@@mempool.mix.was-my-payment-mixed">Was my payment mixed?</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl" i18n="@@mempool.mix-wabi.back-to-coinjoin">Back to CoinJoin</a>
       </nav>
     </div>
   `,
   styles: [MIX_STYLES],
 })
 export class CollaborativePrivacyCoordinatorsComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    off: $localize`:@@mempool.common.off:Not available right now.`,
+    noNameGiven: $localize`:@@mempool.mix-who.no-name-given:No name given`,
+    notKnown: $localize`:@@mempool.absp.not-known:Not known`,
+  };
   private networkSub?: Subscription; private request?: Subscription;
   ngOnDestroy(): void { this.networkSub?.unsubscribe(); this.request?.unsubscribe(); }
   public coordinators: any[] = [];

@@ -17,23 +17,23 @@ import { STAKING_STYLES, StakingHeadComponent, StakingOffComponent, StakingFindC
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-staking-head heading="Lock bitcoin, help another chain"></app-staking-head>
+      <app-staking-head heading="Lock bitcoin, help another chain" i18n-heading="@@mempool.stake-home.lock-bitcoin-help-another-chain"></app-staking-head>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-staking-off *ngIf="off" says="Your bitcoin stays on Bitcoin" [risk]="true"></app-staking-off>
       <ng-container *ngIf="!loading && overview">
         <section class="panel">
           <app-staking-picture></app-staking-picture>
           <p class="big">{{ btc(overview.total_staked_sat) }}</p>
-          <p class="quiet">locked right now</p>
+          <p class="quiet" i18n="@@mempool.stake-home.locked-right-now">locked right now</p>
           <div class="split" *ngIf="parts.length" aria-hidden="true"><i *ngFor="let p of parts" [ngClass]="p.phase" [style.flex-grow]="p.count"></i></div>
           <ul class="rows"><li *ngFor="let p of parts"><div><span class="key"><i [ngClass]="p.phase" aria-hidden="true"></i>{{ p.name }}</span><span>{{ p.count | number }}</span></div></li></ul>
         </section>
         <section class="panel"><app-staking-find></app-staking-find></section>
         <section class="panel">
-          <h2>{{ overview.slashed_providers_count > 0 ? (overview.slashed_providers_count | number) + ' penalised' : 'No penalty reported' }}</h2>
-          <p>{{ overview.total_finality_providers | number }} providers vote for you. If yours cheats, you can lose part of your bitcoin.</p>
-          <a class="btn btn-primary" [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl">See the providers</a>
-          <a class="btn btn-outline-primary" [routerLink]="'/protocols/bitcoin-staking/reconciliation' | relativeUrl">Compare both chains</a>
+          <h2>{{ overview.slashed_providers_count > 0 ? penalised(overview.slashed_providers_count) : say.noPenaltyReported }}</h2>
+          <p i18n="@@mempool.stake-home.n-providers-vote-for-you-if-yours">{{ overview.total_finality_providers | number }} providers vote for you. If yours cheats, you can lose part of your bitcoin.</p>
+          <a class="btn btn-primary" [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl" i18n="@@mempool.stake-home.see-the-providers">See the providers</a>
+          <a class="btn btn-outline-primary" [routerLink]="'/protocols/bitcoin-staking/reconciliation' | relativeUrl" i18n="@@mempool.stake-home.compare-both-chains">Compare both chains</a>
         </section>
       </ng-container>
     </div>
@@ -41,6 +41,11 @@ import { STAKING_STYLES, StakingHeadComponent, StakingOffComponent, StakingFindC
   styles: [STAKING_STYLES],
 })
 export class StakingOverviewComponent implements OnInit, OnDestroy {
+  penalised(count: number): string { return $localize`:@@mempool.stake-home.penalised:${count.toLocaleString('en-US')}:n: penalised`; }
+  /** Words the page switches between. */
+  readonly say = {
+    noPenaltyReported: $localize`:@@mempool.stake-home.no-penalty-reported:No penalty reported`,
+  };
   loading = true;
   error: string | null = null;
   /** The server has no staking source, which is not a failed read. */

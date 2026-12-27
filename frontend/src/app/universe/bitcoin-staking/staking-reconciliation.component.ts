@@ -15,16 +15,16 @@ import { STAKING_STYLES, StakingHeadComponent, StakingOffComponent, btc } from '
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-staking-head heading="Do both chains agree?"></app-staking-head>
+      <app-staking-head heading="Do both chains agree?" i18n-heading="@@mempool.stake-both.do-both-chains-agree"></app-staking-head>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-staking-off *ngIf="off" says="We cannot compare the chains yet"></app-staking-off>
       <section *ngIf="!loading && result" class="panel">
         <h2>{{ says }}</h2>
         <dl class="bars">
-          <div><dt>Locked on Bitcoin</dt><dd>{{ btc(result.total_btc_stake_sat) }}</dd><span class="track" aria-hidden="true"><i [style.width.%]="part(result.total_btc_stake_sat)"></i></span></div>
-          <div><dt>Counted by the other chain</dt><dd>{{ btc(result.total_consumer_voting_power_sat) }}</dd><span class="track" aria-hidden="true"><i class="other" [style.width.%]="part(result.total_consumer_voting_power_sat)"></i></span></div>
+          <div><dt i18n="@@mempool.stake-both.locked-on-bitcoin">Locked on Bitcoin</dt><dd>{{ btc(result.total_btc_stake_sat) }}</dd><span class="track" aria-hidden="true"><i [style.width.%]="part(result.total_btc_stake_sat)"></i></span></div>
+          <div><dt i18n="@@mempool.stake-both.counted-by-the-other-chain">Counted by the other chain</dt><dd>{{ btc(result.total_consumer_voting_power_sat) }}</dd><span class="track" aria-hidden="true"><i class="other" [style.width.%]="part(result.total_consumer_voting_power_sat)"></i></span></div>
         </dl>
-        <p class="quiet">As reported. The same total does not prove every stake matches.</p>
+        <p class="quiet" i18n="@@mempool.stake-both.as-reported-the-same-total-does-no">As reported. The same total does not prove every stake matches.</p>
       </section>
     </div>
   `,
@@ -45,7 +45,7 @@ export class StakingReconciliationComponent implements OnInit, OnDestroy {
   off = false;
   result: any = null;
   readonly btc = btc;
-  get says(): string { return ({ 'Reported totals equal': 'Both report the same total', 'Reported totals differ': 'The totals differ' } as Record<string, string>)[reconciliationLabel(this.result)] ?? 'Not known'; }
+  get says(): string { return ({ 'Reported totals equal': $localize`:@@mempool.stake-both.both-report-the-same-total:Both report the same total`, 'Reported totals differ': $localize`:@@mempool.stake-both.the-totals-differ:The totals differ` } as Record<string, string>)[reconciliationLabel(this.result)] ?? $localize`:@@mempool.absp.not-known:Not known`; }
   part(sats: number): number {
     const both = [this.result?.total_btc_stake_sat, this.result?.total_consumer_voting_power_sat].filter(n => Number.isSafeInteger(n) && n >= 0);
     return Number.isSafeInteger(sats) && sats >= 0 ? sats / Math.max(1, ...both) * 100 : 0;

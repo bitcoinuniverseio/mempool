@@ -13,7 +13,7 @@ export const sats = (n: number): string => n.toLocaleString('en-US') + ' sats';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Lightning pages">
+    <nav class="nav nav-pills" aria-label="Lightning pages" i18n-aria-label="@@mempool.ln-tab.lightning-pages">
       <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/lightning/' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -25,7 +25,7 @@ export const sats = (n: number): string => n.toLocaleString('en-US') + ' sats';
 })
 export class LightningHeadComponent {
   @Input() heading = '';
-  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: 'Nodes', path: 'reliability', also: ['/lightning/node', '/lightning/channel', '/lightning/closure'] }, { name: 'Will it arrive?', path: 'liquidity' }, { name: 'Sellers', path: 'lsp' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: $localize`:@@mempool.nodes.t-nodes:Nodes`, path: 'reliability', also: ['/lightning/node', '/lightning/channel', '/lightning/closure'] }, { name: $localize`:@@mempool.ln-word.will-it-arrive:Will it arrive?`, path: 'liquidity' }, { name: $localize`:@@mempool.ln-word.sellers:Sellers`, path: 'lsp' }];
 }
 
 /** One share of a hundred, as a ring. */
@@ -60,14 +60,14 @@ export class ShareRingComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="panel">
-      <svg viewBox="0 0 340 120" role="img" aria-label="A payment hops from you through other nodes to the shop.">
+      <svg viewBox="0 0 340 120" role="img" aria-label="A payment hops from you through other nodes to the shop." i18n-aria-label="@@mempool.ln-tab.a-payment-hops-from-you-through-ot">
         <circle cx="40" cy="42" r="15" /><path d="M14 86c0-32 52-32 52 0" />
         <path class="hot" d="M80 60h38M150 60h40M222 60h36M250 52l8 8-8 8" /><circle cx="134" cy="60" r="16" /><circle cx="206" cy="60" r="16" />
         <path class="hot fill" d="m137 50-9 12h6l-2 9 9-12h-6zM209 50l-9 12h6l-2 9 9-12h-6z" />
         <path d="M268 50h56l-6-20h-44zM274 50v40h44V50M288 90V70h16v20" />
       </svg>
       <div role="status"><h2>{{ says }}</h2></div>
-      <a class="btn btn-primary" [routerLink]="'/tools/payment' | relativeUrl">Check a Lightning bill</a>
+      <a class="btn btn-primary" [routerLink]="'/tools/payment' | relativeUrl" i18n="@@mempool.ln-tab.check-a-lightning-bill">Check a Lightning bill</a>
     </section>
   `,
   styles: [`
@@ -79,7 +79,7 @@ export class ShareRingComponent {
     .btn { align-items: center; display: inline-flex; min-height: 52px; padding-inline: 24px; }
   `],
 })
-export class LightningOffComponent { @Input() says = 'Not connected yet'; }
+export class LightningOffComponent { @Input() says = $localize`:@@mempool.ln-word.not-connected-yet:Not connected yet`; }
 
 export const LIGHTNING_STYLES = `
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }

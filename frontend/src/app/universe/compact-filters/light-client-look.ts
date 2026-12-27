@@ -24,7 +24,7 @@ export const serverSays = (p: CompactFilterProvider): string => p.has_conflictin
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Light wallet pages">
+    <nav class="nav nav-pills" aria-label="Light wallet pages" i18n-aria-label="@@mempool.light-tab.light-wallet-pages">
       <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="'/network/light-client' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -46,9 +46,9 @@ export class LightHeadComponent {
   template: `
     <section class="panel">
       <svg viewBox="0 0 200 90" aria-hidden="true"><path class="wire" d="M66 45h68" /><rect x="22" y="8" width="44" height="74" rx="9" /><path d="M38 72h12" /><rect x="134" y="12" width="48" height="28" rx="6" /><rect x="134" y="50" width="48" height="28" rx="6" /><path d="M144 26h14M144 64h14" /></svg>
-      <div role="status"><h2>We do not list servers yet</h2></div>
-      <p>You can still look for your payments with ours.</p>
-      <a class="btn btn-primary" [routerLink]="'/network/light-client/scan' | relativeUrl">Check an address privately</a>
+      <div role="status"><h2 i18n="@@mempool.light-tab.we-do-not-list-servers-yet">We do not list servers yet</h2></div>
+      <p i18n="@@mempool.light-tab.you-can-still-look-for-your-paymen">You can still look for your payments with ours.</p>
+      <a class="btn btn-primary" [routerLink]="'/network/light-client/scan' | relativeUrl" i18n="@@mempool.light-tab.check-an-address-privately">Check an address privately</a>
     </section>
   `,
   styles: [`

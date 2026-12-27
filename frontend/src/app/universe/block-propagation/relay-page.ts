@@ -13,19 +13,23 @@ export function howLong(ms: number): string {
 }
 
 const BRANCH: Record<string, string> = {
-  valid_stale_branch: 'Orphaned', invalid_branch: 'Invalid', competing_header_observed: 'In the race', competing_block_observed: 'In the race',
-  sensor_disagreement: 'Our nodes disagree', node_lag: 'Our node was behind', source_gap: 'Not known', unresolved: 'Not decided', unknown: 'Not known',
-  resolved_to_most_work: 'Not known',
+  valid_stale_branch: $localize`:@@mempool.relay-say.orphaned:Orphaned`, invalid_branch: $localize`:@@mempool.relay-say.invalid:Invalid`, competing_header_observed: $localize`:@@mempool.relay-say.in-the-race:In the race`, competing_block_observed: $localize`:@@mempool.relay-say.in-the-race:In the race`,
+  sensor_disagreement: $localize`:@@mempool.relay-say.our-nodes-disagree:Our nodes disagree`, node_lag: $localize`:@@mempool.relay-say.our-node-was-behind:Our node was behind`, source_gap: $localize`:@@mempool.absp.not-known:Not known`, unresolved: $localize`:@@mempool.relay-say.not-decided:Not decided`, unknown: $localize`:@@mempool.absp.not-known:Not known`,
+  resolved_to_most_work: $localize`:@@mempool.absp.not-known:Not known`,
 };
+/** For the colour. The words change with the language, so they are never compared. */
+export function branchFate(race: ForkRaceRecord, branch: ForkRaceBranch): 'good' | 'bad' | '' {
+  return branchVerdict(race, branch) === 'Winner' ? 'good' : ['valid_stale_branch', 'invalid_branch'].includes(branch.status) ? 'bad' : '';
+}
 /** Only the hash the source names as winner is kept. */
 export function branchWord(race: ForkRaceRecord, branch: ForkRaceBranch): string {
-  return branchVerdict(race, branch) === 'Winner' ? 'Kept' : BRANCH[branch.status] ?? 'Not known';
+  return branchVerdict(race, branch) === 'Winner' ? $localize`:@@mempool.relay-say.kept:Kept` : BRANCH[branch.status] ?? $localize`:@@mempool.absp.not-known:Not known`;
 }
 
-const VIA: Record<string, string> = { bip152_high_bandwidth: 'Compact, fast', bip152_low_bandwidth: 'Compact', legacy_inv: 'Whole block', fibre: 'Fast relay' };
-export function viaWord(mechanism: string): string { return VIA[mechanism] ?? 'Not known'; }
+const VIA: Record<string, string> = { bip152_high_bandwidth: $localize`:@@mempool.relay-say.compact-fast:Compact, fast`, bip152_low_bandwidth: $localize`:@@mempool.relay-say.compact:Compact`, legacy_inv: $localize`:@@mempool.relay-say.whole-block:Whole block`, fibre: $localize`:@@mempool.relay-say.fast-relay:Fast relay` };
+export function viaWord(mechanism: string): string { return VIA[mechanism] ?? $localize`:@@mempool.absp.not-known:Not known`; }
 
-const REGION: Record<string, string> = { 'us-east': 'US East', 'us-west': 'US West', 'eu-central': 'Central Europe', 'eu-north': 'Northern Europe', 'ap-southeast': 'Southeast Asia' };
+const REGION: Record<string, string> = { 'us-east': $localize`:@@mempool.relay-say.us-east:US East`, 'us-west': $localize`:@@mempool.relay-say.us-west:US West`, 'eu-central': $localize`:@@mempool.relay-say.central-europe:Central Europe`, 'eu-north': $localize`:@@mempool.relay-say.northern-europe:Northern Europe`, 'ap-southeast': $localize`:@@mempool.relay-say.southeast-asia:Southeast Asia` };
 export function regionWord(region: string): string { return REGION[region] ?? region; }
 
 @Component({
@@ -33,14 +37,14 @@ export function regionWord(region: string): string { return REGION[region] ?? re
   template: `
     <div class="container-xl py-4">
       <h1>{{ heading }}</h1>
-      <nav class="nav nav-pills" aria-label="Block relay pages">
+      <nav class="nav nav-pills" aria-label="Block relay pages" i18n-aria-label="@@mempool.relay-tab.block-relay-pages">
         <a *ngFor="let tab of tabs" class="nav-link" [appTabLight]="tab.also" [routerLink]="tab.path | relativeUrl">{{ tab.name }}</a>
       </nav>
       <app-page-state [loading]="loading" [error]="!off && error" (retry)="retry.emit()"></app-page-state>
       <section *ngIf="off" class="off">
         <svg viewBox="0 0 320 150" aria-hidden="true"><circle cx="160" cy="75" r="36" /><circle cx="160" cy="75" r="62" /><path d="M124 75H58M196 75h66M136 48L92 24M184 48l44-24M136 102l-44 24M184 102l44 24" /><g class="dots"><circle cx="50" cy="75" r="9" /><circle cx="270" cy="75" r="9" /><circle cx="84" cy="20" r="9" /><circle cx="236" cy="20" r="9" /><circle cx="84" cy="130" r="9" /><circle cx="236" cy="130" r="9" /></g><image href="/resources/universe/chains/bitcoin.svg" x="138" y="53" width="44" height="44" /></svg>
-        <div role="status"><h2>We do not measure this yet</h2></div>
-        <a class="btn btn-primary" [routerLink]="'/blocks' | relativeUrl">See new blocks</a>
+        <div role="status"><h2 i18n="@@mempool.relay-tab.we-do-not-measure-this-yet">We do not measure this yet</h2></div>
+        <a class="btn btn-primary" [routerLink]="'/blocks' | relativeUrl" i18n="@@mempool.relay-tab.see-new-blocks">See new blocks</a>
       </section>
       <ng-content></ng-content>
     </div>
@@ -64,7 +68,7 @@ export class RelayPageComponent {
   @Output() retry = new EventEmitter<void>();
   /** New and orphaned blocks have real pages of their own. */
   readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [
-    { name: 'Speed', path: '/network/blocks', also: ['/network/blocks'] }, { name: 'New blocks', path: '/blocks' }, { name: 'Compact', path: '/network/compact-blocks' },
-    { name: 'Races', path: '/network/fork-races', also: ['/network/fork-races'] }, { name: 'Orphans', path: '/blocks/stale' }, { name: 'Fast relay', path: '/network/fibre' },
+    { name: $localize`:@@mempool.relay-say.speed:Speed`, path: '/network/blocks', also: ['/network/blocks'] }, { name: $localize`:@@mempool.relay-say.new-blocks:New blocks`, path: '/blocks' }, { name: $localize`:@@mempool.relay-say.compact:Compact`, path: '/network/compact-blocks' },
+    { name: $localize`:@@mempool.relay-say.races:Races`, path: '/network/fork-races', also: ['/network/fork-races'] }, { name: $localize`:@@mempool.relay-say.orphans:Orphans`, path: '/blocks/stale' }, { name: $localize`:@@mempool.relay-say.fast-relay:Fast relay`, path: '/network/fibre' },
   ];
 }

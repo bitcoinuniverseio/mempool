@@ -55,7 +55,7 @@ export const WAYS: Way[] = [
         <a [routerLink]="'/payments/payjoin/playground' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z" /></svg><strong i18n="@@mempool.pj-home.practice">Practice</strong><span i18n="@@mempool.pj-home.no-real-money">No real money.</span></a>
         <a [routerLink]="'/payments/payjoin/analyze' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6zM9 12l2 2 4-4.500" /></svg><strong i18n="@@mempool.pj-home.check-a-payjoin">Check a Payjoin</strong><span i18n="@@mempool.pj-home.before-you-sign">Before you sign.</span></a>
       </nav>
-      <p class="relays" *ngIf="overview?.active_directories_count > 0"><a [routerLink]="'/payments/payjoin/directory' | relativeUrl">{{ overview.active_directories_count | number }} {{ overview.active_directories_count === 1 ? 'relay' : 'relays' }} online</a></p>
+      <p class="relays" *ngIf="overview?.active_directories_count > 0"><a [routerLink]="'/payments/payjoin/directory' | relativeUrl">{{ online(overview.active_directories_count) }}</a></p>
     </div>
   `,
   styles: [`
@@ -88,6 +88,7 @@ export const WAYS: Way[] = [
   `],
 })
 export class PayjoinOverviewComponent implements OnInit, OnDestroy {
+  online(count: number): string { return count === 1 ? $localize`:@@mempool.pj-home.relay:1 relay online` : $localize`:@@mempool.pj-home.relays:${count.toLocaleString('en-US')}:n: relays online`; }
   readonly ways = WAYS;
   readonly shop = SHOP;
   /** Only adds the relay count. The page is complete without it. */

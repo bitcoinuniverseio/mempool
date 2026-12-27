@@ -15,15 +15,15 @@ import { ECASH_STYLES, EcashHeadComponent, EcashOffComponent, GuardiansComponent
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-ecash-head heading="Fedimint groups"></app-ecash-head>
-      <app-page-state [loading]="loading" [error]="!off && error && 'We could not load this.'"></app-page-state>
+      <app-ecash-head heading="Fedimint groups" i18n-heading="@@mempool.fedis.fedimint-groups"></app-ecash-head>
+      <app-page-state [loading]="loading" [error]="!off && error && say.weCouldNotLoadThis"></app-page-state>
       <app-ecash-off *ngIf="off" says="We do not list any group yet"></app-ecash-off>
-      <p *ngIf="!loading && !error && !federations.length" class="mid quiet">No group yet.</p>
+      <p *ngIf="!loading && !error && !federations.length" class="mid quiet" i18n="@@mempool.fedis.no-group-yet">No group yet.</p>
       <ul class="cards">
         <li *ngFor="let f of federations">
-          <div class="who"><img src="/resources/universe/brands/fedimint.png" width="52" height="52" alt=""><span><b>{{ f.name || 'No name' }}</b></span></div>
+          <div class="who"><img src="/resources/universe/brands/fedimint.png" width="52" height="52" alt=""><span><b>{{ f.name || say.noName }}</b></span></div>
           <app-guardians [need]="f.threshold" [of]="f.guardians_count"></app-guardians>
-          <a class="btn btn-outline-primary" [routerLink]="['/ecash/fedimint' | relativeUrl, f.federation_id]">Open<span class="visually-hidden"> {{ f.name }}</span></a>
+          <a class="btn btn-outline-primary" [routerLink]="['/ecash/fedimint' | relativeUrl, f.federation_id]"><ng-container i18n="@@mempool.upgrades.open">Open</ng-container><span class="visually-hidden"> {{ f.name }}</span></a>
         </li>
       </ul>
     </div>
@@ -31,6 +31,11 @@ import { ECASH_STYLES, EcashHeadComponent, EcashOffComponent, GuardiansComponent
   styles: [ECASH_STYLES],
 })
 export class EcashFedimintComponent implements OnInit, OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    weCouldNotLoadThis: $localize`:@@mempool.mint.we-could-not-load-this:We could not load this.`,
+    noName: $localize`:@@mempool.stake-who.no-name:No name`,
+  };
   federations: FedimintFederation[] = [];
   loading = true;
   error: string | null = null;

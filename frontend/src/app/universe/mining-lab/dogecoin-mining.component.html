@@ -57,38 +57,38 @@
 
         <details class="fold">
         <summary i18n="universe.mining.doge.details">Details</summary>
-        <h3 class="sub">Dogecoin header</h3>
+        <h3 class="sub" i18n="@@mempool.doge-lab.dogecoin-header">Dogecoin header</h3>
         <table class="table">
           <tbody>
-            <tr><th scope="row">Hash</th><td><code>{{ unwrapped.dogecoinHeader.hash }}</code></td></tr>
-            <tr><th scope="row">Version</th><td>{{ unwrapped.dogecoinHeader.versionHex }}</td></tr>
-            <tr><th scope="row">Previous block</th><td><code>{{ unwrapped.dogecoinHeader.previousBlockHashReversed }}</code></td></tr>
-            <tr><th scope="row">Time</th><td>{{ unwrapped.dogecoinHeader.time | date:'yyyy-MM-dd HH:mm:ss' }} UTC</td></tr>
-            <tr><th scope="row">Nonce</th><td>{{ unwrapped.dogecoinHeader.nonce }}</td></tr>
+            <tr><th scope="row" i18n="@@960cd598cbd85edb0a254ff3e59574d2c5cb888c">Hash</th><td><code>{{ unwrapped.dogecoinHeader.hash }}</code></td></tr>
+            <tr><th scope="row" i18n="@@mempool.stake-rules.version">Version</th><td>{{ unwrapped.dogecoinHeader.versionHex }}</td></tr>
+            <tr><th scope="row" i18n="@@e5b304c2957d896ad2b347d392494f3946e3bb7a">Previous block</th><td><code>{{ unwrapped.dogecoinHeader.previousBlockHashReversed }}</code></td></tr>
+            <tr><th scope="row" i18n="@@mempool.simp-word.time">Time</th><td>{{ unwrapped.dogecoinHeader.time | date:'yyyy-MM-dd HH:mm:ss' }} UTC</td></tr>
+            <tr><th scope="row" i18n="@@a6bb63d98a8a67689070a79ccf13960c25b572ef">Nonce</th><td>{{ unwrapped.dogecoinHeader.nonce }}</td></tr>
           </tbody>
         </table>
 
-        <h3 class="sub">Parent block</h3>
+        <h3 class="sub" i18n="@@mempool.doge-lab.parent-block">Parent block</h3>
         <table class="table">
           <tbody>
-            <tr><th scope="row">Hash</th><td><code>{{ unwrapped.parentHeader.hash }}</code></td></tr>
-            <tr><th scope="row">Previous block</th><td><code>{{ unwrapped.parentHeader.previousBlockHashReversed }}</code></td></tr>
-            <tr><th scope="row">Time</th><td>{{ unwrapped.parentHeader.time | date:'yyyy-MM-dd HH:mm:ss' }} UTC</td></tr>
+            <tr><th scope="row" i18n="@@960cd598cbd85edb0a254ff3e59574d2c5cb888c">Hash</th><td><code>{{ unwrapped.parentHeader.hash }}</code></td></tr>
+            <tr><th scope="row" i18n="@@e5b304c2957d896ad2b347d392494f3946e3bb7a">Previous block</th><td><code>{{ unwrapped.parentHeader.previousBlockHashReversed }}</code></td></tr>
+            <tr><th scope="row" i18n="@@mempool.simp-word.time">Time</th><td>{{ unwrapped.parentHeader.time | date:'yyyy-MM-dd HH:mm:ss' }} UTC</td></tr>
           </tbody>
         </table>
 
-        <h3 class="sub">Parent payout</h3>
+        <h3 class="sub" i18n="@@mempool.doge-lab.parent-payout">Parent payout</h3>
         <table class="table">
           <tbody>
-            <tr><th scope="row">Hash</th><td><code>{{ unwrapped.coinbase.hash }}</code></td></tr>
-            <tr><th scope="row">Readable text</th><td>{{ unwrapped.coinbase.readableScriptText || '(none)' }}</td></tr>
+            <tr><th scope="row" i18n="@@960cd598cbd85edb0a254ff3e59574d2c5cb888c">Hash</th><td><code>{{ unwrapped.coinbase.hash }}</code></td></tr>
+            <tr><th scope="row" i18n="@@mempool.doge-lab.readable-text">Readable text</th><td>{{ unwrapped.coinbase.readableScriptText || '(none)' }}</td></tr>
           </tbody>
         </table>
         <p class="hint" i18n="universe.mining.doge.attribution-note">
           The text often names the pool. It is not verified.
         </p>
 
-        <h3 class="sub">Proof path</h3>
+        <h3 class="sub" i18n="@@mempool.doge-lab.proof-path">Proof path</h3>
         <p class="hint">
           Index {{ unwrapped.chainIndex }},
           {{ unwrapped.branchHashes.length }} {{ unwrapped.branchHashes.length === 1 ? 'hash' : 'hashes' }}.

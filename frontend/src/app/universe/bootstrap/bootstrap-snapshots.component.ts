@@ -15,12 +15,12 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-snapshot-head heading="Pick a snapshot"></app-snapshot-head>
+      <app-snapshot-head heading="Pick a snapshot" i18n-heading="@@mempool.snap-pick.pick-a-snapshot"></app-snapshot-head>
       <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
       <app-snapshot-off *ngIf="off"></app-snapshot-off>
-      <p *ngIf="!loading && !error && !snapshots.length" class="mid" role="status">No snapshot yet.</p>
+      <p *ngIf="!loading && !error && !snapshots.length" class="mid" role="status" i18n="@@mempool.snap-pick.no-snapshot-yet">No snapshot yet.</p>
       <ul *ngIf="!loading && snapshots.length" class="cards">
-        <li *ngFor="let s of snapshots"><a class="open" [routerLink]="['/node/bootstrap/snapshot' | relativeUrl, s.height]">Block {{ s.height | number }}</a><span [class.good]="s.status === 'pinned_core'" [class.bad]="s.status === 'invalid'">{{ says(s.status) }}</span><span>{{ size(s.file_size_bytes) }}</span></li>
+        <li *ngFor="let s of snapshots"><a class="open" [routerLink]="['/node/bootstrap/snapshot' | relativeUrl, s.height]" i18n="@@mempool.snapshot.block-n">Block {{ s.height | number }}</a><span [class.good]="s.status === 'pinned_core'" [class.bad]="s.status === 'invalid'">{{ says(s.status) }}</span><span>{{ size(s.file_size_bytes) }}</span></li>
       </ul>
     </div>
   `,

@@ -9,7 +9,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Shared wallet pages">
+    <nav class="nav nav-pills" aria-label="Shared wallet pages" i18n-aria-label="@@mempool.sw-tab.shared-wallet-pages">
       <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: tab.path ? 'subset' : 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/tools/multiparty' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -23,8 +23,8 @@ export class SharedWalletHeadComponent {
   @Input() heading = '';
   /** No tab for devices: nobody has tested one yet, so it only led to an empty page. */
   readonly tabs = [
-    { name: 'Keys', path: '' }, { name: 'Set up', path: '/bsms' }, { name: 'Time lock', path: '/policies' },
-    { name: 'Labels', path: '/labels' }, { name: 'Check', path: '/musig2' },
+    { name: $localize`:@@mempool.vault-plan.keys:Keys`, path: '' }, { name: $localize`:@@mempool.sw-word.set-up:Set up`, path: '/bsms' }, { name: $localize`:@@mempool.sw-word.time-lock:Time lock`, path: '/policies' },
+    { name: $localize`:@@mempool.silent.labels:Labels`, path: '/labels' }, { name: $localize`:@@mempool.common.check:Check`, path: '/musig2' },
   ];
 }
 

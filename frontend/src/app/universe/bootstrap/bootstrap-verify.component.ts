@@ -45,7 +45,7 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
           <div class="field"><label for="bootstrap-verify-checksum" i18n="@@mempool.check-snap.file-fingerprint-sha-256">File fingerprint (SHA-256)</label><input type="text" class="form-control" id="bootstrap-verify-checksum" [(ngModel)]="computedSha256" (ngModelChange)="clear()" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label for="bootstrap-verify-utxo-hash" i18n="@@mempool.check-snap.snapshot-fingerprint">Snapshot fingerprint</label><input type="text" class="form-control" id="bootstrap-verify-utxo-hash" [(ngModel)]="computedUtxoHash" (ngModelChange)="clear()" autocomplete="off" spellcheck="false"></div>
         </details>
-        <button type="button" class="btn btn-primary wide" (click)="verifyChecksum()" [disabled]="verifying || polling || snapshotHeight === null">{{ verifying || polling ? 'Checking…' : 'Check' }}</button>
+        <button type="button" class="btn btn-primary wide" (click)="verifyChecksum()" [disabled]="verifying || polling || snapshotHeight === null">{{ verifying || polling ? say.checking : say.check }}</button>
         <button *ngIf="polling" type="button" class="btn btn-outline-primary wide" (click)="clear()" i18n="@@mempool.check-snap.stop-waiting">Stop waiting</button>
         <p *ngIf="failure" role="alert"><b>{{ failureTitle(failure) }}</b></p>
       </section>
@@ -56,8 +56,8 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
         <p *ngIf="pollExhausted" i18n="@@mempool.check-snap.we-stopped-waiting-it-may-still-be">We stopped waiting. It may still be running.</p>
         <p *ngIf="r.caller_inputs.matched === false" class="bad" i18n="@@mempool.check-snap.your-fingerprints-are-different-fr">Your fingerprints are different from ours.</p>
         <p *ngIf="r.caller_inputs.matched === true" class="good" i18n="@@mempool.check-snap.your-fingerprints-are-the-same-as">Your fingerprints are the same as ours.</p>
-        <ul class="list"><li *ngFor="let c of checks(r)" [class.good]="c.check.status === 'valid'" [class.bad]="c.check.status === 'invalid'"><span aria-hidden="true">{{ c.check.status === 'valid' ? '✓' : c.check.status === 'invalid' ? '×' : c.check.status === 'pending' ? '…' : '?' }}</span><span>{{ names[c.name] }}<span class="visually-hidden">: {{ c.check.status === 'valid' ? 'right' : c.check.status === 'invalid' ? 'wrong' : c.check.status === 'pending' ? 'being checked' : 'not checked' }}</span></span></li></ul>
-        <details><summary i18n="@@mempool.common.details">Details</summary><dl class="more"><dt i18n="@@mempool.check-snap.report">Report</dt><dd>{{ r.details }}</dd><ng-container *ngFor="let c of checks(r)"><ng-container *ngIf="c.check.reason || c.check.expected || c.check.observed"><dt>{{ names[c.name] }}</dt><dd><div *ngIf="c.check.expected" i18n="@@mempool.check-snap.expected-n">Expected {{ c.check.expected }}</div><div *ngIf="c.check.observed" i18n="@@mempool.check-snap.found-n">Found {{ c.check.observed }}</div><div *ngIf="c.check.reason">{{ c.check.reason }}</div></dd></ng-container></ng-container><ng-container *ngIf="r.evidence"><dt i18n="@@mempool.check-snap.read">Read</dt><dd>{{ r.evidence.bytes_read | number }} bytes from {{ r.evidence.source_ref ?? 'an unknown place' }}</dd></ng-container><dt i18n="@@mempool.check-snap.check-number">Check number</dt><dd>{{ r.verification_id }}</dd></dl></details>
+        <ul class="list"><li *ngFor="let c of checks(r)" [class.good]="c.check.status === 'valid'" [class.bad]="c.check.status === 'invalid'"><span aria-hidden="true">{{ c.check.status === 'valid' ? '✓' : c.check.status === 'invalid' ? '×' : c.check.status === 'pending' ? '…' : '?' }}</span><span>{{ names[c.name] }}<span class="visually-hidden">: {{ c.check.status === 'valid' ? verdicts.right : c.check.status === 'invalid' ? verdicts.wrong : c.check.status === 'pending' ? say.beingChecked : say.notChecked }}</span></span></li></ul>
+        <details><summary i18n="@@mempool.common.details">Details</summary><dl class="more"><dt i18n="@@mempool.check-snap.report">Report</dt><dd>{{ r.details }}</dd><ng-container *ngFor="let c of checks(r)"><ng-container *ngIf="c.check.reason || c.check.expected || c.check.observed"><dt>{{ names[c.name] }}</dt><dd><div *ngIf="c.check.expected" i18n="@@mempool.check-snap.expected-n">Expected {{ c.check.expected }}</div><div *ngIf="c.check.observed" i18n="@@mempool.check-snap.found-n">Found {{ c.check.observed }}</div><div *ngIf="c.check.reason">{{ c.check.reason }}</div></dd></ng-container></ng-container><ng-container *ngIf="r.evidence"><dt i18n="@@mempool.check-snap.read">Read</dt><dd>{{ r.evidence.bytes_read | number }} bytes from {{ r.evidence.source_ref ?? say.anUnknownPlace }}</dd></ng-container><dt i18n="@@mempool.check-snap.check-number">Check number</dt><dd>{{ r.verification_id }}</dd></dl></details>
       </section>
     </div>
   `,
@@ -68,6 +68,15 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
   `],
 })
 export class BootstrapVerifyComponent implements OnInit, OnDestroy {
+  readonly verdicts = { right: $localize`:@@mempool.snap-check.right:right`, wrong: $localize`:@@mempool.snap-check.wrong:wrong` };
+  /** Words the page switches between. */
+  readonly say = {
+    checking: $localize`:@@mempool.common.checking:Checking…`,
+    check: $localize`:@@mempool.common.check:Check`,
+    beingChecked: $localize`:@@mempool.snap-check.being-checked:being checked`,
+    notChecked: $localize`:@@mempool.snap-check.not-checked:not checked`,
+    anUnknownPlace: $localize`:@@mempool.snap-check.an-unknown-place:an unknown place`,
+  };
   readonly names = CHECK_NAMES;
   /** The server has no source for this, which is not a failed read. */
   off = false;
@@ -99,7 +108,7 @@ export class BootstrapVerifyComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {this.clear();this.networkSub?.unsubscribe();}
 
   checks(report: NodeBootstrapVerification): { name: NodeBootstrapCheckName; check: NodeBootstrapCheck }[] {
-    return BOOTSTRAP_VERIFICATION_CHECKS.map((name) => ({ name, check: report.checks?.[name] ?? { status: 'not-evaluated', reason: 'The run did not report this check.' } }));
+    return BOOTSTRAP_VERIFICATION_CHECKS.map((name) => ({ name, check: report.checks?.[name] ?? { status: 'not-evaluated', reason: $localize`:@@mempool.snap-check.the-run-did-not-report-this-check:The run did not report this check.` } }));
   }
   stateTitle(state: NodeBootstrapVerification['state']): string {
     switch (state) {
@@ -129,7 +138,7 @@ export class BootstrapVerifyComponent implements OnInit, OnDestroy {
     const sha256 = this.computedSha256.trim();
     const utxoHash = this.computedUtxoHash.trim();
     if ((sha256 && !HEX64.test(sha256)) || (utxoHash && !HEX64.test(utxoHash))) {
-      this.failure = { kind: 'rejected', stage: null, httpStatus: null, message: 'A fingerprint has 64 characters: 0 to 9 and a to f.' };
+      this.failure = { kind: 'rejected', stage: null, httpStatus: null, message: $localize`:@@mempool.snap-check.a-fingerprint-has-64-characters-0-to:A fingerprint has 64 characters: 0 to 9 and a to f.` };
       this.cdr.markForCheck();
       return;
     }

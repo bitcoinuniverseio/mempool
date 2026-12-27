@@ -27594,6 +27594,2878 @@
         <source>Turn on the alert</source>
         <target>Activar el aviso</target>
       </trans-unit>
+      <trans-unit id="mempool.jam.can-you-block-a-channel" datatype="html">
+        <source>Can you block a channel?</source>
+        <target>¿Puedes bloquear un canal?</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.of-n-slots-taken" datatype="html">
+        <source>of <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> slots taken</source>
+        <target>de <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> huecos ocupados</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.stuck" datatype="html">
+        <source>stuck</source>
+        <target>atascados</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.it-would-cost" datatype="html">
+        <source>It would cost</source>
+        <target>Costaría</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.in-fees" datatype="html">
+        <source>in fees.</source>
+        <target>en comisiones.</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.payments-that-never-finish" datatype="html">
+        <source>Payments that never finish</source>
+        <target>Pagos que nunca terminan</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.size-of-each" datatype="html">
+        <source>Size of each</source>
+        <target>Tamaño de cada uno</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.protect-the-channel" datatype="html">
+        <source>Protect the channel</source>
+        <target>Proteger el canal</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.slots-one-sender-may-take" datatype="html">
+        <source>Slots one sender may take</source>
+        <target>Huecos por remitente</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.more-settings" datatype="html">
+        <source>More settings</source>
+        <target>Más ajustes</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.this-is-a-calculation-nothing-is-s" datatype="html">
+        <source>This is a calculation. Nothing is sent.</source>
+        <target>Es un cálculo. No se envía nada.</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.check-a-connection" datatype="html">
+        <source>Check a connection</source>
+        <target>Comprobar una conexión</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.whoever-has-it-can-use-your-wallet" datatype="html">
+        <source>Whoever has it can use your wallet.</source>
+        <target>Quien lo tenga puede usar tu billetera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.set-a-limit-in-the-wallet" datatype="html">
+        <source>Set a limit in the wallet.</source>
+        <target>Pon un límite en la billetera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.it-talks-through-n" datatype="html">
+        <source>It talks through <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</source>
+        <target>Se comunica por <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.wallet-key" datatype="html">
+        <source>Wallet key</source>
+        <target>Clave de la billetera</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.link-secret-hidden" datatype="html">
+        <source>Link, secret hidden</source>
+        <target>Enlace, con el secreto oculto</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.copy-the-whole-link-from-your-wall" datatype="html">
+        <source>Copy the whole link from your wallet and try again.</source>
+        <target>Copia el enlace entero de tu billetera e inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.connection-link" datatype="html">
+        <source>Connection link</source>
+        <target>Enlace de conexión</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.stays-on-this-device" datatype="html">
+        <source>Stays on this device</source>
+        <target>Se queda en este dispositivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.did-a-provider-cheat" datatype="html">
+        <source>Did a provider cheat?</source>
+        <target>¿Hizo trampa un proveedor?</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.no-penalty-reported" datatype="html">
+        <source>No penalty reported.</source>
+        <target>No consta ninguna multa.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.i-have-a-proof" datatype="html">
+        <source>I have a proof</source>
+        <target>Tengo una prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.provider-key" datatype="html">
+        <source>Provider key</source>
+        <target>Clave del proveedor</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.one-time-code" datatype="html">
+        <source>One-time code</source>
+        <target>Código de un solo uso</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.first-vote" datatype="html">
+        <source>First vote</source>
+        <target>Primer voto</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.first-signature" datatype="html">
+        <source>First signature</source>
+        <target>Primera firma</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.second-vote" datatype="html">
+        <source>Second vote</source>
+        <target>Segundo voto</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.second-signature" datatype="html">
+        <source>Second signature</source>
+        <target>Segunda firma</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.a-miner-s-work" datatype="html">
+        <source>A miner's work</source>
+        <target>El trabajo de un minero</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.who-decides-what-gets-in" datatype="html">
+        <source>Who decides what gets in?</source>
+        <target>¿Quién decide qué entra?</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.made-with" datatype="html">
+        <source>Made with</source>
+        <target>Hecho con</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.number" datatype="html">
+        <source>Number</source>
+        <target>Número</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.when" datatype="html">
+        <source>When</source>
+        <target>Cuándo</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.work" datatype="html">
+        <source>Work</source>
+        <target>Trabajo</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.difficulty" datatype="html">
+        <source>Difficulty</source>
+        <target>Dificultad</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.pays-to" datatype="html">
+        <source>Pays to</source>
+        <target>Paga a</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.builds-on" datatype="html">
+        <source>Builds on</source>
+        <target>Sigue a</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.we-have-not-checked-this-service" datatype="html">
+        <source>We have not checked this service</source>
+        <target>No hemos comprobado este servicio</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.keep-your-backup-file-and-check-ev" datatype="html">
+        <source>Keep your backup file, and check every transfer.</source>
+        <target>Guarda tu respaldo y comprueba cada entrega.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.we-do-not-know-its-fee-or-limits-a" datatype="html">
+        <source>We do not know its fee or limits. Ask before you send coins.</source>
+        <target>No sabemos su comisión ni sus límites. Pregunta antes de enviar monedas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.web-address" datatype="html">
+        <source>Web address</source>
+        <target>Dirección web</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.onion-address" datatype="html">
+        <source>Onion address</source>
+        <target>Dirección onion</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.versions" datatype="html">
+        <source>Versions</source>
+        <target>Versiones</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.who-decides-what-gets-into-a-block" datatype="html">
+        <source>Who decides what gets into a block?</source>
+        <target>¿Quién decide qué entra en un bloque?</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.mostly-the-pool" datatype="html">
+        <source>Mostly, the pool</source>
+        <target>Casi siempre, el grupo minero</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.it-can-be-the-miner" datatype="html">
+        <source>It can be the miner</source>
+        <target>Puede ser el minero</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.miners-can-decide-here" datatype="html">
+        <source>Miners can decide here</source>
+        <target>Aquí pueden decidir los mineros</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.we-could-not-load-this-week-s-bloc" datatype="html">
+        <source>We could not load this week's blocks.</source>
+        <target>No pudimos cargar los bloques de esta semana.</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.see-all-the-ways" datatype="html">
+        <source>See all the ways</source>
+        <target>Ver todas las formas</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.way-to-mix" datatype="html">
+        <source>Way to mix</source>
+        <target>Forma de mezclar</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.coins-in" datatype="html">
+        <source>Coins in</source>
+        <target>Monedas que entran</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.coins-out" datatype="html">
+        <source>Coins out</source>
+        <target>Monedas que salen</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.network-fee" datatype="html">
+        <source>Network fee</source>
+        <target>Comisión de red</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.mixing-fee" datatype="html">
+        <source>Mixing fee</source>
+        <target>Comisión de mezcla</target>
+      </trans-unit>
+      <trans-unit id="mempool.speed.how-fast-blocks-travel" datatype="html">
+        <source>How fast blocks travel</source>
+        <target>A qué velocidad viajan los bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.speed.nodes-watching" datatype="html">
+        <source>nodes watching</source>
+        <target>nodos observando</target>
+      </trans-unit>
+      <trans-unit id="mempool.speed.latest-blocks" datatype="html">
+        <source>Latest blocks</source>
+        <target>Últimos bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.speed.no-blocks-yet" datatype="html">
+        <source>No blocks yet.</source>
+        <target>Aún no hay bloques.</target>
+      </trans-unit>
+      <trans-unit id="mempool.speed.half" datatype="html">
+        <source>Half</source>
+        <target>La mitad</target>
+      </trans-unit>
+      <trans-unit id="mempool.speed.nearly-all" datatype="html">
+        <source>Nearly all</source>
+        <target>Casi todos</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-lock.locked-coins" datatype="html">
+        <source>Locked coins</source>
+        <target>Monedas bloqueadas</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-lock.joinmarket-sellers-lock-coins-to-s" datatype="html">
+        <source>JoinMarket sellers lock coins to show they are real.</source>
+        <target>Los vendedores de JoinMarket bloquean monedas para mostrar que son reales.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-lock.no-locked-coins-to-show-right-now" datatype="html">
+        <source>No locked coins to show right now.</source>
+        <target>Ahora no hay monedas bloqueadas que mostrar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-lock.locked-until-block" datatype="html">
+        <source>Locked until block</source>
+        <target>Bloqueado hasta el bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-lock.seller" datatype="html">
+        <source>Seller</source>
+        <target>Vendedor</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.practice-a-payjoin" datatype="html">
+        <source>Practice a Payjoin</source>
+        <target>Practica un Payjoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.practice-only-no-real-payment-is-m" datatype="html">
+        <source>Practice only. No real payment is made.</source>
+        <target>Solo práctica. No se hace ningún pago real.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.how-much-do-you-pay" datatype="html">
+        <source>How much do you pay?</source>
+        <target>¿Cuánto pagas?</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.do-it-for-real-pick-a-wallet" datatype="html">
+        <source>Do it for real: pick a wallet</source>
+        <target>Hazlo de verdad: elige una billetera</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.start-over" datatype="html">
+        <source>Start over</source>
+        <target>Empezar de nuevo</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.real-payjoins-need-two-compatible" datatype="html">
+        <source>Real Payjoins need two compatible wallets with funds. You cannot send one here.</source>
+        <target>Un Payjoin real necesita dos billeteras compatibles con fondos. Aquí no puedes enviarlo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-start.the-coin-stays-the-key-moves" datatype="html">
+        <source>The coin stays. The key moves.</source>
+        <target>La moneda se queda. La clave cambia de manos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-start.a-service-helps-and-must-forget-th" datatype="html">
+        <source>A service helps, and must forget the old key.</source>
+        <target>Un servicio ayuda y debe olvidar la clave antigua.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-start.we-do-not-list-any-service-yet" datatype="html">
+        <source>We do not list any service yet.</source>
+        <target>Aún no mostramos ningún servicio.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-start.check-a-service-s-file" datatype="html">
+        <source>Check a service's file</source>
+        <target>Comprobar el archivo de un servicio</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.our-node" datatype="html">
+        <source>Our node</source>
+        <target>Nuestro nodo</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.other-node" datatype="html">
+        <source>Other node</source>
+        <target>Otro nodo</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.of-n" datatype="html">
+        <source>of <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>de <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.slots-taken" datatype="html">
+        <source>slots taken</source>
+        <target>huecos ocupados</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.waiting" datatype="html">
+        <source>waiting</source>
+        <target>en espera</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.counts-in-n" datatype="html">
+        <source>Counts in: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Usa: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.this-mint-keeps-the-bitcoin-keep-o" datatype="html">
+        <source>This mint keeps the bitcoin. Keep only small amounts here.</source>
+        <target>Este emisor guarda los bitcoins. Ten aquí solo importes pequeños.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.address" datatype="html">
+        <source>Address</source>
+        <target>Dirección</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.last-answer" datatype="html">
+        <source>Last answer</source>
+        <target>Última respuesta</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.money-it-made" datatype="html">
+        <source>Money it made</source>
+        <target>Dinero que emitió</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.can-i-trust-these-filters" datatype="html">
+        <source>Can I trust these filters?</source>
+        <target>¿Puedo fiarme de estos filtros?</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.a-changed-filter-would-break-the-c" datatype="html">
+        <source>A changed filter would break the chain.</source>
+        <target>Un filtro cambiado rompería la cadena.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.your-device-checked-our-filters-fo" datatype="html">
+        <source>Your device checked our filters for blocks <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> to <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>.</source>
+        <target>Tu dispositivo comprobó nuestros filtros de los bloques <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> a <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.choose-blocks" datatype="html">
+        <source>Choose blocks</source>
+        <target>Elegir bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.from" datatype="html">
+        <source>From</source>
+        <target>Desde</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.to" datatype="html">
+        <source>To</source>
+        <target>Hasta</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.do-other-servers-say-the-same" datatype="html">
+        <source>Do other servers say the same?</source>
+        <target>¿Dicen lo mismo otros servidores?</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.ask-them" datatype="html">
+        <source>Ask them</source>
+        <target>Preguntarles</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-who.they-bring-people-together-they-ne" datatype="html">
+        <source>They bring people together. They never hold your coins.</source>
+        <target>Reúnen a la gente. Nunca guardan tus monedas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-who.nobody-to-show-right-now" datatype="html">
+        <source>Nobody to show right now.</source>
+        <target>Ahora no hay nadie que mostrar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pool-vs.n-the-same-payments" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>% the same payments</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> % de los pagos son iguales</target>
+      </trans-unit>
+      <trans-unit id="mempool.pool-vs.a-miner-s-block-next-to-a-pool-s-b" datatype="html">
+        <source>A miner's block next to a pool's, block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>El bloque de un minero junto al de un grupo, bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.pool-vs.picks-the-payments" datatype="html">
+        <source>Picks the payments</source>
+        <target>Elige los pagos</target>
+      </trans-unit>
+      <trans-unit id="mempool.pool-vs.pays-you" datatype="html">
+        <source>Pays you</source>
+        <target>Te paga</target>
+      </trans-unit>
+      <trans-unit id="mempool.pool-vs.use-it-today" datatype="html">
+        <source>Use it today?</source>
+        <target>¿Usarlo hoy?</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.is-this-node-reliable" datatype="html">
+        <source>Is this node reliable?</source>
+        <target>¿Es fiable este nodo?</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.online" datatype="html">
+        <source>online</source>
+        <target>en línea</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.across-n-nodes-last-30-days" datatype="html">
+        <source>Across <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> nodes, last 30 days</source>
+        <target>En <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> nodos, últimos 30 días</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.most-reliable" datatype="html">
+        <source>Most reliable</source>
+        <target>Los más fiables</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.n-online" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>% online</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> % en línea</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.closed-in-the-last-24-hours" datatype="html">
+        <source>Closed in the last 24 hours</source>
+        <target>Cerrados en las últimas 24 horas</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-closed.a-channel-closed" datatype="html">
+        <source>A channel closed</source>
+        <target>Se cerró un canal</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-closed.not-settled-yet" datatype="html">
+        <source>Not settled yet</source>
+        <target>Aún sin liquidar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-closed.lock-lasts" datatype="html">
+        <source>Lock lasts</source>
+        <target>El bloqueo dura</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-closed.n-blocks-about-n" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> blocks, about <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> bloques, unos <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.fedi.can-pay-over-lightning" datatype="html">
+        <source>Can pay over Lightning</source>
+        <target>Puede pagar por Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedi.this-group-keeps-the-bitcoin-join" datatype="html">
+        <source>This group keeps the bitcoin. Join only if you trust it.</source>
+        <target>Este grupo guarda los bitcoins. Únete solo si te fías.</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedi.check-an-invitation" datatype="html">
+        <source>Check an invitation</source>
+        <target>Comprobar una invitación</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedi.group" datatype="html">
+        <source>Group</source>
+        <target>Grupo</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedi.last-step" datatype="html">
+        <source>Last step</source>
+        <target>Último paso</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-far.how-far-is-our-node" datatype="html">
+        <source>How far is our node?</source>
+        <target>¿Por dónde va nuestro nodo?</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-far.we-do-not-show-our-node-yet" datatype="html">
+        <source>We do not show our node yet</source>
+        <target>Aún no mostramos nuestro nodo</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-far.no-node-yet" datatype="html">
+        <source>No node yet.</source>
+        <target>Aún no hay nodo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-far.newest-block" datatype="html">
+        <source>newest block</source>
+        <target>último bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-far.old-blocks-checked" datatype="html">
+        <source>old blocks checked</source>
+        <target>bloques antiguos comprobados</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-far.seen-n" datatype="html">
+        <source>Seen <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Visto el <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-home.your-coin-s-past-goes-to-a-strange" datatype="html">
+        <source>Your coin's past goes to a stranger</source>
+        <target>El pasado de tu moneda pasa a un desconocido</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-home.you-get-a-coin-with-a-different-pa" datatype="html">
+        <source>You get a coin with a different past.</source>
+        <target>Recibes una moneda con otro pasado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.race.block-race" datatype="html">
+        <source>Block race</source>
+        <target>Carrera de bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.race.both-blocks" datatype="html">
+        <source>Both blocks</source>
+        <target>Los dos bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.race.first-seen" datatype="html">
+        <source>First seen</source>
+        <target>Visto primero</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.fast-relay" datatype="html">
+        <source>Fast relay</source>
+        <target>Relé rápido</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.normal" datatype="html">
+        <source>Normal</source>
+        <target>Normal</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.compact-blocks" datatype="html">
+        <source>Compact blocks</source>
+        <target>Bloques compactos</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.already-here" datatype="html">
+        <source>Already here</source>
+        <target>Ya estaban aquí</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.lock-bitcoin-help-another-chain" datatype="html">
+        <source>Lock bitcoin, help another chain</source>
+        <target>Bloquea bitcoins y ayuda a otra cadena</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.locked-right-now" datatype="html">
+        <source>locked right now</source>
+        <target>bloqueados ahora</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.n-providers-vote-for-you-if-yours" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> providers vote for you. If yours cheats, you can lose part of your bitcoin.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> proveedores votan por ti. Si el tuyo hace trampa, puedes perder parte de tus bitcoins.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.see-the-providers" datatype="html">
+        <source>See the providers</source>
+        <target>Ver los proveedores</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.compare-both-chains" datatype="html">
+        <source>Compare both chains</source>
+        <target>Comparar las dos cadenas</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-who.who-votes-for-me" datatype="html">
+        <source>Who votes for me?</source>
+        <target>¿Quién vota por mí?</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-who.no-providers-yet" datatype="html">
+        <source>No providers yet.</source>
+        <target>Aún no hay proveedores.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-who.trusted-with" datatype="html">
+        <source>Trusted with</source>
+        <target>Se le confían</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-who.penalty" datatype="html">
+        <source>Penalty</source>
+        <target>Multa</target>
+      </trans-unit>
+      <trans-unit id="mempool.mints.cashu-mints" datatype="html">
+        <source>Cashu mints</source>
+        <target>Emisores de Cashu</target>
+      </trans-unit>
+      <trans-unit id="mempool.mints.no-mint-yet" datatype="html">
+        <source>No mint yet.</source>
+        <target>Aún no hay emisores.</target>
+      </trans-unit>
+      <trans-unit id="mempool.jm.don-t-pay-with-joinmarket" datatype="html">
+        <source>Don't pay with JoinMarket</source>
+        <target>No pagues con JoinMarket</target>
+      </trans-unit>
+      <trans-unit id="mempool.jm.you-can-lose-all-the-coins-you-use" datatype="html">
+        <source>You can lose all the coins you use. It is no longer fixed.</source>
+        <target>Puedes perder todas las monedas que uses. Ya no se corrige.</target>
+      </trans-unit>
+      <trans-unit id="mempool.jm.read-their-warning" datatype="html">
+        <source>Read their warning</source>
+        <target>Leer su aviso</target>
+      </trans-unit>
+      <trans-unit id="mempool.jm-page.other-choices" datatype="html">
+        <source>Other choices</source>
+        <target>Otras opciones</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-both.do-both-chains-agree" datatype="html">
+        <source>Do both chains agree?</source>
+        <target>¿Coinciden las dos cadenas?</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-both.locked-on-bitcoin" datatype="html">
+        <source>Locked on Bitcoin</source>
+        <target>Bloqueado en Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-both.counted-by-the-other-chain" datatype="html">
+        <source>Counted by the other chain</source>
+        <target>Contado por la otra cadena</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-both.as-reported-the-same-total-does-no" datatype="html">
+        <source>As reported. The same total does not prove every stake matches.</source>
+        <target>Según lo informado. Un total igual no prueba que cada participación coincida.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-node.online-30-days" datatype="html">
+        <source>online, 30 days</source>
+        <target>en línea, 30 días</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-node.does-it-answer" datatype="html">
+        <source>Does it answer?</source>
+        <target>¿Responde?</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-sell.who-sells-lightning-channels" datatype="html">
+        <source>Who sells Lightning channels?</source>
+        <target>¿Quién vende canales Lightning?</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-sell.in-channels" datatype="html">
+        <source>in channels</source>
+        <target>en canales</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-sell.is-it-reliable" datatype="html">
+        <source>Is it reliable?</source>
+        <target>¿Es fiable?</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedis.fedimint-groups" datatype="html">
+        <source>Fedimint groups</source>
+        <target>Grupos de Fedimint</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedis.no-group-yet" datatype="html">
+        <source>No group yet.</source>
+        <target>Aún no hay grupos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-pick.pick-a-snapshot" datatype="html">
+        <source>Pick a snapshot</source>
+        <target>Elige una instantánea</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-pick.no-snapshot-yet" datatype="html">
+        <source>No snapshot yet.</source>
+        <target>Aún no hay instantáneas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.races.block-races" datatype="html">
+        <source>Block races</source>
+        <target>Carreras de bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.races.no-races-seen" datatype="html">
+        <source>No races seen.</source>
+        <target>No se vio ninguna carrera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stakes.no-stakes-yet" datatype="html">
+        <source>No stakes yet.</source>
+        <target>Aún no hay participaciones.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stakes.lock-n" datatype="html">
+        <source>Lock: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Bloqueo: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-svc.swap-services" datatype="html">
+        <source>Swap services</source>
+        <target>Servicios de intercambio</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-svc.fees-and-limits" datatype="html">
+        <source>Fees and limits</source>
+        <target>Comisiones y límites</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-one.see-all-services" datatype="html">
+        <source>See all services</source>
+        <target>Ver todos los servicios</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-one.its-key-not-checked-by-us" datatype="html">
+        <source>Its key, not checked by us</source>
+        <target>Su clave, sin comprobar por nosotros</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.lightning-messages" datatype="html">
+        <source>Lightning messages</source>
+        <target>Mensajes Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.no-message-readings-yet" datatype="html">
+        <source>No message readings yet</source>
+        <target>Aún no hay datos de mensajes</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.lightning-node" datatype="html">
+        <source>Lightning node</source>
+        <target>Nodo Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.keep-channels-open" datatype="html">
+        <source>Keep channels open</source>
+        <target>Mantén los canales abiertos</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.read-more" datatype="html">
+        <source>Read more</source>
+        <target>Leer más</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-one.all-servers" datatype="html">
+        <source>All servers</source>
+        <target>Todos los servidores</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-one.check-a-filter" datatype="html">
+        <source>Check a filter</source>
+        <target>Comprobar un filtro</target>
+      </trans-unit>
+      <trans-unit id="mempool.plan-node.you-entered-n-gb-we-measured-n-gb" datatype="html">
+        <source>You entered <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> GB. We measured <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> GB.</source>
+        <target>Escribiste <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> GB. Medimos <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> GB.</target>
+      </trans-unit>
+      <trans-unit id="mempool.plan-node.bitcoin-core-n-block-n" datatype="html">
+        <source>Bitcoin Core <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, block <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target>Bitcoin Core <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, bloque <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-slots.payment-slots" datatype="html">
+        <source>Payment slots</source>
+        <target>Huecos de pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.channel-size-sats" datatype="html">
+        <source>Channel size (sats)</source>
+        <target>Tamaño del canal (sats)</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.slots" datatype="html">
+        <source>Slots</source>
+        <target>Huecos</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.most-that-may-wait-sats" datatype="html">
+        <source>Most that may wait (sats)</source>
+        <target>Máximo en espera (sats)</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.stuck-for-seconds" datatype="html">
+        <source>Stuck for (seconds)</source>
+        <target>Atascado durante (segundos)</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.fee-to-enter-1-1000-sat" datatype="html">
+        <source>Fee to enter (1/1000 sat)</source>
+        <target>Comisión de entrada (1/1000 sat)</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.fee-per-second-1-1000-sat" datatype="html">
+        <source>Fee per second (1/1000 sat)</source>
+        <target>Comisión por segundo (1/1000 sat)</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.blocked-no-free-slot" datatype="html">
+        <source>Blocked. No free slot.</source>
+        <target>Bloqueado. No queda hueco.</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.protected-still-open" datatype="html">
+        <source>Protected. Still open.</source>
+        <target>Protegido. Sigue abierto.</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.blocked-too-much-is-waiting" datatype="html">
+        <source>Blocked. Too much is waiting.</source>
+        <target>Bloqueado. Hay demasiado en espera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.still-open" datatype="html">
+        <source>Still open</source>
+        <target>Sigue abierto</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam.that-did-not-work-check-the-numbers" datatype="html">
+        <source>That did not work. Check the numbers.</source>
+        <target>No funcionó. Revisa los números.</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.the-link-is-complete" datatype="html">
+        <source>The link is complete</source>
+        <target>El enlace está completo</target>
+      </trans-unit>
+      <trans-unit id="mempool.nwc.this-link-does-not-work" datatype="html">
+        <source>This link does not work</source>
+        <target>Este enlace no funciona</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.we-cannot-check-this-proof-yet" datatype="html">
+        <source>We cannot check this proof yet</source>
+        <target>Aún no podemos comprobar esta prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.double-vote" datatype="html">
+        <source>Double vote</source>
+        <target>Voto doble</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.possible-double-vote" datatype="html">
+        <source>Possible double vote</source>
+        <target>Posible voto doble</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.reported-proven" datatype="html">
+        <source>Reported proven</source>
+        <target>Consta como probado</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.not-proven" datatype="html">
+        <source>Not proven</source>
+        <target>Sin probar</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.not-enough-to-prove-it" datatype="html">
+        <source>Not enough to prove it</source>
+        <target>No basta para probarlo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-cheat.this-is-not-a-proof" datatype="html">
+        <source>This is not a proof</source>
+        <target>Esto no es una prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.we-do-not-know-this-work" datatype="html">
+        <source>We do not know this work</source>
+        <target>No conocemos este trabajo</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.we-cannot-read-this-yet" datatype="html">
+        <source>We cannot read this yet</source>
+        <target>Aún no podemos leer esto</target>
+      </trans-unit>
+      <trans-unit id="mempool.share.we-could-not-load-this-try-again" datatype="html">
+        <source>We could not load this. Try again.</source>
+        <target>No pudimos cargarlo. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sc-service.not-reported" datatype="html">
+        <source>Not reported</source>
+        <target>Sin datos</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.no-mix-in-this-link" datatype="html">
+        <source>No mix in this link.</source>
+        <target>El enlace no lleva ninguna mezcla.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.a-mix" datatype="html">
+        <source>A mix</source>
+        <target>Una mezcla</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.we-do-not-follow-single-mixes-yet-yo" datatype="html">
+        <source>We do not follow single mixes yet. You can still check a payment.</source>
+        <target>Aún no seguimos mezclas sueltas. Puedes comprobar un pago.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.the-crowd-is-not-known" datatype="html">
+        <source>The crowd is not known</source>
+        <target>No se sabe cuánta gente hay</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.finished" datatype="html">
+        <source>Finished</source>
+        <target>Terminada</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.still-going" datatype="html">
+        <source>Still going</source>
+        <target>En marcha</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.ended" datatype="html">
+        <source>Ended</source>
+        <target>Terminó</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.started" datatype="html">
+        <source>Started</source>
+        <target>Empezó</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-lock.open-again" datatype="html">
+        <source>Open again</source>
+        <target>Libre de nuevo</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.you-prepare-the-payment" datatype="html">
+        <source>You prepare the payment</source>
+        <target>Preparas el pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.next-the-shop-adds-a-coin" datatype="html">
+        <source>Next: the shop adds a coin</source>
+        <target>Después: la tienda añade una moneda</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.the-shop-adds-a-coin" datatype="html">
+        <source>The shop adds a coin</source>
+        <target>La tienda añade una moneda</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.next-sign-and-send" datatype="html">
+        <source>Next: sign and send</source>
+        <target>Después: firmar y enviar</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.you-sign-and-it-is-sent" datatype="html">
+        <source>You sign, and it is sent</source>
+        <target>Firmas y se envía</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.enter-a-whole-number-of-sats" datatype="html">
+        <source>Enter a whole number of sats.</source>
+        <target>Escribe un número entero de sats.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.starting" datatype="html">
+        <source>Starting…</source>
+        <target>Empezando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.one-moment" datatype="html">
+        <source>One moment…</source>
+        <target>Un momento…</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.channel-not-found" datatype="html">
+        <source>Channel not found.</source>
+        <target>Canal no encontrado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.coming-in" datatype="html">
+        <source>Coming in</source>
+        <target>Entran</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-chan.going-out" datatype="html">
+        <source>Going out</source>
+        <target>Salen</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.cashu-mint" datatype="html">
+        <source>Cashu mint</source>
+        <target>Emisor de Cashu</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.we-could-not-load-this" datatype="html">
+        <source>We could not load this.</source>
+        <target>No pudimos cargarlo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.answers-now" datatype="html">
+        <source>Answers now</source>
+        <target>Responde ahora</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.not-reached" datatype="html">
+        <source>Not reached</source>
+        <target>Sin respuesta</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.not-checked" datatype="html">
+        <source>Not checked</source>
+        <target>Sin comprobar</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.in-use" datatype="html">
+        <source>in use</source>
+        <target>en uso</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.these-filters-do-not-fit-together-do" datatype="html">
+        <source>These filters do not fit together. Do not trust them.</source>
+        <target>Estos filtros no encajan. No te fíes.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.one-of-these-blocks-does-not-exist-y" datatype="html">
+        <source>One of these blocks does not exist yet.</source>
+        <target>Uno de estos bloques aún no existe.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.we-only-have-filters-for-bitcoin-its" datatype="html">
+        <source>We only have filters for Bitcoin itself so far.</source>
+        <target>Por ahora solo tenemos filtros de Bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.checking" datatype="html">
+        <source>Checking</source>
+        <target>Comprobando</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.let-your-device-check-them" datatype="html">
+        <source>Let your device check them</source>
+        <target>Deja que tu dispositivo los compruebe</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.servers-gave-different-answers" datatype="html">
+        <source>Servers gave different answers</source>
+        <target>Los servidores dieron respuestas distintas</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.not-finished-yet" datatype="html">
+        <source>Not finished yet</source>
+        <target>Aún sin terminar</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-who.no-name-given" datatype="html">
+        <source>No name given</source>
+        <target>Sin nombre</target>
+      </trans-unit>
+      <trans-unit id="mempool.pool-vs.see-the-pools" datatype="html">
+        <source>See the pools</source>
+        <target>Ver los grupos mineros</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.both-sides-agreed" datatype="html">
+        <source>Both sides agreed</source>
+        <target>Los dos lados de acuerdo</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.one-side-left-alone" datatype="html">
+        <source>One side left alone</source>
+        <target>Un lado se fue solo</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-rel.caught-cheating" datatype="html">
+        <source>Caught cheating</source>
+        <target>Pillado haciendo trampa</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-closed.one-side-was-caught-cheating" datatype="html">
+        <source>One side was caught cheating</source>
+        <target>Pillaron a un lado haciendo trampa</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-closed.closed" datatype="html">
+        <source>Closed</source>
+        <target>Cerrado</target>
+      </trans-unit>
+      <trans-unit id="mempool.fedi.fedimint-group" datatype="html">
+        <source>Fedimint group</source>
+        <target>Grupo de Fedimint</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.looking" datatype="html">
+        <source>Looking</source>
+        <target>Buscando</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.no-activity-in-these-blocks" datatype="html">
+        <source>No activity in these blocks</source>
+        <target>Sin actividad en estos bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.choose-which-blocks-to-check" datatype="html">
+        <source>Choose which blocks to check.</source>
+        <target>Elige qué bloques comprobar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.the-block-data-did-not-check-out-so" datatype="html">
+        <source>The block data did not check out, so there is no answer.</source>
+        <target>Los datos del bloque no cuadran, así que no hay respuesta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.your-filter-data-is-not-valid" datatype="html">
+        <source>Your filter data is not valid.</source>
+        <target>Tus datos de filtro no son válidos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.we-could-not-get-older-blocks-right" datatype="html">
+        <source>We could not get older blocks right now. There may be activity in them.</source>
+        <target>Ahora no pudimos traer bloques más antiguos. Puede haber actividad en ellos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.not-available-right-now-this-does-no" datatype="html">
+        <source>Not available right now. This does not mean there was no activity.</source>
+        <target>No disponible ahora. Esto no significa que no hubo actividad.</target>
+      </trans-unit>
+      <trans-unit id="mempool.race.pool-not-known" datatype="html">
+        <source>Pool not known</source>
+        <target>Grupo minero desconocido</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.same-speed" datatype="html">
+        <source>Same speed</source>
+        <target>Misma velocidad</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.downloaded-whole" datatype="html">
+        <source>Downloaded whole</source>
+        <target>Descargado entero</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.put-together-here" datatype="html">
+        <source>Put together here</source>
+        <target>Armado aquí</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.could-not-be-put-together" datatype="html">
+        <source>Could not be put together</source>
+        <target>No se pudo armar</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.no-penalty-reported" datatype="html">
+        <source>No penalty reported</source>
+        <target>Sin multas informadas</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-who.no-name" datatype="html">
+        <source>No name</source>
+        <target>Sin nombre</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-both.both-report-the-same-total" datatype="html">
+        <source>Both report the same total</source>
+        <target>Ambas informan el mismo total</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-both.the-totals-differ" datatype="html">
+        <source>The totals differ</source>
+        <target>Los totales no coinciden</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-node.no-answer" datatype="html">
+        <source>No answer</source>
+        <target>Sin respuesta</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-sell.buy-a-channel" datatype="html">
+        <source>Buy a channel</source>
+        <target>Comprar un canal</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-sell.get-paid-right-away" datatype="html">
+        <source>Get paid right away</source>
+        <target>Cobra al instante</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-sell.wake-up-your-phone" datatype="html">
+        <source>Wake up your phone</source>
+        <target>Despierta tu teléfono</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-one.no-provider-in-this-link" datatype="html">
+        <source>No provider in this link.</source>
+        <target>El enlace no lleva ningún servicio.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-one.provider-not-found" datatype="html">
+        <source>Provider not found.</source>
+        <target>Servicio no encontrado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap-one.swap-service" datatype="html">
+        <source>Swap service</source>
+        <target>Servicio de intercambio</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.waiting" datatype="html">
+        <source>Waiting</source>
+        <target>En espera</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.queue-full" datatype="html">
+        <source>Queue full</source>
+        <target>Cola llena</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.handled-per-second" datatype="html">
+        <source>Handled per second</source>
+        <target>Atendidos por segundo</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.dropped" datatype="html">
+        <source>Dropped</source>
+        <target>Descartados</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-msg.limit" datatype="html">
+        <source>Limit</source>
+        <target>Límite</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.node-not-found" datatype="html">
+        <source>Node not found.</source>
+        <target>Nodo no encontrado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.circuit-breaker" datatype="html">
+        <source>Circuit breaker</source>
+        <target>Cortacircuitos</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.messages" datatype="html">
+        <source>Messages</source>
+        <target>Mensajes</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.copy-key" datatype="html">
+        <source>Copy key</source>
+        <target>Copiar la clave</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.slot-limit" datatype="html">
+        <source>Slot limit</source>
+        <target>Límite de huecos</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.only-so-many-payments-may-wait-at-on" datatype="html">
+        <source>Only so many payments may wait at once.</source>
+        <target>Solo pueden esperar unos cuantos pagos a la vez.</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.fee-for-waiting" datatype="html">
+        <source>Fee for waiting</source>
+        <target>Comisión por esperar</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.holding-a-slot-longer-costs-more" datatype="html">
+        <source>Holding a slot longer costs more.</source>
+        <target>Ocupar un hueco más tiempo cuesta más.</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.one-neighbour-cannot-fill-every-slot" datatype="html">
+        <source>One neighbour cannot fill every slot.</source>
+        <target>Un vecino no puede llenar todos los huecos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.message-limit" datatype="html">
+        <source>Message limit</source>
+        <target>Límite de mensajes</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-guard.too-many-messages-are-turned-away" datatype="html">
+        <source>Too many messages are turned away.</source>
+        <target>Si llegan demasiados mensajes, se rechazan.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-arrive.we-cannot-estimate-this-yet" datatype="html">
+        <source>We cannot estimate this yet</source>
+        <target>Aún no podemos estimarlo</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-arrive.we-could-not-check-it-try-again" datatype="html">
+        <source>We could not check it. Try again.</source>
+        <target>No pudimos comprobarlo. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-one.filters-up-to-block" datatype="html">
+        <source>Filters up to block</source>
+        <target>Filtros hasta el bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-one.answers-in" datatype="html">
+        <source>Answers in</source>
+        <target>Responde en</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-one.software" datatype="html">
+        <source>Software</source>
+        <target>Software</target>
+      </trans-unit>
+      <trans-unit id="mempool.plan-node.not-found" datatype="html">
+        <source>Not found</source>
+        <target>No encontrado</target>
+      </trans-unit>
+      <trans-unit id="mempool.plan-node.this-does-not-work" datatype="html">
+        <source>This does not work</source>
+        <target>Esto no funciona</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.that-is-not-a-payment-id" datatype="html">
+        <source>That is not a payment ID.</source>
+        <target>Eso no es un ID de pago.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.we-cannot-find-this-payment" datatype="html">
+        <source>We cannot find this payment.</source>
+        <target>No encontramos este pago.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.not-available-right-now-try-again" datatype="html">
+        <source>Not available right now. Try again.</source>
+        <target>No disponible ahora. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.this-is-not-a-proof-file" datatype="html">
+        <source>This is not a proof file.</source>
+        <target>Esto no es un archivo de prueba.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.this-file-could-not-be-verified" datatype="html">
+        <source>This file could not be verified.</source>
+        <target>No se pudo verificar este archivo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.file-checks-are-unavailable-right-no" datatype="html">
+        <source>File checks are unavailable right now.</source>
+        <target>Ahora no se pueden comprobar archivos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.this-file-could-not-be-read" datatype="html">
+        <source>This file could not be read.</source>
+        <target>No se pudo leer este archivo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.it-looks-mixed" datatype="html">
+        <source>It looks mixed</source>
+        <target>Parece mezclado</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.it-may-be-mixed" datatype="html">
+        <source>It may be mixed</source>
+        <target>Puede estar mezclado</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.it-does-not-look-mixed" datatype="html">
+        <source>It does not look mixed</source>
+        <target>No parece mezclado</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.its-coins-are-easier-to-follow" datatype="html">
+        <source>Its coins are easier to follow.</source>
+        <target>Sus monedas son más fáciles de seguir.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.coins-of-the-same-size-hide-each-oth" datatype="html">
+        <source>Coins of the same size hide each other.</source>
+        <target>Las monedas del mismo tamaño se ocultan entre sí.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.check-file" datatype="html">
+        <source>Check file</source>
+        <target>Comprobar archivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.the-run-did-not-report-this-check" datatype="html">
+        <source>The run did not report this check.</source>
+        <target>La comprobación no informó de este punto.</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.a-fingerprint-has-64-characters-0-to" datatype="html">
+        <source>A fingerprint has 64 characters: 0 to 9 and a to f.</source>
+        <target>Una huella tiene 64 caracteres: de 0 a 9 y de a a f.</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.being-checked" datatype="html">
+        <source>being checked</source>
+        <target>en comprobación</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.not-checked" datatype="html">
+        <source>not checked</source>
+        <target>sin comprobar</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.an-unknown-place" datatype="html">
+        <source>an unknown place</source>
+        <target>un lugar desconocido</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.faster" datatype="html">
+        <source><x id="by" equiv-text="by"/> faster</source>
+        <target><x id="by" equiv-text="by"/> más rápido</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.slower" datatype="html">
+        <source><x id="by" equiv-text="by"/> slower</source>
+        <target><x id="by" equiv-text="by"/> más lento</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.lost-fixed" datatype="html">
+        <source><x id="n" equiv-text="n"/>% lost on the way, repaired</source>
+        <target><x id="n" equiv-text="n"/> % perdido en el camino, reparado</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-fast.lost" datatype="html">
+        <source><x id="n" equiv-text="n"/>% lost on the way, not repaired</source>
+        <target><x id="n" equiv-text="n"/> % perdido en el camino, sin reparar</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.fetched-one" datatype="html">
+        <source>1 transaction had to be fetched</source>
+        <target>Hubo que pedir 1 transacción</target>
+      </trans-unit>
+      <trans-unit id="mempool.compact.fetched" datatype="html">
+        <source><x id="n" equiv-text="n"/> transactions had to be fetched</source>
+        <target>Hubo que pedir <x id="n" equiv-text="n"/> transacciones</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-home.penalised" datatype="html">
+        <source><x id="n" equiv-text="n"/> penalised</source>
+        <target><x id="n" equiv-text="n"/> con multa</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.found-one" datatype="html">
+        <source>1 pool found <x id="n" equiv-text="n"/>% of blocks this week</source>
+        <target>1 grupo minero encontró el <x id="n" equiv-text="n"/> % de los bloques esta semana</target>
+      </trans-unit>
+      <trans-unit id="mempool.decide.found" datatype="html">
+        <source><x id="count" equiv-text="count"/> pools found <x id="n" equiv-text="n"/>% of blocks this week</source>
+        <target><x id="count" equiv-text="count"/> grupos mineros encontraron el <x id="n" equiv-text="n"/> % de los bloques esta semana</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.one" datatype="html">
+        <source>channel with our node</source>
+        <target>canal con nuestro nodo</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.many" datatype="html">
+        <source>channels with our node</source>
+        <target>canales con nuestro nodo</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.on" datatype="html">
+        <source>on</source>
+        <target>activado</target>
+      </trans-unit>
+      <trans-unit id="mempool.jam-node.off" datatype="html">
+        <source>off</source>
+        <target>desactivado</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.alone-one" datatype="html">
+        <source>1 coin stands out by size</source>
+        <target>1 moneda destaca por su tamaño</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-check.alone" datatype="html">
+        <source><x id="n" equiv-text="n"/> coins stand out by size</source>
+        <target><x id="n" equiv-text="n"/> monedas destacan por su tamaño</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.of" datatype="html">
+        <source>A mix of <x id="n" equiv-text="n"/></source>
+        <target>Una mezcla de <x id="n" equiv-text="n"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-one.hides" datatype="html">
+        <source>Each equal coin hides among <x id="n" equiv-text="n"/></source>
+        <target>Cada moneda igual se oculta entre <x id="n" equiv-text="n"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.choose" datatype="html">
+        <source>Choose 1 to <x id="n" equiv-text="n"/> blocks in a row.</source>
+        <target>Elige de 1 a <x id="n" equiv-text="n"/> bloques seguidos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.fit" datatype="html">
+        <source>✓ All <x id="n" equiv-text="n"/> fit together</source>
+        <target>✓ Los <x id="n" equiv-text="n"/> encajan</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-trust.same" datatype="html">
+        <source>✓ All <x id="n" equiv-text="n"/> servers say the same</source>
+        <target>✓ Los <x id="n" equiv-text="n"/> servidores dicen lo mismo</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.found-one" datatype="html">
+        <source>Activity in 1 block</source>
+        <target>Actividad en 1 bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.found" datatype="html">
+        <source>Activity in <x id="n" equiv-text="n"/> blocks</source>
+        <target>Actividad en <x id="n" equiv-text="n"/> bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.minutes" datatype="html">
+        <source><x id="n" equiv-text="n"/> minutes</source>
+        <target><x id="n" equiv-text="n"/> minutos</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.hours" datatype="html">
+        <source><x id="n" equiv-text="n"/> hours</source>
+        <target><x id="n" equiv-text="n"/> horas</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.days" datatype="html">
+        <source><x id="n" equiv-text="n"/> days</source>
+        <target><x id="n" equiv-text="n"/> días</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-scan.most" datatype="html">
+        <source>Check at most <x id="n" equiv-text="n"/> blocks at a time.</source>
+        <target>Comprueba como mucho <x id="n" equiv-text="n"/> bloques a la vez.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-node.yes" datatype="html">
+        <source>Yes, in <x id="n" equiv-text="n"/> ms</source>
+        <target>Sí, en <x id="n" equiv-text="n"/> ms</target>
+      </trans-unit>
+      <trans-unit id="mempool.mint.old" datatype="html">
+        <source>old</source>
+        <target>antigua</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.right" datatype="html">
+        <source>right</source>
+        <target>correcto</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-check.wrong" datatype="html">
+        <source>wrong</source>
+        <target>incorrecto</target>
+      </trans-unit>
+      <trans-unit id="mempool.plan-node.space" datatype="html">
+        <source><x id="need" equiv-text="need"/> of <x id="free" equiv-text="free"/> GB free space needed</source>
+        <target>Se necesitan <x id="need" equiv-text="need"/> de <x id="free" equiv-text="free"/> GB libres</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.relay" datatype="html">
+        <source>1 relay online</source>
+        <target>1 relé en línea</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.relays" datatype="html">
+        <source><x id="n" equiv-text="n"/> relays online</source>
+        <target><x id="n" equiv-text="n"/> relés en línea</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.cheat" datatype="html">
+        <source>Watch out: 1 judge gave two answers to the same question.</source>
+        <target>Cuidado: 1 juez dio dos respuestas a la misma pregunta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc.cheats" datatype="html">
+        <source>Watch out: <x id="n" equiv-text="n"/> judges gave two answers to the same question.</source>
+        <target>Cuidado: <x id="n" equiv-text="n"/> jueces dieron dos respuestas a la misma pregunta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.seen" datatype="html">
+        <source>Others could guess you pay <x id="n" equiv-text="n"/></source>
+        <target>Otros podrían adivinar que pagas <x id="n" equiv-text="n"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-try.hidden" datatype="html">
+        <source>The <x id="n" equiv-text="n"/> shows up nowhere</source>
+        <target>El <x id="n" equiv-text="n"/> no aparece en ningún sitio</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-tab.staking-pages" datatype="html">
+        <source>Staking pages</source>
+        <target>Páginas de staking</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-tab.you-lock-bitcoin-it-stays-on-bitco" datatype="html">
+        <source>You lock bitcoin. It stays on Bitcoin and helps secure another chain. Later you take it back.</source>
+        <target>Bloqueas bitcoin. Se queda en Bitcoin y ayuda a proteger otra cadena. Después lo recuperas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-tab.did-my-bitcoin-get-locked" datatype="html">
+        <source>Did my bitcoin get locked?</source>
+        <target>¿Se bloqueó mi bitcoin?</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-tab.see-my-payment" datatype="html">
+        <source>See my payment</source>
+        <target>Ver mi pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-tab.if-your-provider-cheats-you-can-lo" datatype="html">
+        <source>If your provider cheats, you can lose part of it.</source>
+        <target>Si tu proveedor hace trampa, puedes perder una parte.</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-tab.block-relay-pages" datatype="html">
+        <source>Block relay pages</source>
+        <target>Páginas de transmisión de bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-tab.we-do-not-measure-this-yet" datatype="html">
+        <source>We do not measure this yet</source>
+        <target>Aún no medimos esto</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-tab.see-new-blocks" datatype="html">
+        <source>See new blocks</source>
+        <target>Ver bloques nuevos</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-tab.node-setup-pages" datatype="html">
+        <source>Node setup pages</source>
+        <target>Páginas para montar un nodo</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-tab.bitcoin-core-can-load-one-from-any" datatype="html">
+        <source>Bitcoin Core can load one from anywhere, and checks it itself.</source>
+        <target>Bitcoin Core puede cargar una de cualquier sitio y la comprueba por sí mismo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-tab.see-how" datatype="html">
+        <source>See how</source>
+        <target>Ver cómo</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-tab.at-bitcoin-core-opens-a-new-tab" datatype="html">
+        <source>at Bitcoin Core (opens a new tab)</source>
+        <target>en Bitcoin Core (abre otra pestaña)</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-tab.light-wallet-pages" datatype="html">
+        <source>Light wallet pages</source>
+        <target>Páginas de billetera ligera</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-tab.we-do-not-list-servers-yet" datatype="html">
+        <source>We do not list servers yet</source>
+        <target>Aún no mostramos servidores</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-tab.you-can-still-look-for-your-paymen" datatype="html">
+        <source>You can still look for your payments with ours.</source>
+        <target>Puedes buscar tus pagos con el nuestro.</target>
+      </trans-unit>
+      <trans-unit id="mempool.light-tab.check-an-address-privately" datatype="html">
+        <source>Check an address privately</source>
+        <target>Consultar una dirección en privado</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-tab.contract-pages" datatype="html">
+        <source>Contract pages</source>
+        <target>Páginas de contratos</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-tab.friend" datatype="html">
+        <source>Friend</source>
+        <target>Amigo</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-tab.what-the-judge-says" datatype="html">
+        <source>What the judge says</source>
+        <target>Lo que dice el juez</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-tab.we-do-not-watch-any-judge-yet" datatype="html">
+        <source>We do not watch any judge yet</source>
+        <target>Aún no seguimos a ningún juez</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-tab.you-can-still-check-your-own-contr" datatype="html">
+        <source>You can still check your own contract.</source>
+        <target>Puedes comprobar tu propio contrato.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-tab.check-my-contract" datatype="html">
+        <source>Check my contract</source>
+        <target>Comprobar mi contrato</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-tab.ecash-pages" datatype="html">
+        <source>Ecash pages</source>
+        <target>Páginas de ecash</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-tab.must-agree-to-move-the-bitcoin" datatype="html">
+        <source>must agree to move the bitcoin</source>
+        <target>deben estar de acuerdo para mover el bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-tab.what-it-can-do-not-known" datatype="html">
+        <source>What it can do: Not known</source>
+        <target>Qué puede hacer: Desconocido</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-tab.you-can-still-check-ecash-you-have" datatype="html">
+        <source>You can still check ecash you have.</source>
+        <target>Puedes comprobar el ecash que tienes.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-tab.check-my-ecash" datatype="html">
+        <source>Check my ecash</source>
+        <target>Comprobar mi ecash</target>
+      </trans-unit>
+      <trans-unit id="mempool.fractal-tab.fractal-pages" datatype="html">
+        <source>Fractal pages</source>
+        <target>Páginas de Fractal</target>
+      </trans-unit>
+      <trans-unit id="mempool.fractal-tab.in-ten-minutes-one-bitcoin-block-t" datatype="html">
+        <source>In ten minutes: one Bitcoin block, twenty Fractal blocks</source>
+        <target>En diez minutos: un bloque de Bitcoin, veinte de Fractal</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-tab.lightning-pages" datatype="html">
+        <source>Lightning pages</source>
+        <target>Páginas de Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-tab.a-payment-hops-from-you-through-ot" datatype="html">
+        <source>A payment hops from you through other nodes to the shop.</source>
+        <target>Un pago salta de ti a la tienda pasando por otros nodos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-tab.check-a-lightning-bill" datatype="html">
+        <source>Check a Lightning bill</source>
+        <target>Comprobar una factura de Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-tab.mining-pages" datatype="html">
+        <source>Mining pages</source>
+        <target>Páginas de minería</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-tab.pays-you" datatype="html">
+        <source>Pays you</source>
+        <target>Te paga</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-tab.use-it-today" datatype="html">
+        <source>Use it today?</source>
+        <target>¿Se puede usar hoy?</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-tab.blocks-ocean-found" datatype="html">
+        <source>Blocks OCEAN found</source>
+        <target>Bloques que encontró OCEAN</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-tab.latest-work" datatype="html">
+        <source>Latest work</source>
+        <target>Trabajo más reciente</target>
+      </trans-unit>
+      <trans-unit id="mempool.sw-tab.shared-wallet-pages" datatype="html">
+        <source>Shared wallet pages</source>
+        <target>Páginas de billetera compartida</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-tab.off-chain-pages" datatype="html">
+        <source>Off-chain pages</source>
+        <target>Páginas fuera de la cadena</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-tab.one-coin-stays-where-it-is-while-i" datatype="html">
+        <source>One coin stays where it is while its key passes from you to a friend.</source>
+        <target>Una moneda se queda donde está mientras su clave pasa de ti a un amigo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-tab.you-and-a-stranger-trade-coins-of" datatype="html">
+        <source>You and a stranger trade coins of the same size.</source>
+        <target>Tú y un desconocido intercambiáis monedas del mismo tamaño.</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-tab.simplicity-pages" datatype="html">
+        <source>Simplicity pages</source>
+        <target>Páginas de Simplicity</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-tab.wildkin-pages" datatype="html">
+        <source>Wildkin pages</source>
+        <target>Páginas de Wildkin</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-tab.creatures" datatype="html">
+        <source>Creatures</source>
+        <target>Criaturas</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-tab.families" datatype="html">
+        <source>Families</source>
+        <target>Familias</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-tab.creatures-with-a-family-tree" datatype="html">
+        <source>Creatures with a family tree</source>
+        <target>Criaturas con árbol genealógico</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-tab.this-is-still-an-idea-there-are-no" datatype="html">
+        <source>This is still an idea. There are none to show yet.</source>
+        <target>Todavía es una idea. Aún no hay ninguna que mostrar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-tab.see-bitcoin-art" datatype="html">
+        <source>See Bitcoin art</source>
+        <target>Ver arte de Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.starting" datatype="html">
+        <source>Starting</source>
+        <target>Empezando</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.coming-back" datatype="html">
+        <source>Coming back</source>
+        <target>En camino de vuelta</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.ready-to-take-back" datatype="html">
+        <source>Ready to take back</source>
+        <target>Listo para recuperar</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.taken-back" datatype="html">
+        <source>Taken back</source>
+        <target>Recuperado</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.penalised" datatype="html">
+        <source>Penalised</source>
+        <target>Con multa</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.not-accepted" datatype="html">
+        <source>Not accepted</source>
+        <target>No aceptado</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.staking" datatype="html">
+        <source>Staking</source>
+        <target>Staking</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.stakes" datatype="html">
+        <source>Stakes</source>
+        <target>Depósitos</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.penalties" datatype="html">
+        <source>Penalties</source>
+        <target>Multas</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.a-payment-id-has-64-letters-and-numb" datatype="html">
+        <source>A payment ID has 64 letters and numbers.</source>
+        <target>Un ID de pago tiene 64 letras y números.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stake-say.your-wallet-shows-it-after-you-stake" datatype="html">
+        <source>Your wallet shows it after you stake.</source>
+        <target>Tu billetera lo muestra después de hacer staking.</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.kept" datatype="html">
+        <source>Kept</source>
+        <target>Se quedó</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.orphaned" datatype="html">
+        <source>Orphaned</source>
+        <target>Huérfano</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.invalid" datatype="html">
+        <source>Invalid</source>
+        <target>No válido</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.in-the-race" datatype="html">
+        <source>In the race</source>
+        <target>En carrera</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.our-nodes-disagree" datatype="html">
+        <source>Our nodes disagree</source>
+        <target>Nuestros nodos no coinciden</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.our-node-was-behind" datatype="html">
+        <source>Our node was behind</source>
+        <target>Nuestro nodo iba atrasado</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.not-decided" datatype="html">
+        <source>Not decided</source>
+        <target>Sin decidir</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.compact-fast" datatype="html">
+        <source>Compact, fast</source>
+        <target>Compacto, rápido</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.compact" datatype="html">
+        <source>Compact</source>
+        <target>Compacto</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.whole-block" datatype="html">
+        <source>Whole block</source>
+        <target>Bloque entero</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.fast-relay" datatype="html">
+        <source>Fast relay</source>
+        <target>Transmisión rápida</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.us-east" datatype="html">
+        <source>US East</source>
+        <target>Este de EE. UU.</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.us-west" datatype="html">
+        <source>US West</source>
+        <target>Oeste de EE. UU.</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.central-europe" datatype="html">
+        <source>Central Europe</source>
+        <target>Europa central</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.northern-europe" datatype="html">
+        <source>Northern Europe</source>
+        <target>Norte de Europa</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.southeast-asia" datatype="html">
+        <source>Southeast Asia</source>
+        <target>Sudeste asiático</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.speed" datatype="html">
+        <source>Speed</source>
+        <target>Velocidad</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.new-blocks" datatype="html">
+        <source>New blocks</source>
+        <target>Bloques nuevos</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.races" datatype="html">
+        <source>Races</source>
+        <target>Carreras</target>
+      </trans-unit>
+      <trans-unit id="mempool.relay-say.orphans" datatype="html">
+        <source>Orphans</source>
+        <target>Huérfanos</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.checked-and-right" datatype="html">
+        <source>Checked and right</source>
+        <target>Comprobada y correcta</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.wrong-do-not-use-it" datatype="html">
+        <source>Wrong. Do not use it.</source>
+        <target>Incorrecta. No la uses.</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.being-checked" datatype="html">
+        <source>Being checked</source>
+        <target>En comprobación</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.getting-every-block" datatype="html">
+        <source>Getting every block</source>
+        <target>Bajando todos los bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.loading-the-snapshot" datatype="html">
+        <source>Loading the snapshot</source>
+        <target>Cargando la instantánea</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.catching-up" datatype="html">
+        <source>Catching up</source>
+        <target>Poniéndose al día</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.up-to-date-old-blocks-to-check" datatype="html">
+        <source>Up to date, old blocks to check</source>
+        <target>Al día, faltan bloques antiguos por comprobar</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.in-use-checking-old-blocks" datatype="html">
+        <source>In use, checking old blocks</source>
+        <target>En uso, comprobando bloques antiguos</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.everything-checked" datatype="html">
+        <source>Everything checked</source>
+        <target>Todo comprobado</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.the-snapshot-was-wrong" datatype="html">
+        <source>The snapshot was wrong</source>
+        <target>La instantánea era incorrecta</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.size-of-the-file" datatype="html">
+        <source>Size of the file</source>
+        <target>Tamaño del archivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.fingerprint-of-the-file" datatype="html">
+        <source>Fingerprint of the file</source>
+        <target>Huella del archivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.signed-by-its-maker" datatype="html">
+        <source>Signed by its maker</source>
+        <target>Firmada por su autor</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.made-for-this-network" datatype="html">
+        <source>Made for this network</source>
+        <target>Hecha para esta red</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.taken-at-the-right-block" datatype="html">
+        <source>Taken at the right block</source>
+        <target>Tomada en el bloque correcto</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.right-block-number" datatype="html">
+        <source>Right block number</source>
+        <target>Número de bloque correcto</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.number-of-coins" datatype="html">
+        <source>Number of coins</source>
+        <target>Cantidad de monedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.the-one-bitcoin-core-expects" datatype="html">
+        <source>The one Bitcoin Core expects</source>
+        <target>La que espera Bitcoin Core</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.size-not-known" datatype="html">
+        <source>Size not known</source>
+        <target>Tamaño desconocido</target>
+      </trans-unit>
+      <trans-unit id="mempool.snap-word.we-have-no-snapshot-to-offer-yet" datatype="html">
+        <source>We have no snapshot to offer yet</source>
+        <target>Aún no tenemos una instantánea que ofrecer</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.slow" datatype="html">
+        <source>Slow</source>
+        <target>Lento</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.offline" datatype="html">
+        <source>Offline</source>
+        <target>Sin conexión</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.proven-to-be-a-mix" datatype="html">
+        <source>Proven to be a mix</source>
+        <target>Es una mezcla, probado</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.said-to-be-a-mix" datatype="html">
+        <source>Said to be a mix</source>
+        <target>Dicen que es una mezcla</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.looks-like-a-mix" datatype="html">
+        <source>Looks like a mix</source>
+        <target>Parece una mezcla</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.does-not-look-like-a-mix" datatype="html">
+        <source>Does not look like a mix</source>
+        <target>No parece una mezcla</target>
+      </trans-unit>
+      <trans-unit id="mempool.mix-word.we-can-t-say-if-this-is-a-mix" datatype="html">
+        <source>We can’t say if this is a mix</source>
+        <target>No podemos decir si es una mezcla</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.one-of-a-few-answers" datatype="html">
+        <source>One of a few answers</source>
+        <target>Una de unas pocas respuestas</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.a-number" datatype="html">
+        <source>A number</source>
+        <target>Un número</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.a-question-for-the-judge" datatype="html">
+        <source>A question for the judge</source>
+        <target>Una pregunta para el juez</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.signature-fits" datatype="html">
+        <source>Signature fits</source>
+        <target>La firma encaja</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.signature-not-confirmed" datatype="html">
+        <source>Signature not confirmed</source>
+        <target>Firma sin confirmar</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.signature-not-checked" datatype="html">
+        <source>Signature not checked</source>
+        <target>Firma sin comprobar</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.answers-now" datatype="html">
+        <source>Answers now</source>
+        <target>Responde ahora</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.answers-slowly" datatype="html">
+        <source>Answers slowly</source>
+        <target>Responde despacio</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.does-not-answer" datatype="html">
+        <source>Does not answer</source>
+        <target>No responde</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.no-answer-from-the-judge" datatype="html">
+        <source>No answer from the judge</source>
+        <target>El juez no responde</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.judges" datatype="html">
+        <source>Judges</source>
+        <target>Jueces</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.test" datatype="html">
+        <source>Test</source>
+        <target>Probar</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.paid-out" datatype="html">
+        <source>Paid out</source>
+        <target>Pagado</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.up" datatype="html">
+        <source>Up</source>
+        <target>Sube</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.down" datatype="html">
+        <source>Down</source>
+        <target>Baja</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.no-answer" datatype="html">
+        <source>No answer</source>
+        <target>Sin respuesta</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.you-bet-the-price-goes-up-your-frien" datatype="html">
+        <source>You bet the price goes up. Your friend bets down.</source>
+        <target>Tú apuestas a que el precio sube. Tu amigo, a que baja.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.it-went-up-you-get-both" datatype="html">
+        <source>It went up. You get both.</source>
+        <target>Subió. Te llevas las dos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.it-went-down-your-friend-gets-both" datatype="html">
+        <source>It went down. Your friend gets both.</source>
+        <target>Bajó. Tu amigo se lleva las dos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.the-judge-is-silent-you-both-get-you" datatype="html">
+        <source>The judge is silent. You both get your coin back.</source>
+        <target>El juez calla. Cada uno recupera su moneda.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-word.fill-it-over-lightning" datatype="html">
+        <source>Fill it over Lightning</source>
+        <target>Recargarlo por Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-word.pay-lightning-bills" datatype="html">
+        <source>Pay Lightning bills</source>
+        <target>Pagar facturas de Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-word.restore-a-lost-wallet" datatype="html">
+        <source>Restore a lost wallet</source>
+        <target>Recuperar una billetera perdida</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-word.lock-it-to-one-person" datatype="html">
+        <source>Lock it to one person</source>
+        <target>Reservarlo a una persona</target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-word.ecash" datatype="html">
+        <source>Ecash</source>
+        <target>Ecash</target>
+      </trans-unit>
+      <trans-unit id="mempool.fractal-word.being-used" datatype="html">
+        <source>Being used</source>
+        <target>En uso</target>
+      </trans-unit>
+      <trans-unit id="mempool.fractal-word.can-still-be-made" datatype="html">
+        <source>Can still be made</source>
+        <target>Aún se puede crear</target>
+      </trans-unit>
+      <trans-unit id="mempool.fractal-word.all-made" datatype="html">
+        <source>All made</source>
+        <target>Todo creado</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-word.will-it-arrive" datatype="html">
+        <source>Will it arrive?</source>
+        <target>¿Llegará?</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-word.sellers" datatype="html">
+        <source>Sellers</source>
+        <target>Vendedores</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-word.not-connected-yet" datatype="html">
+        <source>Not connected yet</source>
+        <target>Aún sin conectar</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.usual-pool" datatype="html">
+        <source>Usual pool</source>
+        <target>Grupo minero habitual</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.the-pool" datatype="html">
+        <source>The pool</source>
+        <target>El grupo minero</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.one-company-picks-the-payments-for-e" datatype="html">
+        <source>One company picks the payments for everyone.</source>
+        <target>Una empresa elige los pagos por todos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.yes-in-beta" datatype="html">
+        <source>Yes, in beta</source>
+        <target>Sí, en beta</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.you-build-the-block-ocean-shares-out" datatype="html">
+        <source>You build the block. OCEAN shares out the reward.</source>
+        <target>Tú armas el bloque. OCEAN reparte la recompensa.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.set-up-datum" datatype="html">
+        <source>Set up DATUM</source>
+        <target>Configurar DATUM</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.the-block-itself" datatype="html">
+        <source>The block itself</source>
+        <target>El propio bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.on-a-test-network" datatype="html">
+        <source>On a test network</source>
+        <target>En una red de prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.miners-check-each-other-there-is-no" datatype="html">
+        <source>Miners check each other. There is no company.</source>
+        <target>Los mineros se vigilan entre sí. No hay empresa.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.try-the-test-network" datatype="html">
+        <source>Try the test network</source>
+        <target>Probar la red de prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.all-miners-together" datatype="html">
+        <source>All miners together</source>
+        <target>Todos los mineros juntos</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.still-being-built" datatype="html">
+        <source>Still being built</source>
+        <target>Aún en construcción</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.many-small-blocks-woven-together-so" datatype="html">
+        <source>Many small blocks, woven together, so less work is lost.</source>
+        <target>Muchos bloques pequeños entrelazados, para perder menos trabajo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.follow-the-project" datatype="html">
+        <source>Follow the project</source>
+        <target>Seguir el proyecto</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.paid-on-bitcoin" datatype="html">
+        <source>Paid on Bitcoin</source>
+        <target>Pagado en Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.not-counted" datatype="html">
+        <source>Not counted</source>
+        <target>No contado</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.came-too-late" datatype="html">
+        <source>Came too late</source>
+        <target>Llegó tarde</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.who-decides" datatype="html">
+        <source>Who decides?</source>
+        <target>¿Quién decide?</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.three-miners-work-for-one-pool-the-p" datatype="html">
+        <source>Three miners work for one pool. The pool fills the block.</source>
+        <target>Tres mineros trabajan para un grupo. El grupo llena el bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.each-miner-fills-their-own-block-the" datatype="html">
+        <source>Each miner fills their own block. The pool only shares out the reward.</source>
+        <target>Cada minero llena su propio bloque. El grupo solo reparte la recompensa.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.each-miner-fills-their-own-block-and" datatype="html">
+        <source>Each miner fills their own block, and the blocks form one chain. There is no pool.</source>
+        <target>Cada minero llena su propio bloque y los bloques forman una cadena. No hay grupo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.many-small-blocks-linked-to-several" datatype="html">
+        <source>Many small blocks linked to several others at once, like a braid. There is no pool.</source>
+        <target>Muchos bloques pequeños unidos a varios a la vez, como una trenza. No hay grupo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sw-word.set-up" datatype="html">
+        <source>Set up</source>
+        <target>Preparar</target>
+      </trans-unit>
+      <trans-unit id="mempool.sw-word.time-lock" datatype="html">
+        <source>Time lock</source>
+        <target>Bloqueo de tiempo</target>
+      </trans-unit>
+      <trans-unit id="mempool.off-word.get-coins-back" datatype="html">
+        <source>Get coins back</source>
+        <target>Recuperar monedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.build" datatype="html">
+        <source>Build</source>
+        <target>Crear</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.on-liquid" datatype="html">
+        <source>On Liquid</source>
+        <target>En Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.check-a-proof" datatype="html">
+        <source>Check a proof</source>
+        <target>Comprobar una prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.time" datatype="html">
+        <source>Time</source>
+        <target>Tiempo</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.a-secret-number" datatype="html">
+        <source>A secret number</source>
+        <target>Un número secreto</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.a-key" datatype="html">
+        <source>A key</source>
+        <target>Una clave</target>
+      </trans-unit>
+      <trans-unit id="mempool.supply-word.taproot-bc1p" datatype="html">
+        <source>Taproot, bc1p…</source>
+        <target>Taproot, bc1p…</target>
+      </trans-unit>
+      <trans-unit id="mempool.supply-word.segwit-bc1q" datatype="html">
+        <source>SegWit, bc1q…</source>
+        <target>SegWit, bc1q…</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-word.at-home" datatype="html">
+        <source>At home</source>
+        <target>En casa</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-word.moved-to-a-new-owner" datatype="html">
+        <source>Moved to a new owner</source>
+        <target>Pasó a otro dueño</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-word.has-a-child" datatype="html">
+        <source>Has a child</source>
+        <target>Tiene una cría</target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-word.first-family" datatype="html">
+        <source>First family</source>
+        <target>Primera familia</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.either" datatype="html">
+        <source><x id="some" equiv-text="some"/> or <x id="last" equiv-text="last"/>?</source>
+        <target>¿<x id="some" equiv-text="some"/> o <x id="last" equiv-text="last"/>?</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.one-of" datatype="html">
+        <source>One of <x id="n" equiv-text="n"/> answers</source>
+        <target>Una de <x id="n" equiv-text="n"/> respuestas</target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.number-in" datatype="html">
+        <source>A number in <x id="unit" equiv-text="unit"/></source>
+        <target>Un número en <x id="unit" equiv-text="unit"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.dlc-word.result" datatype="html">
+        <source>Result <x id="n" equiv-text="n"/></source>
+        <target>Resultado <x id="n" equiv-text="n"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.wildkin-word.generation" datatype="html">
+        <source>Generation <x id="n" equiv-text="n"/></source>
+        <target>Generación <x id="n" equiv-text="n"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.ecash-word.share" datatype="html">
+        <source><x id="need" equiv-text="need"/> of <x id="of" equiv-text="of"/></source>
+        <target><x id="need" equiv-text="need"/> de <x id="of" equiv-text="of"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.used" datatype="html">
+        <source>Used <x id="n" equiv-text="n"/> times</source>
+        <target>Usado <x id="n" equiv-text="n"/> veces</target>
+      </trans-unit>
+      <trans-unit id="mempool.lasts.months" datatype="html">
+        <source>about <x id="n" equiv-text="n"/> months</source>
+        <target>alrededor de <x id="n" equiv-text="n"/> meses</target>
+      </trans-unit>
+      <trans-unit id="mempool.simp-word.used-once" datatype="html">
+        <source>Used once</source>
+        <target>Usado una vez</target>
+      </trans-unit>
+      <trans-unit id="mempool.lasts.days" datatype="html">
+        <source>about <x id="n" equiv-text="n"/> days</source>
+        <target>alrededor de <x id="n" equiv-text="n"/> días</target>
+      </trans-unit>
+      <trans-unit id="mempool.lasts.hours-one" datatype="html">
+        <source>about 1 hour</source>
+        <target>alrededor de 1 hora</target>
+      </trans-unit>
+      <trans-unit id="mempool.lasts.hours" datatype="html">
+        <source>about <x id="n" equiv-text="n"/> hours</source>
+        <target>alrededor de <x id="n" equiv-text="n"/> horas</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.at-dmnd" datatype="html">
+        <source>Yes, at DMND</source>
+        <target>Sí, en DMND</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.sv2-says" datatype="html">
+        <source>You build the block. The pool only pays out.</source>
+        <target>Tú armas el bloque. El grupo solo reparte el pago.</target>
+      </trans-unit>
+      <trans-unit id="mempool.mine-word.sv2-start" datatype="html">
+        <source>Set up Stratum V2</source>
+        <target>Configurar Stratum V2</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.test-data" datatype="html">
+        <source>Test network data</source>
+        <target>Datos de la red de prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-home.the-rules-are-a-draft-and-can-stil" datatype="html">
+        <source>The rules are a draft and can still change.</source>
+        <target>Las reglas son un borrador y pueden cambiar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-home.creatures" datatype="html">
+        <source>creatures</source>
+        <target>criaturas</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-home.born-to-two-parents" datatype="html">
+        <source>born to two parents</source>
+        <target>nacidas de dos padres</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-home.generations" datatype="html">
+        <source>generations</source>
+        <target>generaciones</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-fam.wildkin-families" datatype="html">
+        <source>Wildkin families</source>
+        <target>Familias de Wildkin</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-fam.no-children-yet" datatype="html">
+        <source>No children yet.</source>
+        <target>Aún no hay crías.</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-fam.what-was-passed-on" datatype="html">
+        <source>What was passed on</source>
+        <target>Lo que se heredó</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.wildkin-creatures" datatype="html">
+        <source>Wildkin creatures</source>
+        <target>Criaturas de Wildkin</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.it-can-still-have-one-child" datatype="html">
+        <source>It can still have one child.</source>
+        <target>Aún puede tener una cría.</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.see-it-on-bitcoin" datatype="html">
+        <source>See it on Bitcoin</source>
+        <target>Verla en Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.name-on-bitcoin" datatype="html">
+        <source>Name on Bitcoin</source>
+        <target>Nombre en Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.inscription-n" datatype="html">
+        <source>Inscription <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Inscripción <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.owner" datatype="html">
+        <source>Owner</source>
+        <target>Dueño</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.coin-that-carries-it" datatype="html">
+        <source>Coin that carries it</source>
+        <target>Moneda que la lleva</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.born-in-block" datatype="html">
+        <source>Born in block</source>
+        <target>Nació en el bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.genes" datatype="html">
+        <source>Genes</source>
+        <target>Genes</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.version-n" datatype="html">
+        <source>Version <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Versión <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-one.none-yet" datatype="html">
+        <source>None yet.</source>
+        <target>Aún no hay ninguna.</target>
+      </trans-unit>
+      <trans-unit id="mempool.rbf-list.replacement-history-filter" datatype="html">
+        <source>Replacement history filter</source>
+        <target>Filtro de pagos reemplazados</target>
+      </trans-unit>
+      <trans-unit id="mempool.rbf-list.earlier-replacement-history-may-be" datatype="html">
+        <source>Earlier replacement history may be incomplete.</source>
+        <target>Pueden faltar reemplazos más antiguos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.invoice.payment-successful-you-can-close-t" datatype="html">
+        <source>Payment successful. You can close this page.</source>
+        <target>Pago recibido. Puedes cerrar esta página.</target>
+      </trans-unit>
+      <trans-unit id="mempool.invoice.waiting-for-transaction" datatype="html">
+        <source>Waiting for transaction...</source>
+        <target>Esperando el pago…</target>
+      </trans-unit>
+      <trans-unit id="mempool.treas.all-treasuries" datatype="html">
+        <source>All Treasuries</source>
+        <target>Todas las tesorerías</target>
+      </trans-unit>
+      <trans-unit id="mempool.treas-all.in-treasuries" datatype="html">
+        <source>In Treasuries</source>
+        <target>En tesorerías</target>
+      </trans-unit>
+      <trans-unit id="mempool.treas-all.lost" datatype="html">
+        <source>Lost</source>
+        <target>Perdido</target>
+      </trans-unit>
+      <trans-unit id="mempool.treas-all.yet-to-be-mined" datatype="html">
+        <source>Yet to be mined</source>
+        <target>Por minar</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.zcash-privacy-pages" datatype="html">
+        <source>Zcash privacy pages</source>
+        <target>Páginas de privacidad de Zcash</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.your-key" datatype="html">
+        <source>Your key</source>
+        <target>Tu clave</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.this-device" datatype="html">
+        <source>This device</source>
+        <target>Este dispositivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.your-payments" datatype="html">
+        <source>Your payments</source>
+        <target>Tus pagos</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.a-file" datatype="html">
+        <source>A file</source>
+        <target>Un archivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.blocks-n-to-n" datatype="html">
+        <source>Blocks <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> to <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target>Bloques <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> a <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey.last-block" datatype="html">
+        <source>Last block</source>
+        <target>Último bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.consensus-test-pages" datatype="html">
+        <source>Consensus test pages</source>
+        <target>Páginas de pruebas de consenso</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.n-nodes-gave-their-answer-to-n-tes" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> nodes gave their answer to <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> tests.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> nodos respondieron a <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> pruebas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.see-the-differences" datatype="html">
+        <source>See the differences</source>
+        <target>Ver las diferencias</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.see-proposed-upgrades" datatype="html">
+        <source>See proposed upgrades</source>
+        <target>Ver mejoras propuestas</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.run-a-test" datatype="html">
+        <source>Run a test</source>
+        <target>Hacer una prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.what-to-test" datatype="html">
+        <source>What to test</source>
+        <target>Qué probar</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.starting-number" datatype="html">
+        <source>Starting number</source>
+        <target>Número inicial</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.access-token" datatype="html">
+        <source>Access token</source>
+        <target>Token de acceso</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.n-gave-the-wrong-answer" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> gave the wrong answer.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> respondió mal.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.what-was-tested" datatype="html">
+        <source>What was tested</source>
+        <target>Qué se probó</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.test-again" datatype="html">
+        <source>Test again</source>
+        <target>Probar otra vez</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.n-tested-n-different" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> tested, <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> different.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> probadas, <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> distintas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree.see-the-tests" datatype="html">
+        <source>See the tests</source>
+        <target>Ver las pruebas</target>
+      </trans-unit>
+      <trans-unit id="mempool.doge-lab.dogecoin-header" datatype="html">
+        <source>Dogecoin header</source>
+        <target>Cabecera de Dogecoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.doge-lab.parent-block" datatype="html">
+        <source>Parent block</source>
+        <target>Bloque padre</target>
+      </trans-unit>
+      <trans-unit id="mempool.doge-lab.parent-payout" datatype="html">
+        <source>Parent payout</source>
+        <target>Pago del bloque padre</target>
+      </trans-unit>
+      <trans-unit id="mempool.doge-lab.readable-text" datatype="html">
+        <source>Readable text</source>
+        <target>Texto legible</target>
+      </trans-unit>
+      <trans-unit id="mempool.doge-lab.proof-path" datatype="html">
+        <source>Proof path</source>
+        <target>Ruta de la prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.collected-mining-templates" datatype="html">
+        <source>Collected mining templates</source>
+        <target>Plantillas de minería recogidas</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.n-of-n-live" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> live</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/> en vivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.newest-n-of-n" datatype="html">
+        <source>Newest <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>.</source>
+        <target>Las <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> más nuevas de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.txs" datatype="html">
+        <source>Txs</source>
+        <target>Tx</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.template" datatype="html">
+        <source>Template</source>
+        <target>Plantilla</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.listed" datatype="html">
+        <source>Listed</source>
+        <target>En la lista</target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.n-of-n" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.tmpl.seen-utc" datatype="html">
+        <source>Seen (UTC)</source>
+        <target>Visto (UTC)</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.kind" datatype="html">
+        <source>Kind</source>
+        <target>Tipo</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.resolved" datatype="html">
+        <source>Resolved</source>
+        <target>Resuelto</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.seen-by" datatype="html">
+        <source>Seen by</source>
+        <target>Visto por</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.before-n" datatype="html">
+        <source>Before, <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Antes, <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.after-n" datatype="html">
+        <source>After, <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Después, <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.watching-since" datatype="html">
+        <source>Watching since</source>
+        <target>Vigilando desde</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.last-look" datatype="html">
+        <source>Last look</source>
+        <target>Última mirada</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.looks" datatype="html">
+        <source>Looks</source>
+        <target>Veces</target>
+      </trans-unit>
+      <trans-unit id="mempool.inc-more.not-watching" datatype="html">
+        <source>Not watching</source>
+        <target>Sin vigilar</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.my-app" datatype="html">
+        <source>My app</source>
+        <target>Mi app</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.worked" datatype="html">
+        <source>Worked</source>
+        <target>Bien</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.failed" datatype="html">
+        <source>Failed</source>
+        <target>Con error</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.over-the-limit" datatype="html">
+        <source>Over the limit</source>
+        <target>Sobre el límite</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.n-a-minute" datatype="html">
+        <source>· <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> a minute</source>
+        <target>· <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> por minuto</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.key-id" datatype="html">
+        <source>Key ID</source>
+        <target>ID de la clave</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.permissions" datatype="html">
+        <source>Permissions</source>
+        <target>Permisos</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.it-proves-an-alert-is-from-us-chec" datatype="html">
+        <source>It proves an alert is from us: check the</source>
+        <target>Prueba que un aviso es nuestro: mira la cabecera</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.account-n" datatype="html">
+        <source>Account <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Cuenta <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-key.forget-key" datatype="html">
+        <source>Forget key</source>
+        <target>Olvidar la clave</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-ch.no-channel-found-for-id-n" datatype="html">
+        <source>No channel found for ID "<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>"</source>
+        <target>No hay ningún canal con el ID "<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>"</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-ch.retry-channel" datatype="html">
+        <source>Retry channel</source>
+        <target>Reintentar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-nd.no-node-found-for-public-key-n" datatype="html">
+        <source>No node found for public key "<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>"</source>
+        <target>No hay ningún nodo con la clave "<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>"</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-nd.retry-node" datatype="html">
+        <source>Retry node</source>
+        <target>Reintentar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-nd.raw-bits" datatype="html">
+        <source>Raw bits</source>
+        <target>Bits</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-nd.bit" datatype="html">
+        <source>Bit</source>
+        <target>Bit</target>
+      </trans-unit>
+      <trans-unit id="mempool.ln-nd.required" datatype="html">
+        <source>Required</source>
+        <target>Obligatorio</target>
+      </trans-unit>
+      <trans-unit id="mempool.group.picture-of-linked-payments-the-sam" datatype="html">
+        <source>Picture of linked payments. The same payments are listed below.</source>
+        <target>Dibujo de pagos enlazados. Los mismos pagos aparecen abajo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.tests" datatype="html">
+        <source>Tests</source>
+        <target>Pruebas</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.schnorr-signatures" datatype="html">
+        <source>Schnorr signatures</source>
+        <target>Firmas Schnorr</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.taproot-scripts" datatype="html">
+        <source>Taproot scripts</source>
+        <target>Scripts de Taproot</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.said-yes" datatype="html">
+        <source>Said yes</source>
+        <target>Dijo que sí</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.said-no" datatype="html">
+        <source>Said no</source>
+        <target>Dijo que no</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.crashed" datatype="html">
+        <source>Crashed</source>
+        <target>Se cayó</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.took-too-long" datatype="html">
+        <source>Took too long</source>
+        <target>Tardó demasiado</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.cannot-test-this" datatype="html">
+        <source>Cannot test this</source>
+        <target>No puede probarlo</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.node-tests" datatype="html">
+        <source>Node tests</source>
+        <target>Pruebas de nodos</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.node-test" datatype="html">
+        <source>Node test</source>
+        <target>Prueba de nodos</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.proofs" datatype="html">
+        <source>Proofs</source>
+        <target>Pruebas formales</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.the-written-rules" datatype="html">
+        <source>The written rules</source>
+        <target>Las reglas escritas</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.do-bitcoin-nodes-agree" datatype="html">
+        <source>Do Bitcoin nodes agree?</source>
+        <target>¿Están de acuerdo los nodos de Bitcoin?</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.case-not-found" datatype="html">
+        <source>Case not found.</source>
+        <target>Prueba no encontrada.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.enter-a-whole-number-of-0-or-more" datatype="html">
+        <source>Enter a whole number of 0 or more.</source>
+        <target>Escribe un número entero, 0 o más.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.access-token-rejected" datatype="html">
+        <source>Access token rejected.</source>
+        <target>Token de acceso rechazado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.could-not-run-this-check" datatype="html">
+        <source>Could not run this check.</source>
+        <target>No se pudo hacer la prueba.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.no-results-yet" datatype="html">
+        <source>No results yet</source>
+        <target>Aún sin resultados</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.they-all-agree" datatype="html">
+        <source>They all agree</source>
+        <target>Todos están de acuerdo</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.running" datatype="html">
+        <source>Running…</source>
+        <target>En marcha…</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.run-test" datatype="html">
+        <source>Run test</source>
+        <target>Probar</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.different-answers" datatype="html">
+        <source>Different answers</source>
+        <target>Respuestas distintas</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.same-answer" datatype="html">
+        <source>Same answer</source>
+        <target>Misma respuesta</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.same-result-again" datatype="html">
+        <source>Same result again</source>
+        <target>El mismo resultado otra vez</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.a-different-result-this-time" datatype="html">
+        <source>A different result this time</source>
+        <target>Esta vez, otro resultado</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.read" datatype="html">
+        <source>Read</source>
+        <target>Leer</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.alerts" datatype="html">
+        <source>Alerts</source>
+        <target>Avisos</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.queries" datatype="html">
+        <source>Queries</source>
+        <target>Consultas</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.cases" datatype="html">
+        <source>Cases</source>
+        <target>Casos</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.knowledge" datatype="html">
+        <source>Knowledge</source>
+        <target>Conocimiento</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.manage-keys" datatype="html">
+        <source>Manage keys</source>
+        <target>Gestionar claves</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.ask-the-node" datatype="html">
+        <source>Ask the node</source>
+        <target>Preguntar al nodo</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.key-not-accepted-forget-it-and-use-a" datatype="html">
+        <source>Key not accepted. Forget it and use a valid key.</source>
+        <target>Clave rechazada. Olvídala y usa una válida.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.no-key-was-returned-try-again" datatype="html">
+        <source>No key was returned. Try again.</source>
+        <target>No llegó ninguna clave. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.could-not-confirm-the-network-try-ag" datatype="html">
+        <source>Could not confirm the network. Try again.</source>
+        <target>No pudimos confirmar la red. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.dev-say.this-key-is-for-a-different-network" datatype="html">
+        <source>This key is for a different network.</source>
+        <target>Esta clave es de otra red.</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.full-viewing-key" datatype="html">
+        <source>Full viewing key</source>
+        <target>Clave de lectura completa</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.incoming-viewing-key" datatype="html">
+        <source>Incoming viewing key</source>
+        <target>Clave de lectura de entradas</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.sapling-viewing-key" datatype="html">
+        <source>Sapling viewing key</source>
+        <target>Clave de lectura Sapling</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.sapling-incoming-key" datatype="html">
+        <source>Sapling incoming key</source>
+        <target>Clave de entradas Sapling</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.orchard-incoming-key" datatype="html">
+        <source>Orchard incoming key</source>
+        <target>Clave de entradas Orchard</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.private-zcash-view" datatype="html">
+        <source>Private Zcash view</source>
+        <target>Vista privada de Zcash</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.viewing-key" datatype="html">
+        <source>Viewing key</source>
+        <target>Clave de lectura</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.this-key-could-not-be-read-check-it" datatype="html">
+        <source>This key could not be read. Check it, or pick its type in Options.</source>
+        <target>No pudimos leer esta clave. Revísala o elige su tipo en Opciones.</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.the-search-could-not-run-reload-the" datatype="html">
+        <source>The search could not run. Reload the page and try again.</source>
+        <target>La búsqueda no pudo empezar. Recarga la página e inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.zcash-blocks-are-not-available-right" datatype="html">
+        <source>Zcash blocks are not available right now.</source>
+        <target>Los bloques de Zcash no están disponibles ahora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.that-was-too-much-at-once-try-fewer" datatype="html">
+        <source>That was too much at once. Try fewer blocks.</source>
+        <target>Fue demasiado de una vez. Prueba con menos bloques.</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-real.this-family-is-real" datatype="html">
+        <source>This family is real</source>
+        <target>Esta familia es auténtica</target>
+      </trans-unit>
+      <trans-unit id="mempool.wk-real.this-does-not-follow-the-rules" datatype="html">
+        <source>This does not follow the rules</source>
+        <target>Esto no sigue las reglas</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-say.that-is-too-large-to-test" datatype="html">
+        <source>That is too large to test.</source>
+        <target>Es demasiado grande para probarlo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-say.this-is-not-a-complete-transaction" datatype="html">
+        <source>This is not a complete transaction.</source>
+        <target>Esto no es una transacción completa.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.it-spends-coins-that-are-already-spe" datatype="html">
+        <source>It spends coins that are already spent or do not exist.</source>
+        <target>Gasta monedas que ya se gastaron o no existen.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.it-is-already-waiting-for-a-block" datatype="html">
+        <source>It is already waiting for a block.</source>
+        <target>Ya está esperando un bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.it-is-already-in-a-block" datatype="html">
+        <source>It is already in a block.</source>
+        <target>Ya está en un bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.the-fee-is-too-low-to-replace-the-ea" datatype="html">
+        <source>The fee is too low to replace the earlier payment.</source>
+        <target>La comisión no alcanza para reemplazar el pago anterior.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.the-fee-is-too-low" datatype="html">
+        <source>The fee is too low.</source>
+        <target>La comisión es demasiado baja.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.the-fee-is-suspiciously-high" datatype="html">
+        <source>The fee is suspiciously high.</source>
+        <target>La comisión es sospechosamente alta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.it-conflicts-with-a-payment-that-is" datatype="html">
+        <source>It conflicts with a payment that is already waiting.</source>
+        <target>Choca con un pago que ya está en espera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.it-is-locked-until-a-later-time" datatype="html">
+        <source>It is locked until a later time.</source>
+        <target>Está bloqueada hasta más adelante.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.one-of-the-amounts-is-too-small-to-s" datatype="html">
+        <source>One of the amounts is too small to send.</source>
+        <target>Uno de los importes es demasiado pequeño para enviarlo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.a-signature-is-missing-or-wrong" datatype="html">
+        <source>A signature is missing or wrong.</source>
+        <target>Falta una firma o es incorrecta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.too-many-unconfirmed-payments-are-li" datatype="html">
+        <source>Too many unconfirmed payments are linked together.</source>
+        <target>Hay demasiados pagos sin confirmar enlazados.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.our-node-would-take-it" datatype="html">
+        <source>Our node would take it</source>
+        <target>Nuestro nodo la aceptaría</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.our-node-would-refuse-it" datatype="html">
+        <source>Our node would refuse it</source>
+        <target>Nuestro nodo la rechazaría</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.these-transactions-spend-each-other" datatype="html">
+        <source>These transactions spend each other in a loop.</source>
+        <target>Estas transacciones se gastan entre sí en bucle.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.we-cannot-tell-yet" datatype="html">
+        <source>We cannot tell yet</source>
+        <target>Aún no lo sabemos</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.a-fee-it-depends-on-is-not-known-her" datatype="html">
+        <source>A fee it depends on is not known here.</source>
+        <target>Depende de una comisión que no conocemos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.in-line-for-the-next-block" datatype="html">
+        <source>In line for the next block</source>
+        <target>En fila para el próximo bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.about-1-block-ahead-of-it" datatype="html">
+        <source>About 1 block ahead of it</source>
+        <target>Alrededor de 1 bloque por delante</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.low" datatype="html">
+        <source>The fee is too low</source>
+        <target>La comisión es muy baja</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.replaces-one" datatype="html">
+        <source>It replaces 1 waiting payment.</source>
+        <target>Reemplaza 1 pago en espera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.replaces" datatype="html">
+        <source>It replaces <x id="n" equiv-text="n"/> waiting payments.</source>
+        <target>Reemplaza <x id="n" equiv-text="n"/> pagos en espera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.add" datatype="html">
+        <source>Add <x id="n" equiv-text="n"/> sat to replace the earlier payment.</source>
+        <target>Añade <x id="n" equiv-text="n"/> sat para reemplazar el pago anterior.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.some" datatype="html">
+        <source>Our node would refuse <x id="n" equiv-text="n"/> of <x id="total" equiv-text="total"/></source>
+        <target>Nuestro nodo rechazaría <x id="n" equiv-text="n"/> de <x id="total" equiv-text="total"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.said" datatype="html">
+        <source>It said: <x id="why" equiv-text="why"/></source>
+        <target>Dijo: <x id="why" equiv-text="why"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.sim-why.ahead" datatype="html">
+        <source>About <x id="n" equiv-text="n"/> blocks ahead of it</source>
+        <target>Alrededor de <x id="n" equiv-text="n"/> bloques por delante</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.one" datatype="html">
+        <source>1 different answer</source>
+        <target>1 respuesta distinta</target>
+      </trans-unit>
+      <trans-unit id="mempool.agree-say.many" datatype="html">
+        <source><x id="n" equiv-text="n"/> different answers</source>
+        <target><x id="n" equiv-text="n"/> respuestas distintas</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.in-one" datatype="html">
+        <source>Received in 1 payment</source>
+        <target>Recibido en 1 pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.zkey-say.in" datatype="html">
+        <source>Received in <x id="n" equiv-text="n"/> payments</source>
+        <target>Recibido en <x id="n" equiv-text="n"/> pagos</target>
+      </trans-unit>
+      <trans-unit id="mempool.sync.end" datatype="html">
+        <source><x id="chain" equiv-text="chain"/> blocks here end at <x id="block" equiv-text="block"/>.</source>
+        <target>Los bloques de <x id="chain" equiv-text="chain"/> llegan aquí hasta el <x id="block" equiv-text="block"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sync.in" datatype="html">
+        <source>The newest <x id="chain" equiv-text="chain"/> blocks are still coming in.</source>
+        <target>Los bloques más nuevos de <x id="chain" equiv-text="chain"/> aún están llegando.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sync.one" datatype="html">
+        <source>1 newer one is on the way.</source>
+        <target>Hay 1 más nuevo en camino.</target>
+      </trans-unit>
+      <trans-unit id="mempool.sync.many" datatype="html">
+        <source><x id="n" equiv-text="n"/> newer ones are on the way.</source>
+        <target>Hay <x id="n" equiv-text="n"/> más nuevos en camino.</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.newest" datatype="html">
+        <source>The newest block we know is</source>
+        <target>El bloque más nuevo que conocemos es el</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.see" datatype="html">
+        <source>See the newest block</source>
+        <target>Ver el bloque más nuevo</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.not-here" datatype="html">
+        <source>Not here yet</source>
+        <target>Aún no ha llegado</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.not-mined" datatype="html">
+        <source>Not mined yet</source>
+        <target>Aún sin minar</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.around" datatype="html">
+        <source>Expected around</source>
+        <target>Se espera hacia el</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.in" datatype="html">
+        <source>Expected in</source>
+        <target>Se espera en</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.any" datatype="html">
+        <source>It can arrive any minute.</source>
+        <target>Puede llegar en cualquier momento.</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.go" datatype="html">
+        <source><x id="n" equiv-text="n"/> blocks to go</source>
+        <target>Faltan <x id="n" equiv-text="n"/> bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.graph.no-usd" datatype="html">
+        <source>No dollar prices right now.</source>
+        <target>Ahora no hay precios en dólares.</target>
+      </trans-unit>
+      <trans-unit id="mempool.graph.again" datatype="html">
+        <source>Try again</source>
+        <target>Reintentar</target>
+      </trans-unit>
+      <trans-unit id="mempool.graph.earlier" datatype="html">
+        <source>Load earlier</source>
+        <target>Cargar anteriores</target>
+      </trans-unit>
+      <trans-unit id="mempool.graph.all" datatype="html">
+        <source><x id="n" equiv-text="n"/> payments</source>
+        <target><x id="n" equiv-text="n"/> pagos</target>
+      </trans-unit>
+      <trans-unit id="mempool.graph.some" datatype="html">
+        <source><x id="n" equiv-text="n"/> of <x id="all" equiv-text="all"/> payments</source>
+        <target><x id="n" equiv-text="n"/> de <x id="all" equiv-text="all"/> pagos</target>
+      </trans-unit>
+      <trans-unit id="mempool.invoice.seen" datatype="html">
+        <source>Your payment arrived. Waiting for a block.</source>
+        <target>Tu pago llegó. Esperando un bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.invoice.see" datatype="html">
+        <source>See it</source>
+        <target>Verlo</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

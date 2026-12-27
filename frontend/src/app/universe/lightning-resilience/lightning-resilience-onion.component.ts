@@ -11,10 +11,10 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
   imports: [CommonModule, PageStateComponent, LightningHeadComponent, LightningEmptyComponent],
   template: `
     <div class="container-xl py-4">
-      <app-lightning-head title="Lightning messages"></app-lightning-head>
+      <app-lightning-head title="Lightning messages" i18n-title="@@mempool.jam-msg.lightning-messages"></app-lightning-head>
       <app-page-state [loading]="loading" [error]="loadError" (retry)="load()"></app-page-state>
       <ng-container *ngIf="overview">
-        <app-lightning-empty *ngIf="!facts.length" title="No message readings yet"></app-lightning-empty>
+        <app-lightning-empty *ngIf="!facts.length" title="No message readings yet" i18n-title="@@mempool.jam-msg.no-message-readings-yet"></app-lightning-empty>
         <dl *ngIf="facts.length"><div *ngFor="let fact of facts"><dt>{{ fact[0] }}</dt><dd>{{ fact[1] }}</dd></div></dl>
       </ng-container>
     </div>
@@ -43,8 +43,8 @@ export class LightningResilienceOnionComponent implements OnInit, OnDestroy {
   get facts(): [string, string][] {
     const queue = this.overview?.onion_queue ?? {}, list: [string, string][] = [];
     const add = (name: string, value: unknown, unit = ''): void => { if (typeof value === 'number') { list.push([name, value.toLocaleString('en-US') + unit]); } };
-    add('Waiting', queue.total_queue_depth); add('Queue full', queue.queue_utilization_pct, '%'); add('Handled per second', queue.processing_rate_msgs_per_sec); add('Dropped', queue.dropped_msgs_rate_pct, '%');
-    if (typeof queue.rate_limit_active === 'boolean') { list.push(['Limit', queue.rate_limit_active ? 'On' : 'Off']); }
+    add($localize`:@@mempool.jam-msg.waiting:Waiting`, queue.total_queue_depth); add($localize`:@@mempool.jam-msg.queue-full:Queue full`, queue.queue_utilization_pct, '%'); add($localize`:@@mempool.jam-msg.handled-per-second:Handled per second`, queue.processing_rate_msgs_per_sec); add($localize`:@@mempool.jam-msg.dropped:Dropped`, queue.dropped_msgs_rate_pct, '%');
+    if (typeof queue.rate_limit_active === 'boolean') { list.push([$localize`:@@mempool.jam-msg.limit:Limit`, queue.rate_limit_active ? $localize`:@@mempool.watch.on:On` : $localize`:@@mempool.watch.off:Off`]); }
     return list;
   }
   ngOnDestroy(): void { this.subscription?.unsubscribe(); }

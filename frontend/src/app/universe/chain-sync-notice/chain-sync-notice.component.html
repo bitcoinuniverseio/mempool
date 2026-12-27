@@ -4,9 +4,9 @@
       <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" />
     </svg>
     <p class="body">
-      <strong *ngIf="notice.block; else noBlock">{{ name(notice.chain) }} blocks here end at {{ notice.block }}.</strong>
-      <ng-template #noBlock><strong>The newest {{ name(notice.chain) }} blocks are still coming in.</strong></ng-template>
-      <span *ngIf="notice.behind"> {{ notice.behind }} newer {{ notice.behind === '1' ? 'one is' : 'ones are' }} on the way.</span>
+      <strong *ngIf="notice.block; else noBlock">{{ endAt(name(notice.chain), notice.block) }}</strong>
+      <ng-template #noBlock><strong>{{ comingIn(name(notice.chain)) }}</strong></ng-template>
+      <span *ngIf="notice.behind"> {{ onTheWay(notice.behind) }}</span>
     </p>
   </ng-container>
 </div>

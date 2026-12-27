@@ -81,7 +81,7 @@ const COMPARE_WAIT_MS = 30_000;
       <details class="nb-fold" *ngIf="overview"><summary i18n="@@mempool.next-block.numbers">All numbers</summary>
         <ng-container *ngTemplateOutlet="numbers"></ng-container>
       </details>
-      <details class="nb-fold" *ngIf="overview"><summary><span i18n="@@mempool.next-block.sources">Sources</span>&ngsp;<span class="badge" [ngClass]="activeSourceCount > 0 ? 'badge-success' : 'badge-secondary'">{{ activeSourceCount }} of {{ overview.sources.length }} live</span></summary>
+      <details class="nb-fold" *ngIf="overview"><summary><span i18n="@@mempool.next-block.sources">Sources</span>&ngsp;<span class="badge" [ngClass]="activeSourceCount > 0 ? 'badge-success' : 'badge-secondary'" i18n="@@mempool.tmpl.n-of-n-live">{{ activeSourceCount }} of {{ overview.sources.length }} live</span></summary>
       <p>Network: {{ network }}.</p>
       <p class="text-break" *ngIf="overview.current_observation_context as context">Observed genesis: {{ context.genesis_hash }}; block one: {{ context.block_one_hash }}; checkpoint: {{ context.checkpoint.height }} / {{ context.checkpoint.block_hash }}. Signet challenge: {{ context.signet_challenge || 'Not applicable' }}.</p>
       <p *ngIf="!overview.current_observation_context" i18n="@@mempool.next-block.chain-off">Chain details are not available right now.</p>
@@ -111,18 +111,18 @@ const COMPARE_WAIT_MS = 30_000;
       </ng-template>
 
       <ng-template #numbers>
-        <p>Newest {{ overview.latest_templates.length }} of {{ overview.candidate_templates_count }}.</p>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Collected mining templates">
+        <p i18n="@@mempool.tmpl.newest-n-of-n">Newest {{ overview.latest_templates.length }} of {{ overview.candidate_templates_count }}.</p>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Collected mining templates" i18n-aria-label="@@mempool.tmpl.collected-mining-templates">
           <table class="table table-hover mb-0">
             <thead>
               <tr>
-                <th>Source</th>
-                <th class="col-wide">Block</th>
-                <th class="col-count"><span class="d-none d-sm-inline">Transactions</span><span class="d-sm-none">Txs</span></th>
-                <th class="col-wide">Weight</th>
-                <th>Fees</th>
-                <th>Seen</th>
-                <th><span class="visually-hidden">Details</span></th>
+                <th i18n="@@mempool.next-block.source">Source</th>
+                <th class="col-wide" i18n="@@universe.docs.api-block">Block</th>
+                <th class="col-count"><span class="d-none d-sm-inline" i18n="@@universe.graphs.line-count">Transactions</span><span class="d-sm-none" i18n="@@mempool.tmpl.txs">Txs</span></th>
+                <th class="col-wide" i18n="@@13f5a75f3e01e5924e45052d2f336eda8bac37e8">Weight</th>
+                <th i18n="@@universe.graphs.line-fees">Fees</th>
+                <th i18n="@@mempool.offer.seen">Seen</th>
+                <th><span class="visually-hidden" i18n="@@mempool.common.details">Details</span></th>
               </tr>
             </thead>
             <tbody>
@@ -135,21 +135,21 @@ const COMPARE_WAIT_MS = 30_000;
                 <td>{{ formatFees(tmpl.total_fees_sats) }}</td>
                 <td class="text-nowrap" [attr.title]="tmpl.observed_at_utc">{{ ago(tmpl.observed_at_utc) }}</td>
                 <td class="tmpl-more">
-                  <button type="button" [attr.aria-expanded]="opened === tmpl.template_id" [attr.aria-controls]="opened === tmpl.template_id ? 'template-facts' : null" [attr.aria-label]="'More, ' + clock(tmpl.observed_at_utc)" (click)="opened = opened === tmpl.template_id ? '' : tmpl.template_id"><span class="d-none d-sm-inline">More</span><span class="d-sm-none" aria-hidden="true">•••</span></button>
+                  <button type="button" [attr.aria-expanded]="opened === tmpl.template_id" [attr.aria-controls]="opened === tmpl.template_id ? 'template-facts' : null" [attr.aria-label]="'More, ' + clock(tmpl.observed_at_utc)" (click)="opened = opened === tmpl.template_id ? '' : tmpl.template_id"><span class="d-none d-sm-inline" i18n="@@mempool.vault-test.more">More</span><span class="d-sm-none" aria-hidden="true">•••</span></button>
                 </td>
               </tr>
               <tr *ngIf="opened === tmpl.template_id" id="template-facts">
                 <td colspan="7">
                 <dl class="tmpl-facts small mb-0">
-                  <dt>Template</dt><dd class="font-monospace text-break">{{ tmpl.template_id }}</dd>
-                  <dt>Block</dt><dd>{{ tmpl.height | number }}</dd>
-                  <dt>Transactions</dt><dd>{{ tmpl.tx_count | number }}</dd>
-                  <dt>Weight</dt><dd>{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</dd>
-                  <ng-container *ngIf="tmpl.txids.length"><dt>Listed</dt><dd>{{ tmpl.txids.length | number }} of {{ tmpl.tx_count | number }}</dd></ng-container>
-                  <dt>Fingerprint</dt><dd class="font-monospace text-break">{{ tmpl.fingerprint_hash | slice:0:16 }}…</dd>
-                  <dt>Parent block</dt><dd class="font-monospace text-break">{{ tmpl.prev_block_hash }}</dd>
-                  <dt>Seen (UTC)</dt><dd>{{ tmpl.observed_at_utc }}</dd>
-                  <dt>Source</dt><dd>{{ tmpl.observation_context?.provenance || 'Source not reported' }}</dd>
+                  <dt i18n="@@mempool.tmpl.template">Template</dt><dd class="font-monospace text-break">{{ tmpl.template_id }}</dd>
+                  <dt i18n="@@universe.docs.api-block">Block</dt><dd>{{ tmpl.height | number }}</dd>
+                  <dt i18n="@@universe.graphs.line-count">Transactions</dt><dd>{{ tmpl.tx_count | number }}</dd>
+                  <dt i18n="@@13f5a75f3e01e5924e45052d2f336eda8bac37e8">Weight</dt><dd>{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</dd>
+                  <ng-container *ngIf="tmpl.txids.length"><dt i18n="@@mempool.tmpl.listed">Listed</dt><dd i18n="@@mempool.tmpl.n-of-n">{{ tmpl.txids.length | number }} of {{ tmpl.tx_count | number }}</dd></ng-container>
+                  <dt i18n="@@mempool.node-safe.print">Fingerprint</dt><dd class="font-monospace text-break">{{ tmpl.fingerprint_hash | slice:0:16 }}…</dd>
+                  <dt i18n="@@mempool.doge-lab.parent-block">Parent block</dt><dd class="font-monospace text-break">{{ tmpl.prev_block_hash }}</dd>
+                  <dt i18n="@@mempool.tmpl.seen-utc">Seen (UTC)</dt><dd>{{ tmpl.observed_at_utc }}</dd>
+                  <dt i18n="@@mempool.next-block.source">Source</dt><dd>{{ tmpl.observation_context?.provenance || 'Source not reported' }}</dd>
                   <ng-container *ngIf="tmpl.source_type === 'mempool_projection'"><dt>Core template input</dt><dd>{{ tmpl.observation_context?.input_core_template_id || 'Not reported' }}</dd></ng-container>
                 </dl>
                 </td>

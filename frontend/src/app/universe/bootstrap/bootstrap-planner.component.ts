@@ -31,7 +31,7 @@ const GIB = 1073741824;
 
       <form class="panel" (ngSubmit)="calculatePlan()">
         <h2 i18n="@@mempool.plan-node.can-our-node-start-from-a-snapshot">Can our node start from a snapshot?</h2>
-        <button class="btn btn-primary" type="submit" [disabled]="calculating">{{ calculating ? 'Checking…' : 'Check' }}</button>
+        <button class="btn btn-primary" type="submit" [disabled]="calculating">{{ calculating ? say.checking : say.check }}</button>
         <details><summary i18n="@@mempool.plan-node.options">Options</summary>
           <div class="fields">
             <label for="bootstrap-planner-bandwidth"><ng-container i18n="@@mempool.plan-node.download-speed-mbps">Download speed (Mbps)</ng-container><input type="number" inputmode="decimal" min="0" class="form-control" id="bootstrap-planner-bandwidth" name="bandwidth" placeholder="100" [(ngModel)]="bandwidthMbps" (ngModelChange)="clear()"></label>
@@ -51,15 +51,15 @@ const GIB = 1073741824;
           <h2 i18n="@@mempool.plan-node.yes-from-block-n">Yes, from block {{ plan.selected_snapshot.height | number }}</h2>
           <div class="disk">
             <p><b i18n="@@mempool.plan-node.n-gb-needed">{{ whole(plan.requirements.required_bytes) }} GB needed</b><span i18n="@@mempool.plan-node.n-gb-free">{{ whole(plan.requirements.free_bytes) }} GB free</span></p>
-            <div class="bar" role="img" [attr.aria-label]="whole(plan.requirements.required_bytes) + ' of ' + whole(plan.requirements.free_bytes) + ' GB free space needed'"><i [style.width.%]="filled"></i></div>
+            <div class="bar" role="img" [attr.aria-label]="space(whole(plan.requirements.required_bytes), whole(plan.requirements.free_bytes))"><i [style.width.%]="filled"></i></div>
           </div>
           <p *ngIf="plan.estimates.snapshot_download_hours !== null" class="time"><ng-container i18n="@@mempool.plan-node.download-takes-about">Download takes about</ng-container>&ngsp;<b>{{ hours(plan.estimates.snapshot_download_hours).replace(' (assumed)', '') }}</b><ng-container *ngIf="plan.caller_declared.bandwidth_mbps" i18n="@@mempool.plan-node.at-n-mbps"> at {{ plan.caller_declared.bandwidth_mbps }} Mbps</ng-container></p>
-          <p *ngIf="plan.caller_declared.matches_measurement === false">You entered {{ plan.caller_declared.available_disk_gb }} GB. We measured {{ whole(plan.requirements.free_bytes) }} GB.</p>
+          <p *ngIf="plan.caller_declared.matches_measurement === false" i18n="@@mempool.plan-node.you-entered-n-gb-we-measured-n-gb">You entered {{ plan.caller_declared.available_disk_gb }} GB. We measured {{ whole(plan.requirements.free_bytes) }} GB.</p>
           <a class="btn btn-outline-primary" [routerLink]="['/node/bootstrap/snapshot' | relativeUrl, plan.selected_snapshot.height]" i18n="@@mempool.plan-node.see-the-snapshot">See the snapshot</a>
           <details><summary i18n="@@mempool.plan-node.for-experts">For experts</summary>
             <dl>
-              <dt i18n="@@mempool.plan-node.node">Node</dt><dd>Bitcoin Core {{ plan.node_version }}, block {{ plan.measured.tip_height | number }}</dd>
-              <dt i18n="@@mempool.plan-node.can-load-a-snapshot">Can load a snapshot</dt><dd>{{ plan.measured.supports_loadtxoutset === null ? 'Unknown' : plan.measured.supports_loadtxoutset ? 'Yes' : 'No' }}</dd>
+              <dt i18n="@@mempool.plan-node.node">Node</dt><dd i18n="@@mempool.plan-node.bitcoin-core-n-block-n">Bitcoin Core {{ plan.node_version }}, block {{ plan.measured.tip_height | number }}</dd>
+              <dt i18n="@@mempool.plan-node.can-load-a-snapshot">Can load a snapshot</dt><dd>{{ plan.measured.supports_loadtxoutset === null ? say.unknown : plan.measured.supports_loadtxoutset ? say.yes : say.no }}</dd>
               <dt i18n="@@mempool.plan-node.snapshot-block-hash">Snapshot block hash</dt><dd>{{ plan.selected_snapshot.block_hash }}</dd>
               <dt i18n="@@mempool.plan-node.file-sha-256">File SHA-256</dt><dd>{{ plan.selected_snapshot.sha256 }}</dd>
               <dt i18n="@@mempool.plan-node.coin-set-hash">Coin set hash</dt><dd>{{ plan.selected_snapshot.utxo_commitment }}</dd>
@@ -104,6 +104,15 @@ const GIB = 1073741824;
   `],
 })
 export class BootstrapPlannerComponent implements OnInit, OnDestroy {
+  space(need: string | number, free: string | number): string { return $localize`:@@mempool.plan-node.space:${need}:need: of ${free}:free: GB free space needed`; }
+  /** Words the page switches between. */
+  readonly say = {
+    checking: $localize`:@@mempool.common.checking:Checking…`,
+    check: $localize`:@@mempool.common.check:Check`,
+    unknown: $localize`:@@mempool.common.unknown:Unknown`,
+    yes: $localize`:@@mempool.ark.yes:Yes`,
+    no: $localize`:@@mempool.nodes.no:No`,
+  };
   private networkSub?: Subscription;
   private request?: Subscription;
   readonly tabs = [
@@ -151,7 +160,7 @@ export class BootstrapPlannerComponent implements OnInit, OnDestroy {
       case 'node-not-observed': return $localize`:@@mempool.snap-say.silent:The node did not answer`;
       case 'durable-store-unavailable':
       case 'unavailable-node-source': return $localize`:@@mempool.snap-say.off:Not available right now`;
-      default: return rejection.httpStatus === 404 ? 'Not found' : rejection.httpStatus && rejection.httpStatus >= 500 ? 'Not available right now' : 'This does not work';
+      default: return rejection.httpStatus === 404 ? $localize`:@@mempool.plan-node.not-found:Not found` : rejection.httpStatus && rejection.httpStatus >= 500 ? $localize`:@@mempool.sc-tx.not-available-right-now:Not available right now` : $localize`:@@mempool.plan-node.this-does-not-work:This does not work`;
     }
   }
 

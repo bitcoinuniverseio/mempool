@@ -32,6 +32,7 @@ const failed = (error: unknown): Observable<CreaturesViewModel> =>
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WildkinCreaturesComponent implements OnInit, OnDestroy {
+  readonly off = $localize`:@@mempool.common.off:Not available right now.`;
   private request?: Subscription;
   private readonly state = new BehaviorSubject<CreaturesViewModel>({ kind: 'loading' });
   readonly vm$: Observable<CreaturesViewModel> = this.state.asObservable();
