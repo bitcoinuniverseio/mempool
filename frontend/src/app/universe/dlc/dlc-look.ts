@@ -11,6 +11,24 @@ export function kindOf(event: { event_descriptor?: unknown } | null | undefined)
   const type = (event?.event_descriptor as { type?: unknown } | null | undefined)?.type;
   return type === 'enumerated' ? 'One of a few answers' : type === 'numeric' ? 'A number' : 'Not known';
 }
+/**
+ * A question in the words we were given: its possible answers, or the number it wants. A judge names a question with a
+ * code; that code stays beside this and nothing is guessed from it.
+ */
+export function questionOf(event: { event_descriptor?: unknown } | null | undefined): string {
+  const asked = event?.event_descriptor as { type?: unknown; outcomes?: unknown; unit?: unknown } | null | undefined;
+  const text = (value: unknown): string => typeof value === 'string' && value.trim().length <= 24 ? value.trim() : '';
+  if (asked?.type === 'enumerated' && Array.isArray(asked.outcomes)) {
+    const answers = asked.outcomes.map(text);
+    if ((answers.length === 2 || answers.length === 3) && answers.every(Boolean)) {
+      return `${answers.slice(0, -1).join(', ')} or ${answers[answers.length - 1]}?`;
+    }
+    if (answers.length > 3) { return `One of ${answers.length} answers`; }
+  }
+  if (asked?.type === 'numeric' && text(asked.unit)) { return `A number in ${text(asked.unit)}`; }
+  const kind = kindOf(event);
+  return kind === 'Not known' ? 'A question for the judge' : kind;
+}
 export const signedSays = (verified: unknown): string => verified === true ? 'Signature fits' : verified === false ? 'Signature not confirmed' : 'Signature not checked';
 export const healthSays = (health: unknown): string => ({ healthy: 'Answers now', degraded: 'Answers slowly', inactive: 'Does not answer' } as Record<string, string>)[String(health)] ?? 'Not known';
 
@@ -113,6 +131,7 @@ export const DLC_STYLES = `
   .btn + .btn { margin-left: 0; }
   .u-sample-badge { align-self: center; }
   .quiet { color: var(--u-text-secondary); }
+  .code { color: var(--u-text-secondary); font-family: var(--u-font-data); font-size: 0.85rem; overflow-wrap: anywhere; }
   .good { color: var(--u-state-proven); font-weight: 700; }
   .bad { color: var(--u-state-unavailable); font-weight: 700; }
   .field { display: grid; gap: 8px; text-align: left; width: 100%; }

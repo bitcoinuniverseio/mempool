@@ -7,7 +7,7 @@ import { DlcApiService, DlcOverview } from './dlc.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { sourceOff } from '@app/universe/page-state/source-off';
-import { DLC_STYLES, DlcHeadComponent, DlcTryComponent, count, kindOf, signedSays } from './dlc-look';
+import { DLC_STYLES, DlcHeadComponent, DlcTryComponent, count, questionOf, signedSays } from './dlc-look';
 
 @Component({
   selector: 'app-dlc-overview',
@@ -27,7 +27,7 @@ import { DLC_STYLES, DlcHeadComponent, DlcTryComponent, count, kindOf, signedSay
         <p *ngIf="o.verified_conflicts > 0" class="panel alarm" role="alert"><b>Watch out: {{ o.verified_conflicts | number }} {{ o.verified_conflicts === 1 ? 'judge gave' : 'judges gave' }} two answers to the same question.</b></p>
         <h2 class="mid">Judges and their questions</h2>
         <p class="mid">{{ count(o.healthy_oracles) }} of {{ count(o.total_oracles) }} judges answer now</p>
-        <ul class="cards"><li *ngFor="let ev of o.recent_events" class="question"><a [routerLink]="['/contracts/dlc/event' | relativeUrl, ev.event_id]"><span>{{ ev.event_id }}</span></a><span class="kind">{{ kindOf(ev) }}</span><span *ngIf="ev.maturity_formatted" class="quiet">{{ ev.maturity_formatted }}</span><span class="signed" [class.good]="ev.verified === true">{{ signedSays(ev.verified) }}</span></li></ul>
+        <ul class="cards"><li *ngFor="let ev of o.recent_events" class="question"><a [routerLink]="['/contracts/dlc/event' | relativeUrl, ev.event_id]"><span>{{ questionOf(ev) }}</span></a><span class="code">{{ ev.event_id }}</span><span *ngIf="ev.maturity_formatted" class="quiet">{{ ev.maturity_formatted }}</span><span class="signed" [class.good]="ev.verified === true">{{ signedSays(ev.verified) }}</span></li></ul>
         <p class="mid"><a class="btn btn-outline-primary" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">See all judges</a></p>
       </ng-container>
     </div>
@@ -38,7 +38,7 @@ import { DLC_STYLES, DlcHeadComponent, DlcTryComponent, count, kindOf, signedSay
 })
 export class DlcOverviewComponent implements OnInit, OnDestroy {
   readonly count = count;
-  readonly kindOf = kindOf;
+  readonly questionOf = questionOf;
   readonly signedSays = signedSays;
   loading = true;
   error: string | null = null;

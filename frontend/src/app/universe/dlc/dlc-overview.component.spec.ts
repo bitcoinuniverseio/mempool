@@ -38,7 +38,8 @@ describe('DLC overview response contract', () => {
   it.each([undefined, null, 'numeric', { descriptor_type: 'numeric' }, { type: 'unexpected' }])(
     'shows a missing or unsupported descriptor honestly: %j', event_descriptor => {
       const page = render({ event_descriptor });
-      expect(page.querySelector('.question .kind')?.textContent).toBe('Not known');
+      expect(page.querySelector('.question a')?.textContent).toBe('A question for the judge');
+      expect(page.querySelector('.question .code')?.textContent).toBe('event-1');
       expect(page.querySelector('.question .signed')?.textContent).toBe('Signature not checked');
     });
 });
