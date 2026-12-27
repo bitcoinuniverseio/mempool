@@ -24110,6 +24110,250 @@
         <source>New list</source>
         <target>Nueva lista</target>
       </trans-unit>
+      <trans-unit id="mempool.watch.title" datatype="html">
+        <source>Watch lists</source>
+        <target>Listas de seguimiento</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.hello" datatype="html">
+        <source>Know when your Bitcoin moves</source>
+        <target>Entérate cuando tu Bitcoin se mueva</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.watch" datatype="html">
+        <source>Watch it</source>
+        <target>Vigilar</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.retry" datatype="html">
+        <source>Retry</source>
+        <target>Reintentar</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.news" datatype="html">
+        <source>What happened</source>
+        <target>Qué ha pasado</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.refresh" datatype="html">
+        <source>Refresh</source>
+        <target>Actualizar</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.loading" datatype="html">
+        <source>Loading…</source>
+        <target>Cargando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.no-news" datatype="html">
+        <source>Nothing yet.</source>
+        <target>Nada todavía.</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.read" datatype="html">
+        <source>Mark read</source>
+        <target>Marcar como leído</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.delete" datatype="html">
+        <source>Delete</source>
+        <target>Borrar</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.delete-sure" datatype="html">
+        <source>Delete this list and its alerts? This can't be undone.</source>
+        <target>¿Borrar esta lista y sus avisos? No se puede deshacer.</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.keep" datatype="html">
+        <source>Keep</source>
+        <target>Conservar</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.delete-yes" datatype="html">
+        <source>Delete list</source>
+        <target>Borrar lista</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.watching" datatype="html">
+        <source>Watching</source>
+        <target>Vigilando</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.nothing" datatype="html">
+        <source>Nothing yet.</source>
+        <target>Nada todavía.</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.not-watched" datatype="html">
+        <source>Not watched. Remove it and paste it again.</source>
+        <target>No se vigila. Quítalo y pégalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.remove" datatype="html">
+        <source>Remove</source>
+        <target>Quitar</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.range" datatype="html">
+        <source>Only this range of addresses is watched.</source>
+        <target>Solo se vigila este rango de direcciones.</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.alerts" datatype="html">
+        <source>Alert me when</source>
+        <target>Avísame cuando</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.add-alert" datatype="html">
+        <source>Add alert</source>
+        <target>Añadir aviso</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.no-servers" datatype="html">
+        <source>Your servers can't be loaded right now.</source>
+        <target>Tus servidores no se pueden cargar ahora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.privacy" datatype="html">
+        <source>Privacy</source>
+        <target>Privacidad</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.privacy-text" datatype="html">
+        <source>Addresses are hashed before they are stored. Hashing is not encryption. Names are stored as you type them.</source>
+        <target>Las direcciones se guardan como hash. Un hash no es cifrado. Los nombres se guardan tal como los escribes.</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.create" datatype="html">
+        <source>Create</source>
+        <target>Crear</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.paste" datatype="html">
+        <source>Paste an address or payment</source>
+        <target>Pega una dirección o un pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.key" datatype="html">
+        <source>Key</source>
+        <target>Clave</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.paste-label" datatype="html">
+        <source>Address or payment to watch</source>
+        <target>Dirección o pago a vigilar</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.label" datatype="html">
+        <source>Name, like Savings</source>
+        <target>Nombre, por ejemplo Ahorros</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.label-label" datatype="html">
+        <source>Name for it</source>
+        <target>Nombre</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.kind" datatype="html">
+        <source>What it is</source>
+        <target>Qué es</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.where" datatype="html">
+        <source>Where to send it</source>
+        <target>Dónde avisar</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.server" datatype="html">
+        <source>Server</source>
+        <target>Servidor</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.from-number" datatype="html">
+        <source>From number</source>
+        <target>Desde el número</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.how-many" datatype="html">
+        <source>How many (up to 1000)</source>
+        <target>Cuántas (hasta 1000)</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.tell-here" datatype="html">
+        <source>Tell me here</source>
+        <target>Avísame aquí</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.tell-server" datatype="html">
+        <source>Tell my server</source>
+        <target>Avisa a mi servidor</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.savings" datatype="html">
+        <source>Savings</source>
+        <target>Ahorros</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.kind-address" datatype="html">
+        <source>Address</source>
+        <target>Dirección</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.kind-payment" datatype="html">
+        <source>Payment</source>
+        <target>Pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.kind-coin" datatype="html">
+        <source>One coin of a payment</source>
+        <target>Una moneda de un pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.kind-wallet" datatype="html">
+        <source>Whole wallet</source>
+        <target>Billetera completa</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.confirmed" datatype="html">
+        <source>It is confirmed</source>
+        <target>Se confirme</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.moves" datatype="html">
+        <source>Money moves</source>
+        <target>Se mueva dinero</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.replaced" datatype="html">
+        <source>It is replaced</source>
+        <target>Se reemplace</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.fees" datatype="html">
+        <source>Fees pass a level</source>
+        <target>Las comisiones pasen un nivel</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.undone" datatype="html">
+        <source>It is undone</source>
+        <target>Se deshaga</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.live-off" datatype="html">
+        <source>Live alerts off</source>
+        <target>Avisos en vivo desactivados</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.live-on" datatype="html">
+        <source>Live alerts on</source>
+        <target>Avisos en vivo activados</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.connecting" datatype="html">
+        <source>Connecting…</source>
+        <target>Conectando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.no-block" datatype="html">
+        <source>Not in a block yet</source>
+        <target>Aún no está en un bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.block" datatype="html">
+        <source>Block</source>
+        <target>Bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.from" datatype="html">
+        <source>From</source>
+        <target>Desde</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.on" datatype="html">
+        <source>On</source>
+        <target>Activado</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.off" datatype="html">
+        <source>Off</source>
+        <target>Desactivado</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.fee" datatype="html">
+        <source>Fee, in sat/vB</source>
+        <target>Comisión, en sat/vB</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.smallest" datatype="html">
+        <source>Smallest amount, in sats (optional)</source>
+        <target>Importe mínimo, en sats (opcional)</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.stop" datatype="html">
+        <source>Stop watching</source>
+        <target>Dejar de vigilar</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.remove-alert" datatype="html">
+        <source>Remove alert</source>
+        <target>Quitar aviso</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.secret" datatype="html">
+        <source>This looks like a private key or seed phrase. It was not sent.</source>
+        <target>Parece una clave privada o frase semilla. No se envió.</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.descriptor" datatype="html">
+        <source>To watch a wallet, paste its full descriptor.</source>
+        <target>Para vigilar una billetera, pega su descriptor completo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.key-refused" datatype="html">
+        <source>Your key was not accepted.</source>
+        <target>Tu clave no fue aceptada.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -15,14 +15,15 @@ export const ENTITY_TYPES = ['address', 'txid', 'outpoint', 'descriptor'] as con
 export const CONDITION_TYPES = ['confirmation', 'value_transfer', 'rbf_replacement', 'feerate_cross', 'reorg_displaced'] as const;
 
 const KIND_NAMES: Record<string, string> = {
-  address: 'Address', txid: 'Payment', outpoint: 'One output of a payment', descriptor: 'Wallet (descriptor)',
+  address: $localize`:@@mempool.watch.kind-address:Address`, txid: $localize`:@@mempool.watch.kind-payment:Payment`,
+  outpoint: $localize`:@@mempool.watch.kind-coin:One coin of a payment`, descriptor: $localize`:@@mempool.watch.kind-wallet:Whole wallet`,
 };
 const CONDITIONS: Record<string, { name: string; icon: string }> = {
-  confirmation: { name: 'It is confirmed', icon: 'M4 12.500l5 5L20 6.500' },
-  value_transfer: { name: 'Money moves', icon: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4' },
-  rbf_replacement: { name: 'It is replaced', icon: 'M5 9a7.500 7.500 0 0 1 13.500-1.500M19 4v4h-4M19 15a7.500 7.500 0 0 1-13.500 1.500M5 20v-4h4' },
-  feerate_cross: { name: 'Fees pass a level', icon: 'M4 18a8.500 8.500 0 1 1 16 0M12 17l4-6' },
-  reorg_displaced: { name: 'It is undone', icon: 'M9 5 4 10l5 5M4 10h10a5.500 5.500 0 0 1 0 11h-3' },
+  confirmation: { name: $localize`:@@mempool.watch.confirmed:It is confirmed`, icon: 'M4 12.500l5 5L20 6.500' },
+  value_transfer: { name: $localize`:@@mempool.watch.moves:Money moves`, icon: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4' },
+  rbf_replacement: { name: $localize`:@@mempool.watch.replaced:It is replaced`, icon: 'M5 9a7.500 7.500 0 0 1 13.500-1.500M19 4v4h-4M19 15a7.500 7.500 0 0 1-13.500 1.500M5 20v-4h4' },
+  feerate_cross: { name: $localize`:@@mempool.watch.fees:Fees pass a level`, icon: 'M4 18a8.500 8.500 0 1 1 16 0M12 17l4-6' },
+  reorg_displaced: { name: $localize`:@@mempool.watch.undone:It is undone`, icon: 'M9 5 4 10l5 5M4 10h10a5.500 5.500 0 0 1 0 11h-3' },
 };
 
 /** What the pasted text is. A person can still choose another kind. */
@@ -76,7 +77,7 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
   entityLabel: Record<string, string> = {};
   descriptorStart: Record<string, number> = {};
   descriptorCount: Record<string, number> = {};
-  liveStatus = 'Live alerts off';
+  liveStatus = $localize`:@@mempool.watch.live-off:Live alerts off`;
   ruleCondition: Record<string, string> = {};
   ruleThreshold: Record<string, number | null> = {};
   ruleChannel: Record<string, string> = {};
@@ -84,7 +85,7 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
 
   private requests=new Map<string,Subscription>();private context=new Subscription();private revision=0;private destroyed=false;
   webhookError:string|null=null;notificationError:string|null=null;loadingNotifications=false;
-  private reset():void {this.starting?.unsubscribe();this.startRaw='';this.startError=null;this.pastedKey='';this.keyCopied=false;this.confirming=null;this.descriptorStart={};this.descriptorCount={};this.liveStatus='Live alerts off';this.revision++;for(const s of this.requests.values())s.unsubscribe();this.requests.clear();this.watchlists=[];this.webhooks=[];this.notifications=[];this.entityType={};this.entityRaw={};this.entityLabel={};this.ruleCondition={};this.ruleThreshold={};this.ruleChannel={};this.ruleWebhook={};this.newName='';this.loading=false;this.loadingNotifications=false;this.busy=false;this.loadError=null;this.webhookError=null;this.notificationError=null;}
+  private reset():void {this.starting?.unsubscribe();this.startRaw='';this.startError=null;this.pastedKey='';this.keyCopied=false;this.confirming=null;this.descriptorStart={};this.descriptorCount={};this.liveStatus=$localize`:@@mempool.watch.live-off:Live alerts off`;this.revision++;for(const s of this.requests.values())s.unsubscribe();this.requests.clear();this.watchlists=[];this.webhooks=[];this.notifications=[];this.entityType={};this.entityRaw={};this.entityLabel={};this.ruleCondition={};this.ruleThreshold={};this.ruleChannel={};this.ruleWebhook={};this.newName='';this.loading=false;this.loadingNotifications=false;this.busy=false;this.loadError=null;this.webhookError=null;this.notificationError=null;}
   private track(slot:string,source:Observable<any>,observer:any):void {
     if(this.destroyed||!this.hasKey)return;this.requests.get(slot)?.unsubscribe();const revision=this.revision,key=this.ownerKey.key,network=this.state?.network;
     const current=()=>!this.destroyed&&revision===this.revision&&key===this.ownerKey.key&&network===this.state?.network;
@@ -119,6 +120,14 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
       this.cdr.markForCheck();
     }));
   }
+
+  readonly say = {
+    noBlock: $localize`:@@mempool.watch.no-block:Not in a block yet`, block: $localize`:@@mempool.watch.block:Block`,
+    from: $localize`:@@mempool.watch.from:From`, on: $localize`:@@mempool.watch.on:On`, off: $localize`:@@mempool.watch.off:Off`,
+    fee: $localize`:@@mempool.watch.fee:Fee, in sat/vB`, smallest: $localize`:@@mempool.watch.smallest:Smallest amount, in sats (optional)`,
+    read: $localize`:@@mempool.watch.read:Mark read`, stop: $localize`:@@mempool.watch.stop:Stop watching`,
+    removeAlert: $localize`:@@mempool.watch.remove-alert:Remove alert`, remove: $localize`:@@mempool.watch.delete:Delete`,
+  };
 
   /** The first item. One press makes the account, the list and the alert behind it. */
   startRaw = '';
@@ -223,8 +232,8 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
   /** Why this text is not sent, or null. */
   refusal(text: string | undefined): string | null {
     const value = (text || '').trim();
-    if (looksSecretLike(value)) { return 'This looks like a private key or seed phrase. It was not sent.'; }
-    if (/^[a-z]pub[1-9A-HJ-NP-Za-km-z]{50,}$/.test(value)) { return 'To watch a wallet, paste its full descriptor.'; }
+    if (looksSecretLike(value)) { return $localize`:@@mempool.watch.secret:This looks like a private key or seed phrase. It was not sent.`; }
+    if (/^[a-z]pub[1-9A-HJ-NP-Za-km-z]{50,}$/.test(value)) { return $localize`:@@mempool.watch.descriptor:To watch a wallet, paste its full descriptor.`; }
     return null;
   }
   kindName(kind: string): string { return KIND_NAMES[kind] ?? kind; }
@@ -258,7 +267,7 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
   }
 
   private failure(err: any, _fallback: string): string {
-    if (err?.status === 401) { return 'Key not accepted. Use a valid key from the developer page.'; }
+    if (err?.status === 401) { return $localize`:@@mempool.watch.key-refused:Your key was not accepted.`; }
     return $localize`:@@mempool.common.off:Not available right now.`;
   }
 

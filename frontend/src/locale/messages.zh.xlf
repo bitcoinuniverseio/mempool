@@ -24110,6 +24110,250 @@
         <source>New list</source>
         <target>新建列表</target>
       </trans-unit>
+      <trans-unit id="mempool.watch.title" datatype="html">
+        <source>Watch lists</source>
+        <target>观察列表</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.hello" datatype="html">
+        <source>Know when your Bitcoin moves</source>
+        <target>比特币一动，您就知道</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.watch" datatype="html">
+        <source>Watch it</source>
+        <target>开始观察</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.retry" datatype="html">
+        <source>Retry</source>
+        <target>重试</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.news" datatype="html">
+        <source>What happened</source>
+        <target>最新动态</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.refresh" datatype="html">
+        <source>Refresh</source>
+        <target>刷新</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.loading" datatype="html">
+        <source>Loading…</source>
+        <target>加载中…</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.no-news" datatype="html">
+        <source>Nothing yet.</source>
+        <target>暂无内容。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.read" datatype="html">
+        <source>Mark read</source>
+        <target>标为已读</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.delete" datatype="html">
+        <source>Delete</source>
+        <target>删除</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.delete-sure" datatype="html">
+        <source>Delete this list and its alerts? This can't be undone.</source>
+        <target>删除此列表及其提醒？此操作无法撤销。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.keep" datatype="html">
+        <source>Keep</source>
+        <target>保留</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.delete-yes" datatype="html">
+        <source>Delete list</source>
+        <target>删除列表</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.watching" datatype="html">
+        <source>Watching</source>
+        <target>正在观察</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.nothing" datatype="html">
+        <source>Nothing yet.</source>
+        <target>暂无内容。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.not-watched" datatype="html">
+        <source>Not watched. Remove it and paste it again.</source>
+        <target>未在观察。请移除后重新粘贴。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.remove" datatype="html">
+        <source>Remove</source>
+        <target>移除</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.range" datatype="html">
+        <source>Only this range of addresses is watched.</source>
+        <target>只观察此范围内的地址。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.alerts" datatype="html">
+        <source>Alert me when</source>
+        <target>在以下情况提醒我</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.add-alert" datatype="html">
+        <source>Add alert</source>
+        <target>添加提醒</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.no-servers" datatype="html">
+        <source>Your servers can't be loaded right now.</source>
+        <target>目前无法加载您的服务器。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.privacy" datatype="html">
+        <source>Privacy</source>
+        <target>隐私</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.privacy-text" datatype="html">
+        <source>Addresses are hashed before they are stored. Hashing is not encryption. Names are stored as you type them.</source>
+        <target>地址以哈希形式保存。哈希不是加密。名称按您输入的内容保存。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.create" datatype="html">
+        <source>Create</source>
+        <target>创建</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.paste" datatype="html">
+        <source>Paste an address or payment</source>
+        <target>粘贴地址或付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.key" datatype="html">
+        <source>Key</source>
+        <target>密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.paste-label" datatype="html">
+        <source>Address or payment to watch</source>
+        <target>要观察的地址或付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.label" datatype="html">
+        <source>Name, like Savings</source>
+        <target>名称，例如储蓄</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.label-label" datatype="html">
+        <source>Name for it</source>
+        <target>名称</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.kind" datatype="html">
+        <source>What it is</source>
+        <target>类型</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.where" datatype="html">
+        <source>Where to send it</source>
+        <target>发送到哪里</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.server" datatype="html">
+        <source>Server</source>
+        <target>服务器</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.from-number" datatype="html">
+        <source>From number</source>
+        <target>起始编号</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.how-many" datatype="html">
+        <source>How many (up to 1000)</source>
+        <target>数量（最多 1000）</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.tell-here" datatype="html">
+        <source>Tell me here</source>
+        <target>在此提醒我</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.tell-server" datatype="html">
+        <source>Tell my server</source>
+        <target>通知我的服务器</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.savings" datatype="html">
+        <source>Savings</source>
+        <target>储蓄</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.kind-address" datatype="html">
+        <source>Address</source>
+        <target>地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.kind-payment" datatype="html">
+        <source>Payment</source>
+        <target>付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.kind-coin" datatype="html">
+        <source>One coin of a payment</source>
+        <target>付款中的一个币</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.kind-wallet" datatype="html">
+        <source>Whole wallet</source>
+        <target>整个钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.confirmed" datatype="html">
+        <source>It is confirmed</source>
+        <target>已确认</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.moves" datatype="html">
+        <source>Money moves</source>
+        <target>资金移动</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.replaced" datatype="html">
+        <source>It is replaced</source>
+        <target>被替换</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.fees" datatype="html">
+        <source>Fees pass a level</source>
+        <target>手续费越过设定值</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.undone" datatype="html">
+        <source>It is undone</source>
+        <target>被撤销</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.live-off" datatype="html">
+        <source>Live alerts off</source>
+        <target>实时提醒已关闭</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.live-on" datatype="html">
+        <source>Live alerts on</source>
+        <target>实时提醒已开启</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.connecting" datatype="html">
+        <source>Connecting…</source>
+        <target>连接中…</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.no-block" datatype="html">
+        <source>Not in a block yet</source>
+        <target>尚未进入区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.block" datatype="html">
+        <source>Block</source>
+        <target>区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.from" datatype="html">
+        <source>From</source>
+        <target>从</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.on" datatype="html">
+        <source>On</source>
+        <target>开启</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.off" datatype="html">
+        <source>Off</source>
+        <target>关闭</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.fee" datatype="html">
+        <source>Fee, in sat/vB</source>
+        <target>手续费（sat/vB）</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.smallest" datatype="html">
+        <source>Smallest amount, in sats (optional)</source>
+        <target>最小金额，以 sats 计（可选）</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.stop" datatype="html">
+        <source>Stop watching</source>
+        <target>停止观察</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.remove-alert" datatype="html">
+        <source>Remove alert</source>
+        <target>移除提醒</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.secret" datatype="html">
+        <source>This looks like a private key or seed phrase. It was not sent.</source>
+        <target>这看起来像私钥或助记词，并未发送。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.descriptor" datatype="html">
+        <source>To watch a wallet, paste its full descriptor.</source>
+        <target>要观察钱包，请粘贴完整的描述符。</target>
+      </trans-unit>
+      <trans-unit id="mempool.watch.key-refused" datatype="html">
+        <source>Your key was not accepted.</source>
+        <target>您的密钥未被接受。</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
