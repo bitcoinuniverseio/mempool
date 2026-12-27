@@ -144,6 +144,7 @@ export const GLOBAL_STYLES = `
   .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); list-style: none; margin: 0 0 16px; padding: 0; }
   .core { background: var(--u-logo-plate); border-radius: 50%; flex: none; }
   .cards > li { align-content: start; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; padding: 16px; }
+  .cards > li:only-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 480px); }
   .cards b { font-size: 1.1rem; }
   .quiet { color: var(--u-text-secondary); }
   .good { color: var(--u-state-proven); font-weight: 700; }
