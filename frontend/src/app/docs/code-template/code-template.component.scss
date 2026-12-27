@@ -83,8 +83,8 @@ li.nav-item {
   }
 }
 
-// The wrapping sits on the box itself. Set only on the code inside, older
-// WebKit still laid out one long line at 320px and hid that it scrolled.
+// The wrapping sits on the box itself. Set only on the code inside, some boxes
+// were 3 to 4 pixels too wide in older WebKit at 320 and 390px.
 pre {
   display: block;
   font-size: 87.5%;

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef, HostListener, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -15,6 +15,8 @@ interface Slice extends BlockspaceKind { readonly id: string; readonly space: nu
 /** Below this share a tile is too thin to read or tap, so it is named under the map instead. */
 const THIN = { wide: 0.8, narrow: 3 };
 const FULL_BLOCK = 4_000_000;
+/** The space around the button of a tile, both sides together. */
+const TILE_GAP = 6;
 
 @Component({
   selector: 'app-blockspace-overview',
@@ -38,6 +40,21 @@ export class BlockspaceOverviewComponent implements OnInit, OnDestroy {
 
   private narrow = typeof window !== 'undefined' && window.innerWidth < 640;
   private sub?: Subscription;
+  private box = { width: 0, height: 0 };
+  private boxWatch?: ResizeObserver;
+
+  /** The map comes and goes with the data, so each new one is measured again. */
+  @ViewChild('map') set map(ref: ElementRef<HTMLElement> | undefined) {
+    this.boxWatch?.disconnect();
+    if (!ref || typeof ResizeObserver === 'undefined') { return; }
+    this.boxWatch = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (width === this.box.width && height === this.box.height) { return; }
+      this.box = { width, height };
+      this.cd.detectChanges();
+    });
+    this.boxWatch.observe(ref.nativeElement);
+  }
 
   constructor(
     private blockspaceApi: BlockspaceApiService,
@@ -67,6 +84,11 @@ export class BlockspaceOverviewComponent implements OnInit, OnDestroy {
 
   size(slice: Slice): number | null {
     return this.measure === 'space' ? slice.space : slice.fees;
+  }
+
+  /** True if the tile is at most this wide or this high, in pixels. False until the map is measured. */
+  fits(tile: MapTile<Slice>, width: number, height = width): boolean {
+    return this.box.width > 0 && (tile.w / 100 * this.box.width - TILE_GAP <= width || tile.h / 100 * this.box.height - TILE_GAP <= height);
   }
 
   pct(part: unknown, total: unknown): string {
@@ -100,6 +122,7 @@ export class BlockspaceOverviewComponent implements OnInit, OnDestroy {
   }
 
   public ngOnDestroy(): void {
+    this.boxWatch?.disconnect();
     this.sub?.unsubscribe();
   }
 

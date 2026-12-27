@@ -38,7 +38,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .level.high { color: var(--u-state-pending); }
 
 .map { aspect-ratio: 2.6; margin-bottom: var(--u-space-4); position: relative; }
-.map li { container-type: size; padding: 3px; position: absolute; transition: left 350ms ease, top 350ms ease, width 350ms ease, height 350ms ease; }
+.map li { padding: 3px; position: absolute; transition: left 350ms ease, top 350ms ease, width 350ms ease, height 350ms ease; }
 
 .waiting { animation: bs-wait 1.4s ease-in-out infinite alternate; background: var(--u-surface-sunken); border-radius: var(--u-radius-lg); }
 @keyframes bs-wait { to { background-color: var(--u-surface-raised); } }
@@ -69,17 +69,21 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--u-focus-ring); 
 .tile img, .who img { border-radius: 10px; }
 .tile svg, .who svg { fill: none; flex-shrink: 0; height: 36px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 36px; }
 
-// A tile shows what fits: everything, then no name, then the figure alone.
-@container (max-width: 125px) or (max-height: 125px) {
-  .tile { align-items: center; gap: 2px; justify-content: center; padding: 4px; }
-  .tile .name { display: none; }
-  .tile strong { font-size: var(--u-text-sm); }
-  .tile img, .tile svg { height: 22px; width: 22px; }
+// A tile shows what fits: everything, then no name, then the figure alone. The
+// component measures the map, because older WebKit (iPhone on iOS 18) closes the
+// page when the phone is turned and a rule asks for the size of a container.
+.tile.snug {
+  align-items: center;
+  gap: 2px;
+  justify-content: center;
+  padding: 4px;
+
+  .name { display: none; }
+  strong { font-size: var(--u-text-sm); }
+  img, svg { height: 22px; width: 22px; }
 }
 
-@container (max-width: 44px) or (max-height: 50px) {
-  .tile img, .tile svg { display: none; }
-}
+.tile.tiny img, .tile.tiny svg { display: none; }
 
 .panel { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); margin-bottom: var(--u-space-4); padding: var(--u-space-4) var(--u-space-5); }
 .panel h2 { font-size: var(--u-text-lg); margin: 0; }

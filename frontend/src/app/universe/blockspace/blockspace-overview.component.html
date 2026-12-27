@@ -17,9 +17,9 @@
       </a>
     </div>
 
-    <ul class="map" *ngIf="tiles.length; else uncounted">
+    <ul #map class="map" *ngIf="tiles.length; else uncounted">
       <li *ngFor="let t of tiles; trackBy: trackSlice" [style.left.%]="t.x" [style.top.%]="t.y" [style.width.%]="t.w" [style.height.%]="t.h">
-        <button type="button" class="tile" [ngClass]="t.item.group" [attr.aria-pressed]="picked?.id === t.item.id"
+        <button type="button" class="tile" [ngClass]="t.item.group" [class.snug]="fits(t, 125)" [class.tiny]="fits(t, 44, 50)" [attr.aria-pressed]="picked?.id === t.item.id"
           [attr.aria-label]="t.item.name + ', ' + percent(size(t.item))" [title]="t.item.name" (click)="picked = t.item">
           <ng-container *ngTemplateOutlet="picture; context: { $implicit: t.item }"></ng-container>
           <span class="name">{{ t.item.name }}</span>

@@ -223,7 +223,7 @@ const COMPARE_WAIT_MS = 30_000;
     .nb-pick { display: flex; flex-wrap: wrap; gap: var(--u-space-2); margin-top: var(--u-space-4); }
     .nb-pick button { background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-pill); color: var(--u-text-primary); min-height: 2.75rem; padding: 0 var(--u-space-4); }
     .nb-pick button[aria-pressed='true'] { border-color: var(--u-brand); box-shadow: inset 0 0 0 1px var(--u-brand); }
-    .nb-chart { container-type: inline-size; margin-top: var(--u-space-5); }
+    .nb-chart { margin-top: var(--u-space-5); }
     .nb-chart h3 { font-size: 1rem; margin: 0 0 var(--u-space-3); }
     .nb-bars { align-items: flex-end; display: flex; height: 10rem; position: relative; }
     .nb-bars i { background: var(--u-chart-1); background-clip: content-box; border-radius: 6px 6px 0 0; flex: 1 1 0; opacity: 0.45; padding-inline: 1px; }
@@ -231,8 +231,8 @@ const COMPARE_WAIT_MS = 30_000;
     .nb-bars i.on { box-shadow: inset 0 0 0 2px var(--u-text-primary); opacity: 1; }
     /* The slider covers the bars. Its thumb is one bar wide, so a tap lands on the bar under the finger. */
     .nb-bars input { appearance: none; background: transparent; cursor: ew-resize; height: 100%; inset: 0; margin: 0; opacity: 0; position: absolute; touch-action: pan-y; width: 100%; }
-    .nb-bars input::-webkit-slider-thumb { appearance: none; height: 10rem; width: calc(100cqw / var(--n)); }
-    .nb-bars input::-moz-range-thumb { border: 0; height: 10rem; width: calc(100cqw / var(--n)); }
+    .nb-bars input::-webkit-slider-thumb { appearance: none; height: 10rem; width: calc(100% / var(--n)); }
+    .nb-bars input::-moz-range-thumb { border: 0; height: 10rem; width: calc(100% / var(--n)); }
     .nb-bars:focus-within { outline: 2px solid var(--u-focus-ring); outline-offset: 4px; }
     .nb-runs { display: flex; }
     .nb-runs span { border-top: 4px solid var(--u-chart-1); color: var(--u-text-secondary); display: flex; flex: 1 1 0; font-size: var(--u-text-sm); justify-content: center; min-width: 0; padding-top: var(--u-space-1); white-space: nowrap; }
