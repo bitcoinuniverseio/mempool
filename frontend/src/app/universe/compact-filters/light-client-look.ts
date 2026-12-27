@@ -16,7 +16,7 @@ export function blockOf(input: unknown): string | null {
 }
 export const sizeOf = (bytes: number): string => bytes < 1000 ? `${bytes} bytes` : `${(bytes / 1000).toFixed(bytes < 100_000 ? 1 : 0)} KB`;
 export const serverGood = (p: CompactFilterProvider): boolean => p.supports_compact_filters === true && p.has_conflicting_headers === false;
-export const serverSays = (p: CompactFilterProvider): string => p.has_conflicting_headers ? 'Gave a different answer' : serverGood(p) ? 'Answers match' : p.supports_compact_filters === false ? 'Sends no filters' : 'Not checked yet';
+export const serverSays = (p: CompactFilterProvider): string => p.has_conflicting_headers ? $localize`:@@mempool.light.other:Gave a different answer` : serverGood(p) ? $localize`:@@mempool.light.match:Answers match` : p.supports_compact_filters === false ? $localize`:@@mempool.light.no-filter:Sends no filters` : $localize`:@@mempool.light.unchecked:Not checked yet`;
 
 /** The heading and tabs of the light wallet pages. */
 @Component({
@@ -36,7 +36,7 @@ export const serverSays = (p: CompactFilterProvider): string => p.has_conflictin
 })
 export class LightHeadComponent {
   @Input() heading = '';
-  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: 'Start', path: '' }, { name: 'Find', path: '/scan' }, { name: 'Filters', path: '/filters' }, { name: 'Check', path: '/verify' }, { name: 'Servers', path: '/providers', also: ['/network/light-client/provider'] }, { name: 'Privacy', path: '/privacy' }];
+  readonly tabs: readonly { name: string; path: string; also?: readonly string[] }[] = [{ name: $localize`:@@mempool.snap-say.t-start:Start`, path: '' }, { name: $localize`:@@mempool.light.t-find:Find`, path: '/scan' }, { name: $localize`:@@mempool.light.t-filters:Filters`, path: '/filters' }, { name: $localize`:@@mempool.common.check:Check`, path: '/verify' }, { name: $localize`:@@mempool.light.t-servers:Servers`, path: '/providers', also: ['/network/light-client/provider'] }, { name: $localize`:@@mempool.zpriv.privacy:Privacy`, path: '/privacy' }];
 }
 
 /** What the server pages show while nobody watches filter servers for us. */

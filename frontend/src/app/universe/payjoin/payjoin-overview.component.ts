@@ -5,7 +5,7 @@ import { Subscription } from 'rxjs';
 import { PayjoinApiService, PayjoinOverview } from './payjoin.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
-interface Coin { who: 'You' | 'Shop'; btc: string; y: number }
+interface Coin { who: $localize`:@@mempool.pj-home.you:You` | $localize`:@@mempool.pj-home.shop:Shop`; btc: string; y: number }
 interface Way { name: string; alt: string; ins: Coin[]; outs: Coin[]; seen: string; hidden: boolean }
 
 /**
@@ -14,14 +14,14 @@ interface Way { name: string; alt: string; ins: Coin[]; outs: Coin[]; seen: stri
  */
 export const WAYS: Way[] = [
   {
-    name: 'Normal payment', alt: 'You put in 0.05. The shop gets 0.01 and you get 0.04 back.', hidden: false,
-    ins: [{ who: 'You', btc: '0.05', y: 62 }], outs: [{ who: 'Shop', btc: '0.01', y: 28 }, { who: 'You', btc: '0.04', y: 96 }],
-    seen: 'Others can guess you paid 0.01',
+    name: $localize`:@@mempool.pj-home.normal:Normal payment`, alt: $localize`:@@mempool.pj-home.alt-normal:You put in 0.05. The shop gets 0.01 and you get 0.04 back.`, hidden: false,
+    ins: [{ who: $localize`:@@mempool.pj-home.you:You`, btc: '0.05', y: 62 }], outs: [{ who: $localize`:@@mempool.pj-home.shop:Shop`, btc: '0.01', y: 28 }, { who: $localize`:@@mempool.pj-home.you:You`, btc: '0.04', y: 96 }],
+    seen: $localize`:@@mempool.pj-home.seen-normal:Others can guess you paid 0.01`,
   },
   {
-    name: 'Payjoin', alt: 'You put in 0.05 and the shop puts in 0.02. The shop gets 0.03 and you get 0.04 back.', hidden: true,
-    ins: [{ who: 'You', btc: '0.05', y: 28 }, { who: 'Shop', btc: '0.02', y: 96 }], outs: [{ who: 'Shop', btc: '0.03', y: 28 }, { who: 'You', btc: '0.04', y: 96 }],
-    seen: 'The 0.01 shows up nowhere',
+    name: 'Payjoin', alt: $localize`:@@mempool.pj-home.alt-pj:You put in 0.05 and the shop puts in 0.02. The shop gets 0.03 and you get 0.04 back.`, hidden: true,
+    ins: [{ who: $localize`:@@mempool.pj-home.you:You`, btc: '0.05', y: 28 }, { who: $localize`:@@mempool.pj-home.shop:Shop`, btc: '0.02', y: 96 }], outs: [{ who: $localize`:@@mempool.pj-home.shop:Shop`, btc: '0.03', y: 28 }, { who: $localize`:@@mempool.pj-home.you:You`, btc: '0.04', y: 96 }],
+    seen: $localize`:@@mempool.pj-home.seen-pj:The 0.01 shows up nowhere`,
   },
 ];
 

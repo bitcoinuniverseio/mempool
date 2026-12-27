@@ -25662,6 +25662,170 @@
         <source>See Payjoin wallets</source>
         <target>查看支持 Payjoin 的钱包</target>
       </trans-unit>
+      <trans-unit id="mempool.held.no-wait-check" datatype="html">
+        <source>Waiting payments could not be checked.</source>
+        <target>无法核对等待中的付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.none-wait" datatype="html">
+        <source>No waiting payments seen.</source>
+        <target>没有等待中的付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.more-wait" datatype="html">
+        <source>More payments may be waiting.</source>
+        <target>可能还有其他等待中的付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.lede-big" datatype="html">
+        <source>This address holds more coins than the page lists at once. Get all of them here.</source>
+        <target>此地址持有的币超出页面一次可列数量，可在此查看全部。</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.lede" datatype="html">
+        <source>Read the coin list straight from the chain.</source>
+        <target>直接从链上读取币的列表。</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.done" datatype="html">
+        <source>Done</source>
+        <target>完成</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.going" datatype="html">
+        <source>In progress</source>
+        <target>进行中</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.cancelled" datatype="html">
+        <source>Cancelled</source>
+        <target>已取消</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.stopped" datatype="html">
+        <source>Stopped</source>
+        <target>已停止</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.all" datatype="html">
+        <source>Every coin counted</source>
+        <target>所有币均已统计</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.all-conf" datatype="html">
+        <source>Every confirmed coin counted</source>
+        <target>所有已确认的币均已统计</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.catch-up" datatype="html">
+        <source>Catching up with new blocks</source>
+        <target>正在跟上新区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.read-wait" datatype="html">
+        <source>Reading waiting payments</source>
+        <target>正在读取等待中的付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.finish" datatype="html">
+        <source>Finishing</source>
+        <target>即将完成</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.read-n" datatype="html">
+        <source><x id="done" equiv-text="done"/> of <x id="all" equiv-text="all"/> payments read</source>
+        <target>已读取 <x id="done" equiv-text="done"/> / <x id="all" equiv-text="all"/> 笔付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.check-n" datatype="html">
+        <source><x id="done" equiv-text="done"/> of <x id="all" equiv-text="all"/> coins checked</source>
+        <target>已核对 <x id="done" equiv-text="done"/> / <x id="all" equiv-text="all"/> 个币</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.moved" datatype="html">
+        <source>Waiting payments changed while we were reading. Try again, or count confirmed coins only.</source>
+        <target>读取期间等待中的付款发生变化。请重试，或只统计已确认的币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.busy" datatype="html">
+        <source>Too many lists are being built right now. Try again in a minute.</source>
+        <target>目前请求过多，请一分钟后重试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.too-big" datatype="html">
+        <source>This address is too large to list here.</source>
+        <target>此地址过大，无法在此列出。</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.nothing-kept" datatype="html">
+        <source>Stopped. Nothing was kept.</source>
+        <target>已停止，未保留任何内容。</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.history" datatype="html">
+        <source>This address's history could not be read right now. Try again in a moment.</source>
+        <target>目前无法读取此地址的历史，请稍后重试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.type" datatype="html">
+        <source>This address type cannot be listed here.</source>
+        <target>此类地址无法在此列出。</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.unfinished" datatype="html">
+        <source>This list could not be finished.</source>
+        <target>无法完成此列表。</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.pause" datatype="html">
+        <source>Pause</source>
+        <target>暂停</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.continue" datatype="html">
+        <source>Continue</source>
+        <target>继续</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.again" datatype="html">
+        <source>Count again</source>
+        <target>重新统计</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.list-all" datatype="html">
+        <source>List every coin</source>
+        <target>列出所有币</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.other" datatype="html">
+        <source>Gave a different answer</source>
+        <target>给出不同答案</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.match" datatype="html">
+        <source>Answers match</source>
+        <target>答案一致</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.no-filter" datatype="html">
+        <source>Sends no filters</source>
+        <target>不提供过滤器</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.unchecked" datatype="html">
+        <source>Not checked yet</source>
+        <target>尚未核对</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.t-find" datatype="html">
+        <source>Find</source>
+        <target>查找</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.t-filters" datatype="html">
+        <source>Filters</source>
+        <target>过滤器</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.t-servers" datatype="html">
+        <source>Servers</source>
+        <target>服务器</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.normal" datatype="html">
+        <source>Normal payment</source>
+        <target>普通付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.you" datatype="html">
+        <source>You</source>
+        <target>您</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.shop" datatype="html">
+        <source>Shop</source>
+        <target>商店</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.alt-normal" datatype="html">
+        <source>You put in 0.05. The shop gets 0.01 and you get 0.04 back.</source>
+        <target>您放入 0.05，商店收到 0.01，您找回 0.04。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.seen-normal" datatype="html">
+        <source>Others can guess you paid 0.01</source>
+        <target>别人能猜到您付了 0.01</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.alt-pj" datatype="html">
+        <source>You put in 0.05 and the shop puts in 0.02. The shop gets 0.03 and you get 0.04 back.</source>
+        <target>您放入 0.05，商店放入 0.02。商店收到 0.03，您找回 0.04。</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.seen-pj" datatype="html">
+        <source>The 0.01 shows up nowhere</source>
+        <target>0.01 不会出现在任何地方</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

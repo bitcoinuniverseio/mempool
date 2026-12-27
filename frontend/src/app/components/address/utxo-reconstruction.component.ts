@@ -161,9 +161,9 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   /** What waits is told apart from the balance and never called complete. */
   waiting(view: UtxoReconstructionV5View): { leaving: string | null, arriving: string | null, note: string } {
     const { pending, result } = view;
-    if (!pending || pending.state === 'unverified') { return { leaving: null, arriving: null, note: 'Waiting payments could not be checked.' }; }
+    if (!pending || pending.state === 'unverified') { return { leaving: null, arriving: null, note: $localize`:@@mempool.held.no-wait-check:Waiting payments could not be checked.` }; }
     const leaving = result.pendingSpendCount ? atomicBtc(result.pendingSpendAtomic) : null, arriving = pending.receipts.length ? atomicBtc(pending.receiptsAtomic) : null;
-    return { leaving, arriving, note: [...(leaving || arriving ? [] : ['No waiting payments seen.']), ...(pending.state === 'partial' ? ['More payments may be waiting.'] : [])].join(' ') };
+    return { leaving, arriving, note: [...(leaving || arriving ? [] : [$localize`:@@mempool.held.none-wait:No waiting payments seen.`]), ...(pending.state === 'partial' ? [$localize`:@@mempool.held.more-wait:More payments may be waiting.`] : [])].join(' ') };
   }
   get confirmedSource(): UtxoReconstructionView['source'] | UtxoReconstructionV2View['confirmedAnchor'] { return this.v5View?.confirmedAnchor || this.v3View?.confirmedAnchor || this.v2View?.confirmedAnchor || (this.view as UtxoReconstructionView)?.source; }
   get mempoolIdentity(): string { return this.v5View ? 'not needed' : this.v3View || this.v2View ? (this.v3View || this.v2View).mempoolAnchor?.identity || 'not acquired' : (this.view as UtxoReconstructionView)?.source.mempoolIdentity; }
@@ -172,8 +172,8 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
     this.abandon(); this.version = value as UtxoReconstructionComponent['version'];
   }
   get lede(): string {
-    return this.nativeSourceState === 'limit' ? 'This address holds more coins than the page lists at once. Get all of them here.'
-      : 'Read the coin list straight from the chain.';
+    return this.nativeSourceState === 'limit' ? $localize`:@@mempool.held.lede-big:This address holds more coins than the page lists at once. Get all of them here.`
+      : $localize`:@@mempool.held.lede:Read the coin list straight from the chain.`;
   }
   /** A stopped read explains itself through its reason; a partial one is still going. */
   get stopReason(): string | null {
@@ -181,23 +181,23 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   }
   get statusLabel(): string {
     switch (this.view?.status) {
-      case 'COMPLETE_AT_OBSERVED_TIP': case 'COMPLETE_CONFIRMED': return 'Done';
-      case 'PARTIAL': return 'In progress';
-      case 'CANCELLED': return 'Cancelled';
-      default: return 'Stopped';
+      case 'COMPLETE_AT_OBSERVED_TIP': case 'COMPLETE_CONFIRMED': return $localize`:@@mempool.held.done:Done`;
+      case 'PARTIAL': return $localize`:@@mempool.held.going:In progress`;
+      case 'CANCELLED': return $localize`:@@mempool.held.cancelled:Cancelled`;
+      default: return $localize`:@@mempool.held.stopped:Stopped`;
     }
   }
   get stepLabel(): string {
     const p = this.view?.progress;
     if (!p) { return ''; }
-    if (this.view.status === 'COMPLETE_AT_OBSERVED_TIP') { return 'Every coin counted'; }
-    if (this.view.status === 'COMPLETE_CONFIRMED') { return 'Every confirmed coin counted'; }
+    if (this.view.status === 'COMPLETE_AT_OBSERVED_TIP') { return $localize`:@@mempool.held.all:Every coin counted`; }
+    if (this.view.status === 'COMPLETE_CONFIRMED') { return $localize`:@@mempool.held.all-conf:Every confirmed coin counted`; }
     switch (p.phase as string) {
-      case 'confirmed': return `${p.confirmedTransactionsProcessed.toLocaleString()} of ${p.confirmedTransactionsExpected.toLocaleString()} payments read`;
-      case 'reconcile-confirmed': return 'Catching up with new blocks';
-      case 'acquire-mempool': case 'mempool': return 'Reading waiting payments';
-      case 'outspends': return `${p.verifiedOutputs.toLocaleString()} of ${p.candidateOutputs.toLocaleString()} coins checked`;
-      default: return 'Finishing';
+      case 'confirmed': return $localize`:@@mempool.held.read-n:${p.confirmedTransactionsProcessed.toLocaleString()}:done: of ${p.confirmedTransactionsExpected.toLocaleString()}:all: payments read`;
+      case 'reconcile-confirmed': return $localize`:@@mempool.held.catch-up:Catching up with new blocks`;
+      case 'acquire-mempool': case 'mempool': return $localize`:@@mempool.held.read-wait:Reading waiting payments`;
+      case 'outspends': return $localize`:@@mempool.held.check-n:${p.verifiedOutputs.toLocaleString()}:done: of ${p.candidateOutputs.toLocaleString()}:all: coins checked`;
+      default: return $localize`:@@mempool.held.finish:Finishing`;
     }
   }
   /** History, pending and coin checks weigh equally in the bar. */
@@ -216,23 +216,23 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   plain(message: string | null): string {
     const m = message || '';
     if (/mempool identit|mempool changed|moved during|identities differ|MEMPOOL_CHANGED|FINAL_TIP_CHANGED|GLOBAL_POOL/i.test(m)) {
-      return 'Waiting payments changed while we were reading. Try again, or count confirmed coins only.';
+      return $localize`:@@mempool.held.moved:Waiting payments changed while we were reading. Try again, or count confirmed coins only.`;
     }
-    if (/session capacity/i.test(m)) { return 'Too many lists are being built right now. Try again in a minute.'; }
-    if (/Address(?: mempool)? exceeds|retained memory|observation capacity|tail exceeds/i.test(m)) { return 'This address is too large to list here.'; }
-    if (/abandoned|cancel/i.test(m)) { return 'Stopped. Nothing was kept.'; }
-    if (/acquisition failed|unavailable|deadline|timed out|not ready/i.test(m)) { return 'This address\'s history could not be read right now. Try again in a moment.'; }
-    if (/requires a supported public address/i.test(m)) { return 'This address type cannot be listed here.'; }
-    return 'This list could not be finished.';
+    if (/session capacity/i.test(m)) { return $localize`:@@mempool.held.busy:Too many lists are being built right now. Try again in a minute.`; }
+    if (/Address(?: mempool)? exceeds|retained memory|observation capacity|tail exceeds/i.test(m)) { return $localize`:@@mempool.held.too-big:This address is too large to list here.`; }
+    if (/abandoned|cancel/i.test(m)) { return $localize`:@@mempool.held.nothing-kept:Stopped. Nothing was kept.`; }
+    if (/acquisition failed|unavailable|deadline|timed out|not ready/i.test(m)) { return $localize`:@@mempool.held.history:This address's history could not be read right now. Try again in a moment.`; }
+    if (/requires a supported public address/i.test(m)) { return $localize`:@@mempool.held.type:This address type cannot be listed here.`; }
+    return $localize`:@@mempool.held.unfinished:This list could not be finished.`;
   }
   get visibleOutputs():NonNullable<UtxoReconstructionView['result']>['items'] { return this.view?.result?.items.slice(0, this.shown) || []; }
   private prefix(network = this.network): string { return network === 'mainnet' || network === this.state.env.ROOT_NETWORK ? '' : '/' + network; }
   txPath(txid: string): string { return `${this.prefix()}/tx/${txid}`; }
   showMore(): void { this.shown += 100; }
   get mainLabel(): string {
-    if (this.auto) { return 'Pause'; }
-    if (this.view?.status === 'PARTIAL') { return this.error ? 'Try again' : 'Continue'; }
-    return this.view?.result ? 'Count again' : this.error || this.stopReason ? 'Try again' : 'List every coin';
+    if (this.auto) { return $localize`:@@mempool.held.pause:Pause`; }
+    if (this.view?.status === 'PARTIAL') { return this.error ? $localize`:@@mempool.common.try-again:Try again` : $localize`:@@mempool.held.continue:Continue`; }
+    return this.view?.result ? $localize`:@@mempool.held.again:Count again` : this.error || this.stopReason ? $localize`:@@mempool.common.try-again:Try again` : $localize`:@@mempool.held.list-all:List every coin`;
   }
   press(): void {
     if (this.auto) { this.pause(); } else if (this.view?.status === 'PARTIAL') { this.advance(); } else { this.start(); }

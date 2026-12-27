@@ -25662,6 +25662,170 @@
         <source>See Payjoin wallets</source>
         <target>Ver billeteras con Payjoin</target>
       </trans-unit>
+      <trans-unit id="mempool.held.no-wait-check" datatype="html">
+        <source>Waiting payments could not be checked.</source>
+        <target>No se pudieron ver los pagos en espera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.none-wait" datatype="html">
+        <source>No waiting payments seen.</source>
+        <target>No se ven pagos en espera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.more-wait" datatype="html">
+        <source>More payments may be waiting.</source>
+        <target>Puede haber más pagos en espera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.lede-big" datatype="html">
+        <source>This address holds more coins than the page lists at once. Get all of them here.</source>
+        <target>Esta dirección tiene más monedas de las que caben en la página. Míralas todas aquí.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.lede" datatype="html">
+        <source>Read the coin list straight from the chain.</source>
+        <target>Lee la lista de monedas directamente de la cadena.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.done" datatype="html">
+        <source>Done</source>
+        <target>Listo</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.going" datatype="html">
+        <source>In progress</source>
+        <target>En marcha</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.cancelled" datatype="html">
+        <source>Cancelled</source>
+        <target>Cancelado</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.stopped" datatype="html">
+        <source>Stopped</source>
+        <target>Detenido</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.all" datatype="html">
+        <source>Every coin counted</source>
+        <target>Todas las monedas contadas</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.all-conf" datatype="html">
+        <source>Every confirmed coin counted</source>
+        <target>Todas las monedas confirmadas contadas</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.catch-up" datatype="html">
+        <source>Catching up with new blocks</source>
+        <target>Poniéndose al día con bloques nuevos</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.read-wait" datatype="html">
+        <source>Reading waiting payments</source>
+        <target>Leyendo los pagos en espera</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.finish" datatype="html">
+        <source>Finishing</source>
+        <target>Terminando</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.read-n" datatype="html">
+        <source><x id="done" equiv-text="done"/> of <x id="all" equiv-text="all"/> payments read</source>
+        <target><x id="done" equiv-text="done"/> de <x id="all" equiv-text="all"/> pagos leídos</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.check-n" datatype="html">
+        <source><x id="done" equiv-text="done"/> of <x id="all" equiv-text="all"/> coins checked</source>
+        <target><x id="done" equiv-text="done"/> de <x id="all" equiv-text="all"/> monedas comprobadas</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.moved" datatype="html">
+        <source>Waiting payments changed while we were reading. Try again, or count confirmed coins only.</source>
+        <target>Los pagos en espera cambiaron mientras leíamos. Inténtalo de nuevo o cuenta solo las confirmadas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.busy" datatype="html">
+        <source>Too many lists are being built right now. Try again in a minute.</source>
+        <target>Hay demasiadas listas en marcha. Inténtalo en un minuto.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.too-big" datatype="html">
+        <source>This address is too large to list here.</source>
+        <target>Esta dirección es demasiado grande para listarla aquí.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.nothing-kept" datatype="html">
+        <source>Stopped. Nothing was kept.</source>
+        <target>Detenido. No se guardó nada.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.history" datatype="html">
+        <source>This address's history could not be read right now. Try again in a moment.</source>
+        <target>El historial de esta dirección no se pudo leer ahora. Inténtalo en un momento.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.type" datatype="html">
+        <source>This address type cannot be listed here.</source>
+        <target>Este tipo de dirección no se puede listar aquí.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.unfinished" datatype="html">
+        <source>This list could not be finished.</source>
+        <target>Esta lista no se pudo terminar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.pause" datatype="html">
+        <source>Pause</source>
+        <target>Pausa</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.continue" datatype="html">
+        <source>Continue</source>
+        <target>Continuar</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.again" datatype="html">
+        <source>Count again</source>
+        <target>Contar de nuevo</target>
+      </trans-unit>
+      <trans-unit id="mempool.held.list-all" datatype="html">
+        <source>List every coin</source>
+        <target>Ver todas las monedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.other" datatype="html">
+        <source>Gave a different answer</source>
+        <target>Dio otra respuesta</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.match" datatype="html">
+        <source>Answers match</source>
+        <target>Las respuestas coinciden</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.no-filter" datatype="html">
+        <source>Sends no filters</source>
+        <target>No envía filtros</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.unchecked" datatype="html">
+        <source>Not checked yet</source>
+        <target>Aún sin comprobar</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.t-find" datatype="html">
+        <source>Find</source>
+        <target>Buscar</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.t-filters" datatype="html">
+        <source>Filters</source>
+        <target>Filtros</target>
+      </trans-unit>
+      <trans-unit id="mempool.light.t-servers" datatype="html">
+        <source>Servers</source>
+        <target>Servidores</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.normal" datatype="html">
+        <source>Normal payment</source>
+        <target>Pago normal</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.you" datatype="html">
+        <source>You</source>
+        <target>Tú</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.shop" datatype="html">
+        <source>Shop</source>
+        <target>Tienda</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.alt-normal" datatype="html">
+        <source>You put in 0.05. The shop gets 0.01 and you get 0.04 back.</source>
+        <target>Pones 0.05. La tienda recibe 0.01 y a ti te vuelven 0.04.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.seen-normal" datatype="html">
+        <source>Others can guess you paid 0.01</source>
+        <target>Otros pueden adivinar que pagaste 0.01</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.alt-pj" datatype="html">
+        <source>You put in 0.05 and the shop puts in 0.02. The shop gets 0.03 and you get 0.04 back.</source>
+        <target>Pones 0.05 y la tienda 0.02. La tienda recibe 0.03 y a ti te vuelven 0.04.</target>
+      </trans-unit>
+      <trans-unit id="mempool.pj-home.seen-pj" datatype="html">
+        <source>The 0.01 shows up nowhere</source>
+        <target>El 0.01 no aparece en ningún sitio</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
