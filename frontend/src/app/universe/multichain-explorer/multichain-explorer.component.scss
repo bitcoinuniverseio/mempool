@@ -175,10 +175,13 @@
 }
 
 .token-tiles.record-tiles {
+  // A tile is never narrower than its number: a long amount takes a row of its own instead of breaking in two.
+  display: flex;
+  flex-wrap: wrap;
   grid-column: auto;
-  grid-template-columns: repeat(auto-fit, minmax(min(130px, 45%), 1fr));
 
-  dd { overflow-wrap: anywhere; text-transform: none; }
+  > div { flex: 1 1 auto; max-width: 100%; min-width: min(130px, 45%); }
+  dd { overflow-wrap: break-word; text-transform: none; }
   dd small { color: var(--u-text-secondary); display: inline-block; font-weight: 600; }
 }
 
