@@ -9,6 +9,7 @@ import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { ElectrsApiService } from '@app/services/electrs-api.service';
 import { BumpPlan } from './mempool-intelligence.types';
+import { BumpFileComponent } from './bump-file.component';
 import {
   laneSpots,
   MAX_TARGET,
@@ -37,8 +38,8 @@ const SPEEDS = [
  * What it would cost to make an unconfirmed transaction confirm sooner.
  *
  * The page prices both routes and says which is cheaper, or which is closed
- * and why. It stops at the numbers. It cannot build a transaction and cannot
- * sign one, so what it hands over is what a wallet needs to do that itself.
+ * and why. For a wallet without a "Speed up" button it can also make the
+ * unsigned file (bump-file.component.ts). It never signs and never sends.
  *
  * The target rate lives in the query string, so a plan can be linked to and
  * a reload does not lose it.
@@ -46,7 +47,7 @@ const SPEEDS = [
 @Component({
   selector: 'app-bump',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, FormsModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, FormsModule, RouterModule, BumpFileComponent],
   templateUrl: './bump.component.html',
   styleUrls: ['./bump-answer.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

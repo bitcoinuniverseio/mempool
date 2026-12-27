@@ -1,0 +1,53 @@
+<button *ngIf="step === 'closed'" type="button" class="open" (click)="open()" i18n="@@mempool.bump.file-open">No such button? Get a file for your wallet</button>
+
+<div *ngIf="step !== 'closed'" class="file" role="group" aria-label="File for your wallet" i18n-aria-label="@@mempool.bump.file-label">
+  <p *ngIf="step === 'reading'" class="wait" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> <ng-container i18n="@@mempool.bump.file-reading">Looking inside the payment…</ng-container></p>
+
+  <ng-container *ngIf="step === 'ready' || step === 'making'">
+    <fieldset *ngIf="route === 'replace'">
+      <legend i18n="@@mempool.bump.file-which">Which address is yours?</legend>
+      <p class="hint" i18n="@@mempool.bump.file-which-hint">It pays the extra {{ sats(plan.rbf.additionalFeeSats) }} sats. Do not pick the person you are paying.</p>
+      <label *ngFor="let index of choices; trackBy: trackByIndex" class="pick" [class.chosen]="payFrom === index">
+        <input type="radio" [name]="'pay-' + plan.txid" [value]="index" [checked]="payFrom === index" (change)="pick(index)">
+        <span><b>{{ tx!.vout[index].scriptpubkey_address || ('#' + index) }}</b>
+          <small>{{ sats(tx!.vout[index].value) }} → {{ sats(tx!.vout[index].value - plan.rbf.additionalFeeSats) }} sats</small></span>
+      </label>
+    </fieldset>
+    <p *ngIf="route === 'child'" class="hint"><ng-container i18n="@@mempool.bump.file-child">Is this your address? The coins go back to it, minus the fee.</ng-container><b class="address">{{ childAddress }}</b></p>
+
+    <div class="look" [attr.data-tier]="safety!.tier">
+      <ng-container [ngSwitch]="safety!.tier">
+        <ng-container *ngSwitchCase="'holds-asset'">
+          <strong i18n="@@mempool.bump.file-holds">This payment carries something</strong>
+          <ul><li *ngFor="let asset of safety!.assets.slice(0, 5); trackBy: trackByIndex">{{ asset.name }} <small>{{ protocol(asset.protocolId) }}</small></li></ul>
+          <span *ngIf="safety!.assets.length > 5" i18n="@@mempool.bump.file-more">and {{ safety!.assets.length - 5 }} more</span>
+          <p *ngIf="safety!.boundToSats" i18n="@@mempool.bump.file-moves">The new fee can move it to another address, or into the fee.</p>
+        </ng-container>
+        <ng-container *ngSwitchCase="'not-fully-checked'">
+          <strong i18n="@@mempool.bump.file-open-check">We could not check everything in it</strong>
+          <p i18n="@@mempool.bump.file-open-text">Does it carry art or tokens? Then use the wallet that holds them.</p>
+        </ng-container>
+        <p *ngSwitchDefault><ng-container i18n="@@mempool.bump.file-checked">Nothing found in:</ng-container> {{ checked }}</p>
+      </ng-container>
+      <label *ngIf="safety!.tier !== 'plain'" class="yes"><input type="checkbox" [checked]="acknowledged" (change)="acknowledged = $any($event.target).checked"> <span i18n="@@mempool.bump.file-anyway">I know, continue anyway</span></label>
+    </div>
+
+    <button type="button" class="btn btn-primary" [disabled]="!canMake" (click)="make()"><span *ngIf="step === 'making'" class="spinner-border spinner-border-sm" aria-hidden="true"></span> <ng-container i18n="@@mempool.bump.file-make">Make the file</ng-container></button>
+  </ng-container>
+
+  <div *ngIf="problem" class="stop" role="alert"><p>{{ problem }}</p><button *ngIf="canRetry" type="button" class="btn btn-outline-secondary" (click)="open()" i18n="@@mempool.bump.file-retry">Try again</button></div>
+
+  <div *ngIf="step === 'done' && file as f" class="done">
+    <strong role="status" i18n="@@mempool.bump.file-ready">Your file is ready</strong>
+    <p><ng-container i18n="@@mempool.bump.file-fee">Fee</ng-container> {{ sats(f.feeSats) }} sats · <ng-container i18n="@@mempool.bump.file-left">You get</ng-container> {{ sats(f.remainingSats) }} sats</p>
+    <div class="acts">
+      <button type="button" class="btn btn-primary" (click)="download()" i18n="@@mempool.bump.file-download">Download</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="copy()"><ng-container *ngIf="copied; else copyWord" i18n="@@mempool.bump.file-copied">Copied</ng-container><ng-template #copyWord><ng-container i18n="@@mempool.bump.file-copy">Copy as text</ng-container></ng-template></button>
+    </div>
+    <ol>
+      <li i18n="@@mempool.bump.file-step-1">Open it in your wallet (PSBT).</li>
+      <li i18n="@@mempool.bump.file-step-2">Check the addresses and the fee, then sign.</li>
+      <li><ng-container i18n="@@mempool.bump.file-step-3">Send it from the wallet, or</ng-container> <a [routerLink]="['/tx/push' | relativeUrl]" i18n="@@mempool.bump.file-send">send it here</a>.</li>
+    </ol>
+  </div>
+</div>

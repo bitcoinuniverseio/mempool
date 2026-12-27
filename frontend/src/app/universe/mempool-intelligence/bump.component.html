@@ -76,6 +76,7 @@
                 <div *ngIf="p.rbf.evictedTxids.length"><dt i18n="@@mempool.bump.dt-cancels">Cancels</dt><dd><a *ngFor="let evicted of p.rbf.evictedTxids; trackBy: trackByIndex" [routerLink]="['/tx' | relativeUrl, evicted]">{{ short(evicted) }}</a></dd></div>
               </dl>
             </details>
+            <app-bump-file [plan]="p" route="replace"></app-bump-file>
           </ng-container>
           <ng-template #noReplace><p class="price none" i18n="@@mempool.bump.not-possible">Not possible</p><p>{{ p.rbf.unavailableReason }}</p></ng-template>
         </article>
@@ -97,6 +98,7 @@
                 <div><dt i18n="@@mempool.bump.dt-combined">Combined rate</dt><dd>{{ rate(p.cpfp.resultingPackageFeerate) }} sat/vB</dd></div>
               </dl>
             </details>
+            <app-bump-file [plan]="p" route="child"></app-bump-file>
           </ng-container>
           <ng-template #noChild><p class="price none" i18n="@@mempool.bump.not-possible">Not possible</p><p>{{ p.cpfp.unavailableReason }}</p></ng-template>
         </article>
