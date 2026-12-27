@@ -30542,6 +30542,106 @@
         <source>Not in a block yet</source>
         <target>尚未进入区块</target>
       </trans-unit>
+      <trans-unit id="mempool.sv2.role" datatype="html">
+        <source>Role</source>
+        <target>角色</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.state" datatype="html">
+        <source>State</source>
+        <target>状态</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.up" datatype="html">
+        <source>Running for</source>
+        <target>运行时长</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.links" datatype="html">
+        <source>Connections</source>
+        <target>连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.template" datatype="html">
+        <source>Template</source>
+        <target>模板</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.left" datatype="html">
+        <source>Reward left</source>
+        <target>剩余奖励</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.pays" datatype="html">
+        <source>Payments</source>
+        <target>付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.seen" datatype="html">
+        <source>Seen</source>
+        <target>发现时间</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.job" datatype="html">
+        <source>Job</source>
+        <target>任务</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.declared" datatype="html">
+        <source>Declared</source>
+        <target>已声明</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.accepted" datatype="html">
+        <source>Accepted</source>
+        <target>已接受</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.none" datatype="html">
+        <source>Nothing to show yet.</source>
+        <target>暂无内容。</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.more" datatype="html">
+        <source>Load more</source>
+        <target>加载更多</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.reload" datatype="html">
+        <source>Reload</source>
+        <target>重新加载</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.roles" datatype="html">
+        <source>Roles</source>
+        <target>角色</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.templates" datatype="html">
+        <source>Block templates</source>
+        <target>区块模板</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.jobs" datatype="html">
+        <source>Declared jobs</source>
+        <target>已声明的任务</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.some" datatype="html">
+        <source><x id="n" equiv-text="n"/> of <x id="all" equiv-text="all"/></source>
+        <target><x id="n" equiv-text="n"/> / <x id="all" equiv-text="all"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.hours" datatype="html">
+        <source><x id="n" equiv-text="n"/> h</source>
+        <target><x id="n" equiv-text="n"/> 小时</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.minutes" datatype="html">
+        <source><x id="n" equiv-text="n"/> min</source>
+        <target><x id="n" equiv-text="n"/> 分钟</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.online" datatype="html">
+        <source>Answering</source>
+        <target>正常响应</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.off" datatype="html">
+        <source>No answer</source>
+        <target>无响应</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.now" datatype="html">
+        <source>Current</source>
+        <target>当前</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.old" datatype="html">
+        <source>Older, not checked</source>
+        <target>较早，未验证</target>
+      </trans-unit>
+      <trans-unit id="mempool.sv2.set" datatype="html">
+        <source><x id="name" equiv-text="name"/>, not seen in use</source>
+        <target><x id="name" equiv-text="name"/>，未见实际使用</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

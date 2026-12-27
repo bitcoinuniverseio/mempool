@@ -10,7 +10,7 @@ import { appendSv2Page, configuredSv2Profile, validateSv2Page } from './stratum-
 interface Panel { items:any[]; page?:Sv2Page<any>; pending:boolean; error?:string; restartRequired?:boolean; }
 interface View { kind:'loading'|'ready'|'error'; configured?:Sv2ConfiguredSource; message?:string; panels:Record<Sv2Family,Panel>; }
 const empty=():Record<Sv2Family,Panel>=>({roles:{items:[],pending:false},templates:{items:[],pending:false},declarations:{items:[],pending:false}});
-@Component({selector:'app-stratum-v2',templateUrl:'./stratum-v2.component.html',styleUrls:['../product-page.scss'],styles:['.test-data { margin-bottom: 24px; } summary { cursor: pointer; font-weight: 700; min-height: 44px; padding-block: 10px; }'],standalone:true,imports:[CommonModule,MiningWayComponent],changeDetection:ChangeDetectionStrategy.OnPush})
+@Component({selector:'app-stratum-v2',templateUrl:'./stratum-v2.component.html',styleUrls:['../product-page.scss'],styles:['.wide { overflow-x: auto; } td small { display: block; } .test-data { margin-bottom: 24px; } summary { cursor: pointer; font-weight: 700; min-height: 44px; padding-block: 10px; }'],standalone:true,imports:[CommonModule,MiningWayComponent],changeDetection:ChangeDetectionStrategy.OnPush})
 export class StratumV2Component implements OnInit,OnDestroy {
  private scope?:Subscription;private reads=new Map<Sv2Family,Subscription>();private revision=0;private destroyed=false;
  private readonly state=new BehaviorSubject<View>({kind:'loading',panels:empty()});readonly vm$:Observable<View>=this.state.asObservable();readonly families:Sv2Family[]=['roles','templates','declarations'];
@@ -28,5 +28,28 @@ export class StratumV2Component implements OnInit,OnDestroy {
   this.reads.set(family,read);
  }
  private update(family:Sv2Family,panel:Panel):void{const panels={...this.state.value.panels,[family]:panel};const values=Object.values(panels);const kind=values.some(p=>p.page)?'ready':values.some(p=>p.pending)?'loading':values.some(p=>p.error)?'error':'loading';this.state.next({...this.state.value,panels,kind});}
+  readonly titles: Record<Sv2Family, string> = {
+    roles: $localize`:@@mempool.sv2.roles:Roles`,
+    templates: $localize`:@@mempool.sv2.templates:Block templates`,
+    declarations: $localize`:@@mempool.sv2.jobs:Declared jobs`,
+  };
+  readonly states: Record<string, string> = {
+    observed: $localize`:@@mempool.sv2.online:Answering`,
+    unavailable: $localize`:@@mempool.sv2.off:No answer`,
+    'observed-current': $localize`:@@mempool.sv2.now:Current`,
+    'unverified-history': $localize`:@@mempool.sv2.old:Older, not checked`,
+  };
+  /** What was seen on the wire is told apart from what is only set up. */
+  way(link: { protocol: string, security: string, evidence: string }): string {
+    const name = [link.protocol, link.security].filter((word) => word !== 'unknown').join(', ');
+    return !name || link.evidence.startsWith('observed') ? name : $localize`:@@mempool.sv2.set:${name}:name:, not seen in use`;
+  }
+  shown(count: number, all: number): string { return count === all ? count.toLocaleString('en-US') : $localize`:@@mempool.sv2.some:${count.toLocaleString('en-US')}:n: of ${all.toLocaleString('en-US')}:all:`; }
+  /** Whole hours or minutes; nothing when the source did not say. */
+  lasted(seconds: string | null): string {
+    if (seconds === null || seconds === undefined) { return ''; }
+    const minutes = Math.floor(Number(seconds) / 60), hours = Math.floor(minutes / 60);
+    return hours ? $localize`:@@mempool.sv2.hours:${hours}:n: h` : $localize`:@@mempool.sv2.minutes:${minutes}:n: min`;
+  }
  ngOnDestroy():void{this.destroyed=true;this.revision++;this.scope?.unsubscribe();this.reads.forEach(s=>s.unsubscribe());this.reads.clear();}
 }

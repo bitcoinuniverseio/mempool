@@ -68,7 +68,7 @@ export class StakingHeadComponent {
   template: `
     <svg viewBox="0 0 340 128" role="img" aria-label="You lock bitcoin. It stays on Bitcoin and helps secure another chain. Later you take it back." i18n-aria-label="@@mempool.stake-tab.you-lock-bitcoin-it-stays-on-bitco">
       <circle cx="36" cy="40" r="15" /><path d="M10 86c0-32 52-32 52 0" />
-      <path class="hot" d="M76 50h40M107 42l9 8-9 8" /><path class="dash" d="M116 78H76M85 70l-9 8 9 8" />
+      <path class="hot" d="M76 50h40M107 42l9 8-9 8" /><path class="dash" d="M116 78H84" /><path d="M85 70l-9 8 9 8" />
       <rect class="hot tint" x="130" y="50" width="72" height="62" rx="12" /><path class="hot" d="M146 50V36a20 20 0 0 1 40 0v14" /><image href="/resources/universe/chains/bitcoin.svg" x="149" y="64" width="34" height="34" />
       <path class="dash" d="M212 80h40" />
       <path d="M292 40l30 12v20c0 20-14 32-30 40-16-8-30-20-30-40V52z" /><path class="hot" d="m280 74 9 10 16-19" />
