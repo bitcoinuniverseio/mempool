@@ -51,19 +51,19 @@ describe('confirmed coins', () => {
     const { component, http } = setup(); component.start();
     expect(http.post).toHaveBeenLastCalledWith('/api/v1/address/address/utxo-reconstruction/v5', {});
     for (let i = 0; i < 4; i++) { expect(component.visibleOutputs).toEqual([]); component.advance(); }
-    expect(component.error).toBeNull(); expect([component.statusLabel, component.stepLabel, component.progressPct]).toEqual(['Done', 'Every confirmed coin checked', 100]);
+    expect(component.error).toBeNull(); expect([component.statusLabel, component.stepLabel, component.progressPct]).toEqual(['Done', 'Every confirmed coin counted', 100]);
     expect(component.view!.result!.balanceAtomic).toBe('110'); expect(component.visibleOutputs.filter(output => component.leaving(output))).toHaveLength(1);
-    expect(component.pendingNote(component.v5View!)).toBe('As of block 20. Pending: 0.00000040 BTC being spent, 0.00000035 BTC arriving.');
+    expect(component.waiting(component.v5View!)).toEqual({ leaving: '0.00000040', arriving: '0.00000035', note: '' });
   });
 
   it('looks again at waiting payments without losing the list, and starts the last part over after a new block', () => {
     const { component, http } = setup(); component.start(); for (let i = 0; i < 4; i++) { component.advance(); }
     http.post.mockReturnValueOnce(throwError(() => ({ error: {} })));
     component.advance(); expect(component.error).toContain('unavailable'); expect(component.view!.result!.outputCount).toBe(2);
-    component.advance(); expect(component.pendingNote(component.v5View!)).toBe('As of block 20. Pending payments could not be checked.');
+    component.advance(); expect(component.waiting(component.v5View!)).toEqual({ leaving: null, arriving: null, note: 'Waiting payments could not be checked.' });
     component.advance(); expect(component.view!.result).toBeUndefined(); expect(component.statusLabel).toBe('In progress');
     component.advance(); component.advance();
-    expect(component.pendingNote(component.v5View!)).toBe('As of block 21. No pending payments seen.'); expect(component.view!.result!.balanceAtomic).toBe('95');
+    expect(component.waiting(component.v5View!)).toEqual({ leaving: null, arriving: null, note: 'No waiting payments seen.' }); expect(component.view!.result!.balanceAtomic).toBe('95');
     component.ngOnDestroy(); expect(http.delete).toHaveBeenCalledWith(`/api/v1/address/address/utxo-reconstruction/v5/${step(0).sessionId}`);
   });
 });

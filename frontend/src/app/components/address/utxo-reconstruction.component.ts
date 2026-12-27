@@ -15,50 +15,48 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="recon" aria-label="Coins held">
-      <p class="recon-lede">{{ lede }}</p>
-      <div class="recon-controls">
-        <label for="reconstruction-version" class="recon-label">Method</label>
-        <select id="reconstruction-version" class="form-select form-select-sm recon-select" [value]="version" (change)="selectVersion($any($event.target).value)" [disabled]="pending || view?.status === 'PARTIAL'">
-          <option value="v5">Confirmed coins</option>
-          <option value="v1">Quick</option>
-          <option value="v2">Careful</option>
-          <option value="v3">Thorough</option>
-          <option value="v4">Most thorough</option>
-        </select>
-        <button class="btn btn-primary" (click)="start()" [disabled]="pending || view?.status === 'PARTIAL'">{{ view ? 'Start over' : 'Start' }}</button>
-        <button *ngIf="view?.status === 'PARTIAL'" class="btn btn-primary" (click)="advance()" [disabled]="pending">{{ error ? 'Try again' : 'Next page' }}</button>
-        <button *ngIf="v5View?.result" class="btn btn-outline-secondary" (click)="advance()" [disabled]="pending">Check pending again</button>
-        <button *ngIf="view || pending" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+      <p *ngIf="!view?.result" class="recon-lede">{{ lede }}</p>
+      <div *ngIf="view && !view.result && view.status === 'PARTIAL'" class="recon-running">
+        <p class="recon-step">{{ stepLabel }}</p>
+        <div class="progress recon-bar" role="progressbar" aria-label="Progress" [attr.aria-valuenow]="progressPct" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar" [style.width.%]="progressPct"></div>
+        </div>
       </div>
-      <p *ngIf="pending" class="recon-reading" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Reading…</p>
       <div *ngIf="error || stopReason" class="alert alert-warning recon-alert" role="alert">
         <strong>{{ plain(error || stopReason) }}</strong>
         <details class="recon-why"><summary>Details</summary><p class="text-break">{{ error || stopReason }}</p></details>
       </div>
+      <div *ngIf="view?.result as result" class="recon-result">
+        <div class="recon-total">
+          <div class="recon-tile recon-held"><span class="recon-total-l">Held</span>
+            <span class="recon-total-n">{{ btc(result.balanceAtomic) }} <small>BTC</small></span>
+            <span class="recon-total-l">{{ result.outputCount | number }} {{ result.outputCount === 1 ? 'coin' : 'coins' }}</span></div>
+          <ng-container *ngIf="v5View && waiting(v5View) as wait">
+            <div *ngIf="wait.leaving" class="recon-tile"><span class="recon-total-l">On its way out</span><span class="recon-total-n">{{ wait.leaving }} <small>BTC</small></span><span class="recon-total-l">Still in Held</span></div>
+            <div *ngIf="wait.arriving" class="recon-tile"><span class="recon-total-l">On its way in</span><span class="recon-total-n">{{ wait.arriving }} <small>BTC</small></span><span class="recon-total-l">Not in Held yet</span></div>
+          </ng-container>
+        </div>
+        <p class="recon-hint">{{ stepLabel }}<ng-container *ngIf="v5View as v5"> at block {{ v5.latestObservedTip.blockHeight | number }}. {{ waiting(v5).note }}</ng-container></p>
+      </div>
+      <div class="recon-controls">
+        <button *ngIf="!view || view.status !== 'PARTIAL' && !view.result" class="btn btn-primary" (click)="start()" [disabled]="pending">{{ error || stopReason ? 'Try again' : 'List every coin' }}</button>
+        <button *ngIf="view?.status === 'PARTIAL'" class="btn btn-primary" (click)="advance()" [disabled]="pending">{{ error ? 'Try again' : 'Continue' }}</button>
+        <button *ngIf="view?.status === 'PARTIAL' || pending && !view" class="btn btn-outline-secondary" (click)="cancel()">Stop</button>
+        <button *ngIf="v5View?.result" class="btn btn-outline-secondary" (click)="advance()" [disabled]="pending">Check waiting payments</button>
+        <button *ngIf="view?.result" class="btn btn-outline-secondary" (click)="start()" [disabled]="pending">Count again</button>
+        <span *ngIf="pending" class="recon-reading" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Reading…</span>
+      </div>
+      <ng-container *ngIf="view?.result as result">
+        <ul class="recon-list" aria-label="Coins held">
+          <li *ngFor="let output of visibleOutputs">
+            <span class="recon-coin"><a [routerLink]="txPath(output.txid)" [title]="output.txid + ':' + output.vout">{{ output.txid.slice(0, 8) }}…{{ output.txid.slice(-6) }}:{{ output.vout }}</a>
+              <small>{{ output.status.confirmed ? 'Block ' + (output.status.block_height | number) : 'Not in a block yet' }}</small></span>
+            <span class="recon-amount">{{ btc(output.valueAtomic) }} BTC<small *ngIf="leaving(output)">On its way out</small></span>
+          </li>
+        </ul>
+        <button class="btn btn-outline-secondary" *ngIf="visibleOutputs.length < result.outputCount" (click)="showMore()">Show more ({{ visibleOutputs.length | number }} of {{ result.outputCount | number }})</button>
+      </ng-container>
       <div *ngIf="view" class="recon-body">
-        <div class="recon-status">
-          <span class="recon-chip" [attr.data-state]="view.status">{{ statusLabel }}</span>
-          <span class="recon-step">{{ stepLabel }}</span>
-        </div>
-        <div class="progress recon-bar" role="progressbar" aria-label="Progress" [attr.aria-valuenow]="progressPct" aria-valuemin="0" aria-valuemax="100">
-          <div class="progress-bar" [style.width.%]="progressPct"></div>
-        </div>
-        <p *ngIf="view.status === 'PARTIAL' && !error && !pending" class="recon-hint">Press Next page to keep going.</p>
-        <div *ngIf="view.result" class="recon-result">
-          <div class="recon-total">
-            <div><span class="recon-total-n">{{ view.result.outputCount | number }}</span>&ngsp;<span class="recon-total-l">coins</span></div>
-            <div><span class="recon-total-n">{{ btc(view.result.balanceAtomic) }}</span>&ngsp;<span class="recon-total-l">BTC</span></div>
-          </div>
-          <p *ngIf="v5View as v5" class="recon-hint">{{ pendingNote(v5) }}</p>
-          <div tabindex="0" role="region" aria-label="Coins held, scroll horizontally" class="table-responsive">
-            <table class="table recon-table"><thead><tr><th>Coin</th><th class="text-right">Amount</th><th>When</th></tr></thead><tbody>
-              <tr *ngFor="let output of visibleOutputs"><td class="recon-coin"><a [routerLink]="txPath(output.txid)" [title]="output.txid + ':' + output.vout">{{ output.txid.slice(0, 8) }}…{{ output.txid.slice(-6) }}:{{ output.vout }}</a></td>
-                <td class="text-right text-nowrap">{{ btc(output.valueAtomic) }} <small>BTC</small></td><td class="text-nowrap">{{ output.status.confirmed ? 'Block ' + (output.status.block_height | number) : 'Pending' }}<ng-container *ngIf="leaving(output)"> · being spent</ng-container></td></tr>
-            </tbody></table>
-          </div>
-          <p class="recon-hint">Showing {{ visibleOutputs.length | number }} of {{ view.result.outputCount | number }} coins.</p>
-          <button class="btn btn-outline-secondary btn-sm" *ngIf="visibleOutputs.length < view.result.outputCount" (click)="showMore()">Show more</button>
-        </div>
         <details class="recon-proof small text-break"><summary>Proof details</summary>
         <p><strong>{{ view.status }}</strong> {{ view.reason }}</p>
         <p>Phase: {{ view.progress.phase }}. Confirmed transactions: {{ view.progress.confirmedTransactionsProcessed | number }} / {{ view.progress.confirmedTransactionsExpected | number }}.
@@ -108,6 +106,19 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
           </div>
         </details>
       </div>
+      <details class="recon-proof small"><summary>Other ways to count</summary>
+        <div class="recon-controls">
+          <label for="reconstruction-version" class="recon-label">Method</label>
+          <select id="reconstruction-version" class="form-select form-select-sm recon-select" [value]="version" (change)="selectVersion($any($event.target).value)" [disabled]="pending || view?.status === 'PARTIAL'">
+            <option value="v5">Confirmed coins</option>
+            <option value="v1">With waiting payments, quick</option>
+            <option value="v2">With waiting payments, careful</option>
+            <option value="v3">With waiting payments, thorough</option>
+            <option value="v4">With waiting payments, most thorough</option>
+          </select>
+        </div>
+        <p>A method with waiting payments stops when they change while it reads.</p>
+      </details>
     </section>`,
 })
 export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy {
@@ -139,14 +150,12 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   /** The methods that read confirmed and waiting transactions as one. */
   get exactView(): Exclude<UtxoReconstructionComponent['view'], UtxoReconstructionV5View> { return this.view && this.view.schema !== 'universe-address-utxo-reconstruction-v5' ? this.view : null; }
   leaving(output: object): boolean { return (output as { pendingSpend?: boolean }).pendingSpend === true; }
-  pendingNote(view: UtxoReconstructionV5View): string {
-    const { pending, result } = view, block = `As of block ${view.latestObservedTip.blockHeight.toLocaleString()}.`;
-    if (!pending || pending.state === 'unverified') { return `${block} Pending payments could not be checked.`; }
-    const parts = [
-      ...(result.pendingSpendCount ? [`${atomicBtc(result.pendingSpendAtomic)} BTC being spent`] : []),
-      ...(pending.receipts.length ? [`${atomicBtc(pending.receiptsAtomic)} BTC arriving`] : []),
-    ];
-    return `${block} ${parts.length ? 'Pending: ' + parts.join(', ') + '.' : 'No pending payments seen.'}${pending.state === 'partial' ? ' There may be more.' : ''}`;
+  /** What waits is told apart from the balance and never called complete. */
+  waiting(view: UtxoReconstructionV5View): { leaving: string | null, arriving: string | null, note: string } {
+    const { pending, result } = view;
+    if (!pending || pending.state === 'unverified') { return { leaving: null, arriving: null, note: 'Waiting payments could not be checked.' }; }
+    const leaving = result.pendingSpendCount ? atomicBtc(result.pendingSpendAtomic) : null, arriving = pending.receipts.length ? atomicBtc(pending.receiptsAtomic) : null;
+    return { leaving, arriving, note: [...(leaving || arriving ? [] : ['No waiting payments seen.']), ...(pending.state === 'partial' ? ['More payments may be waiting.'] : [])].join(' ') };
   }
   get confirmedSource(): UtxoReconstructionView['source'] | UtxoReconstructionV2View['confirmedAnchor'] { return this.v5View?.confirmedAnchor || this.v3View?.confirmedAnchor || this.v2View?.confirmedAnchor || (this.view as UtxoReconstructionView)?.source; }
   get mempoolIdentity(): string { return this.v5View ? 'not needed' : this.v3View || this.v2View ? (this.v3View || this.v2View).mempoolAnchor?.identity || 'not acquired' : (this.view as UtxoReconstructionView)?.source.mempoolIdentity; }
@@ -155,8 +164,8 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
     this.abandon(); this.version = value as UtxoReconstructionComponent['version'];
   }
   get lede(): string {
-    return this.nativeSourceState === 'limit' ? 'This address holds more coins than the quick list shows. Build the full list here, page by page.'
-      : 'Rebuild this address\'s coin list straight from the chain, page by page.';
+    return this.nativeSourceState === 'limit' ? 'This address holds more coins than the page lists at once. Get all of them here.'
+      : 'Read the coin list straight from the chain.';
   }
   /** A stopped read explains itself through its reason; a partial one is still going. */
   get stopReason(): string | null {
@@ -173,13 +182,13 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   get stepLabel(): string {
     const p = this.view?.progress;
     if (!p) { return ''; }
-    if (this.view.status === 'COMPLETE_AT_OBSERVED_TIP') { return 'Every coin checked'; }
-    if (this.view.status === 'COMPLETE_CONFIRMED') { return 'Every confirmed coin checked'; }
+    if (this.view.status === 'COMPLETE_AT_OBSERVED_TIP') { return 'Every coin counted'; }
+    if (this.view.status === 'COMPLETE_CONFIRMED') { return 'Every confirmed coin counted'; }
     switch (p.phase as string) {
-      case 'confirmed': return `Reading history · ${p.confirmedTransactionsProcessed.toLocaleString()} of ${p.confirmedTransactionsExpected.toLocaleString()} transactions`;
+      case 'confirmed': return `${p.confirmedTransactionsProcessed.toLocaleString()} of ${p.confirmedTransactionsExpected.toLocaleString()} payments read`;
       case 'reconcile-confirmed': return 'Catching up with new blocks';
-      case 'acquire-mempool': case 'mempool': return 'Reading pending transactions';
-      case 'outspends': return `Checking each coin · ${p.verifiedOutputs.toLocaleString()} of ${p.candidateOutputs.toLocaleString()}`;
+      case 'acquire-mempool': case 'mempool': return 'Reading waiting payments';
+      case 'outspends': return `${p.verifiedOutputs.toLocaleString()} of ${p.candidateOutputs.toLocaleString()} coins checked`;
       default: return 'Finishing';
     }
   }
@@ -199,7 +208,7 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   plain(message: string | null): string {
     const m = message || '';
     if (/mempool identit|mempool changed|moved during|identities differ|MEMPOOL_CHANGED|FINAL_TIP_CHANGED|GLOBAL_POOL/i.test(m)) {
-      return 'Pending transactions are changing too fast to pin an exact list right now. Try again later.';
+      return 'Waiting payments changed while we were reading. Try again, or count confirmed coins only.';
     }
     if (/session capacity/i.test(m)) { return 'Too many lists are being built right now. Try again in a minute.'; }
     if (/Address(?: mempool)? exceeds|retained memory|observation capacity|tail exceeds/i.test(m)) { return 'This address is too large to list here.'; }

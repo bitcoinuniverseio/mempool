@@ -47,4 +47,19 @@ describe('actual reconstruction template version and source disclosure', () => {
     expect(text).not.toContain('Retained fallback metadata');expect(text).not.toContain('Bounded proof cache');
   });
 
+  it('starts with one button, and shows waiting payments beside the balance, never inside it', () => {
+    const answers=(JSON.parse(readFileSync('src/app/components/address/utxo-reconstruction-v5.fixture.json','utf8')) as object[]);
+    TestBed.configureTestingModule({providers:[provideRouter([]),{provide:HttpClient,useValue:{post:vi.fn(()=>of(answers.shift())),delete:vi.fn().mockReturnValue(of({}))}},
+      {provide:StateService,useValue:{network:'',networkChanged$:new BehaviorSubject(''),env:{ROOT_NETWORK:'mainnet'}}}]});
+    const fixture=TestBed.createComponent(UtxoReconstructionComponent);fixture.componentRef.setInput('address','address');fixture.detectChanges();
+    const element=fixture.nativeElement as HTMLElement,labels=():string[]=>[...element.querySelectorAll('button')].map(button=>button.textContent.trim());
+    const press=(label:string):void=>{[...element.querySelectorAll('button')].find(button=>button.textContent.trim()===label).click();fixture.detectChanges();};
+    expect(labels()).toEqual(['List every coin']);expect(element.querySelector('select').closest('details').open).toBe(false);
+    press('List every coin');
+    for(let i=0;i<4;i++){expect(labels()).toEqual(['Continue','Stop']);expect(element.querySelector('.recon-list')).toBeNull();press('Continue');}
+    expect(labels()).toEqual(['Check waiting payments','Count again']);
+    expect(element.querySelector('.recon-held').textContent).toContain('0.00000110');
+    expect([...element.querySelectorAll('.recon-tile')].map(tile=>tile.firstElementChild.textContent)).toEqual(['Held','On its way out','On its way in']);
+    expect(element.querySelectorAll('.recon-list li')).toHaveLength(2);
+  });
 });
