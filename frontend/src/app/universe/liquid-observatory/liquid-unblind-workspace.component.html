@@ -1,69 +1,67 @@
 <div class="container-xl product-page">
-  <header class="page-head">
-    <nav class="crumbs">
-      <a [routerLink]="['/' | relativeUrl]">Home</a>
-      <span class="divider">/</span>
-      <a [routerLink]="['/liquid/observatory' | relativeUrl]">Liquid</a>
-      <span class="divider">/</span>
-      <span>Reveal</span>
-    </nav>
-    <h1>Reveal a Liquid amount</h1>
-    <p class="summary text-muted">
-      Runs in your browser. Keys never leave it.
-    </p>
-  </header>
+ <header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb" i18n-aria-label="@@mempool.common.crumbs"><a [routerLink]="['/' | relativeUrl]" i18n="@@mempool.common.home">Home</a><span class="divider">/</span><a [routerLink]="['/liquid/observatory' | relativeUrl]">Liquid</a></nav>
+  <h1 i18n="@@mempool.liquid.r-title">Reveal a Liquid amount</h1>
+  <p class="summary" i18n="@@mempool.liquid.r-summary">Liquid hides how much was paid. Your key shows it.</p>
+ </header>
+ <nav class="nav nav-tabs" aria-label="Liquid pages" i18n-aria-label="@@mempool.liquid.pages"><a [routerLink]="['/liquid/observatory' | relativeUrl]" class="nav-link" i18n="@@mempool.liquid.overview">Overview</a><a [routerLink]="['/liquid/unblind' | relativeUrl]" class="nav-link active" aria-current="page" i18n="@@mempool.liquid.reveal">Reveal</a></nav>
 
-  <nav class="nav nav-tabs" aria-label="Liquid pages">
-    <a [routerLink]="['/liquid/observatory' | relativeUrl]" class="nav-link">Overview</a>
-    <a [routerLink]="['/liquid/unblind' | relativeUrl]" class="nav-link active" aria-current="page">Reveal</a>
-  </nav>
-
-  <section class="panel">
-    <div class="form-group">
-      <label for="blindingKeyInput">Blinding key (hex)</label>
-      <input id="blindingKeyInput" type="password" [(ngModel)]="blindingKey" (ngModelChange)="edited()" [disabled]="verifying" autocomplete="off" placeholder="64 hex characters" />
-    </div>
-
-    <div class="form-group">
-      <label for="outputHexInput">Output (hex)</label>
-      <textarea id="outputHexInput" [(ngModel)]="outputHex" (ngModelChange)="edited()" [disabled]="verifying" spellcheck="false" rows="3"></textarea>
-    </div>
-    <div class="form-group"><label for="rangeproofInput">Range proof (hex)</label><textarea id="rangeproofInput" [(ngModel)]="rangeproofHex" (ngModelChange)="edited()" [disabled]="verifying" rows="3" spellcheck="false"></textarea></div>
-    <div class="form-group"><label for="surjectionproofInput">Asset proof (hex)</label><textarea id="surjectionproofInput" [(ngModel)]="surjectionproofHex" (ngModelChange)="edited()" [disabled]="verifying" rows="3" spellcheck="false"></textarea></div>
-    <div class="form-group"><label for="generatorsInput">Input asset generators, in order (hex)</label><textarea id="generatorsInput" placeholder="Separate with spaces" [(ngModel)]="inputGenerators" (ngModelChange)="edited()" [disabled]="verifying" rows="3" spellcheck="false"></textarea></div>
-    <p *ngIf="error" role="alert" class="text-danger">{{ error }}</p>
-
-    <button type="button" class="btn-primary read-action" (click)="unblind()" [disabled]="verifying || !blindingKey.trim() || !outputHex.trim() || !rangeproofHex.trim() || !surjectionproofHex.trim() || !inputGenerators.trim()">
-      {{ verifying ? 'Checking…' : 'Reveal amount' }}
-    </button>
-    <button type="button" class="btn-secondary read-action" (click)="clear()">Clear</button>
-  </section>
-
-  <ng-container *ngIf="result$ | async as res">
-    <section class="panel">
-      <h2>Result</h2>
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <span class="metric-label">Amount</span>
-          <span class="metric-value">{{ res.valueSat }}</span>
-          <span class="metric-sub">Base units</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">Range proof</span>
-          <span class="metric-value text-success">Valid</span>
-          <span class="metric-sub">Checked</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">Asset proof</span>
-          <span class="metric-value text-success">Valid</span>
-          <span class="metric-sub">Checked against your inputs</span>
-        </div>
-      </div>
-
-      <div style="margin-top: 1rem;">
-        <p><strong>Asset:</strong>&ngsp;<span class="mono">{{ res.assetId }}</span></p>
-        <p>Checked in your browser only.</p>
-      </div>
-    </section>
+ <section class="panel answer" #answer tabindex="-1" *ngIf="result$ | async as res; else ask" aria-label="Result" i18n-aria-label="@@mempool.liquid.r-result">
+  <span class="u-sample-badge" *ngIf="sample" i18n="@@mempool.silent.sample">Sample data</span>
+  <ng-container *ngIf="amountOf(res) as paid">
+   <img *ngIf="paid.coin" src="/resources/liquid-bitcoin.png" width="72" height="72" alt="">
+   <svg *ngIf="!paid.coin" class="token" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" /><path d="M24 12 34 18v12l-10 6-10-6V18z" /></svg>
+   <p class="much"><strong>{{ paid.amount }}</strong>&ngsp;<span *ngIf="paid.coin">{{ paid.coin }}</span></p>
+   <p *ngIf="!paid.coin" i18n="@@mempool.liquid.r-units">in the smallest unit of this token</p>
   </ng-container>
+  <ul class="checks">
+   <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 10 17.500 19 7" /></svg><span i18n="@@mempool.liquid.r-amount-ok">The amount is proven</span></li>
+   <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 10 17.500 19 7" /></svg><span i18n="@@mempool.liquid.r-token-ok">The token fits what went in</span></li>
+  </ul>
+  <button type="button" class="btn btn-primary" (click)="again()" i18n="@@mempool.liquid.r-another">Check another</button>
+  <details>
+   <summary i18n="@@mempool.common.details">Details</summary>
+   <dl class="raw">
+    <div><dt i18n="@@mempool.liquid.asset-id">Asset ID</dt><dd>{{ res.assetId }}</dd></div>
+    <div><dt i18n="@@mempool.liquid.r-smallest">Amount in smallest units</dt><dd>{{ res.valueSat }}</dd></div>
+   </dl>
+   <p i18n="@@mempool.liquid.r-limit">This checks the values you gave. It does not check that the payment is on Liquid.</p>
+  </details>
+ </section>
+
+ <ng-template #ask>
+  <section class="panel">
+   <svg class="picture" viewBox="0 0 320 96" aria-hidden="true">
+    <rect x="14" y="24" width="84" height="48" rx="8" /><path d="M32 48h.01M46 48h.01M60 48h.01M74 48h.01" class="dots" />
+    <path class="hot" d="M114 48h22M192 48h20M204 40l8 8-8 8" /><g class="hot"><circle cx="153" cy="48" r="9" /><path d="M162 48h22v8M175 48v6" /></g>
+    <rect x="224" y="24" width="84" height="48" rx="8" /><image href="/resources/liquid-bitcoin.png" x="234" y="35" width="26" height="26" /><path d="M270 42h26M270 54h18" />
+   </svg>
+   <form (ngSubmit)="unblind()">
+    <label for="blindingKeyInput" i18n="@@mempool.liquid.r-key">Your blinding key</label>
+    <input #key id="blindingKeyInput" name="key" class="form-control" type="password" [(ngModel)]="blindingKey" (ngModelChange)="edited()" [disabled]="verifying" autocomplete="off" spellcheck="false" aria-describedby="keyHelp">
+    <p class="help" id="keyHelp"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.500" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg><span i18n="@@mempool.liquid.r-private">It stays on this device. Never paste your seed.</span></p>
+    <fieldset [disabled]="verifying">
+     <legend i18n="@@mempool.liquid.r-payment">The payment</legend>
+     <div class="pair">
+      <div><label for="outputHexInput"><span i18n="@@mempool.liquid.r-output">The coin you got</span>&ngsp;<small>output</small></label><textarea id="outputHexInput" name="output" class="form-control" [(ngModel)]="outputHex" (ngModelChange)="edited()" spellcheck="false" autocomplete="off" rows="2"></textarea></div>
+      <div><label for="rangeproofInput"><span i18n="@@mempool.liquid.r-range">Proof of the amount</span>&ngsp;<small>rangeproof</small></label><textarea id="rangeproofInput" name="range" class="form-control" [(ngModel)]="rangeproofHex" (ngModelChange)="edited()" spellcheck="false" autocomplete="off" rows="2"></textarea></div>
+      <div><label for="surjectionproofInput"><span i18n="@@mempool.liquid.r-surjection">Proof of the token</span>&ngsp;<small>surjection proof</small></label><textarea id="surjectionproofInput" name="surjection" class="form-control" [(ngModel)]="surjectionproofHex" (ngModelChange)="edited()" spellcheck="false" autocomplete="off" rows="2"></textarea></div>
+      <div><label for="generatorsInput"><span i18n="@@mempool.liquid.r-inputs">Tokens that went in</span>&ngsp;<small>asset generators</small></label><textarea id="generatorsInput" name="inputs" class="form-control" [(ngModel)]="inputGenerators" (ngModelChange)="edited()" spellcheck="false" autocomplete="off" rows="2" aria-describedby="inputsHelp"></textarea><p class="help" id="inputsHelp" i18n="@@mempool.liquid.r-order">In their order, with a space between.</p></div>
+     </div>
+    </fieldset>
+    <p class="wrong" *ngIf="error" role="alert"><strong>{{ says }}</strong></p>
+    <button type="submit" class="btn btn-primary" [disabled]="verifying || !complete">{{ verifying ? words.checking : words.reveal }}</button>
+    <button type="button" class="btn btn-secondary" (click)="example()" [disabled]="verifying" i18n="@@mempool.liquid.r-example">See an example</button>
+    <button type="button" class="plain" *ngIf="touched" (click)="clear()" i18n="@@mempool.liquid.r-clear">Clear all</button>
+   </form>
+   <details>
+    <summary i18n="@@mempool.liquid.r-where">Where do I find these?</summary>
+    <ul class="where">
+     <li i18n="@@mempool.liquid.r-where-key">Key: export it from your Liquid wallet, for the address that got the coin.</li>
+     <li i18n="@@mempool.liquid.r-where-raw">The coin and its two proofs: in the raw transaction.</li>
+     <li i18n="@@mempool.liquid.r-where-in">Tokens that went in: from the payments whose coins it spends.</li>
+    </ul>
+   </details>
+  </section>
+ </ng-template>
 </div>

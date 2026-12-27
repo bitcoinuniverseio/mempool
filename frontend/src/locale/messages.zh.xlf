@@ -23758,6 +23758,130 @@
         <source>The file is sent to our server to be checked.</source>
         <target>文件会发送到我们的服务器检查。</target>
       </trans-unit>
+      <trans-unit id="mempool.liquid.r-title" datatype="html">
+        <source>Reveal a Liquid amount</source>
+        <target>显示 Liquid 金额</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-summary" datatype="html">
+        <source>Liquid hides how much was paid. Your key shows it.</source>
+        <target>Liquid 会隐藏付款金额。用你的密钥可以看到。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-units" datatype="html">
+        <source>in the smallest unit of this token</source>
+        <target>以该代币的最小单位计</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-amount-ok" datatype="html">
+        <source>The amount is proven</source>
+        <target>金额已证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-token-ok" datatype="html">
+        <source>The token fits what went in</source>
+        <target>代币与输入相符</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-another" datatype="html">
+        <source>Check another</source>
+        <target>再检查一个</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-smallest" datatype="html">
+        <source>Amount in smallest units</source>
+        <target>金额（最小单位）</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-limit" datatype="html">
+        <source>This checks the values you gave. It does not check that the payment is on Liquid.</source>
+        <target>这里只检查你提供的数据，不检查该付款是否在 Liquid 上。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-key" datatype="html">
+        <source>Your blinding key</source>
+        <target>你的盲化密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-private" datatype="html">
+        <source>It stays on this device. Never paste your seed.</source>
+        <target>它只留在此设备上。切勿粘贴助记词。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-payment" datatype="html">
+        <source>The payment</source>
+        <target>付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-output" datatype="html">
+        <source>The coin you got</source>
+        <target>你收到的币</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-range" datatype="html">
+        <source>Proof of the amount</source>
+        <target>金额证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-surjection" datatype="html">
+        <source>Proof of the token</source>
+        <target>代币证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-inputs" datatype="html">
+        <source>Tokens that went in</source>
+        <target>输入的代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-order" datatype="html">
+        <source>In their order, with a space between.</source>
+        <target>按原顺序排列，用空格分隔。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-example" datatype="html">
+        <source>See an example</source>
+        <target>查看示例</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-clear" datatype="html">
+        <source>Clear all</source>
+        <target>全部清除</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-where" datatype="html">
+        <source>Where do I find these?</source>
+        <target>在哪里可以找到这些？</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-where-key" datatype="html">
+        <source>Key: export it from your Liquid wallet, for the address that got the coin.</source>
+        <target>密钥：从你的 Liquid 钱包导出收款地址对应的密钥。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-where-raw" datatype="html">
+        <source>The coin and its two proofs: in the raw transaction.</source>
+        <target>币及其两个证明：在原始交易中。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-where-in" datatype="html">
+        <source>Tokens that went in: from the payments whose coins it spends.</source>
+        <target>输入的代币：来自被花费的币所在的付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-result" datatype="html">
+        <source>Result</source>
+        <target>结果</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-show" datatype="html">
+        <source>Show the amount</source>
+        <target>显示金额</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.checking" datatype="html">
+        <source>Checking…</source>
+        <target>正在检查…</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-bad-key" datatype="html">
+        <source>This key does not open this payment.</source>
+        <target>此密钥无法打开这笔付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-bad-range" datatype="html">
+        <source>The proof of the amount does not fit this payment.</source>
+        <target>金额证明与这笔付款不符。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-bad-token" datatype="html">
+        <source>The proof of the token does not fit the tokens that went in.</source>
+        <target>代币证明与输入的代币不符。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-public" datatype="html">
+        <source>This amount is not hidden. It needs no key.</source>
+        <target>此金额未隐藏，不需要密钥。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-incomplete" datatype="html">
+        <source>Something is missing or cut off. Paste each part again. The key has 64 characters, 0 to 9 and a to f.</source>
+        <target>内容缺失或不完整。请重新粘贴每一部分。密钥有 64 个字符，由 0 到 9 和 a 到 f 组成。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-failed" datatype="html">
+        <source>The check did not work. Try again.</source>
+        <target>检查未成功。请重试。</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -23758,6 +23758,130 @@
         <source>The file is sent to our server to be checked.</source>
         <target>El archivo se envía a nuestro servidor para comprobarlo.</target>
       </trans-unit>
+      <trans-unit id="mempool.liquid.r-title" datatype="html">
+        <source>Reveal a Liquid amount</source>
+        <target>Revelar un importe de Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-summary" datatype="html">
+        <source>Liquid hides how much was paid. Your key shows it.</source>
+        <target>Liquid oculta cuánto se pagó. Tu clave lo muestra.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-units" datatype="html">
+        <source>in the smallest unit of this token</source>
+        <target>en la unidad más pequeña de este token</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-amount-ok" datatype="html">
+        <source>The amount is proven</source>
+        <target>El importe está probado</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-token-ok" datatype="html">
+        <source>The token fits what went in</source>
+        <target>El token coincide con lo que entró</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-another" datatype="html">
+        <source>Check another</source>
+        <target>Comprobar otro</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-smallest" datatype="html">
+        <source>Amount in smallest units</source>
+        <target>Importe en las unidades más pequeñas</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-limit" datatype="html">
+        <source>This checks the values you gave. It does not check that the payment is on Liquid.</source>
+        <target>Esto comprueba los datos que diste. No comprueba que el pago esté en Liquid.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-key" datatype="html">
+        <source>Your blinding key</source>
+        <target>Tu clave de ocultación</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-private" datatype="html">
+        <source>It stays on this device. Never paste your seed.</source>
+        <target>Se queda en este dispositivo. Nunca pegues tu semilla.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-payment" datatype="html">
+        <source>The payment</source>
+        <target>El pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-output" datatype="html">
+        <source>The coin you got</source>
+        <target>La moneda que recibiste</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-range" datatype="html">
+        <source>Proof of the amount</source>
+        <target>Prueba del importe</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-surjection" datatype="html">
+        <source>Proof of the token</source>
+        <target>Prueba del token</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-inputs" datatype="html">
+        <source>Tokens that went in</source>
+        <target>Tokens que entraron</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-order" datatype="html">
+        <source>In their order, with a space between.</source>
+        <target>En su orden, con un espacio entre ellos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-example" datatype="html">
+        <source>See an example</source>
+        <target>Ver un ejemplo</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-clear" datatype="html">
+        <source>Clear all</source>
+        <target>Borrar todo</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-where" datatype="html">
+        <source>Where do I find these?</source>
+        <target>¿Dónde encuentro esto?</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-where-key" datatype="html">
+        <source>Key: export it from your Liquid wallet, for the address that got the coin.</source>
+        <target>Clave: expórtala desde tu cartera de Liquid, para la dirección que recibió la moneda.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-where-raw" datatype="html">
+        <source>The coin and its two proofs: in the raw transaction.</source>
+        <target>La moneda y sus dos pruebas: en la transacción sin procesar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-where-in" datatype="html">
+        <source>Tokens that went in: from the payments whose coins it spends.</source>
+        <target>Tokens que entraron: de los pagos cuyas monedas gasta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-result" datatype="html">
+        <source>Result</source>
+        <target>Resultado</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-show" datatype="html">
+        <source>Show the amount</source>
+        <target>Mostrar el importe</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.checking" datatype="html">
+        <source>Checking…</source>
+        <target>Comprobando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-bad-key" datatype="html">
+        <source>This key does not open this payment.</source>
+        <target>Esta clave no abre este pago.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-bad-range" datatype="html">
+        <source>The proof of the amount does not fit this payment.</source>
+        <target>La prueba del importe no corresponde a este pago.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-bad-token" datatype="html">
+        <source>The proof of the token does not fit the tokens that went in.</source>
+        <target>La prueba del token no corresponde a los tokens que entraron.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-public" datatype="html">
+        <source>This amount is not hidden. It needs no key.</source>
+        <target>Este importe no está oculto. No necesita clave.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-incomplete" datatype="html">
+        <source>Something is missing or cut off. Paste each part again. The key has 64 characters, 0 to 9 and a to f.</source>
+        <target>Falta algo o está cortado. Pega cada parte de nuevo. La clave tiene 64 caracteres, de 0 a 9 y de a a f.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.r-failed" datatype="html">
+        <source>The check did not work. Try again.</source>
+        <target>La comprobación no funcionó. Inténtalo de nuevo.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
