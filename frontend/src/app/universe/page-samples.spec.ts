@@ -59,14 +59,14 @@ describe('samples of the page check', () => {
     expect(agesOf(null)).toEqual([]);
   });
 
-  it('fill the collection and token pages, and only those', async () => {
-    const http: any = { get: (url: string) => of(marketSample('/tokens', new URL(url, 'https://x').pathname).json) }, hub = new UniverseHubService(http);
+  it('fill the collection and token pages, and answer an unknown market address with nothing', async () => {
+    const http: any = { get: (url: string) => of(marketSample(new URL(url, 'https://x').pathname).json) }, hub = new UniverseHubService(http);
     const ranked = await firstValueFrom(hub.ranked$().pipe(filter(rows => !!rows)));
     expect(ranked).toHaveLength(30); expect(ranked!.filter(row => row.floor?.floor).length).toBe(29);
     expect((await firstValueFrom(hub.collection$('sample-1')))?.name).toBe('Sample collection 1');
     expect(await firstValueFrom(hub.items$('sample-1'))).toHaveLength(12);
     expect(await firstValueFrom(hub.runes$())).toHaveLength(12);
-    expect(marketSample('/', '/hub/runes/market')).toBeNull();
+    expect(marketSample('/hub/unknown')).toEqual({ json: {} });
   });
 
   it('say they are samples', () => {
