@@ -11,7 +11,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <h1 i18n="@@mempool.ms-session.signing-session">Signing session</h1>
+      <h1 class="mid" i18n="@@mempool.ms-session.signing-session">Signing session</h1>
       <section class="panel">
         <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" /><path d="M18 19a6 6 0 1 1 9 5q-3 2-3 5M24 35v.500" /></svg>
         <div role="alert"><h2 i18n="@@mempool.ms-session.we-cannot-tell-if-this-session-exi">We cannot tell if this session exists.</h2></div>

@@ -155,7 +155,7 @@ const STEPS = ['In line', 'Sending', 'In a block'];
   imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule, PageStateComponent, SendOutcomeComponent],
   template: `
     <div class="container-xl py-4">
-      <h1 i18n="@@mempool.hidden-send.send-privately">Send privately</h1>
+      <h1 class="mid" i18n="@@mempool.hidden-send.send-privately">Send privately</h1>
       <section class="panel">
         <svg class="picture" viewBox="0 0 360 120" role="img" aria-label="Your payment goes through hidden relays, so the network never sees where it came from." i18n-aria-label="@@mempool.hidden-send.your-payment-goes-through-hidden-r">
           <rect x="14" y="22" width="44" height="76" rx="9" /><path d="M30 88h12" />

@@ -33,6 +33,6 @@
 // The cards below a title and its tabs stand in the middle of a wide screen, so
 // the title and the tabs do too. On a phone everything starts at the left edge.
 @media (min-width: 768px) {
-  #main-content h1:has(+ .nav.nav-pills) { text-align: center; }
+  #main-content h1:has(+ .nav.nav-pills), #main-content h1.mid { text-align: center; }
   #main-content h1 + .nav.nav-pills { justify-content: center; }
 }
