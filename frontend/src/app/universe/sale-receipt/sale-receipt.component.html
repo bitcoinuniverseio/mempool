@@ -6,12 +6,12 @@
     <div class="sale-main">
       <h2 id="sale-title">
         <ng-container *ngIf="sale.sales.length > 1; else one">
-          <ng-container *ngIf="confirmed; else manyWaiting" i18n="universe.sale.many-sold">{{ sale.sales.length }} items sold for</ng-container>
-          <ng-template #manyWaiting><ng-container i18n="universe.sale.many-selling">{{ sale.sales.length }} items selling for</ng-container></ng-template>
+          <ng-container *ngIf="confirmed; else manyWaiting" i18n="@@universe.sale.many-sold">{{ sale.sales.length }} items sold for</ng-container>
+          <ng-template #manyWaiting><ng-container i18n="@@universe.sale.many-selling">{{ sale.sales.length }} items selling for</ng-container></ng-template>
         </ng-container>
         <ng-template #one>
-          <ng-container *ngIf="confirmed; else oneWaiting" i18n="universe.sale.sold">Sold for</ng-container>
-          <ng-template #oneWaiting><ng-container i18n="universe.sale.selling">Selling for</ng-container></ng-template>
+          <ng-container *ngIf="confirmed; else oneWaiting" i18n="@@universe.sale.sold">Sold for</ng-container>
+          <ng-template #oneWaiting><ng-container i18n="@@universe.sale.selling">Selling for</ng-container></ng-template>
         </ng-template>
       </h2>
       <p class="sale-price">
@@ -23,18 +23,18 @@
 
   <div class="sale-sides">
     <a *ngIf="sellers.length === 1; else several" class="side" [routerLink]="['/address/' | relativeUrl, sellers[0]]">
-      <small i18n="universe.sale.seller">Seller</small>
+      <small i18n="@@universe.sale.seller">Seller</small>
       <b class="identifier" [title]="sellers[0]">{{ shorten(sellers[0]) }}</b>
     </a>
     <ng-template #several>
       <span class="side">
-        <small i18n="universe.sale.sellers">Sellers</small>
+        <small i18n="@@universe.sale.sellers">Sellers</small>
         <b>{{ sellers.length }}</b>
       </span>
     </ng-template>
     <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
     <a class="side" [routerLink]="['/address/' | relativeUrl, sale.buyer]">
-      <small i18n="universe.sale.buyer">Buyer</small>
+      <small i18n="@@universe.sale.buyer">Buyer</small>
       <b class="identifier" [title]="sale.buyer">{{ shorten(sale.buyer) }}</b>
     </a>
   </div>
@@ -46,11 +46,11 @@
     </li>
   </ul>
   <button *ngIf="rows.length < groups.length" type="button" class="sale-more" (click)="all = true"
-    i18n="universe.sale.show-all">Show all {{ groups.length }}</button>
+    i18n="@@universe.sale.show-all">Show all {{ groups.length }}</button>
 
   <p class="sale-proof">
     <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
-    <ng-container *ngIf="sellers.length === 1; else eachSigned" i18n="universe.sale.proof">The seller signed this price.</ng-container>
-    <ng-template #eachSigned><ng-container i18n="universe.sale.proof-many">Each seller signed their own price.</ng-container></ng-template>
+    <ng-container *ngIf="sellers.length === 1; else eachSigned" i18n="@@universe.sale.proof">The seller signed this price.</ng-container>
+    <ng-template #eachSigned><ng-container i18n="@@universe.sale.proof-many">Each seller signed their own price.</ng-container></ng-template>
   </p>
 </section>

@@ -13549,6 +13549,54 @@
         <source>Last sale</source>
         <target>Última venda</target>
       </trans-unit>
+      <trans-unit id="universe.history.open" datatype="html">
+        <source>See past sales and moves</source>
+        <target>Ver vendas e movimentos anteriores</target>
+      </trans-unit>
+      <trans-unit id="universe.history.title" datatype="html">
+        <source>Past sales and moves</source>
+        <target>Vendas e movimentos anteriores</target>
+      </trans-unit>
+      <trans-unit id="universe.history.moved" datatype="html">
+        <source>Moved</source>
+        <target>Movida</target>
+      </trans-unit>
+      <trans-unit id="universe.history.sold" datatype="html">
+        <source>Sold</source>
+        <target>Vendida</target>
+      </trans-unit>
+      <trans-unit id="universe.history.to" datatype="html">
+        <source>to <x id="INTERPOLATION" equiv-text="{{ shorten(change.to, 5) }}"/></source>
+        <target>para <x id="INTERPOLATION" equiv-text="{{ shorten(change.to, 5) }}"/></target>
+      </trans-unit>
+      <trans-unit id="universe.history.created" datatype="html">
+        <source>Created</source>
+        <target>Criada</target>
+      </trans-unit>
+      <trans-unit id="universe.history.reading" datatype="html">
+        <source>Reading the chain…</source>
+        <target>Lendo a cadeia…</target>
+      </trans-unit>
+      <trans-unit id="universe.history.failed" datatype="html">
+        <source>Could not read further back.</source>
+        <target>Não foi possível ler mais para trás.</target>
+      </trans-unit>
+      <trans-unit id="universe.history.mined" datatype="html">
+        <source>Before this it was paid to a miner as a fee. The trail stops here.</source>
+        <target>Antes disto foi paga a um minerador como taxa. O rastro termina aqui.</target>
+      </trans-unit>
+      <trans-unit id="universe.history.unreadable" datatype="html">
+        <source>The trail cannot be followed further back.</source>
+        <target>Não é possível seguir o rastro mais para trás.</target>
+      </trans-unit>
+      <trans-unit id="universe.history.note" datatype="html">
+        <source>Prices come from sellers' signatures. A sale without a signed price shows as Moved.</source>
+        <target>Os preços vêm das assinaturas dos vendedores. Uma venda sem preço assinado aparece como Movida.</target>
+      </trans-unit>
+      <trans-unit id="universe.history.more" datatype="html">
+        <source>Show earlier</source>
+        <target>Ver anteriores</target>
+      </trans-unit>
       <trans-unit id="address.activity.waiting-block" datatype="html">
         <source>Waiting for a block</source>
         <target>Esperando um bloco</target>

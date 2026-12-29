@@ -106,6 +106,7 @@
 
           <!-- What the owner paid, when a signed sale brought it here -->
           <app-universe-last-sale [satpoint]="v.satpoint"></app-universe-last-sale>
+          <app-universe-owner-history [satpoint]="v.satpoint" [createdIn]="revealTxid(v.id) || ''" [opensItself]="route.snapshot.fragment === 'past-sales'"></app-universe-owner-history>
 
           <ul class="tag-list" *ngIf="v.charms.length" aria-label="Charms">
             <li *ngFor="let charm of v.charms">{{ charmLabel(charm) }}</li>
