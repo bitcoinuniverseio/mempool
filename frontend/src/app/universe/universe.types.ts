@@ -198,6 +198,8 @@ export interface SourceEntry {
   protocols: string[];
   ready: boolean;
   status: SourceStatus | string;
+  /** Why the authority is not ready, or null when it is. */
+  statusReason?: string | null;
   checkpoint: SourceCheckpoint | null;
   checkedAt: string;
   /** Blocks behind the chain reference, as a decimal string. */
