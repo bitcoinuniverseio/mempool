@@ -521,7 +521,8 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
       case 'unconfigured':
         return $localize`:@@universe.detail.no-authority:Coming soon. Activity appears here once the index goes live.`;
       case 'unreachable':
-        return $localize`:@@universe.detail.authority-unreachable:Paused for now. Activity returns when the index is back.`;
+        // The badge already says it. An outage is not announced in words.
+        return null;
       case 'catching-up':
         return $localize`:@@universe.detail.authority-catching-up:Syncing with the latest blocks. Recent activity may be missing.`;
       case 'degraded':

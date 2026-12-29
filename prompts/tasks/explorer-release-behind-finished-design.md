@@ -35,6 +35,8 @@ The FAQ and System status in all four languages, plus 7 tests; FAQ links followe
 
 Not checked: Safari, Firefox, and /data rows (they need a POST that the review tool blocks).
 
+Typed addresses that used to say "Nothing here" now open the right page: /runes, /ordinals, /inscriptions, /brc20, /brc-20, /stamps, /alkanes, /fees, /charts, /status and /faq. Seen at 390 px, and the protocol ones have a route test. A failed address read no longer blames the reader's connection. Protocol pages stop repeating their badge in a sentence.
+
 ## Still English on translated pages
 
 The chain state beside the chain name, the API reference, the descriptions of the two MCP tools on /data, and explanations the server sends inside Details on /tools. Answers on /tools were checked by tests, not in a translated browser session.

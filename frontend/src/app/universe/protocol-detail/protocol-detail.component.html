@@ -37,8 +37,8 @@
             <span class="status-pill" [ngClass]="'state-' + availabilityTone(vm.availability)" [attr.title]="limitation(vm)">
               <span class="status-dot" aria-hidden="true"></span>{{ availabilityLabel(vm.availability) }}
             </span>
-            <span class="status-note" *ngIf="vm.availability !== 'catching-up' && vm.availability !== 'degraded' && limitation(vm) as note">{{ note }}</span>
-            <span class="visually-hidden" *ngIf="(vm.availability === 'catching-up' || vm.availability === 'degraded') && limitation(vm) as note">{{ note }}</span>
+            <span class="status-note" *ngIf="(!vm.onThisChain || vm.availability === 'disabled') && limitation(vm) as note">{{ note }}</span>
+            <span class="visually-hidden" *ngIf="vm.onThisChain && vm.availability !== 'disabled' && limitation(vm) as note">{{ note }}</span>
           </p>
           <p class="detail-lede" *ngIf="vm.copy.summary">{{ vm.copy.summary }}</p>
         </div>
