@@ -1049,13 +1049,21 @@ jobs:
       - name: Every window a phone can be, on WebKit
         working-directory: scripts/universe/visual-qa
         run: |
-          # Keep one WebKit engine alive at a time on the shared runner.
-          # Preserve every shard result and run Firefox even if one shard fails.
-          status=0
+          # Three parts at once, like the Chromium check. An engine spends most of
+          # its time waiting for pages to settle, and needs little memory (measured
+          # 2026-12-29). Every part keeps its result, and Firefox still runs when
+          # one part fails.
+          pids=""
           for shard in $(seq 1 3); do
             node mobile-check.mjs --base=http://127.0.0.1:$GATEWAY_PORT \
               --browser=webkit --out=./artifacts-mobile-webkit-$shard --shard=$shard/3 \
-              > ./artifacts-mobile-webkit-$shard.log 2>&1 || status=1
+              > ./artifacts-mobile-webkit-$shard.log 2>&1 &
+            pids="$pids $!"
+          done
+          status=0
+          for pid in $pids; do wait "$pid" || status=1; done
+          for shard in $(seq 1 3); do
+            echo "----- shard $shard -----"
             cat ./artifacts-mobile-webkit-$shard.log
           done
           exit $status
