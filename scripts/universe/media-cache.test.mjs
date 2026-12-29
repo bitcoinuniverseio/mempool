@@ -64,6 +64,36 @@ test('absent art is remembered, a busy source is asked again', async () => {
   assert.equal((await cache.get('b', async () => png(10))).body.length, 10);
 });
 
+test('a person does not wait for a queued warm-up read of the same picture', async () => {
+  const cache = createMediaCache({ readsAtOnce: 3 });
+  let open;
+  const gate = new Promise((resolve) => { open = resolve; });
+  let reads = 0;
+  const slow = ['x', 'y', 'z'].map((key) => cache.get(key, () => { reads++; return gate; }, { background: true }));
+  const seen = await Promise.race([
+    cache.get('z', async () => png(10)),
+    new Promise((resolve) => setTimeout(() => resolve('still waiting'), 200)),
+  ]);
+  open(png(20));
+  await Promise.all(slow);
+  assert.notEqual(seen, 'still waiting');
+  assert.equal(reads, 2, 'the warm-up read then uses what the person already loaded');
+});
+
+test('warm-up reads leave places free for people', async () => {
+  const queue = createQueue(5);
+  let open;
+  const gate = new Promise((resolve) => { open = resolve; });
+  let warm = 0;
+  const jobs = Array.from({ length: 8 }, () => queue.add(() => { warm++; return gate; }, true));
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(warm, 3);
+  assert.equal(await queue.add(async () => 'served'), 'served');
+  open();
+  await Promise.all(jobs);
+  assert.equal(warm, 8);
+});
+
 test('people go before warm-up reads', async () => {
   const queue = createQueue(1);
   const order = [];
