@@ -9,6 +9,7 @@ Found: 2026-12-29T17:23:23Z by UNIVERSE-CODING-CREATE, on production (explorer.b
 - **Same minute, other reads:** the block height answered in 0.4 s, so the site and the line were fine.
 - **Effect:** a collector waits up to 25 seconds for a page, and some get no page at all. Last sale and the new past sales section wait for the same read.
 - **Expected:** a page within a few seconds, and no failure while the index is healthy.
+- **Same evening:** the inscription index stood at block 982,176 while the chain was at 982,198 (17:46 UTC, Inscribe's health answer). It saves its work in large steps, so it may have been busy. That link is not proven.
 - **Not checked:** why it is slow, whether the inscription index was busy, and other hours of the day.
 
 Task: [../tasks/2026-12-29-inscription-reads-take-15-seconds.md](../tasks/2026-12-29-inscription-reads-take-15-seconds.md)
