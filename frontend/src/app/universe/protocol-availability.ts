@@ -43,6 +43,42 @@ export function sourceForProtocol(
   return sources.get(protocol.indexerAuthority) ?? null;
 }
 
+/** The authority whose checkpoint is the Bitcoin tip in the same snapshot. */
+const CHAIN_TIP_AUTHORITY = 'mempool-backend';
+
+/** A protocol is live once its index covers this share of the chain. */
+const LIVE_PERCENT = 99n;
+
+function checkpointHeight(source: SourceEntry | undefined): bigint | null {
+  const height = source?.checkpoint?.heightAtomic;
+  return typeof height === 'string' && /^(0|[1-9]\d*)$/.test(height) ? BigInt(height) : null;
+}
+
+/**
+ * Whether an index that is still syncing already covers 99% of the chain.
+ * Only an index that is plainly behind counts. One whose block could not be
+ * checked, or disagrees with the chain, says nothing about how much it holds.
+ */
+export function coversLiveShare(source: SourceEntry, sources: SourcesByAuthority): boolean {
+  if (source.status !== 'stale' && source.status !== 'degraded') return false;
+  if (source.statusReason !== 'behind-chain' && source.statusReason !== 'authority-not-ready') return false;
+  const chain = sources?.get(CHAIN_TIP_AUTHORITY);
+  if (chain?.status !== 'ready') return false;
+  const tip = checkpointHeight(chain);
+  const height = checkpointHeight(source);
+  return tip !== null && height !== null && tip > 0n && height <= tip && height * 100n >= tip * LIVE_PERCENT;
+}
+
+/** True for a protocol that is live while its index still adds recent blocks. */
+export function isLiveWhileSyncing(
+  protocol: ExplorerProtocolDefinition,
+  sources: SourcesByAuthority,
+): boolean {
+  const source = sourceForProtocol(protocol, sources);
+  return source !== null && coversLiveShare(source, sources)
+    && protocolAvailability(protocol, sources) === 'available';
+}
+
 /**
  * What this protocol can answer for right now.
  *
@@ -55,6 +91,8 @@ export function sourceForProtocol(
  * IMPLEMENTATION-HANDOFF [FE-READINESS-03] | every authority-dependent row.
  * Verified: ready with a checkpoint is readable, stale is catching-up, and
  * unconfigured/unreachable remain unavailable. These are runtime observations.
+ * An index at 99% of the chain or more is live by product decision (29 Dec
+ * 2026); the pages still say that its recent blocks are being added.
  * Prerequisites: BE source-health fixes and authority checkpoint reconciliation.
  * 1. Keep this shared state machine independent of functional coverage; repair
  *    the authority/configuration cause rather than converting stale to ready.
@@ -85,6 +123,7 @@ export function protocolAvailability(
   if (!sources) return 'unknown';
   const source = sourceForProtocol(protocol, sources);
   if (!source) return 'unconfigured';
+  if (coversLiveShare(source, sources)) return 'available';
   switch (source.status) {
     case 'ready': return source.checkpoint ? 'available' : 'degraded';
     case 'stale': return 'catching-up';

@@ -21,6 +21,7 @@ import { monogramFor } from '../protocol-strip/protocol-strip.component';
 import {
   ProtocolAvailability,
   availabilityLabel,
+  isLiveWhileSyncing,
   normalizeReleaseStatus,
   protocolAvailability,
   sourceForProtocol,
@@ -515,7 +516,9 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
     }
     switch (vm.availability) {
       case 'available':
-        return null;
+        return isLiveWhileSyncing(vm.protocol, vm.sourcesByAuthority)
+          ? $localize`:@@universe.detail.authority-catching-up:Syncing with the latest blocks. Recent activity may be missing.`
+          : null;
       case 'disabled':
         return $localize`:@@universe.detail.disabled:Turned off in this explorer.`;
       case 'unconfigured':
