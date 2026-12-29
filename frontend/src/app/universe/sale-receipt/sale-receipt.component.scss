@@ -1,0 +1,124 @@
+/** The sale in a transaction: price first, then who sold and who bought. */
+
+:host { display: block; }
+
+.sale {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-lg);
+  margin: 0 0 1.25rem;
+  padding: 1.1rem 1.15rem;
+}
+
+.sale-top { align-items: center; display: flex; gap: 0.85rem; }
+
+.sale-ico {
+  background: var(--u-state-proven-surface);
+  border-radius: var(--u-radius-md);
+  color: var(--u-state-proven);
+  display: grid;
+  flex: none;
+  height: 44px;
+  place-items: center;
+  width: 44px;
+}
+
+.sale-main { min-width: 0; }
+
+h2 {
+  color: var(--u-text-secondary);
+  font-size: var(--u-text-sm);
+  font-weight: var(--u-weight-semibold);
+  line-height: 1.2;
+  margin: 0 0 0.2rem;
+}
+
+.sale-price {
+  align-items: baseline;
+  color: var(--u-text-primary);
+  column-gap: 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: clamp(1.35rem, 5vw, 1.75rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--u-weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.sale-fiat {
+  color: var(--u-text-secondary);
+  font-size: var(--u-text-base);
+  font-weight: var(--u-weight-semibold);
+  letter-spacing: 0;
+}
+
+.sale-sides {
+  align-items: center;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  margin-top: 1rem;
+}
+
+.arrow { color: var(--u-text-secondary); }
+
+.side {
+  background: var(--u-surface-sunken);
+  border-radius: var(--u-radius-md);
+  color: var(--u-text-primary);
+  display: block;
+  min-height: 56px;
+  min-width: 0;
+  padding: 0.55rem 0.7rem;
+  text-decoration: none;
+
+  small { color: var(--u-text-secondary); display: block; font-size: var(--u-text-xs); }
+  b { display: block; font-size: var(--u-text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+a.side:hover { background: var(--u-surface-hover); }
+
+a:focus-visible, button:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+
+.sale-rows {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+
+  li {
+    align-items: center;
+    border-bottom: 1px solid var(--u-border);
+    display: flex;
+    font-variant-numeric: tabular-nums;
+    gap: 1rem;
+    justify-content: space-between;
+  }
+
+  a { align-items: center; display: inline-flex; min-height: 44px; }
+}
+
+.sale-more {
+  background: transparent;
+  border: 0;
+  color: var(--u-brand);
+  font-weight: var(--u-weight-semibold);
+  min-height: 44px;
+  padding: 0;
+}
+
+.sale-proof {
+  align-items: center;
+  color: var(--u-text-secondary);
+  display: flex;
+  font-size: var(--u-text-sm);
+  gap: 0.4rem;
+  margin: 0.85rem 0 0;
+
+  svg { color: var(--u-state-proven); flex: none; }
+}
+
+@media (min-width: 768px) {
+  .sale-sides, .sale-rows { max-width: 34rem; }
+}

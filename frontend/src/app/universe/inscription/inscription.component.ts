@@ -38,6 +38,7 @@ import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { UniverseLocalService } from '@app/universe/universe-local.service';
 import { BookmarkButtonComponent } from '@app/universe/bookmark-button/bookmark-button.component';
+import { LastSaleComponent } from '@app/universe/sale-receipt/last-sale.component';
 import { TrailComponent, TrailStep, trailShort } from '@app/universe/trail/trail.component';
 import { cropToSubject } from '@app/universe/art/art-crop';
 import { HubArtComponent } from '@app/universe/hub/hub-art.component';
@@ -84,7 +85,7 @@ const INSCRIPTION_NUMBER = /^-?(0|[1-9][0-9]{0,18})$/;
 @Component({
   selector: 'app-universe-inscription',
   standalone: true,
-  imports: [CommonModule, RouterModule, BookmarkButtonComponent, TrailComponent, HubArtComponent],
+  imports: [CommonModule, RouterModule, BookmarkButtonComponent, TrailComponent, HubArtComponent, LastSaleComponent],
   templateUrl: './inscription.component.html',
   styleUrls: ['../hub/pages/collection-page.component.scss', './inscription.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

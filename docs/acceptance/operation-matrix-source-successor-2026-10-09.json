@@ -3238,9 +3238,9 @@
     },
     {
       "path": "frontend/src/app/universe/inscription/inscription.component.ts",
-      "sha256": "c686a8049dc01ac07f93703dd002343e06e746c1d9e7c2da16330c894cd453cc",
+      "sha256": "1a029f4fa5f5570e4834b084de4789bfaaf050fed47b62d414a51963b9fe2e9e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 18663
+      "bytes": 18766
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/developer-platform.component.ts",
@@ -16195,7 +16195,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/inscription/inscription.component.ts",
-          "sha256": "c686a8049dc01ac07f93703dd002343e06e746c1d9e7c2da16330c894cd453cc",
+          "sha256": "1a029f4fa5f5570e4834b084de4789bfaaf050fed47b62d414a51963b9fe2e9e",
           "sha256Encoding": "utf8-lf"
         }
       },
