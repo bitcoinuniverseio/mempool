@@ -165,9 +165,10 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
   }
 
   get overallTone(): string {
-    if (!this.chains.length) { return this.loading ? 'idle' : 'bad'; }
+    if (!this.chains.length) { return 'idle'; }
     const tones = this.chains.map((c) => this.chainTone(c));
     if (tones.every((t) => t === 'ok')) { return 'ok'; }
+    if (tones.every((t) => t === 'idle')) { return 'idle'; }
     if (tones.some((t) => t === 'bad')) { return tones.every((t) => t === 'bad') ? 'bad' : 'warn'; }
     return 'warn';
   }
@@ -177,11 +178,12 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
     switch (this.overallTone) {
       case 'ok': return 'Everything is working';
       case 'warn': return 'Working, some features are catching up';
+      case 'idle': return 'We could not check just now';
       default: return 'Having trouble right now';
     }
   }
 
-  /** The chain itself: green when every part answers, amber when the node is up but a part is not. */
+  /** The chain itself: green when every part answers, amber when the node is up but a part is not, red only when the node is reported down. */
   chainTone(chain: any): string {
     const node = nodeHealthLabel(chain);
     const allHealthy = chain?.ready === true
@@ -191,7 +193,8 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
       && node === 'Synced';
     if (allHealthy) { return 'ok'; }
     if (node === 'Synced' || node === 'Syncing') { return 'warn'; }
-    return 'bad';
+    // A missing or outdated reading is not an outage.
+    return node === 'Node unavailable' ? 'bad' : 'idle';
   }
 
   chainParts(chain: any): Array<{ label: string; tone: string }> {

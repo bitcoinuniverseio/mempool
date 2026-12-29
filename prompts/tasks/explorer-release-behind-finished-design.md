@@ -20,6 +20,7 @@ Production serves 12a644d55, which is main. The finished work was on release/fin
 - The Protocols title comes before the ABSP links.
 - All page guides, the Data page and the header labels speak Spanish, Portuguese and Chinese (287 phrases). A native speaker has not reviewed them.
 - Block lists add every block that arrives at once. Before, only the newest was added and the others were skipped, for example after a phone woke up.
+- System status says Unknown, not Down, when a reading is missing or outdated. A device clock that runs a few seconds slow also made every healthy chain look down. chain-health.spec.ts still rejects readings from the future on purpose, so such a visitor now sees Unknown.
 - Mining labels and the Data retry button fit longer languages. Miner text shows only when it is readable. Footer legal links are at least 24 px tall.
 
 ## Checked
