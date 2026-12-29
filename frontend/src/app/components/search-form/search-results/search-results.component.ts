@@ -5,6 +5,13 @@ import { searchKindIcon } from '../search-kind-icon';
 import { PROTOCOL_LOGOS } from '@app/universe/protocol-badge/protocol-badge.component';
 import { AddressCapabilityService, AddressLookupCapability } from '@app/services/address-capability.service';
 
+/** What a row says, whatever kind of result it is. */
+export function rowName(row: unknown): string {
+  if (typeof row === 'string') { return row; }
+  const { label, name, alias, short_id, address, kindLabel, network } = (row ?? {}) as Record<string, unknown>;
+  return [label ?? name ?? alias ?? short_id ?? address, kindLabel ?? network].filter((part) => typeof part === 'string' && part).join(', ');
+}
+
 @Component({
   selector: 'app-search-results',
   templateUrl: './search-results.component.html',
@@ -56,6 +63,8 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
   isMobile = (window.innerWidth <= 1150);
   resultsFlattened = [];
   activeIdx = 0;
+  /** The row the arrow keys stand on, for people who cannot see the highlight. The cursor stays in the field. */
+  spoken = '';
   focusFirst = true;
   networkName = '';
 
@@ -103,6 +112,7 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
 
   ngOnChanges() {
     this.activeIdx = 0;
+    this.spoken = '';
     // Only once there is an address on screen, and the service caches its
     // answer, so typing does not put a request on the wire per keystroke.
     if (this.results?.address && !this.addressIndexSubscription) {
@@ -133,11 +143,11 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
-        this.next();
+        this.next(); this.say();
         break;
       case 'ArrowUp':
         event.preventDefault();
-        this.prev();
+        this.prev(); this.say();
         break;
       case 'Enter':
         event.preventDefault();
@@ -161,6 +171,11 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
   clickItem(id: number) {
     this.selectedResult.emit(this.resultsFlattened[id]);
     this.results = null;
+  }
+
+  private say(): void {
+    const answer = this.activeIdx < 0 ? this.results?.liveAnswer : null;
+    this.spoken = answer ? `${answer.title}: ${answer.value}` : rowName(this.resultsFlattened[this.activeIdx]);
   }
 
   next() {

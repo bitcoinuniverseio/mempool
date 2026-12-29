@@ -1,33 +1,18 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { AsyncPipe, CommonModule } from '@angular/common';
-import { ApiService } from '@app/services/api.service';
-import { StaleTip } from '@interfaces/node-api.interface';
-import { Observable, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
-import { toDisplacementViews, DisplacementView } from '@app/shared/chain-tips-view';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { SharedModule } from '@app/shared/shared.module';
 
 /**
  * The reorg module, over what one node actually saw.
  *
- * A reorg is only ever a fact relative to a witness. This node watched
- * certain tips lose to other tips, and each entry here pairs the stale
- * block with the winning block that displaced it and the moment that
- * happened. What the node did not see is not extrapolated: a quiet list
- * means no displacement was observed, not that reorgs are impossible.
+ * A reorg is only ever a fact relative to a witness, and it is the same fact
+ * the orphaned blocks page draws, so this page draws it the same way: the
+ * shared parent, the block that stayed and the block that did not.
  */
 @Component({
   selector: 'app-universe-mining-reorgs',
   standalone: true,
-  imports: [CommonModule, AsyncPipe],
-    templateUrl: './reorgs.component.html',
-    styleUrls: ['./mining-lab.styles.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [SharedModule],
+  template: '<app-stale-list></app-stale-list>',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ReorgsComponent {
-  private readonly api = inject(ApiService);
-
-  readonly staleTips$: Observable<readonly DisplacementView[] | null> = this.api.getStaleTips$().pipe(
-    map((tips) => toDisplacementViews(tips ?? [])),
-    catchError(() => of(null)),
-  );
-}
+export class ReorgsComponent {}

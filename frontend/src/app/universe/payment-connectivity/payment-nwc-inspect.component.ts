@@ -1,120 +1,46 @@
 import { Component, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { inspectNwcUri, NwcInspection } from './nwc-uri';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { CONNECT_STYLES, ConnectHeadComponent } from './connect-look';
 
 @Component({
   selector: 'app-payment-nwc-inspect',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, FormsModule, ConnectHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Check a Wallet Connect link</h1>
-          <span class="badge bg-success">Local only</span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Read a Nostr Wallet Connect pairing string. Secrets are hidden.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/payments' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">Wallets</a>
-          <a class="nav-link active" [routerLink]="'/payments/nwc/inspect' | relativeUrl">Check link</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">Standards</a>
-          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL</a>
-          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Address</a>
-          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">Zaps</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-
-            <div class="mb-3">
-              <label class="form-label small text-muted" for="nwc-uri-input">Connection link</label>
-              <textarea
-                id="nwc-uri-input"
-                class="form-control font-monospace small"
-                rows="6"
-                [(ngModel)]="uriInput"
-                (ngModelChange)="clearResult()"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="Paste link (nostr+walletconnect://)"
-              ></textarea>
-            </div>
-
-            <div class="d-flex gap-2">
-              <button class="btn btn-primary" (click)="inspectUri()" [disabled]="inspecting">
-                <span *ngIf="inspecting" class="spinner-border spinner-border-sm me-1"></span>
-                Check
-              </button>
-              <button class="btn btn-outline-secondary" (click)="loadSample()">
-                Try an example
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Result</h2>
-
-            <div *ngIf="!report && !inspecting" class="text-center py-5 text-muted">
-              Paste a link to check it. The secret is hidden.
-            </div>
-
-            <div *ngIf="inspecting" class="text-center py-5 text-muted">
-              <div class="spinner-border text-primary mb-2"></div>
-              <div>Loading…</div>
-            </div>
-
-            <div *ngIf="report">
-              <div class="alert" [ngClass]="report.valid ? 'alert-success' : 'alert-danger'">
-                <div class="fw-bold">{{ report.valid ? 'Link looks valid' : 'Link is not valid' }}</div>
-              </div>
-              <p class="small text-muted">Checked in your browser. We did not contact the wallet.</p>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Link (secret hidden)</div>
-                <div class="font-monospace small text-break mt-1">{{ report.masked_uri }}</div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Wallet key</div>
-                <div class="font-monospace small text-break mt-1">{{ report.wallet_service_pubkey }}</div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Relays</div>
-                <ul class="list-unstyled font-monospace small mb-0 mt-1">
-                  <li *ngFor="let r of report.relays">&bull; {{ r }}</li>
-                </ul>
-              </div>
-
-              <div *ngIf="report.errors && report.errors.length > 0" class="mb-3">
-                <div class="text-danger small fw-bold mb-1">Errors</div>
-                <ul class="list-group list-group-flush">
-                  <li *ngFor="let err of report.errors" class="list-group-item bg-transparent text-danger small p-1">
-                    &bull; {{ err }}
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-connect-head heading="Check a connection"></app-connect-head>
+      <section class="panel" aria-live="polite">
+        <svg class="picture" viewBox="0 0 48 48" aria-hidden="true" [class.good]="report?.valid" [class.bad]="report && !report.valid"><circle cx="24" cy="24" r="20" /><path *ngIf="!report" d="M20 28l8-8M18 23l-3 3a5 5 0 0 0 7 7l3-3M30 25l3-3a5 5 0 0 0-7-7l-3 3" /><path *ngIf="report" [attr.d]="report.valid ? 'M15 25l6 6 12-14' : 'M17 17l14 14M31 17 17 31'" /></svg>
+        <span *ngIf="sample && report" class="u-sample-badge">Sample data</span>
+        <ng-container *ngIf="report as found">
+          <h2>{{ found.valid ? 'The link is complete' : 'This link does not work' }}</h2>
+          <ng-container *ngIf="found.valid">
+            <p><b>Whoever has it can use your wallet.</b> Set a limit in the wallet.</p>
+            <p>It talks through {{ hosts }}.</p>
+            <details><summary>Details</summary><dl><dt>Wallet key</dt><dd>{{ found.wallet_service_pubkey }}</dd><dt>Link, secret hidden</dt><dd>{{ found.masked_uri }}</dd></dl></details>
+          </ng-container>
+          <p *ngIf="!found.valid">Copy the whole link from your wallet and try again.</p>
+        </ng-container>
+        <form (ngSubmit)="inspectUri()">
+          <label for="nwc-uri-input">Connection link</label>
+          <textarea id="nwc-uri-input" name="link" class="form-control" rows="3" [(ngModel)]="uriInput" (ngModelChange)="sample = false; clearResult()" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nostr+walletconnect://"></textarea>
+          <button class="btn btn-primary" type="submit" [disabled]="inspecting || !uriInput.trim()">Check</button>
+          <button *ngIf="!uriInput && !report" class="btn btn-outline-secondary" type="button" (click)="loadSample(); inspectUri()">Try an example</button>
+        </form>
+        <p class="stays"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /></svg>Stays on this device</p>
+      </section>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+  styles: [CONNECT_STYLES, `
+    .picture { color: var(--u-text-muted); height: 96px; width: 96px; }
+    .picture.good { color: var(--u-state-proven); }
+    .picture.bad { color: var(--u-state-unavailable); }
+    textarea { font-family: monospace; }
+    .stays { align-items: center; display: flex; font-weight: 600; gap: 8px; }
+    .stays svg { height: 24px; width: 24px; }
   `],
 })
 export class PaymentNwcInspectComponent implements OnDestroy {
@@ -122,12 +48,14 @@ export class PaymentNwcInspectComponent implements OnDestroy {
   inspecting = false;
   report: NwcInspection | null = null;
 
-  constructor() {
-    this.loadSample();
-  }
+  /** Set while the example, not the visitor's own link, is on screen. */
+  sample = false;
+
+  get hosts(): string { return (this.report?.relays ?? []).map(relay => new URL(relay).host).join(', '); }
 
   loadSample(): void {
     this.clearResult();
+    this.sample = true;
     this.uriInput =
       'nostr+walletconnect://79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798?relay=wss%3A%2F%2Frelay.example.invalid&secret=112233445566778899aabbccddeeff00112233445566778899aabbccddeeff00';
   }

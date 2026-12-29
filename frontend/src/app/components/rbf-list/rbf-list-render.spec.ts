@@ -30,15 +30,22 @@ describe('actual RBF list template/controller failure and recovery', () => {
   function render(response: Observable<RbfTree[]>): ComponentFixture<RenderedRbfList> { history = new RbfHistoryState(); api.getRbfList$.mockReturnValue(response); TestBed.configureTestingModule({ providers: [provideRouter([])] }); const fixture = TestBed.createComponent(RenderedRbfList); fixture.detectChanges(); return fixture; }
   it('renders typed503 unavailable with usable Retry, then renders real empty success', () => {
     const fixture = render(throwError(() => ({ status: 503, error: { error: 'rbf_history_unavailable' } })));
-    expect(fixture.nativeElement.textContent).toContain('Replacement history is unavailable'); expect(fixture.nativeElement.textContent).not.toContain('No replacements are available'); expect(fixture.nativeElement.querySelector('.spinner-border')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Replaced payments could not be loaded'); expect(fixture.nativeElement.textContent).not.toContain('No replacements are available'); expect(fixture.nativeElement.querySelector('.spinner-border')).toBeNull();
     expect(fixture.nativeElement.querySelector('.mode-toggle button').getAttribute('aria-pressed')).toBe('true');
     api.getRbfList$.mockReturnValue(of([])); fixture.nativeElement.querySelector('[role=alert] button').click(); fixture.detectChanges(); expect(fixture.nativeElement.textContent).toContain('No replacements are available'); expect(fixture.nativeElement.querySelector('[role=alert]')).toBeNull(); expect(api.getRbfList$).toHaveBeenCalledTimes(2);
   });
   it('bounds NEVER loading and hides the empty-success claim until a response', () => {
-    vi.useFakeTimers(); const fixture = render(NEVER); expect(fixture.nativeElement.querySelector('.spinner-border')).not.toBeNull(); expect(fixture.nativeElement.textContent).not.toContain('No replacements are available'); vi.advanceTimersByTime(RBF_READ_TIMEOUT_MS); fixture.detectChanges(); expect(fixture.nativeElement.querySelector('.spinner-border')).toBeNull(); expect(fixture.nativeElement.textContent).toContain('Replacement history is unavailable');
+    vi.useFakeTimers(); const fixture = render(NEVER); expect(fixture.nativeElement.querySelector('.spinner-border')).not.toBeNull(); expect(fixture.nativeElement.textContent).not.toContain('No replacements are available'); vi.advanceTimersByTime(RBF_READ_TIMEOUT_MS); fixture.detectChanges(); expect(fixture.nativeElement.querySelector('.spinner-border')).toBeNull(); expect(fixture.nativeElement.textContent).toContain('Replaced payments could not be loaded');
   });
   it('clears rendered old rows on scope switch and performs one request across duplicate mode emissions', () => {
     const tree = { tx: { txid: 'a'.repeat(64), fee: 1, vsize: 100 }, time: 1, fullRbf: true, replaces: [] } as RbfTree;
     const fixture = render(of([tree])); expect(fixture.nativeElement.querySelectorAll('.tree')).toHaveLength(1); fragment.next(''); expect(api.getRbfList$).toHaveBeenCalledTimes(1); api.getRbfList$.mockReturnValue(NEVER); network = ''; history.reset(); networkChanges.next(''); fixture.detectChanges(); expect(fixture.nativeElement.querySelectorAll('.tree')).toHaveLength(0); expect(fixture.nativeElement.querySelector('.spinner-border')).not.toBeNull(); expect(api.getRbfList$).toHaveBeenCalledTimes(2);
+  });
+  it('keeps the loaded list when the live connection drops, and drops it when the server takes it away', () => {
+    const tree = { tx: { txid: 'a'.repeat(64), fee: 1, vsize: 100 }, time: 1, fullRbf: true, replaces: [] } as RbfTree;
+    const fixture = render(of([tree])); for (let i = 0; i < 3; i++) { history.offline(); } fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.tree')).toHaveLength(1); expect(fixture.nativeElement.querySelector('[role=alert]')).toBeNull();
+    history.acceptMarker({ schemaVersion: 'universe-rbf-history-availability-v1', status: 'unavailable', reason: 'snapshot-invalid' }); fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.tree')).toHaveLength(0); expect(fixture.nativeElement.querySelector('[role=alert]')).not.toBeNull();
   });
 });

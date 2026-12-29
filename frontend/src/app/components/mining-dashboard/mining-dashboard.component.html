@@ -6,10 +6,10 @@
   <div class="row row-cols-1 row-cols-md-2">
 
     <div class="col">
-      <div class="main-title">
+      <h2 class="main-title">
         <span [attr.data-cy]="'reward-stats'" i18n="mining.reward-stats">Rewards</span>
         <span class="main-title-note" i18n="mining.last-day">Last day</span>
-      </div>
+      </h2>
       <div class="card-wrapper">
         <div class="card">
           <div class="card-body more-padding">
@@ -21,7 +21,7 @@
 
     <!-- difficulty adjustment -->
     <div class="col">
-      <div class="main-title" i18n="dashboard.difficulty-adjustment">Difficulty</div>
+      <h2 class="main-title" i18n="dashboard.difficulty-adjustment">Difficulty</h2>
       <app-difficulty-mining [attr.data-cy]="'difficulty-adjustment'" [showTitle]="false" [showProgress]="false" [showHalving]="true"></app-difficulty-mining>
     </div>
 
@@ -29,6 +29,7 @@
     <div class="col" style="margin-bottom: 1.47rem">
       <div class="card">
         <div class="card-body pl-2 pr-2">
+          <h2 class="visually-hidden" i18n="mining.pools">Mining pools</h2>
           <div class="mempool-graph">
             <app-pool-ranking [height]="poolGraphHeight" [attr.data-cy]="'pool-distribution'" [widget]=true></app-pool-ranking>
           </div>
@@ -41,6 +42,7 @@
     <div class="col" style="margin-bottom: 1.47rem">
       <div class="card">
         <div class="card-body pl-lg-3 pr-lg-3 pl-2 pr-2">
+          <h2 class="visually-hidden" i18n="mining.hashrate-difficulty">Mining power and difficulty</h2>
           <div class="fixed-mempool-graph">
             <app-hashrate-chart [height]="hashrateGraphHeight" [attr.data-cy]="'hashrate-graph'" [widget]="true"></app-hashrate-chart>
           </div>
@@ -53,7 +55,7 @@
     <div class="col">
       <div class="card">
         <div class="card-body">
-          <h5 class="card-title" i18n="universe.mining.recent-blocks">Recent blocks</h5>
+          <h2 class="card-title" i18n="universe.mining.recent-blocks">Recent blocks</h2>
           <app-blocks-list [attr.data-cy]="'latest-blocks'" [widget]=true></app-blocks-list>
           <div class="mt-1"><a [routerLink]="['/blocks' | relativeUrl]" class="see-all" i18n="dashboard.see-all">See all &rarr;</a></div>
         </div>
@@ -64,7 +66,7 @@
     <div class="col">
       <div class="card">
         <div class="card-body">
-          <h5 class="card-title" i18n="universe.mining.difficulty-changes">Difficulty changes</h5>
+          <h2 class="card-title" i18n="universe.mining.difficulty-changes">Difficulty changes</h2>
           <app-difficulty-adjustments-table [attr.data-cy]="'difficulty-adjustments-table'"></app-difficulty-adjustments-table>
           <div class="mt-1"><a [routerLink]="['/graphs/mining/hashrate-difficulty' | relativeUrl]" class="see-all" i18n="dashboard.see-all">See all &rarr;</a></div>
         </div>

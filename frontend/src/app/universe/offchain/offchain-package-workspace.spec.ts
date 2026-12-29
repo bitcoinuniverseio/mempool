@@ -6,12 +6,12 @@ import { OFFCHAIN_SIGNED_SAMPLE } from './offchain-signed-sample';
 describe('public offchain verification', () => {
   it.each(['statechain','coinswap'] as const)('accepts only public %s fixture fields',kind=>{
     expect(publicOffchainPackage(JSON.stringify(OFFCHAIN_SIGNED_SAMPLE[kind]),kind).network).toBe('regtest');
-    expect(()=>publicOffchainPackage(JSON.stringify({...OFFCHAIN_SIGNED_SAMPLE[kind],private_key:'not transmitted'}),kind)).toThrow('Unsupported package');
+    expect(()=>publicOffchainPackage(JSON.stringify({...OFFCHAIN_SIGNED_SAMPLE[kind],private_key:'not transmitted'}),kind)).toThrow('wrong kind of file');
   });
   it('rejects legacy arithmetic-only package and hidden nested fields',()=>{
     expect(()=>publicOffchainPackage('{"maker_contract_locktime":1,"taker_contract_locktime":2}','coinswap')).toThrow();
     const sample=JSON.parse(JSON.stringify(OFFCHAIN_SIGNED_SAMPLE.statechain));sample.backup_transactions[0].seed='not transmitted';
-    expect(()=>publicOffchainPackage(JSON.stringify(sample),'statechain')).toThrow('Unknown fields');
+    expect(()=>publicOffchainPackage(JSON.stringify(sample),'statechain')).toThrow('may be secret');
   });
   function fixture(){const result=new Subject<any>(), network=new Subject<string>();const api={verifyStatechainTransfer$:vi.fn(()=>result),verifyCoinswapPackage$:vi.fn(()=>result)};const component=new OffchainPackageWorkspaceComponent(api as any,{markForCheck:vi.fn()} as any,{networkChanged$:network} as any);return {component,result,network,api};}
   it('clears stale success and unsubscribes on edit, sample, network and destroy',()=>{

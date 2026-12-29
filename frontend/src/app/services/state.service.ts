@@ -237,6 +237,8 @@ export class StateService {
   txConfirmed$ = new Subject<[string, BlockExtended]>();
   txReplaced$ = new Subject<ReplacedTransaction>();
   txRbfInfo$ = new Subject<RbfTree>();
+  /** The socket is down and the page data comes over HTTP. Failed reconnects then say nothing about its age. */
+  feedOverHttp = false;
   readonly rbfHistoryState = new RbfHistoryState();
   readonly rbfHistoryAvailability$ = this.rbfHistoryState.availability$;
   readonly rbfSummaryState$ = this.rbfHistoryState.summary$;
@@ -491,6 +493,7 @@ export class StateService {
     this.connectionState$.subscribe(state => {
       if (state !== 2) {
         this.rbfHistoryState.offline();
+        if (this.feedOverHttp) { return; }
         this.feeState.offline();
         this.liveFreshness.offline();
       }

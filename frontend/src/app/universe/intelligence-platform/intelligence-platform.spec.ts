@@ -294,13 +294,14 @@ describe('Unified Intelligence Platform Frontend Services', () => {
       expect(cmp.activeIncidentsCount).toBe(0);
     });
 
-    it('KnowledgeRegistryComponent: computes verified count and filters', () => {
+    it('KnowledgeRegistryComponent: keeps the verified status and filters', () => {
       const cmp = new KnowledgeRegistryComponent(service, mockCdr, { ...mockStateService, networkChanged$: new Subject<string>() });
       cmp.ngOnInit();
       expect(cmp.labels.length).toBe(1);
-      expect(cmp.verifiedCount).toBe(1);
-      cmp.searchFilter = 'nonexistent';
-      expect(cmp.filteredLabels.length).toBe(0);
+      expect(cmp.labels.filter(label => label.status === 'verified').length).toBe(1);
+      expect([...cmp.now, ...cmp.others]).toEqual(cmp.labels);
+      cmp.search('nonexistent');
+      expect([...cmp.now, ...cmp.others]).toEqual([]);
       expect(cmp.loadError).toBeNull();
       expect(cmp.auditError).toBeNull();
       cmp.ngOnDestroy();

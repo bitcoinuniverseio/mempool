@@ -175,10 +175,13 @@
 }
 
 .token-tiles.record-tiles {
+  // A tile is never narrower than its number: a long amount takes a row of its own instead of breaking in two.
+  display: flex;
+  flex-wrap: wrap;
   grid-column: auto;
-  grid-template-columns: repeat(auto-fit, minmax(min(130px, 45%), 1fr));
 
-  dd { overflow-wrap: anywhere; text-transform: none; }
+  > div { flex: 1 1 auto; max-width: 100%; min-width: min(130px, 45%); }
+  dd { overflow-wrap: break-word; text-transform: none; }
   dd small { color: var(--u-text-secondary); display: inline-block; font-weight: 600; }
 }
 
@@ -272,9 +275,10 @@ a.holding-name { text-decoration: none; }
 }
 
 @media (max-width: 575.98px) {
-  .record-hero:has(.block-nav) { flex-wrap: wrap; }
+  // Two arrows get a row of their own. A single one stays a small round button beside the number.
+  .record-hero:has(.block-nav a + a) { flex-wrap: wrap; }
 
-  .record-hero .block-nav {
+  .record-hero .block-nav:has(a + a) {
     flex: 1 1 100%;
 
     a { border-radius: var(--u-radius-pill); flex: 1 1 0; }
@@ -351,6 +355,8 @@ a.holding-name { text-decoration: none; }
 }
 
 .holding-quantity { font-variant-numeric: tabular-nums; }
+
+.holding-list + .secondary { margin: var(--u-space-3) 0 0; }
 
 .action-list li,
 .conflict-list li {
@@ -853,6 +859,8 @@ a.holding-name { text-decoration: none; }
   i { background: var(--u-brand); border-radius: inherit; display: block; height: 100%; }
 }
 
+.dune-wide { grid-column: 1 / -1; margin: 0; }
+
 .token-tiles {
   display: grid;
   gap: var(--u-space-3);
@@ -860,8 +868,9 @@ a.holding-name { text-decoration: none; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0;
 
-  @media (min-width: 640px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  @media (min-width: 992px) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  // Two side by side on a phone, and a last single one takes the whole row. Wider screens fill the row.
+  @media (max-width: 639.98px) { > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+  @media (min-width: 640px) { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 
   > div {
     background: var(--u-surface-sunken);
@@ -887,7 +896,5 @@ details.ruleset-ledger > summary {
   font-weight: 700;
   min-height: 44px;
 
-  &::after { content: '+'; font-size: 1.4rem; margin-left: auto; }
+  &::after { margin-inline-start: auto; }
 }
-
-details.ruleset-ledger[open] > summary::after { content: '–'; }

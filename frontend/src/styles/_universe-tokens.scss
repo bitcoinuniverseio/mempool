@@ -707,6 +707,29 @@
 
   --font-mono: var(--u-font-data);
 
+  // Names that screens already ask for. Without them each screen fell back to
+  // a fixed light colour, which nobody could read in the dark.
+  --u-font-mono: var(--u-font-data);
+  --u-danger: var(--u-state-unavailable);
+  --u-negative: var(--u-state-unavailable);
+  --u-caution: var(--u-state-partial);
+  --u-success: var(--u-state-proven);
+  --u-positive: var(--u-state-proven);
+  --u-state-proven-subtle: var(--u-state-proven-surface);
+  --u-partial-bg: var(--u-state-partial-surface);
+  --u-primary: var(--u-brand);
+  --u-accent: var(--u-brand);
+  --u-link: var(--u-brand);
+  --u-selected-bg: var(--u-brand-subtle);
+  --u-separator: var(--u-border);
+  --u-border-soft: var(--u-border);
+  --u-border-subtle: var(--u-border);
+  --u-surface: var(--u-surface-raised);
+  --u-surface-elevated: var(--u-surface-raised);
+  --u-hero-surface: var(--u-surface-raised);
+  --u-text-tertiary: var(--u-text-muted);
+  --u-fg-soft: var(--u-text-secondary);
+
   --skeleton-bg: var(--u-skeleton);
   --skeleton-bg-light: var(--u-skeleton-sheen);
   --transparent-fg: var(--u-text-translucent);

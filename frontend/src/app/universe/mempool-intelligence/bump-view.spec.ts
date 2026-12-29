@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_TARGET, readTarget, recommend, warningsFor } from './bump-view';
+import { laneSpots, MAX_TARGET, readTarget, recommend, warningsFor } from './bump-view';
 import { BumpPlan, CpfpPlan, RbfPlan } from './mempool-intelligence.types';
 
 function rbf(options: Partial<RbfPlan> = {}): RbfPlan {
@@ -155,26 +155,26 @@ describe('warningsFor', () => {
     const warnings = warningsFor(plan({
       rbf: rbf({ outputWouldBecomeDust: true, outputAfterBumpSats: 100 }),
     }));
-    expect(warnings.some((w) => w.includes('100') && w.includes('dust'))).toBe(true);
+    expect(warnings.some((w) => w.includes('Too little would be left') && w.includes('100 sats'))).toBe(true);
   });
 
   it('warns when a child would be left with dust', () => {
     const warnings = warningsFor(plan({
       cpfp: cpfp({ changeIsDust: true, changeSats: 200 }),
     }));
-    expect(warnings.some((w) => w.includes('second input'))).toBe(true);
+    expect(warnings.some((w) => w.includes('200 sats would be left') && w.includes('Add another coin'))).toBe(true);
   });
 
   it('warns that a replacement takes its children with it', () => {
     const warnings = warningsFor(plan({
       rbf: rbf({ evictedTxids: ['b'.repeat(64), 'c'.repeat(64)] }),
     }));
-    expect(warnings.some((w) => w.includes('2 transactions'))).toBe(true);
+    expect(warnings.some((w) => w.includes('cancels 2 payments'))).toBe(true);
   });
 
   it('warns when a lower target would not make it cheaper', () => {
     const warnings = warningsFor(plan({ rbf: rbf({ boundByReplacementRules: true }) }));
-    expect(warnings.some((w) => w.includes('lower rate'))).toBe(true);
+    expect(warnings.some((w) => w.includes('A slower speed costs the same'))).toBe(true);
   });
 
   it('stays silent about a route that is closed', () => {
@@ -188,5 +188,16 @@ describe('warningsFor', () => {
 
   it('says nothing when there is nothing to warn about', () => {
     expect(warningsFor(plan())).toEqual([]);
+  });
+});
+
+describe('the road between two rates', () => {
+  it('puts the slower rate first and keeps both labels on the road', () => {
+    for (const [rate, target] of [[1, 10], [6.34, 1], [0.1, 500], [500, 0.1], [3, 3], [0, 5]]) {
+      const { at, goalAt } = laneSpots(rate, target);
+      expect(Math.min(at, goalAt)).toBeGreaterThanOrEqual(15);
+      expect(Math.max(at, goalAt)).toBeLessThanOrEqual(85);
+      expect(Math.sign(at - goalAt)).toBe(Math.sign(rate - target));
+    }
   });
 });

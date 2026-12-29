@@ -59,17 +59,24 @@ describe('independent chain health presentation', () => {
     expect(healthDiagnostics(row, NOW)[0].observation).not.toMatch(/^Checked/);
     expect(healthDiagnostics(row, NOW)[0].checkpoint).toContain('9007199254740993');
   });
-  it('raises the page notice only on current evidence that the node is behind or down', () => {
+  it('tells where the blocks end only on current evidence, and never announces an outage', () => {
     expect(chainHealthNotice(null, 'bitcoin', false, NOW).show).toBe(false);
     const aged = healthCapability();
     aged.health!.node.observedAt = new Date(NOW - 600_000).toISOString();
     expect(chainHealthNotice(aged, 'zcash', false, NOW).show).toBe(false);
     const syncing = healthCapability();
     Object.assign(syncing.health!.node, { synced: false, state: 'syncing' });
-    expect(chainHealthNotice(syncing, 'zcash', false, NOW).show).toBe(true);
+    Object.assign(syncing.health!.node, { heightAtomic: '3180000', blocksBehindNetworkAtomic: '1500' });
+    delete (syncing.health!.node as any).checkpoint;
+    expect(chainHealthNotice(syncing, 'zcash', false, NOW)).toEqual({ show: true, chain: 'zcash', block: '3,180,000', behind: '1,500' });
+    expect(chainHealthNotice(syncing, 'zcash', true, NOW).show).toBe(false);
+    Object.assign(syncing.health!.node, { blocksBehindNetworkAtomic: '2' });
+    expect(chainHealthNotice(syncing, 'zcash', false, NOW).show).toBe(false);
+    Object.assign(syncing.health!.node, { heightAtomic: null, blocksBehindNetworkAtomic: null });
+    expect(chainHealthNotice(syncing, 'zcash', false, NOW)).toMatchObject({ show: true, block: null, behind: null });
     const down = healthCapability();
     Object.assign(down.health!.node, { reachability: 'unreachable', synced: null, state: 'unavailable' });
-    expect(chainHealthNotice(down, 'zcash', false, NOW).show).toBe(true);
+    expect(chainHealthNotice(down, 'zcash', false, NOW).show).toBe(false);
   });
   it('does not use a summary sync flag in place of node evidence', () => {
     const row = healthCapability();

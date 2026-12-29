@@ -1,4 +1,5 @@
 import { Subscription } from 'rxjs';
+import { SUBMISSION_STYLES, SubmissionHeadComponent } from './submission-look';
 import { validProvider } from './submission-validation';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -17,142 +18,39 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 @Component({
   selector: 'app-private-submission-accelerators',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [SubmissionHeadComponent, RelativeUrlPipe, CommonModule, RouterModule],
   template: `
     <div class="container-xl py-4">
-      <div
-        class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom"
-      >
-        <div>
-          <h1 class="h2 mb-1">Speed-up services</h1>
-          <p class="text-muted mb-0">
-            Services that get a transaction mined faster.
-          </p>
-        </div>
-        <a
-          [routerLink]="'/mempool/submission' | relativeUrl"
-          class="btn btn-outline-secondary btn-sm"
-          >Back</a
-        >
+      <app-submission-head heading="Speed up a payment"></app-submission-head>
+      <div class="ways">
+        <section class="panel"><svg class="picture way" viewBox="0 0 120 80" aria-hidden="true"><rect x="22" y="8" width="38" height="64" rx="8" /><path d="M34 62h14" /><path class="hot" d="M88 66V22M72 38l16-16 16 16" /></svg><h2>You sent it</h2><p>Raise the fee in your wallet. Look for "bump fee" or "speed up".</p></section>
+        <section class="panel"><svg class="picture way" viewBox="0 0 120 80" aria-hidden="true"><circle cx="32" cy="40" r="20" /><circle class="hot fill" cx="88" cy="40" r="20" /><path class="hot" d="M52 40h16M78 40h20M88 30v20" /></svg><h2>You are getting it</h2><p>Spend it to yourself with a higher fee. Both go together.</p></section>
       </div>
-      <div class="text-muted" role="status" *ngIf="loadError">
-        Not available right now.
-      </div>
+      <section class="panel"><a class="btn btn-primary" [routerLink]="'/mempool/submission' | relativeUrl">Is my payment stuck?</a><a class="btn btn-outline-secondary" [routerLink]="'/' | relativeUrl">See today's fees</a></section>
 
-      <div class="card bg-dark border-secondary mb-4" *ngIf="!loadError">
-        <div class="card-header border-secondary">
-          <h2 class="h5 card-title mb-0">Providers</h2>
-          <div class="small text-muted" *ngIf="directory">
-            {{ directory.source }}, revision {{ directory.revision }}, loaded {{ directory.loaded_at_utc }}<span *ngIf="network"> for {{ network }}</span>.
-          </div>
-        </div>
-        <div
-          class="table-responsive"
-          tabindex="0"
-          role="region"
-          aria-label="Providers, scroll sideways"
-          i18n-aria-label
-        >
-          <table class="table table-dark table-hover mb-0">
-            <thead>
-              <tr>
-                <th>Provider</th>
-                <th>Networks</th>
-                <th>Keys</th>
-                <th>Pools (claimed)</th>
-                <th>Minimum fee</th>
-                <th>Max vsize</th>
-                <th>Payment</th>
-                <th>Health</th>
-                <th><span class="visually-hidden">Details</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngIf="loaded && providers.length === 0">
-                <td colspan="9" class="text-muted">
-                  No providers for this network.
-                </td>
-              </tr>
-              <tr *ngFor="let p of providers">
-                <td>
-                  <a
-                    [routerLink]="[
-                      '/mempool/accelerator' | relativeUrl,
-                      p.provider_id,
-                    ]"
-                    class="fw-bold text-info"
-                  >
-                    {{ p.name }}
-                  </a>
-                  <div class="small text-muted font-monospace">{{ p.provider_id }}</div>
-                  <div class="small text-muted" *ngIf="p.issuer">issuer {{ p.issuer }}<span *ngIf="p.protocol_version">, protocol {{ p.protocol_version }}</span></div>
-                  <div class="small text-muted" *ngIf="isExpired(p)">
-                    all keys expired {{ p.expires_at }}
-                  </div>
-                </td>
-                <td>
-                  <span
-                    *ngFor="let network of p.supported_networks"
-                    class="badge bg-secondary me-1"
-                    >{{ network }}</span
-                  >
-                </td>
-                <td class="small">
-                  <div *ngFor="let k of p.keys || []" class="font-monospace">
-                    {{ k.kid }} ({{ k.algorithm }}): {{ k.validFrom }} to {{ k.validUntil ?? 'no end of validity' }}
-                  </div>
-                  <div *ngIf="!p.keys?.length" class="font-monospace text-break">identity key {{ p.identity_key }}</div>
-                  <div class="text-muted">valid {{ p.effective_from }} to {{ p.expires_at ?? 'no end date' }}</div>
-                </td>
-                <td>
-                  <span
-                    *ngFor="let pool of p.partner_mining_claims"
-                    class="badge bg-secondary me-1"
-                    title="claimed by the provider, not verified here"
-                    >{{ pool }}</span
-                  >
-                  <span
-                    *ngIf="!p.partner_mining_claims?.length"
-                    class="text-muted small"
-                    >none claimed</span
-                  >
-                </td>
-                <td class="text-warning font-monospace">
-                  {{ p.minimum_fee_sats | number }} sats
-                </td>
-                <td class="font-monospace">
-                  {{ p.maximum_tx_vsize | number }} vB
-                </td>
-                <td class="small">
-                  <span *ngFor="let m of p.payment_methods" class="badge bg-secondary me-1">{{ m }}</span>
-                  <span *ngIf="!p.payment_methods?.length" class="text-muted">none declared</span>
-                </td>
-                <td>
-                  <span
-                    class="badge"
-                    [ngClass]="
-                      healthClass(isExpired(p) ? null : p.health_status)
-                    "
-                    >{{ healthLabel(p) }}</span
-                  >
-                </td>
-                <td>
-                  <a
-                    [routerLink]="[
-                      '/mempool/accelerator' | relativeUrl,
-                      p.provider_id,
-                    ]"
-                    class="btn btn-sm btn-outline-primary"
-                    >View Details</a
-                  >
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <ng-container *ngIf="providers.length">
+        <h2 class="mid">Paid services</h2>
+        <ul class="cards">
+          <li *ngFor="let p of providers"><h2>{{ p.name }}</h2><p>{{ healthLabel(p) }}</p>
+            <dl><dt>Lowest fee</dt><dd>{{ p.minimum_fee_sats | number }} sats</dd><dt>Pay with</dt><dd>{{ p.payment_methods?.join(', ') || 'Not said' }}</dd><dt>Miners it names</dt><dd>{{ p.partner_mining_claims?.length ? p.partner_mining_claims.join(', ') : 'None' }}</dd></dl>
+            <a [routerLink]="['/mempool/accelerator' | relativeUrl, p.provider_id]">Details<span class="visually-hidden"> of {{ p.name }}</span></a>
+          </li>
+        </ul>
+        <p class="mid">What each service says about itself. We have not checked it.</p>
+      </ng-container>
+      <p *ngIf="loadError || (loaded && !providers.length)" class="mid" role="status">We do not list any paid service yet.</p>
     </div>
   `,
+  styles: [SUBMISSION_STYLES, `
+    .ways { display: grid; gap: 0 16px; margin: 0 auto; max-width: 960px; }
+    .panel { max-width: 960px; }
+    .ways .panel { margin: 0 0 16px; }
+    .way { color: var(--u-text-secondary); height: 112px; stroke-width: 3; width: 168px; }
+    .hot { stroke: var(--u-brand); }
+    .fill { fill: var(--u-brand-subtle); }
+    .mid { margin: 8px 0 16px; text-align: center; }
+    @media (min-width: 768px) { .ways { grid-template-columns: 1fr 1fr; } }
+  `],
 })
 export class PrivateSubmissionAcceleratorsComponent
   implements OnInit, OnDestroy
@@ -217,27 +115,9 @@ export class PrivateSubmissionAcceleratorsComponent
     return !Number.isFinite(expires) || expires <= Date.now();
   }
 
+  /** What we may say about it. "Online" is the service's own word, so it is marked as such. */
   public healthLabel(provider: AcceleratorProvider): string {
-    if (this.isExpired(provider)) {
-      return 'EXPIRED / HEALTH UNKNOWN';
-    }
-    return provider.health_status === 'unmeasured'
-      ? 'Not measured: no endpoint is probed'
-      : 'Reported: ' + provider.health_status;
-  }
-
-  public healthClass(
-    health: AcceleratorProvider['health_status'] | null
-  ): string {
-    if (health === null || health === 'unmeasured') {
-      return 'bg-secondary';
-    }
-    if (health === 'online') {
-      return 'bg-secondary';
-    }
-    if (health === 'degraded') {
-      return 'bg-warning text-dark';
-    }
-    return 'bg-danger';
+    if (this.isExpired(provider)) { return 'Expired'; }
+    return provider.health_status === 'unmeasured' ? 'Not measured' : 'It says: ' + provider.health_status;
   }
 }

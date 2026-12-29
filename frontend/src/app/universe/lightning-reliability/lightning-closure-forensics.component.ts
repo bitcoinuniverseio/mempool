@@ -4,95 +4,50 @@ import { RouterModule, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { LightningReliabilityApiService, LightningClosureForensics } from './lightning-reliability.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, sats } from './lightning-look';
 
 @Component({
   selector: 'app-lightning-closure-forensics',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, LightningHeadComponent, LightningOffComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <a [routerLink]="'/lightning/reliability' | relativeUrl" class="btn btn-sm btn-outline-secondary">
-            &larr; Back
-          </a>
-        </div>
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Channel closing</h1>
-          <span class="badge" [ngClass]="{
-            'bg-success': forensics?.closure_type === 'cooperative',
-            'bg-warning': forensics?.closure_type === 'unilateral',
-            'bg-danger': forensics?.closure_type === 'penalty_breach'
-          }" *ngIf="forensics">
-            {{ forensics.closure_type | titlecase }}
-          </span>
-        </div>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && forensics" class="content-body">
-        <!-- Closure Summary -->
-        <div class="card p-4 mb-4 bg-body-tertiary border">
-          <div class="row g-3">
-            <div class="col-12 col-md-8">
-              <div class="text-muted small">Closing transaction</div>
-              <div class="h5 text-primary font-monospace text-break">{{ forensics.closure_txid }}</div>
-            </div>
-            <div class="col-12 col-md-4">
-              <div class="text-muted small">Channel ID</div>
-              <div class="h5 font-monospace">{{ forensics.channel_id }}</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Forensics Cards -->
-        <div class="row g-3 mb-4">
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Paid out</div>
-              <div class="h4 my-1 text-success">{{ forensics.reclaimed_balance_sats | number }} sats</div>
-              <div class="small text-muted">Settled right away</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Waiting</div>
-              <div class="h4 my-1 text-warning">{{ forensics.contested_balance_sats | number }} sats</div>
-              <div class="small text-muted">Locked by a time delay</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Payments swept</div>
-              <div class="h4 my-1 text-secondary">{{ forensics.swept_htlcs_count }}</div>
-              <div class="small text-muted">Payments in flight at close</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Status</div>
-              <div class="h4 my-1 text-info">{{ forensics.settlement_status | titlecase }}</div>
-              <div class="small text-muted">{{ forensics.timelock_delay_blocks }} block wait</div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-lightning-head heading="A channel closed"></app-lightning-head>
+      <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
+      <app-lightning-off *ngIf="off" says="We cannot read this closing yet"></app-lightning-off>
+      <section *ngIf="!loading && forensics" class="panel">
+        <h2>{{ how }}</h2>
+        <div class="split" aria-hidden="true" *ngIf="forensics.reclaimed_balance_sats + forensics.contested_balance_sats > 0"><i class="paid" [style.flex-grow]="forensics.reclaimed_balance_sats"></i><i class="held" [style.flex-grow]="forensics.contested_balance_sats"></i></div>
+        <ul class="rows">
+          <li><span class="key"><i class="paid" aria-hidden="true"></i>Paid out</span><b>{{ amount(forensics.reclaimed_balance_sats) }}</b></li>
+          <li><span class="key"><i class="held" aria-hidden="true"></i>Not settled yet</span><b>{{ amount(forensics.contested_balance_sats) }}</b></li>
+          <li *ngIf="forensics.timelock_delay_blocks > 0"><span>Lock lasts</span><b>{{ forensics.timelock_delay_blocks | number }} blocks, about {{ wait }}</b></li>
+        </ul>
+        <a class="btn btn-primary" [routerLink]="['/tx' | relativeUrl, forensics.closure_txid]">See the payment</a>
+      </section>
     </div>
   `,
+  styles: [LIGHTNING_STYLES, `
+    .split { display: flex; gap: 3px; height: 26px; width: 100%; }
+    .split i { border-radius: 6px; flex-basis: 0; }
+    .key { align-items: center; display: inline-flex; gap: 10px; }
+    .key i { border-radius: 5px; height: 18px; width: 18px; }
+    .paid { background: var(--u-state-proven); }
+    .held { background: var(--u-state-pending); }
+  `],
 })
 export class LightningClosureForensicsComponent implements OnInit, OnDestroy {
   forensics: LightningClosureForensics | null = null;
   loading = true;
   error: string | null = null;
+  off = false;
+  readonly amount = sats;
+  get how(): string { return { cooperative: 'Both sides agreed', unilateral: 'One side left alone', penalty_breach: 'One side was caught cheating' }[this.forensics!.closure_type] ?? 'Closed'; }
+  get wait(): string { const hours = this.forensics!.timelock_delay_blocks / 6; return hours < 48 ? Math.max(1, Math.round(hours)) + (Math.round(hours) > 1 ? ' hours' : ' hour') : Math.round(hours / 24) + ' days'; }
   private sub = new Subscription();
 
   constructor(
@@ -113,7 +68,7 @@ export class LightningClosureForensicsComponent implements OnInit, OnDestroy {
   }
 
   private fetchForensics(txid: string): void {
-    this.loading = true;
+    this.loading = true; this.forensics = null; this.error = null; this.off = false;
     this.sub.add(
       this.api.getClosureForensics$(txid).subscribe({
         next: data => {
@@ -122,7 +77,8 @@ export class LightningClosureForensicsComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = 'Not available right now.';
+          this.off = sourceOff(err);
+          this.error = loadFailureMessage(classifyLoadFailure(err));
           this.loading = false;
           this.cd.markForCheck();
         },

@@ -1,79 +1,48 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { KeyRowComponent, SHARED_WALLET_STYLES, SharedWalletHeadComponent } from './shared-wallet-look';
+
+const BLOCKS_A_DAY = 144;
+
+/** Two keys now, or one of them once the coins have not moved for this long. */
+export function timeLockRule(days: number): string {
+  return `wsh(thresh(2,pk(@0/**),s:pk(@1/**),sln:older(${days * BLOCKS_A_DAY})))`;
+}
 
 @Component({
   selector: 'app-multiparty-policies',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [CommonModule, SharedWalletHeadComponent, KeyRowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Wallet policies</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Help hardware wallets show and confirm complex spending rules.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/tools/multiparty' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">MuSig2</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/bsms' | relativeUrl">Setup</a>
-          <a class="nav-link active" [routerLink]="'/tools/multiparty/policies' | relativeUrl">Policies</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/labels' | relativeUrl">Labels</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/compatibility' | relativeUrl">Devices</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">How it is built</h2>
-            <p class="small text-muted mb-3">
-              Splits a wallet into a short template and keys for small screens.
-            </p>
-
-            <div class="p-3 border rounded bg-body font-monospace small mb-3">
-              <div class="text-muted mb-1">// Policy Template:</div>
-              wsh(thresh(2,pk(@0/**),pk(@1/**),older(12960)))
-            </div>
-
-            <div class="p-3 border rounded bg-body font-monospace small mb-3">
-              <div class="text-muted mb-1">// Keys Vector:</div>
-              [0]: [73c5da0a/48'/0'/0'/2']xpub6E...<br>
-              [1]: [f54c9d21/48'/0'/0'/2']xpub6F...
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Register on a device</h2>
-            <div class="alert alert-info py-2 px-3 small mb-3">
-              Registering stops change from being sent elsewhere.
-            </div>
-            <ul class="list-group list-group-flush small text-muted">
-              <li class="list-group-item bg-transparent px-0 py-2">
-                &bull; You confirm the wallet once on the device.
-              </li>
-              <li class="list-group-item bg-transparent px-0 py-2">
-                &bull; When signing, the device knows the wallet is already registered.
-              </li>
-              <li class="list-group-item bg-transparent px-0 py-2">
-                &bull; Supported natively by Ledger Bitcoin App v2.1+, BitBox02 v9.15+, and Coldcard Edge.
-              </li>
-            </ul>
-          </div>
-        </div>
+    <div class="container-xl py-4">
+      <app-shared-wallet-head heading="Lose a key, wait, pay"></app-shared-wallet-head>
+      <div class="picks" role="group" aria-label="How long to wait">
+        <button *ngFor="let wait of waits" type="button" class="pick" [attr.aria-pressed]="wait === chosen" (click)="chosen = wait; copied = false">{{ wait.name }}</button>
       </div>
+      <div class="line" aria-live="polite">
+        <section class="panel"><h2>Now</h2><app-key-row aria-hidden="true" [keys]="['used', 'used']" [open]="true"></app-key-row><p><b>Both keys</b></p></section>
+        <div class="wait"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" /><path d="M24 13v11l8 5" /></svg><b>{{ chosen.name }}</b><span>without a payment</span></div>
+        <section class="panel"><h2>After that</h2><app-key-row aria-hidden="true" [keys]="['used', 'lost']" [open]="true"></app-key-row><p><b>Either key</b></p></section>
+      </div>
+      <details><summary>Rule for your wallet app</summary><div class="rule"><code>{{ rule }}</code><button type="button" class="btn btn-outline-primary" (click)="copy()">{{ copied ? 'Copied' : 'Copy' }}</button></div></details>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+  styles: [SHARED_WALLET_STYLES, `
+    .line { align-items: center; display: grid; gap: 16px; }
+    .wait { align-items: center; display: flex; flex-direction: column; text-align: center; }
+    .wait svg { color: var(--u-brand); fill: none; height: 56px; stroke: currentColor; stroke-linecap: round; stroke-width: 3; width: 56px; }
+    details { margin-top: 16px; }
+    .rule { align-items: center; display: flex; flex-direction: column; gap: 12px; }
+    code { color: var(--u-text-primary); font-size: 1rem; overflow-wrap: anywhere; text-align: center; }
+    @media (min-width: 768px) { .line { grid-template-columns: 1fr auto 1fr; } }
   `],
 })
-export class MultipartyPoliciesComponent {}
+export class MultipartyPoliciesComponent {
+  /** The network counts waits in blocks and allows 65,535 at most, about 15 months. */
+  readonly waits = [{ name: '1 month', days: 30 }, { name: '3 months', days: 90 }, { name: '6 months', days: 180 }, { name: '1 year', days: 365 }];
+  chosen = this.waits[1];
+  copied = false;
+  get rule(): string { return timeLockRule(this.chosen.days); }
+  copy(): void { void navigator.clipboard?.writeText(this.rule); this.copied = true; }
+}

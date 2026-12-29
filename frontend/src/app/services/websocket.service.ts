@@ -122,7 +122,8 @@ export class WebsocketService {
     clearTimeout(this.onlineCheckTimeoutTwo);
     console.log('reconnecting websocket');
     clearTimeout(this.retryTimeout);
-    this.stateService.retryLiveFeed();
+    // What came over HTTP meanwhile stays valid for as long as its own date allows.
+    if (!(retrying && this.stateService.feedOverHttp)) { this.stateService.retryLiveFeed(); }
     if (this.isTrackingRbfSummary) { this.stateService.rbfHistoryState?.beginSummary(); }
     this.subscription.unsubscribe();
     this.websocketSubject.complete();
@@ -392,6 +393,7 @@ export class WebsocketService {
     clearTimeout(this.httpFallbackTimeout);
     this.httpFallbackSub?.unsubscribe();
     this.httpFallbackSub = null;
+    this.stateService.feedOverHttp = false;
   }
 
   /**
@@ -413,6 +415,7 @@ export class WebsocketService {
             return;
           }
           if (response && this.handleResponse(response)) {
+            this.stateService.feedOverHttp = true;
             this.stateService.isLoadingWebSocket$.next(false);
           }
           if (this.goneOffline && generation === this.contextGeneration) {

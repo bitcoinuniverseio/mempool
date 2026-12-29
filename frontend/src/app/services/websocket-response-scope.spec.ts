@@ -66,12 +66,52 @@ describe('base WebsocketService scoped ingress with real RxJS WebSocketSubject',
     vi.stubGlobal('window', { location: { reload: vi.fn() }, setTimeout: (callback: () => void, delay: number) => {
       callbacks.push(callback); return setTimeout(callback, delay);
     } });
+    // The rule of StateService: a lost connection ends currency, unless the data comes over HTTP.
+    (state.connectionState$ as unknown as BehaviorSubject<number>).subscribe(value => {
+      if (value !== 2 && value !== undefined && !fields.feedOverHttp) { fee.offline(); live.offline(); }
+    });
     service = new WebsocketService(state, { getInitData$: () => init, getRbfList$: () => rbf } as unknown as ApiService,
       { get: () => bootstrap } as unknown as TransferState, {} as CacheService);
   }
   function switchTo(network: string): void { (fields.networkChanged$ as Subject<string>).next(network); }
   beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-09T12:00:00Z')); MockSocket.sockets = []; });
   afterEach(() => { fee.destroy(); live.destroy(); vi.clearAllTimers(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+  const feesFrame = (network: string): unknown => ({ ...chainFrame(network), feeEstimate: { schemaVersion: 'universe-fee-estimate-v1', chain: 'bitcoin',
+    network, status: 'ready', observedAt: new Date().toISOString(), tip: { height: 100, hash: 'a'.repeat(64) }, reason: null,
+    values: { fastestFee: 3, halfHourFee: 2, hourFee: 1, economyFee: 1, minimumFee: 1 } } });
+
+  it('reads the page data once over HTTP while the socket is refused, dated by the server and not by the read', () => {
+    build('signet'); MockSocket.sockets[0].onerror({});
+    expect(init.observed).toBe(true);
+    init.next(feesFrame('signet') as WebsocketResponse);
+    expect(fee.snapshot$.value.status).toBe('ready');
+    for (let second = 1; second < 120; second++) {
+      vi.advanceTimersByTime(1000); expect([second, fee.snapshot$.value.status, live.state$.value.status]).toEqual([second, 'ready', 'data']);
+      MockSocket.sockets.at(-1).onerror({}); // every reconnect is refused as well
+    }
+    expect(MockSocket.sockets.length).toBeGreaterThan(2);
+    vi.advanceTimersByTime(1000); expect([fee.snapshot$.value.status, live.state$.value.status]).toEqual(['stale', 'stale']);
+  });
+
+  it('ends currency with the next lost connection once the socket has answered again', () => {
+    build('signet'); MockSocket.sockets[0].onerror({});
+    init.next(feesFrame('signet') as WebsocketResponse); vi.advanceTimersByTime(4000); // the wait is random, 2 to 4 s
+    const socket = MockSocket.sockets.at(-1); socket.open(); socket.frame(feesFrame('signet'));
+    expect(fields.feedOverHttp).toBe(false); expect(fee.snapshot$.value.status).toBe('ready');
+    socket.onerror({}); expect(fee.snapshot$.value.status).toBe('stale');
+  });
+
+  it('refuses an HTTP answer for another network, and one that arrives after the network changed', () => {
+    build('signet'); MockSocket.sockets[0].onerror({});
+    init.next(feesFrame('mainnet') as WebsocketResponse);
+    expect(fee.snapshot$.value.status).not.toBe('ready'); expect(fields.addBlock).not.toHaveBeenCalled();
+    build('signet'); MockSocket.sockets.at(-1).onerror({});
+    switchTo('testnet4');
+    expect(init.observed).toBe(false);
+    init.next(feesFrame('signet') as WebsocketResponse);
+    expect(fee.snapshot$.value.values).toBeNull();
+  });
 
   it('quarantines same-frame fresh RBF data and only recovers from an explicit owner marker plus new data', () => {
     build(); const socket = MockSocket.sockets[0]; socket.open();

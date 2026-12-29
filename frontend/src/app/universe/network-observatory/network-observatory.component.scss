@@ -1,146 +1,30 @@
-// The observed fee can contain a long floating-point value. Keep every table
-// column inside the panel instead of allowing that value to widen the table.
-.fleet-table {
-  table-layout: fixed;
-
-  th,
-  td {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@media (max-width: 767.98px) {
-  .fleet-table,
-  .fleet-table tbody {
-    display: block;
-    width: 100%;
-  }
-
-  .fleet-table thead {
-    display: none;
-  }
-
-  .fleet-table tr {
-    border-bottom: 1px solid var(--u-divider);
-    display: block;
-    padding: 0.75rem 0;
-
-    &:last-child {
-      border-bottom: 0;
-    }
-  }
-
-  .fleet-table td {
-    align-items: start;
-    border: 0;
-    display: grid;
-    gap: var(--u-space-2);
-    grid-template-columns: minmax(7.25rem, 40%) minmax(0, 1fr);
-    min-width: 0;
-    overflow-wrap: anywhere;
-    padding: var(--u-space-1) 0;
-
-    &::before {
-      color: var(--u-text-muted);
-      content: attr(data-label);
-      font-size: var(--u-text-xs);
-      font-weight: var(--u-weight-semibold);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-  }
-
-  .propagation-table,
-  .propagation-table tbody {
-    display: block;
-    width: 100%;
-  }
-
-  .propagation-table thead {
-    display: none;
-  }
-
-  .propagation-table tr {
-    display: grid;
-    grid-template-areas:
-      'node status'
-      'arrival status';
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 0.75rem;
-    padding: 0.75rem;
-    border-bottom: 1px solid var(--u-divider);
-  }
-
-  .propagation-table td {
-    padding: 0;
-    border: 0;
-  }
-
-  .propagation-table td:nth-child(1) {
-    grid-area: node;
-  }
-
-  .propagation-table td:nth-child(2) {
-    grid-area: arrival;
-    margin-top: 0.25rem;
-  }
-
-  .propagation-table td:nth-child(3) {
-    grid-area: status;
-    align-self: center;
-  }
-}
-
-@media (max-width: 575.98px) {
-  .candidate-template-table {
-    table-layout: fixed;
-
-    thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      white-space: nowrap;
-    }
-
-    tbody {
-      display: block;
-    }
-
-    tr {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      padding: 0.4rem 0;
-      border-bottom: 1px solid var(--u-divider);
-    }
-
-    tr:last-child {
-      border-bottom: 0;
-    }
-
-    td {
-      min-width: 0;
-      padding: 0.3rem 0.45rem;
-      border: 0;
-      overflow-wrap: anywhere;
-    }
-
-    td::before {
-      content: attr(data-label);
-      display: block;
-      margin-bottom: 0.15rem;
-      color: var(--u-text-muted);
-      font-size: 0.65rem;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      line-height: 1.15;
-      text-transform: uppercase;
-    }
-
-    td:first-child {
-      grid-column: span 2;
-    }
-  }
-}
+.page { padding-block: 2rem 4rem; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0 0 24px; }
+.card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin: 0 auto 16px; max-width: 760px; padding: 24px 16px; }
+.mid { align-items: center; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+p { margin: 0; overflow-wrap: anywhere; }
+.quiet { color: var(--u-text-secondary); }
+.big { font-size: clamp(1.8rem, 8vw, 2.7rem); font-weight: 700; line-height: 1.1; }
+.good { color: var(--u-state-proven); }
+.wait { color: var(--u-state-pending); }
+.top { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; }
+.cube { align-items: center; background: var(--u-surface-inset); border: 3px solid var(--u-brand); border-radius: var(--u-radius-lg); display: flex; height: 148px; justify-content: center; overflow: hidden; position: relative; width: 148px; }
+.cube i { background: var(--u-brand-subtle); bottom: 0; left: 0; position: absolute; right: 0; }
+.cube img { position: relative; }
+.bar { background: var(--u-surface-inset); border-radius: 999px; display: block; height: 14px; max-width: 480px; overflow: hidden; width: 100%; }
+.bar i { background: var(--u-brand); display: block; height: 100%; min-width: 3px; }
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); list-style: none; margin: 16px 0 0; padding: 0; text-align: center; }
+.tiles li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); overflow-wrap: anywhere; padding: 14px 8px; }
+.tiles b { display: block; font-size: 1.15rem; }
+.arrivals { display: grid; gap: 8px; list-style: none; margin: 0; max-width: 480px; padding: 0; width: 100%; }
+.arrivals li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; padding: 12px 14px; }
+.btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; }
+.btn, .btn:hover { text-decoration: none; }
+.go { display: flex; justify-content: center; width: 100%; }
+.go .btn { flex: 1 1 200px; max-width: 300px; }
+details { width: 100%; }
+summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; justify-content: center; min-height: 44px; }
+dl { margin: 8px 0 0; text-align: left; }
+dt { color: var(--u-text-secondary); font-weight: 400; }
+dd { margin: 0 0 12px; overflow-wrap: anywhere; }

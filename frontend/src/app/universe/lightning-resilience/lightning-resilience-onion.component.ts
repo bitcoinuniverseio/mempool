@@ -1,14 +1,51 @@
 import { Component, Inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, ActivatedRoute } from '@angular/router';
-import { Subscription, of } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 import { LightningResilienceApiService } from './lightning-resilience.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
-@Component({selector:'app-lightning-resilience-onion',standalone:true,imports:[CommonModule,RouterModule,RelativeUrlPipe],template:`<div class="container-xl py-4"><h1 class="h2">Lightning messages</h1><nav class="nav nav-pills gap-2 mb-4" aria-label="Lightning health pages"><a class="nav-link" [routerLink]="'/lightning/resilience' | relativeUrl">Overview</a><a class="nav-link" [routerLink]="'/lightning/resilience/htlcs' | relativeUrl">Slots</a><a class="nav-link active" aria-current="page" [routerLink]="'/lightning/resilience/onion-messages' | relativeUrl">Messages</a><a class="nav-link" [routerLink]="'/lightning/resilience/simulate' | relativeUrl">Test</a><a class="nav-link" [routerLink]="'/lightning/resilience/mitigations' | relativeUrl">Fixes</a></nav><p *ngIf="loading" role="status">Loading…</p><p *ngIf="loadError" role="status" class="text-muted">{{ loadError }}</p><section *ngIf="overview"><dl><dt>Queue depth</dt><dd>{{ overview.onion_queue.total_queue_depth ?? 'Unknown' }}</dd><dt>Queue use</dt><dd>{{ overview.onion_queue.queue_utilization_pct ?? 'Unknown' }}</dd><dt>Processing rate</dt><dd>{{ overview.onion_queue.processing_rate_msgs_per_sec ?? 'Unknown' }}</dd><dt>Dropped</dt><dd>{{ overview.onion_queue.dropped_msgs_rate_pct ?? 'Unknown' }}</dd><dt>Rate limiting</dt><dd>{{ overview.onion_queue.rate_limit_active === null ? 'Unknown' : overview.onion_queue.rate_limit_active ? 'Active' : 'Inactive' }}</dd></dl></section></div>`})
-export class LightningResilienceOnionComponent implements OnInit,OnDestroy {
- overview:any=null;loadError:string|null=null;loading=false;private subscription?:Subscription;
- constructor(@Inject(LightningResilienceApiService) private api:LightningResilienceApiService,@Inject(ChangeDetectorRef) private cdr:ChangeDetectorRef){}
- ngOnInit(){this.subscription=this.api.watch$(()=>this.api.getOverview$(),null).subscribe(s=>{this.overview=s.value;this.loadError=s.error;this.loading=s.loading;this.cdr.markForCheck();});}
- ngOnDestroy(){this.subscription?.unsubscribe();}
+import { LightningEmptyComponent, LightningHeadComponent } from './lightning-health';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+
+@Component({
+  selector: 'app-lightning-resilience-onion',
+  standalone: true,
+  imports: [CommonModule, PageStateComponent, LightningHeadComponent, LightningEmptyComponent],
+  template: `
+    <div class="container-xl py-4">
+      <app-lightning-head title="Lightning messages"></app-lightning-head>
+      <app-page-state [loading]="loading" [error]="loadError" (retry)="load()"></app-page-state>
+      <ng-container *ngIf="overview">
+        <app-lightning-empty *ngIf="!facts.length" title="No message readings yet"></app-lightning-empty>
+        <dl *ngIf="facts.length"><div *ngFor="let fact of facts"><dt>{{ fact[0] }}</dt><dd>{{ fact[1] }}</dd></div></dl>
+      </ng-container>
+    </div>
+  `,
+  styles: [`
+    dl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0; }
+    dl div { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); padding: 16px; }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { font-size: 1.75rem; font-weight: 700; margin: 0; }
+  `],
+})
+export class LightningResilienceOnionComponent implements OnInit, OnDestroy {
+  overview: any = null;
+  loadError: string | null = null;
+  loading = false;
+  private subscription?: Subscription;
+  constructor(@Inject(LightningResilienceApiService) private api: LightningResilienceApiService, @Inject(ChangeDetectorRef) private cdr: ChangeDetectorRef) {}
+  ngOnInit(): void { this.load(); }
+  load(): void {
+    this.subscription?.unsubscribe();
+    this.subscription = this.api.watch$<any>(() => this.api.getOverview$(), null).subscribe(state => {
+      this.overview = state.value; this.loadError = state.error; this.loading = state.loading; this.cdr.markForCheck();
+    });
+  }
+  /** Only what was measured. */
+  get facts(): [string, string][] {
+    const queue = this.overview?.onion_queue ?? {}, list: [string, string][] = [];
+    const add = (name: string, value: unknown, unit = ''): void => { if (typeof value === 'number') { list.push([name, value.toLocaleString('en-US') + unit]); } };
+    add('Waiting', queue.total_queue_depth); add('Queue full', queue.queue_utilization_pct, '%'); add('Handled per second', queue.processing_rate_msgs_per_sec); add('Dropped', queue.dropped_msgs_rate_pct, '%');
+    if (typeof queue.rate_limit_active === 'boolean') { list.push(['Limit', queue.rate_limit_active ? 'On' : 'Off']); }
+    return list;
+  }
+  ngOnDestroy(): void { this.subscription?.unsubscribe(); }
 }

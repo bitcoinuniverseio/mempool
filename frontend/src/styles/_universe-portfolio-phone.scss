@@ -1,0 +1,8 @@
+// The portfolio header stacks its rows on a phone. A wrapping column gives
+// each row the width of its content, so the section tabs grew past the screen
+// and Sources and Reports could not be reached. One line keeps the row as wide
+// as the screen, and the tabs scroll inside it.
+@media (max-width: 767px) {
+  app-portfolio-shell .shell .shell-header { flex-wrap: nowrap; }
+  app-portfolio-shell .shell .sections { flex: none; }
+}

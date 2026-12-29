@@ -4,9 +4,9 @@ import {
   MAX_NODES,
   buildProvenanceGraph,
   graphCsv,
+  graphFlow,
   graphJson,
   graphRowCounts,
-  layoutGraph,
   replacementPairs,
   type GraphOutspend,
   type GraphTx,
@@ -159,24 +159,28 @@ describe('exports', () => {
   });
 });
 
-describe('layoutGraph', () => {
-  it('places every kind in its own layer and never rearranges', () => {
+describe('graphFlow', () => {
+  it('puts every coin on its own side, in the order of the payment, and never rearranges', () => {
     const graph = buildProvenanceGraph(TX, OUTSPENDS);
-    const layout = layoutGraph(graph);
-    const byKind = (kind: string): number[] =>
-      layout.nodes.filter((node) => node.kind === kind).map((node) => node.x);
-    const xs = (list: number[]): Set<number> => new Set(list);
-    expect(xs(byKind('prevout')).size).toBe(1);
-    expect(xs(byKind('output')).size).toBe(1);
-    expect(new Set(byKind('prevout'))).not.toEqual(new Set(byKind('output')));
-    const again = layoutGraph(graph);
-    expect(again).toEqual(layout);
+    const flow = graphFlow(graph, TX.txid);
+    expect(flow.from.map((node) => node.valueSat)).toEqual([50_000, 30_000]);
+    expect(flow.to.map((to) => [to.node.valueSat, to.says, to.next?.path ?? null])).toEqual([
+      [70_000, 'Spent', `/tx/${'d'.repeat(64)}`], [7_500, 'Still there', null],
+    ]);
+    expect([flow.state, flow.most, flow.replacedBy]).toEqual(['Waiting', 70_000, null]);
+    expect(graphFlow(graph, TX.txid)).toEqual(flow);
   });
 
-  it('sizes the drawing to the content', () => {
-    const graph = buildProvenanceGraph(TX, OUTSPENDS);
-    const layout = layoutGraph(graph);
-    expect(layout.width).toBeGreaterThan(0);
-    expect(layout.height).toBeGreaterThan(0);
+  it('says Not known for a coin nobody could check', () => {
+    const flow = graphFlow(buildProvenanceGraph(TX, []), TX.txid);
+    expect(flow.to.map((to) => [to.says, to.next])).toEqual([['Not known', null], ['Not known', null]]);
+  });
+
+  it('tells a replaced payment from one that replaced another', () => {
+    const tree: any = { tx: { txid: 'e'.repeat(64) }, replaces: [{ tx: { txid: TX.txid }, replaces: [] }] };
+    const old = graphFlow(buildProvenanceGraph(TX, OUTSPENDS, { rbfHistory: tree, replaces: [], packageTxids: [] }), TX.txid);
+    expect([old.state, old.replacedBy?.path, old.older]).toEqual(['Replaced', `/tx/${'e'.repeat(64)}`, []]);
+    const fresh = graphFlow(buildProvenanceGraph(TX, OUTSPENDS, { rbfHistory: null, replaces: ['f'.repeat(64)], packageTxids: ['1'.repeat(64)] }), TX.txid);
+    expect([fresh.replacedBy, fresh.older.map((node) => node.path), fresh.together.map((node) => node.path)]).toEqual([null, [`/tx/${'f'.repeat(64)}`], [`/tx/${'1'.repeat(64)}`]]);
   });
 });

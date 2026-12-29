@@ -30,17 +30,15 @@ describe('DLC overview response contract', () => {
 
   it('renders the backend descriptor type and counts without inventing revision coverage', () => {
     const page = render({ event_descriptor: { type: 'numeric' }, verified: false });
-    expect(page.querySelector('tbody tr')?.textContent).toContain('numeric');
-    expect(page.textContent).toContain('3 currently healthy');
-    expect(page.textContent).toContain('Not verified');
-    expect(page.textContent).toContain('Supported revisions not reported');
+    expect(page.querySelector('.question')?.textContent).toContain('A number');
+    expect(page.textContent).toContain('3 of 5 judges answer now');
+    expect(page.textContent).toContain('Signature not confirmed');
   });
 
   it.each([undefined, null, 'numeric', { descriptor_type: 'numeric' }, { type: 'unexpected' }])(
     'shows a missing or unsupported descriptor honestly: %j', event_descriptor => {
       const page = render({ event_descriptor });
-      const cells = page.querySelectorAll('tbody tr td');
-      expect(cells[2].textContent).toContain('Not reported');
-      expect(cells[4].textContent).toContain('Not reported');
+      expect(page.querySelector('.question .kind')?.textContent).toBe('Not known');
+      expect(page.querySelector('.question .signed')?.textContent).toBe('Signature not checked');
     });
 });

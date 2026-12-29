@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
-import { AbspEvent, AbspEvidence, AbspHolder, AbspToken, amount, DBTC, height, isBookkeeping, isDbtc, LAUNCH_RECORD, movesToken, percent, referenceOf, shareOf, short, Trouble, troubleOf, wordFor } from './absp';
+import { AbspEvent, AbspEvidence, AbspHolder, AbspToken, amount, DBTC, height, isBookkeeping, isDbtc, LAUNCH_RECORD, movesToken, percent, referenceOf, SAY, shareOf, short, Trouble, troubleOf, wordFor } from './absp';
 import { AbspApiService, Page } from './absp-api.service';
 import { AbspGoComponent } from './absp-go.component';
 import { AbspLogoComponent } from './absp-logo.component';
@@ -32,7 +32,7 @@ class Pages<T> {
   styleUrls: ['./absp.scss'],
 })
 export class AbspTokenComponent implements OnInit, OnDestroy {
-  readonly short = short; readonly height = height; readonly word = wordFor; readonly moves = movesToken; readonly percent = percent; readonly amount = amount;
+  readonly short = short; readonly say = SAY; readonly height = height; readonly word = wordFor; readonly moves = movesToken; readonly percent = percent; readonly amount = amount;
   readonly ring = 2 * Math.PI * 42;
   token: AbspToken | null = null;
   evidence: AbspEvidence | null = null;
@@ -64,11 +64,11 @@ export class AbspTokenComponent implements OnInit, OnDestroy {
     this.token = null; this.evidence = null; this.choices = []; this.moreChoices = false; this.keptAt = null; this.holders = this.activity = null; this.trouble = null; this.copied = false; this.unread = false;
     const asked = referenceOf(this.asked);
     if (asked.kind === 'transaction') { void this.router.navigate(['/protocols/absp/tx', asked.value], { replaceUrl: true }); return; }
-    if (asked.kind === 'mistyped' || asked.kind === 'empty') { this.trouble = 'mistyped'; this.loading = false; this.seo.setTitle('ABSP token'); this.cd.markForCheck(); return; }
+    if (asked.kind === 'mistyped' || asked.kind === 'empty') { this.trouble = 'mistyped'; this.loading = false; this.seo.setTitle($localize`:@@mempool.absp.token:ABSP token`); this.cd.markForCheck(); return; }
     // DBTC's launch facts are fixed, so they show at once and stay if the live read fails.
     if (asked.kind === 'token' && isDbtc(asked.value)) { this.show(DBTC, LAUNCH_RECORD); }
     this.loading = true;
-    this.seo.setTitle(this.token?.symbol ?? 'ABSP token');
+    this.seo.setTitle(this.token?.symbol ?? $localize`:@@mempool.absp.token:ABSP token`);
     const fail = (error: unknown): void => { this.loading = false; this.unread = !!this.token; this.trouble = this.token ? null : troubleOf(error); this.cd.markForCheck(); };
     this.read = asked.kind === 'token'
       ? this.api.token$(asked.value).subscribe({ next: (answer) => { this.loading = false; this.show(answer.token, answer.evidence); }, error: fail })
@@ -99,7 +99,7 @@ export class AbspTokenComponent implements OnInit, OnDestroy {
   get burned(): number | null { return shareOf(this.token.supply.burnedAtomic, this.token.supply.genesisAtomic); }
   /** Everything a reader may look for that nobody can answer yet, said once. */
   get unknown(): string | null {
-    const t = this.token, names = [t.supply.currentAtomic === null && 'left today', t.supply.burnedAtomic === null && 'burned', t.holders === null && 'holders', t.market === null && 'price'].filter(Boolean).join(', ');
+    const t = this.token, names = [t.supply.currentAtomic === null && $localize`:@@mempool.absp.n-left:left today`, t.supply.burnedAtomic === null && $localize`:@@mempool.absp.n-burned:burned`, t.holders === null && $localize`:@@mempool.absp.n-holders:holders`, t.market === null && $localize`:@@mempool.absp.n-price:price`].filter(Boolean).join(', ');
     return names ? names.charAt(0).toUpperCase() + names.slice(1) : null;
   }
   get events(): AbspEvent[] { return (this.activity?.rows ?? []).filter((event) => !isBookkeeping(event)); }

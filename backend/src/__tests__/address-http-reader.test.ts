@@ -29,15 +29,21 @@ beforeEach(async () => {
       if (path.includes('/txs/mempool') !== (mode === 'otherPart')) rows = rows.map(row => ({ ...row, status: { confirmed: false } as typeof row.status }));
       if (mode === 'oversized') rows.push(transaction(30));
       if (mode === 'duplicate') rows[1] = rows[0];
+      if (mode === 'badRepeat' && histories === 2) rows[1] = rows[0];
+      if (mode === 'nextBlock' && histories === 2) rows[0].status.block_height = 21;
+      if (mode === 'aheadOnce' && histories === 1 || mode === 'aheadAlways') rows[0].status.block_height = 21;
       if (mode === 'order') rows[1].status.block_height = 21;
       if (mode === 'cursor') rows[0] = transaction(10);
       if (mode === 'inexact') rows[0].vout[0].value = Number.MAX_SAFE_INTEGER + 1;
-      if (mode === 'changedHistory' && histories === 2) rows[0] = transaction(99);
+      // It never settles, or it changed once: a new transaction arrived between the two reads.
+      if (mode === 'changedHistory' && histories % 2 === 0) rows[0] = transaction(99);
+      if (mode === 'movedHistory' && histories >= 2) rows[0] = transaction(99);
       res.end(JSON.stringify(rows)); return;
     }
     summaries++; const value = summary();
-    if (mode === 'changedSummary' && summaries === 2) value.chain_stats.tx_count++;
+    if (mode === 'changedSummary' && summaries % 2 === 0 || mode === 'movedSummary' && summaries >= 2) value.chain_stats.tx_count++;
     if (mode === 'inexactSummary') value.chain_stats.funded_txo_sum = Number.MAX_SAFE_INTEGER + 1;
+    if (mode === 'badRepeat' && summaries === 2) value.address = 'wrong';
     res.end(mode === 'largeBody' ? 'x'.repeat(4 * 1024 * 1024 + 1) : JSON.stringify(value));
   });
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -97,7 +103,9 @@ it('rejects HTTP/TCP balance disagreement', async () => {
   await expect(reader().summary(address, async () => ({ confirmed: 1, unconfirmed: 0 }))).rejects.toMatchObject({ code: 'EADDRESSSOURCE' });
 });
 it.each(['oversized', 'duplicate', 'cursor', 'inexact', 'changedHistory', 'order'])('rejects %s history without fetching further pages', async defect => {
-  mode = defect; await expect(reader().history(address, hash(10))).rejects.toMatchObject({ code: 'EADDRESSSOURCE' }); expect(histories).toBeLessThanOrEqual(2);
+  mode = defect; await expect(reader().history(address, hash(10))).rejects.toMatchObject({ code: 'EADDRESSSOURCE' });
+  // Only a page that changed between its two reads is read again, once.
+  expect(histories).toBe({ changedHistory: 4 }[defect] ?? 1);
 });
 it('rejects checkpoint movement after body acquisition', async () => {
   const r = new AddressHttpReader(origin, async (height, readHash, signal) => {
@@ -105,6 +113,54 @@ it('rejects checkpoint movement after body acquisition', async () => {
     return { ...proof, blockHash: summaries ? hash(21) : hash(20) };
   });
   await expect(r.summary(address, balance)).rejects.toMatchObject({ code: 'EADDRESSSOURCE' });
+});
+describe('a block or a transaction that arrives during a read', () => {
+  /** The chain grows by one block each time the address itself is asked for, up to `blocks` times. */
+  const grow = (blocks: number): void => {
+    let tip = 20; const [answer] = server.listeners('request') as http.RequestListener[]; server.removeAllListeners('request');
+    server.on('request', (req: http.IncomingMessage, res: http.ServerResponse) => {
+      if (req.url === '/blocks/tip/height') { paths.push(req.url); res.end(String(tip)); return; }
+      if (req.url!.startsWith('/address/') && tip < 20 + blocks) { tip++; }
+      answer(req, res);
+    });
+    core.rpc.call.mockImplementation(async (method, params) => method === 'getblockchaininfo'
+      ? { chain: 'signet', blocks: tip, bestblockhash: hash(tip), signet_challenge: '51' } : hash(params[0]));
+  };
+  const asked = (): number => paths.filter(p => p.startsWith('/address/')).length;
+  // Both reads of the first round happen before the chain is checked again, so a round is two reads.
+  it('is no disagreement: the address is read again with every check', async () => {
+    grow(1); expect(await reader().history(address, '')).toHaveLength(10); expect(asked()).toBe(4);
+  });
+  it('and the same for the balance', async () => {
+    grow(1); const readBalance = jest.fn(balance);
+    expect((await reader().summary(address, readBalance)).chain_stats).toEqual(stats()); expect(asked()).toBe(4); expect(readBalance).toHaveBeenCalledTimes(4);
+  });
+  it('a chain that moves during the second round too is refused, without a third', async () => {
+    grow(4); await expect(reader().history(address, '')).rejects.toMatchObject({ code: 'EADDRESSSOURCE' }); expect(asked()).toBe(4);
+  });
+  it('a page or balance that changed once is served as it is now', async () => {
+    mode = 'movedHistory'; expect((await reader().history(address, ''))[0].txid).toBe(hash(99)); expect(histories).toBe(4);
+    mode = 'movedSummary'; expect((await reader().summary(address, balance)).chain_stats.tx_count).toBe(13501); expect(summaries).toBe(4);
+  });
+  it('a chain that lost a block is refused at once', async () => {
+    let checks = 0;
+    const r = new AddressHttpReader(origin, async (height, readHash, signal) => {
+      const proof = await verifyAddressSource(height, readHash, core, 15000, signal);
+      return ++checks > 1 ? { ...proof, blockHeight: 19, blockHash: hash(19) } : proof;
+    });
+    await expect(r.history(address, '')).rejects.toMatchObject({ code: 'EADDRESSSOURCE' }); expect(asked()).toBe(2);
+  });
+  it('both rounds share one deadline', async () => {
+    grow(1); const [answer] = server.listeners('request') as http.RequestListener[]; server.removeAllListeners('request');
+    server.on('request', (req: http.IncomingMessage, res: http.ServerResponse) => { if (!req.url!.startsWith('/address/')) { answer(req, res); return; } setTimeout(() => answer(req, res), 120); });
+    const begin = Date.now(); await expect(reader(350).history(address, '')).rejects.toMatchObject({ code: 'ETIMEDOUT' });
+    expect(Date.now() - begin).toBeLessThan(800); expect(asked()).toBeGreaterThan(1);
+    await new Promise(resolve => setTimeout(resolve, 300)); // Late answers of this test must not count in the next one.
+  });
+  it('a refusal for another reason is never repeated', async () => {
+    mode = 'duplicate'; await expect(reader().history(address, '')).rejects.toMatchObject({ code: 'EADDRESSSOURCE' }); expect(histories).toBe(1);
+    await expect(reader().summary(address, async () => ({ confirmed: 1, unconfirmed: 0 }))).rejects.toMatchObject({ code: 'EADDRESSSOURCE' }); expect(summaries).toBe(1);
+  });
 });
 it('bounds redirects and oversized payloads without another origin or fallback', async () => {
   mode = 'redirect'; await expect(reader().history(address, '')).rejects.toThrow(); expect(paths).toEqual(['/blocks/tip/height']);
@@ -196,7 +252,7 @@ describe('history pages', () => {
     slow(30); mode = 'changedHistory'; const r = reader();
     const results = await Promise.allSettled([r.history(address, ''), r.history(address, ''), r.history(address, '')]);
     for (const result of results) { expect(result).toMatchObject({ status: 'rejected', reason: { code: 'EADDRESSSOURCE' } }); }
-    expect(await r.history(address, '')).toHaveLength(10);
+    mode = ''; expect(await r.history(address, '')).toHaveLength(10);
   });
   it('does not share pages of different cursors or addresses', async () => {
     slow(10); const r = reader();
@@ -397,4 +453,30 @@ describe('slow summaries', () => {
     expect(most).toBe(4); expect(asked.size).toBe(4); expect(busy).toBe(0);
     expect(await wide('small', r)).toBe(13500);
   });
+});
+
+it('refuses a duplicate in the second history response immediately', async () => {
+  mode = 'badRepeat';
+  await expect(reader().history(address, '')).rejects.toMatchObject({ code: 'EADDRESSSOURCE' });
+  expect(histories).toBe(2);
+});
+it('refuses a different address in the second summary immediately', async () => {
+  mode = 'badRepeat';
+  await expect(reader().summary(address, balance)).rejects.toMatchObject({ code: 'EADDRESSSOURCE' });
+  expect(summaries).toBe(2);
+});
+it('rechecks from scratch if the first answer is already one block newer than the check', async () => {
+  mode = 'aheadOnce';
+  await expect(reader().history(address, '')).resolves.toHaveLength(10);
+  expect(histories).toBe(3);
+});
+it('never serves a block that no check of the chain has seen', async () => {
+  mode = 'aheadAlways';
+  await expect(reader().history(address, '')).rejects.toMatchObject({ code: 'EADDRESSSOURCE' });
+  expect(histories).toBe(2);
+});
+it('rechecks from scratch if a new block appears on the repeat', async () => {
+  mode = 'nextBlock';
+  await expect(reader().history(address, '')).resolves.toHaveLength(10);
+  expect(histories).toBe(4);
 });

@@ -6,9 +6,9 @@ import { AbspToken, INSCRIBE_HOME, marketOf } from './absp';
   selector: 'app-absp-go',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<nav class="ab-go" aria-label="Go to">
-    <a class="ab-button main" [href]="market">Go to market</a>
-    <a class="ab-button" [href]="inscribe">Create on Inscribe</a>
+  template: `<nav class="ab-go" aria-label="Go to" i18n-aria-label="@@mempool.absp.go">
+    <a class="ab-button main" [href]="market" i18n="@@mempool.absp.market">Go to market</a>
+    <a class="ab-button" [href]="inscribe" i18n="@@mempool.absp.inscribe">Create on Inscribe</a>
   </nav>`,
   styleUrls: ['./absp.scss'],
 })

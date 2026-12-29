@@ -27,7 +27,7 @@ export function feeSemanticReview(historical, common, readProof) {
     "frontend/src/app/components/clock/clock.component.html",
   ];
   const allProof = paths.map((path) => {
-    const snapshotPath = clockSnapshotPath(path, prefix + path);
+    const snapshotPath = clockSnapshotPath(path, prefix + path, readProof);
     const sha256 = hash(lf(readProof(path)));
     assert.equal(
       hash(readProof(snapshotPath)),
@@ -56,7 +56,7 @@ export function feeSemanticReview(historical, common, readProof) {
       outputContract:
         "Legacy five numeric sat/vB recommendations from cached rounded producer observation; HTTP503 when syncing, stale, unavailable or checkpoint-unverified; no versioned freshness in this legacy body alone",
       lifecycle:
-        "Read cached producer observation only, never create a poll or refresh its timestamp; require complete shared poll/Core checkpoint agreement within120s",
+        "Read cached producer observation only, never create a poll or refresh its timestamp; require complete shared poll/Core checkpoint agreement within120s, counted from when the node was asked for its mempool and not from when that answer was processed",
       inputs: [
         "Ready owned Signet producer",
         "Unsynced/expired/missing/checkpoint-mismatched observation",
@@ -69,6 +69,7 @@ export function feeSemanticReview(historical, common, readProof) {
         "getRecommendedFees uses getObservedRecommendedFee(false)",
         "Neither reader nor new block alone renews mempool observation",
         "No503 is converted to zero or current cached values",
+        "A partial poll neither renews nor ends a complete estimate that is still current",
       ],
       sources: producerProof,
     },
@@ -104,7 +105,7 @@ export function feeSemanticReview(historical, common, readProof) {
       inputContract:
         "Selected Signet bootstrap request captured by the owning HTTP/socket context generation",
       outputContract:
-        "Serialized init data with refreshed universe-fee-estimate-v1 observation and nullable legacy fees, plus useful blocks and independently dated liveObservation; unavailable fees do not fail the whole bootstrap",
+        "Serialized init data with refreshed universe-fee-estimate-v1 observation and nullable legacy fees, plus useful blocks and independently dated liveObservation; unavailable fees do not fail the whole bootstrap, and an estimate up to one hour old may accompany them only as lastKnown with its own date",
       lifecycle:
         "Refresh cached fee validity at serialization, not producer poll time; client scope validation before all state writes, closure ignores replacement contexts",
       inputs: [
@@ -132,7 +133,7 @@ export function feeSemanticReview(historical, common, readProof) {
       outputContract:
         "Fee values/currentness only from schema/network/timestamp/tip-validated fee observation; chain-data liveObservation remains separately validated; legacy raw fees do not substitute for missing feeEstimate",
       lifecycle:
-        "Shared poll publication, bootstrap and updates, socket generation changes and independent observation expiry; block-only projection retains original poll age",
+        "Shared poll publication, bootstrap and updates, socket generation changes and independent observation expiry; block-only projection retains original poll age and is accepted for a higher block than the last one",
       inputs: [
         "Ready fee observation",
         "Wrong network/invalid/future/expired observation",
@@ -146,6 +147,7 @@ export function feeSemanticReview(historical, common, readProof) {
         "One producer/shared state, no widget poll",
         "Incoming fee metadata cannot inherit prior ready state after invalid proof",
         "Chain freshness does not itself renew fee source age",
+        "A higher block brings fees back without a new poll, the same or a lower block does not",
       ],
       sources: allProof,
     },
@@ -186,7 +188,7 @@ export function feeSemanticReview(historical, common, readProof) {
       outputContract:
         "Fee state reset on network change, bounded syncing->unavailable/stale at5s recovery or120s source age, onlyready snapshots feed legacy recommendedFees$",
       lifecycle:
-        "A-B-A switching, disconnect/reconnect and timer ownership; reject pre-retry or non-monotonic ready observations, preserve original source age, require a newer valid observation for recovery",
+        "A-B-A switching, disconnect/reconnect and timer ownership; reject pre-retry or non-monotonic ready observations, preserve original source age, require a newer valid observation or the same one for a higher block for recovery; while the socket is refused, bootstrap reads over HTTP feed the same state and failed reconnects do not end what they brought",
       inputs: [
         "Signet->other network->Signet",
         "Disconnect and retry",
@@ -201,6 +203,7 @@ export function feeSemanticReview(historical, common, readProof) {
       assertions: [
         "No prior-network values after reset",
         "Retry cannot relabel cached replay fresh",
+        "Fees read over HTTP expire at the same120s source age and end with the next lost connection once a socket has answered",
         "Legacy recommendedFees$ receives null outside ready",
         "All actual switch/consumer/phone/desktop variants remain required",
       ],

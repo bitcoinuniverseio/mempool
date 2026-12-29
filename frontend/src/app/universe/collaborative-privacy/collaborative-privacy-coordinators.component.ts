@@ -4,51 +4,35 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { CollaborativePrivacyApiService } from './collaborative-privacy.service';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { MIX_STYLES, healthOf, wayToMix } from './mix-look';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
   selector: 'app-collaborative-privacy-coordinators',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   template: `
-    <div class="container-xl py-4">
-      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
-          <h1 class="h2 mb-1">CoinJoin coordinators</h1>
-          <p class="text-muted mb-0">Coordinators we know about.</p>
-        </div>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
-      </div>
-      <p class="text-muted mb-3" role="status" *ngIf="loadError">{{ loadError }}</p>
-
-      <div class="card bg-dark border-secondary mb-4">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Coordinators, scroll horizontally" i18n-aria-label>
-          <table class="table table-dark table-hover mb-0">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Protocol</th>
-                <th>Fee</th>
-                <th>Endpoint</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let c of coordinators">
-                <td class="font-monospace text-info">{{ c.coordinator_id }}</td>
-                <td class="fw-bold">{{ c.name }}</td>
-                <td><span class="badge bg-secondary">{{ c.protocol }}</span></td>
-                <td class="text-warning">{{ c.fee_rate_pct }}%</td>
-                <td class="font-monospace text-muted small">{{ c.onion_endpoint }}</td>
-                <td><span class="badge bg-secondary">{{ c.status | uppercase }}</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <div class="container-xl mix">
+      <h1>Who runs the mixes</h1>
+      <p class="lead-in">They bring people together. They never hold your coins.</p>
+      <app-page-state [loading]="loading" [error]="!off && loadError && 'Not available right now.'" (retry)="load()"></app-page-state>
+      <p class="lead-in" role="status" *ngIf="!loading && (off || !loadError) && !coordinators.length">Nobody to show right now.</p>
+      <ul class="cards" *ngIf="coordinators.length">
+        <li *ngFor="let c of coordinators"><h2>{{ c.name || 'No name given' }}</h2><dl>
+          <dt>Way to mix</dt><dd>{{ way(c.protocol) }}</dd>
+          <dt>Fee</dt><dd>{{ c.fee_policy_description || 'Not known' }}</dd>
+          <dt>Now</dt><dd>{{ health(c.health_status) }}</dd>
+        </dl></li>
+      </ul>
+      <nav aria-label="Next">
+        <a class="main" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl">Was my payment mixed?</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl">Back to CoinJoin</a>
+      </nav>
     </div>
-  `
+  `,
+  styles: [MIX_STYLES],
 })
 export class CollaborativePrivacyCoordinatorsComponent implements OnInit, OnDestroy {
   private networkSub?: Subscription; private request?: Subscription;
@@ -56,19 +40,27 @@ export class CollaborativePrivacyCoordinatorsComponent implements OnInit, OnDest
   public coordinators: any[] = [];
 
   public loadError: string | null = null;
+  public loading = false;
+  /** Nobody watches this for us yet, which is not a failed read. */
+  off = false;
+  readonly way = wayToMix;
+  readonly health = healthOf;
 
   constructor(private api: CollaborativePrivacyApiService) {}
 
   public ngOnInit(): void { this.networkSub=this.api.networkChanged$.subscribe(()=>this.load()); }
-  private load(): void {
-    this.request?.unsubscribe(); this.coordinators=[]; this.loadError=null;
+  load(): void {
+    this.request?.unsubscribe(); this.coordinators=[]; this.loadError=null; this.off=false; this.loading=true;
     this.request=this.api.getCoordinators$().subscribe({
       next: res => {
+        this.loading = false;
         this.coordinators = res;
         this.loadError = null;
       },
       error: err => {
+        this.loading = false;
         this.coordinators = [];
+        this.off = sourceOff(err);
         this.loadError = loadFailureMessage(classifyLoadFailure(err));
       },
     });

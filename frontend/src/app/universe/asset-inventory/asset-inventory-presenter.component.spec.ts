@@ -112,11 +112,11 @@ describe('asset inventory template', () => {
     expect(element.textContent).toContain('1 asset found');
   });
 
-  it('stays out of the way on an address when no protocol could be checked', () => {
+  it('leaves an address that holds nothing to the one line on the address page', () => {
     const unchecked = inventory('address', { complete: false });
     for (const row of unchecked.coverage) { row.state = 'unconfigured'; }
     expect(render('address', ADDRESS, unchecked).querySelector('section.asset-inventory')).toBeNull();
     TestBed.resetTestingModule();
-    expect(render('address', ADDRESS, inventory('address')).querySelector('section.asset-inventory')).not.toBeNull();
+    expect(render('address', ADDRESS, inventory('address')).querySelector('section.asset-inventory')).toBeNull();
   });
 });

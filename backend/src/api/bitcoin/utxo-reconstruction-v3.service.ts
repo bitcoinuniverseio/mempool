@@ -27,7 +27,13 @@ const MAX_BYTES = 32 * 1024 * 1024, MAX_SESSIONS = 8, TTL = 60 * 60 * 1000;
 const MAX_MONEY = 2100000000000000n;
 type Stats = { transactions: number; funded: number; spent: number; fundedSum: bigint; spentSum: bigint };
 const emptyStats = (): Stats => ({ transactions: 0, funded: 0, spent: 0, fundedSum: 0n, spentSum: 0n });
-interface Session {
+/** What the mempool adds to a confirmed list. It is observed, never proven complete. */
+export interface PendingObservation {
+  state: 'observed' | 'partial' | 'unverified';
+  observedAt: string | null;
+  receipts: { txid: string; vout: number; valueAtomic: string }[];
+}
+export interface ReconstructionSession {
   id: string; address: string; snapshot: ConfirmedReconstructionSnapshot; mempoolAnchor?: ReconstructionSnapshot; mempoolObservedAt?: string; mempoolEpoch: number; expires: number; cursor: number;
   latestObservedTip: AddressSourceCheckpoint;
   phase: 'confirmed' | 'reconcile-confirmed' | 'acquire-mempool' | 'mempool' | 'outspends' | 'complete';
@@ -42,6 +48,8 @@ interface Session {
   outputs: Map<string, ReconstructionOutput>; candidates: ReconstructionOutput[];
   verified: number; bytes: number; busy: boolean; controller?: AbortController;
   lastInput?: number; lastResponse?: UtxoReconstructionV3View;
+  /** Only the confirmed scope: outputs a waiting transaction spends, and what else waits. */
+  pendingSpent: Set<string>; pending?: PendingObservation;
 }
 const point = (txid: string, vout: number): string => `${txid}:${vout}`;
 const exactStats = (s: IEsploraApi.ChainStats): IEsploraApi.ChainStats => ({
@@ -56,13 +64,21 @@ const identity = (s: ReconstructionSnapshot | ConfirmedReconstructionSnapshot): 
   checkpoint: [s.checkpoint.genesisHash, s.checkpoint.network, s.checkpoint.signetChallenge],
 });
 const validAmount = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0 && BigInt(v as number) <= MAX_MONEY;
-const requireActive = (signal: AbortSignal): void => { if (signal.aborted) throw new ReconstructionError(499, 'Reconstruction request cancelled or exceeded its deadline'); };
+const TIP_MOVED = 'Shared tip moved during acquisition; original cursor remains retryable pending fresh canonical anchor proof';
+const tipMoved = (error: unknown): boolean => error instanceof ReconstructionError && error.status === 409 && [
+  'Core and index must share the exact active tip for reconstruction',
+  'Active chain moved during confirmed source acquisition',
+  'Owned checkpoint moved during address source verification',
+].includes(error.message);
+export const requireActive = (signal: AbortSignal): void => { if (signal.aborted) throw new ReconstructionError(499, 'Reconstruction request cancelled or exceeded its deadline'); };
 
 /** Bounded, explicit history reconstruction. Full transactions are never retained. */
 export class UtxoReconstructionV3Service {
-  private sessions = new Map<string, Session>();
+  protected sessions = new Map<string, ReconstructionSession>();
   private pendingCreates = 0;
-  constructor(private source: ReconstructionV3Source, private network: string, private now = () => Date.now()) {}
+  /** The confirmed scope never acquires the global mempool, so a moving tip is retried in every phase. */
+  protected readonly confirmedOnly: boolean = false;
+  constructor(protected source: ReconstructionV3Source, private network: string, protected now = (): number => Date.now()) {}
 
   private prune(): void {
     for (const session of this.sessions.values()) if (session.expires <= this.now()) {
@@ -76,6 +92,16 @@ export class UtxoReconstructionV3Service {
       !snapshot.sourceId || snapshot.mempoolIdentity !== null && !/^[0-9a-f]{64}$/.test(snapshot.mempoolIdentity) || typeof snapshot.scriptPubKey !== 'string' ||
       snapshot.scriptPubKey.length > 20000 || !/^(?:[0-9a-f]{2})+$/.test(snapshot.scriptPubKey)) throw new ReconstructionError(503, 'Invalid reconstruction source contract');
   }
+  /** The confirmed history is closed: the mempool comes next. */
+  protected afterTail(session: ReconstructionSession): void { session.phase = 'acquire-mempool'; }
+  /** @asyncUnsafe */
+  protected async verifyPage(session: ReconstructionSession, outputs: ReconstructionOutput[], signal: AbortSignal): Promise<void> {
+    await this.source.verifyOutputs(outputs, signal, session.mempoolAnchor!.checkpoint);
+    requireActive(signal);
+    this.matchesMempool(session, await this.source.snapshot(session.address, signal, session.snapshot.checkpoint));
+  }
+  /** Runs once a list is complete, and on every later read of it. @asyncUnsafe */
+  protected async observePending(_session: ReconstructionSession, _signal: AbortSignal): Promise<void> { return; }
   /** @asyncUnsafe */
   async create(address: string, signal: AbortSignal): Promise<UtxoReconstructionV3View> {
     this.prune();
@@ -100,17 +126,17 @@ export class UtxoReconstructionV3Service {
       // Retain only the specified fixed-size summary, never arbitrary upstream fields.
       snapshot.summary = exactSummary(snapshot.summary);
       if (snapshot.summary.chain_stats.tx_count > MAX_TRANSACTIONS || snapshot.summary.chain_stats.funded_txo_count > MAX_OUTPUTS) throw new ReconstructionError(422, 'Address exceeds bounded reconstruction capacity');
-      const session: Session = { id: randomUUID(), address, snapshot, latestObservedTip: { ...snapshot.checkpoint }, expires: this.now() + TTL, cursor: 0,
+      const session: ReconstructionSession = { id: randomUUID(), address, snapshot, latestObservedTip: { ...snapshot.checkpoint }, expires: this.now() + TTL, cursor: 0,
         phase: 'confirmed', status: 'PARTIAL', confirmed: emptyStats(), mempool: emptyStats(), mempoolEpoch: 0,
         tail: emptyStats(), tailTxids: new Set(), tailSpent: new Set(), tailOutputs: new Set(), tailBytes: 0,
         tailClosed: false, confirmedEpoch: 0,
         prefixRowsObserved: 0,
         mempoolTxids: new Set(), mempoolSpent: new Set(), mempoolOutputs: new Set(), mempoolBytes: 0,
-        txids: new Set(), spent: new Set(), outputs: new Map(), candidates: [], verified: 0, bytes: 0, busy: false };
+        txids: new Set(), spent: new Set(), outputs: new Map(), candidates: [], verified: 0, bytes: 0, busy: false, pendingSpent: new Set() };
       this.sessions.set(session.id, session); return this.view(session);
     } finally { this.pendingCreates--; }
   }
-  private find(address: string, id: string): Session {
+  private find(address: string, id: string): ReconstructionSession {
     this.prune(); const session = this.sessions.get(id);
     if (!session || session.address !== address || session.snapshot.checkpoint.network !== this.network) throw new ReconstructionError(404, 'Reconstruction session not found in this address context');
     return session;
@@ -119,13 +145,13 @@ export class UtxoReconstructionV3Service {
     const session = this.find(address, id); session.controller?.abort();
     session.status = 'CANCELLED'; session.reason = 'Explicitly cancelled'; this.release(session); return this.view(session);
   }
-  private release(session: Session): void { session.outputs.clear(); session.txids.clear(); session.spent.clear(); session.candidates = []; session.bytes = 0; session.lastResponse = undefined; session.mempoolTxids.clear(); session.mempoolSpent.clear(); session.mempoolOutputs.clear(); session.mempoolBytes = 0; session.tailTxids.clear(); session.tailSpent.clear(); session.tailOutputs.clear(); session.tailBytes = 0; }
-  private cancelled(session: Session): boolean { return session.status === 'CANCELLED'; }
-  private activeSession(session: Session, signal: AbortSignal): void {
+  private release(session: ReconstructionSession): void { session.outputs.clear(); session.txids.clear(); session.spent.clear(); session.candidates = []; session.bytes = 0; session.lastResponse = undefined; session.mempoolTxids.clear(); session.mempoolSpent.clear(); session.mempoolOutputs.clear(); session.mempoolBytes = 0; session.tailTxids.clear(); session.tailSpent.clear(); session.tailOutputs.clear(); session.tailBytes = 0; session.pendingSpent.clear(); session.pending = undefined; }
+  private cancelled(session: ReconstructionSession): boolean { return session.status === 'CANCELLED'; }
+  private activeSession(session: ReconstructionSession, signal: AbortSignal): void {
     requireActive(signal);
     if (session.expires <= this.now()) { this.release(session); this.sessions.delete(session.id); throw new ReconstructionError(404, 'Reconstruction session expired'); }
   }
-  private matches(session: Session, snapshot: AnchoredReconstructionSnapshot | ConfirmedReconstructionSnapshot): void {
+  private matches(session: ReconstructionSession, snapshot: AnchoredReconstructionSnapshot | ConfirmedReconstructionSnapshot): void {
     this.checkSnapshot(snapshot, session.address);
     if (identity(snapshot) !== identity(session.snapshot)) throw new ConfirmedAnchorChanged();
     const original = session.snapshot.checkpoint, latest = snapshot.checkpoint;
@@ -134,20 +160,20 @@ export class UtxoReconstructionV3Service {
       latest.blockHeight !== original.blockHeight && (snapshot.canonicalAnchor?.heightAtomic !== String(original.blockHeight) || snapshot.canonicalAnchor?.blockHash !== original.blockHash)) throw new ConfirmedAnchorChanged();
     session.latestObservedTip = { ...latest };
   }
-  private matchesTail(session: Session, snapshot: AnchoredReconstructionSnapshot | ConfirmedReconstructionSnapshot): void {
+  protected matchesTail(session: ReconstructionSession, snapshot: AnchoredReconstructionSnapshot | ConfirmedReconstructionSnapshot): void {
     this.matches(session, snapshot);
     if (!session.tailAnchor || snapshot.checkpoint.blockHeight !== session.tailAnchor.checkpoint.blockHeight ||
         snapshot.checkpoint.blockHash !== session.tailAnchor.checkpoint.blockHash ||
         JSON.stringify(exactStats(snapshot.summary.chain_stats)) !== JSON.stringify(exactStats(session.tailAnchor.summary.chain_stats))) throw new ConfirmedTailChanged();
   }
-  private matchesMempool(session: Session, snapshot: AnchoredReconstructionSnapshot): void {
+  private matchesMempool(session: ReconstructionSession, snapshot: AnchoredReconstructionSnapshot): void {
     this.matchesTail(session, snapshot);
     if (session.mempoolAnchor && (snapshot.checkpoint.blockHeight !== session.mempoolAnchor.checkpoint.blockHeight ||
         snapshot.checkpoint.blockHash !== session.mempoolAnchor.checkpoint.blockHash)) throw new MempoolAnchorChanged('FINAL_TIP_CHANGED');
     if (!session.mempoolAnchor || snapshot.mempoolIdentity !== session.mempoolAnchor.mempoolIdentity ||
       JSON.stringify(exactStats(snapshot.summary.mempool_stats)) !== JSON.stringify(exactStats(session.mempoolAnchor.summary.mempool_stats))) throw new MempoolAnchorChanged();
   }
-  private resetMempool(session: Session, reason = 'MEMPOOL_CHANGED'): void {
+  private resetMempool(session: ReconstructionSession, reason = 'MEMPOOL_CHANGED'): void {
     for (const txid of session.mempoolTxids) session.txids.delete(txid);
     for (const key of session.mempoolSpent) session.spent.delete(key);
     for (const key of session.mempoolOutputs) session.outputs.delete(key);
@@ -155,10 +181,11 @@ export class UtxoReconstructionV3Service {
     session.mempoolTxids.clear(); session.mempoolSpent.clear(); session.mempoolOutputs.clear(); session.mempoolBytes = 0;
     session.mempool = emptyStats(); session.mempoolAnchor = undefined; session.mempoolObservedAt = undefined;
     session.candidates = []; session.verified = 0; session.phase = 'acquire-mempool';
+    session.pendingSpent.clear(); session.pending = undefined;
     session.status = 'PARTIAL'; session.reason = reason; session.mempoolEpoch++;
     session.lastResponse = undefined;
   }
-  private resetTail(session: Session): void {
+  private resetTail(session: ReconstructionSession): void {
     if (session.confirmedEpoch >= MAX_TAIL_RESETS) {
       session.status = 'INVALIDATED'; session.reason = 'Confirmed tail exceeded its bounded reset capacity'; this.release(session);
       throw new ReconstructionError(422, session.reason);
@@ -191,6 +218,7 @@ export class UtxoReconstructionV3Service {
       if (session.tailAnchor) this.matchesTail(session, before);
       if (session.mempoolAnchor) this.matchesMempool(session, await this.source.snapshot(address, controller.signal, session.snapshot.checkpoint));
       if (replay || session.status === 'COMPLETE_AT_OBSERVED_TIP') {
+        if (session.status === 'COMPLETE_AT_OBSERVED_TIP') { await this.observePending(session, controller.signal); }
         this.activeSession(session, controller.signal);
         session.lastResponse = this.view(session); return session.lastResponse;
       }
@@ -206,15 +234,16 @@ export class UtxoReconstructionV3Service {
         session.phase = 'mempool'; session.reason = undefined;
       } else if (session.phase === 'outspends') {
         const outputs = session.candidates.slice(session.verified, session.verified + OUTPUT_PAGE);
-        await this.source.verifyOutputs(outputs, controller.signal, session.mempoolAnchor!.checkpoint);
-        requireActive(controller.signal);
-        const after = await this.source.snapshot(address, controller.signal, session.snapshot.checkpoint);
-        this.matchesMempool(session, after);
+        await this.verifyPage(session, outputs, controller.signal);
         requireActive(controller.signal);
         this.activeSession(session, controller.signal);
         if (this.cancelled(session)) return this.view(session);
         session.verified += outputs.length;
-        if (session.verified === session.candidates.length) { session.phase = 'complete'; session.status = 'COMPLETE_AT_OBSERVED_TIP'; }
+        if (session.verified === session.candidates.length) {
+          await this.observePending(session, controller.signal);
+          if (this.cancelled(session)) return this.view(session);
+          session.phase = 'complete'; session.status = 'COMPLETE_AT_OBSERVED_TIP';
+        }
       } else {
         const mempool = session.phase === 'mempool';
         const tail = session.phase === 'reconcile-confirmed';
@@ -286,7 +315,7 @@ export class UtxoReconstructionV3Service {
           if (selected.length) session.lastHeight = selected[selected.length - 1].status.block_height;
         }
         if (mempool) { this.assertStats(stats, session.mempoolAnchor!.summary.mempool_stats); this.finishHistory(session); }
-        else if (tail && boundaryReached) { session.tailClosed = true; session.phase = 'acquire-mempool'; }
+        else if (tail && boundaryReached) { session.tailClosed = true; this.afterTail(session); }
         else if (!tail && !rows.length) session.phase = 'reconcile-confirmed';
       }
       session.cursor++; session.lastInput = cursor; session.lastResponse = this.view(session); return session.lastResponse;
@@ -306,11 +335,7 @@ export class UtxoReconstructionV3Service {
         this.resetTail(session); session.cursor++; session.lastInput = cursor;
         session.lastResponse = this.view(session); return session.lastResponse;
       }
-      if (error instanceof ReconstructionError && error.status === 409 && ['confirmed', 'reconcile-confirmed'].includes(session.phase) && [
-        'Core and index must share the exact active tip for reconstruction',
-        'Active chain moved during confirmed source acquisition',
-        'Owned checkpoint moved during address source verification',
-      ].includes(error.message)) throw new ReconstructionError(503, 'Shared tip moved during acquisition; original cursor remains retryable pending fresh canonical anchor proof');
+      if ((this.confirmedOnly || ['confirmed', 'reconcile-confirmed'].includes(session.phase)) && tipMoved(error)) throw new ReconstructionError(503, TIP_MOVED);
       if (error instanceof ReconstructionError && error.status === 409 && !(error instanceof ConfirmedAnchorChanged) && session.tailClosed) {
         // Only retain confirmed progress after a separate fresh chain check.
         try {
@@ -322,6 +347,8 @@ export class UtxoReconstructionV3Service {
             this.resetTail(session); session.cursor++; session.lastInput = cursor;
             session.lastResponse = this.view(session); return session.lastResponse;
           }
+          // The chain has not moved, so a coin that differs is a real contradiction.
+          if (this.confirmedOnly) throw error;
           if (error instanceof MempoolAnchorChanged || !session.mempoolAnchor) {
             this.resetMempool(session, error instanceof MempoolAnchorChanged ? error.reason : 'MEMPOOL_CHANGED');
           } else {
@@ -342,6 +369,7 @@ export class UtxoReconstructionV3Service {
           session.cursor++; session.lastInput = cursor; session.lastResponse = this.view(session); return session.lastResponse;
         } catch (failure) {
           if (controller.signal.aborted) throw failure;
+          if (this.confirmedOnly && tipMoved(failure)) throw new ReconstructionError(503, TIP_MOVED);
           if (!(failure instanceof ReconstructionError) || ![409, 422].includes(failure.status)) throw failure;
           error = failure;
         }
@@ -352,7 +380,7 @@ export class UtxoReconstructionV3Service {
       throw error;
     } finally { signal.removeEventListener('abort', abort); session.busy = false; session.controller = undefined; }
   }
-  private readPage(session: Session, rows: IEsploraApi.Transaction[], mempool: boolean, tail = false) {
+  private readPage(session: ReconstructionSession, rows: IEsploraApi.Transaction[], mempool: boolean, tail = false) {
     if (addressHistoryProblems(rows, mempool ? MEMPOOL_PAGE : PAGE).length) throw new ReconstructionError(422, 'Invalid bounded transaction page');
     const stats = emptyStats(), txids = new Set<string>(), spent = new Set<string>(), outputs = new Map<string, ReconstructionOutput>();
     let bytes = 0, previousHeight = (tail ? session.tailLastHeight : session.lastHeight) ?? Number.POSITIVE_INFINITY;
@@ -404,7 +432,7 @@ export class UtxoReconstructionV3Service {
     if (stats.transactions !== expected.tx_count || stats.funded !== expected.funded_txo_count || stats.spent !== expected.spent_txo_count ||
         stats.fundedSum !== BigInt(expected.funded_txo_sum) || stats.spentSum !== BigInt(expected.spent_txo_sum)) throw new ReconstructionError(422, 'History counts and atomic sums do not close against source statistics');
   }
-  private finishHistory(session: Session): void {
+  protected finishHistory(session: ReconstructionSession): void {
     for (const key of session.spent) if (!session.outputs.has(key)) throw new ReconstructionError(422, 'Spent outpoint has no funding transaction in complete history');
     session.candidates = [...session.outputs.entries()].filter(([key]) => !session.spent.has(key)).map(([, output]) => output);
     const expectedCount = session.confirmed.funded + session.tail.funded + session.mempool.funded - session.confirmed.spent - session.tail.spent - session.mempool.spent;
@@ -413,7 +441,7 @@ export class UtxoReconstructionV3Service {
         utxoListProblems(session.candidates, MAX_OUTPUTS).length) throw new ReconstructionError(422, 'Reconstructed UTXO count or atomic balance does not close');
     session.phase = 'outspends';
   }
-  private view(session: Session): UtxoReconstructionV3View {
+  private view(session: ReconstructionSession): UtxoReconstructionV3View {
     const complete = session.status === 'COMPLETE_AT_OBSERVED_TIP';
     return { schema: 'universe-address-utxo-reconstruction-v3', sessionId: session.id, cursor: session.cursor,
       address: session.address, network: this.network, status: session.status, reason: session.reason,

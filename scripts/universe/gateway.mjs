@@ -356,9 +356,17 @@ const LOCALE_PREFIXES = ['es', 'pt', 'zh'];
 const LOCALE_BARE_PATH = new RegExp(`^/(${LOCALE_PREFIXES.join('|')})$`);
 const LOCALE_SEGMENT_PATH = new RegExp(`^/(${LOCALE_PREFIXES.join('|')})(?:/|$)`);
 
+/** Languages people link to that this build does not carry. None is the name of a page. */
+const OTHER_LANGUAGE_PATH =
+  /^\/(?:ar|bqi|ca|cs|da|de|en|en-US|fa|fi|fr|he|hi|hr|hu|it|ja|ka|ko|lt|mk|nb|ne|nl|pl|ro|ru|sl|sr|sv|th|tr|uk|vi)(?:\/+(.*))?$/;
+
+/** A link in a language we do not carry opens the same page in English. */
 export function localeRedirectFor(pathname) {
   const match = pathname.match(LOCALE_BARE_PATH);
-  return match ? `/${match[1]}/` : null;
+  if (match) return `/${match[1]}/`;
+  // Exactly one leading slash: two would name another site.
+  const other = pathname.match(OTHER_LANGUAGE_PATH);
+  return other ? `/${(other[1] ?? '').replace(/^[/\\]+/, '')}` : null;
 }
 
 export function spaFallbackFor(pathname, root = ROOT) {
@@ -430,7 +438,7 @@ const HUB_DATA_PATHS = [
   /^\/market\/prices$/,
 ];
 const HUB_MEDIA_PATHS = [
-  /^\/collection-media\/assets\/[0-9a-f]{64}\/[a-z]{1,20}$/,
+  /^\/collection-media\/assets\/[0-9a-f]{64}\/[a-z][a-z0-9-]{0,19}$/,
   /^\/universe-media\/v1\/objects\/[0-9a-f]{64}$/,
   /^\/ordinals\/content\/[0-9a-f]{64}i[0-9]{1,6}$/,
 ];
@@ -499,14 +507,54 @@ export const HUB_HOME_PATHS = [
   '/market/prices',
 ];
 
+/*
+ * A hub that stops answering must not be read on. A read given up here can go
+ * on there and hold what others wait for. After two failures in a row nothing
+ * is read ahead or refreshed for a minute, then for longer each time, up to a
+ * quarter of an hour. One good answer ends the pause. A visitor without a
+ * usable copy is still read for at once. Each kind of read has its own pause:
+ * the lists can hang while pictures of the same hub answer well.
+ */
+const HUB_PAUSE_AFTER = 2;
+const HUB_PAUSE_FIRST_MS = 60_000;
+const HUB_PAUSE_MAX_MS = 15 * 60_000;
+const hubHealth = new Map();
+const hubKind = (route) => new URL(route.upstream).host + route.path.split(/[/?]/, 3).join('/');
+
+/** Whether reads of this kind that nobody is waiting for should be left out for now. */
+export function hubPaused(route, now = Date.now) {
+  return now() < (hubHealth.get(hubKind(route))?.until ?? 0);
+}
+
+function hubAnswered(route, status, now = Date.now) {
+  const kind = hubKind(route);
+  if (status && status < 500 && status !== 429) {
+    hubHealth.delete(kind);
+    return;
+  }
+  // Several reads that fail together are one failure, not several.
+  if (hubPaused(route, now)) return;
+  const failures = (hubHealth.get(kind)?.failures ?? 0) + 1;
+  const steps = failures - HUB_PAUSE_AFTER;
+  hubHealth.set(kind, { failures, until: steps < 0 ? 0 : now() + Math.min(HUB_PAUSE_MAX_MS, HUB_PAUSE_FIRST_MS * 2 ** steps) });
+}
+
 async function fetchHubData(route, now) {
   const url = new URL(route.path, route.upstream);
-  const upstream = await fetch(url, {
-    headers: { accept: 'application/json', 'user-agent': 'universe-explorer-gateway' },
-    redirect: 'manual',
-    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-  });
-  const body = Buffer.from(await upstream.arrayBuffer());
+  let upstream;
+  let body;
+  try {
+    upstream = await fetch(url, {
+      headers: { accept: 'application/json', 'user-agent': 'universe-explorer-gateway' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    });
+    body = Buffer.from(await upstream.arrayBuffer());
+  } catch (error) {
+    hubAnswered(route, 0, now);
+    throw error;
+  }
+  hubAnswered(route, upstream.status, now);
   return {
     status: upstream.status,
     type: upstream.headers.get('content-type') || 'application/json; charset=utf-8',
@@ -608,6 +656,7 @@ export async function warmHubData(now = Date.now) {
     }
     const hit = hubCache.get(key);
     if (hit && now() - hit.at < (want.route.freshMs ?? HUB_FRESH_MS)) continue;
+    if (hubPaused(want.route, now)) continue;
     try {
       await refreshHubData(want.route, now);
     } catch {
@@ -620,6 +669,7 @@ export async function warmHubData(now = Date.now) {
     if (budget <= 0) break;
     const hit = hubCache.get(key);
     if (hit && now() - hit.at < route.freshMs) continue;
+    if (hubPaused(route, now)) continue;
     budget--;
     try {
       await refreshHubData(route, now);
@@ -690,6 +740,22 @@ export function loadHubCache(file, now = Date.now) {
 
 const HUB_SAVE_EVERY_MS = 5 * 60_000;
 
+/**
+ * Only the installed gateway, the one with a state folder, reads ahead. Every
+ * test gateway once asked the live hub for all covers at its start, about a
+ * hundred at a time. UNIVERSE_GATEWAY_WARM_HUB=1 or 0 decides it by hand.
+ */
+export function hubWarmWanted(env = process.env) {
+  return warmWanted('HUB', env);
+}
+
+/** One rule for every read-ahead (HUB, ART, SHOWCASE): '0' stops it, '1' asks for it, else only an installed gateway. */
+export function warmWanted(kind, env = process.env) {
+  const own = env[`UNIVERSE_GATEWAY_WARM_${kind}`];
+  if (env.UNIVERSE_GATEWAY_WARM_TIP === '0' || own === '0') return false;
+  return own === '1' || Boolean(env.STATE_DIRECTORY);
+}
+
 /** Seeds the home page's reads and keeps every wanted read warm; with a file, survives restarts. */
 export function startHubWarm(now = Date.now, file = null) {
   loadHubCache(file, now);
@@ -727,7 +793,7 @@ export async function serveHubData(request, response, route, now = Date.now) {
   if (hit && age < (route.staleMs ?? HUB_STALE_MS)) {
     entry = hit;
     state = age < (route.freshMs ?? HUB_FRESH_MS) ? 'fresh' : 'stale';
-    if (state === 'stale') refreshHubData(route, now).catch(() => {});
+    if (state === 'stale' && !hubPaused(route, now)) refreshHubData(route, now).catch(() => {});
   } else {
     try {
       entry = await refreshHubData(route, now);
@@ -833,6 +899,7 @@ export function clearHubDataCache() {
   hubWanted.clear();
   hubPinned.clear();
   hubPinnedFrom = null;
+  hubHealth.clear();
 }
 
 /**
@@ -946,9 +1013,11 @@ export const art = createArtService({
 });
 
 /** One artwork from the hub. Three tries: a cold hub answers a burst with 503 for a moment. */
-async function readHubMedia(route) {
+async function readHubMedia(route, background = false) {
   let last = null;
-  for (const wait of [0, 700, 2000]) {
+  // A picture nobody waits for is asked for once; the next pass can try again.
+  for (const wait of background ? [0] : [0, 700, 2000]) {
+    if (background && hubPaused(route)) throw Object.assign(new Error('hub paused'), { status: 503 });
     if (wait) await new Promise((done) => setTimeout(done, wait));
     try {
       const upstream = await fetch(new URL(route.path, route.upstream), {
@@ -957,7 +1026,9 @@ async function readHubMedia(route) {
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       });
       if (upstream.status === 200) {
-        return { type: upstream.headers.get('content-type') || 'application/octet-stream', body: Buffer.from(await upstream.arrayBuffer()) };
+        const body = Buffer.from(await upstream.arrayBuffer());
+        hubAnswered(route, 200);
+        return { type: upstream.headers.get('content-type') || 'application/octet-stream', body };
       }
       await upstream.body?.cancel();
       last = Object.assign(new Error(`upstream ${upstream.status}`), { status: upstream.status === 410 ? 404 : upstream.status });
@@ -966,6 +1037,7 @@ async function readHubMedia(route) {
       last = error;
     }
   }
+  hubAnswered(route, last?.status ?? 0);
   throw last;
 }
 
@@ -975,13 +1047,13 @@ const HUB_INSCRIPTION = /^\/ordinals\/content\/(([0-9a-f]{64})i(\d{1,5}))$/;
 export function hubMedia(route, { width = null, background = false } = {}) {
   const inscription = HUB_INSCRIPTION.exec(route.path);
   if (!inscription) {
-    return mediaCache.get(`hub:${route.upstream.host}${route.path}`, () => readHubMedia(route), { width, background });
+    return mediaCache.get(`hub:${route.upstream.host}${route.path}`, () => readHubMedia(route, background), { width, background });
   }
   const [, id, txid, index] = inscription;
   return art.visibleContent(id, {
     width,
     background,
-    load: () => firstOf([() => art.inscriptionContent(txid, Number(index)), () => readHubMedia(route)]),
+    load: () => firstOf([() => art.inscriptionContent(txid, Number(index)), () => readHubMedia(route, background)]),
   });
 }
 
@@ -1008,7 +1080,7 @@ async function serveHubMedia(request, response, route) {
   }
 }
 
-const MEDIA_IN_DATA = /(\/collection-media\/assets\/[0-9a-f]{64}\/[a-z]{1,20}(?:\?rev=[0-9a-f]{64})?)|"(?:inscriptionId|inscription_id)":"([0-9a-f]{64}i\d{1,5})"|"etchingTxid":"([0-9a-f]{64})"/g;
+const MEDIA_IN_DATA = /(\/collection-media\/assets\/[0-9a-f]{64}\/[a-z][a-z0-9-]{0,19}(?:\?rev=[0-9a-f]{64})?)|"(?:inscriptionId|inscription_id)":"([0-9a-f]{64}i\d{1,5})"|"etchingTxid":"([0-9a-f]{64})"/g;
 const MEDIA_WARM_PER_ANSWER = 64;
 const mediaWarmed = new Map();
 
@@ -1017,7 +1089,7 @@ export function mediaPathsIn(text, limit = MEDIA_WARM_PER_ANSWER) {
   const paths = new Set();
   for (const [, asset, inscription, etching] of text.matchAll(MEDIA_IN_DATA)) {
     if (etching && /^0+$/.test(etching)) continue;
-    paths.add(asset || `/ordinals/content/${inscription || `${etching}i0`}`);
+    paths.add(asset || (etching ? `/api/v1/art/etching/${etching}` : `/ordinals/content/${inscription}`));
     if (paths.size >= limit) break;
   }
   return [...paths];
@@ -1033,7 +1105,12 @@ export async function warmHubMedia(perPass = 160) {
     wanted.push(...mediaPathsIn(hit.body.toString('utf8'), key === HUB_CATALOG_PATH ? 400 : MEDIA_WARM_PER_ANSWER));
   }
   for (const key of mediaWarmed.keys()) if (!hubCache.has(key)) mediaWarmed.delete(key);
-  await Promise.allSettled(wanted.map((path) => hubMedia({ upstream: HUB, path }, { width: 480, background: true })));
+  await Promise.allSettled(wanted.map((path) => {
+    const own = artRouteFor(path);
+    return own
+      ? art.etchingImage(own.txid, 480, true)
+      : hubMedia({ upstream: HUB, path }, { width: 480, background: true });
+  }));
   return wanted.length;
 }
 
@@ -1956,7 +2033,7 @@ const server = http.createServer((request, response) => {
   const localeRedirect = localeRedirectFor(pathname);
   if (localeRedirect) {
     const parsed = new URL(request.url, 'http://gateway.invalid');
-    response.writeHead(301, withSecurityHeaders({
+    response.writeHead(LOCALE_BARE_PATH.test(pathname) ? 301 : 302, withSecurityHeaders({
       location: `${localeRedirect}${parsed.search}`,
       'cache-control': 'public, max-age=300',
     }, false));
@@ -2208,7 +2285,7 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   setTimeout(() => mediaCache.trim(), 10 * 60_000).unref();
   setInterval(() => mediaCache.trim(), 12 * 3600_000).unref();
   routeMapFor(ROOT);
-  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_ART !== '0') art.warm();
-  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_SHOWCASE !== '0') showcase.warm();
-  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') startHubWarm(Date.now, process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json') : null);
+  if (warmWanted('ART')) art.warm();
+  if (warmWanted('SHOWCASE')) showcase.warm();
+  if (hubWarmWanted()) startHubWarm(Date.now, process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json') : null);
 }

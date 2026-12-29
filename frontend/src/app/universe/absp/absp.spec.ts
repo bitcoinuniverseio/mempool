@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { of, Subject, throwError } from 'rxjs';
-import { ABSP_CHAIN, AbspEvent, amount, checkedEvidence, checkedToken, DBTC, DBTC_ADDRESS, DBTC_LAUNCH, DBTC_LAUNCH_RECEIPT, marketOf, percent, receiptTitle, referenceOf, shareOf, troubleOf, wordFor } from './absp';
+import { ABSP_CHAIN, AbspEvent, amount, checkedEvidence, checkedToken, DBTC, DBTC_ADDRESS, DBTC_LAUNCH, DBTC_LAUNCH_RECEIPT, marketOf, percent, receiptTitle, referenceOf, searchedTo, shareOf, troubleOf, wordFor } from './absp';
 import { AbspApiService } from './absp-api.service';
 import { AbspListComponent } from './absp-list.component';
 import { AbspTokenComponent } from './absp-token.component';
@@ -43,6 +43,11 @@ describe('ABSP facts', () => {
   });
   it('does not take a missing reader for a missing token', () => {
     expect(troubleOf({ status: 404, error: { message: 'Cannot GET' } })).toBe('unknown'); expect(troubleOf(code('not-registered'))).toBe('missing'); expect(troubleOf(code('no-indexed-events'))).toBe('no-events'); expect(troubleOf(code('index-not-live'))).toBe('waiting'); expect(troubleOf(code('unavailable'))).toBe('unknown'); expect(troubleOf(undefined)).toBe('unknown');
+  });
+  it('says how far it searched only when the answer says so', () => {
+    expect(searchedTo({ error: { error: 'no-indexed-events', searchedThroughAtomic: '140000000' } })).toBe('140000000');
+    for (const value of [undefined, null, 140000000, '-1', 'latest', '']) { expect(searchedTo({ error: { searchedThroughAtomic: value } })).toBeNull(); }
+    expect(searchedTo(null)).toBeNull();
   });
   it('refuses another contract, another chain and a DBTC that can be minted', () => {
     expect(checkedToken(dbtc(), DBTC_ADDRESS).symbol).toBe('DBTC');

@@ -15,6 +15,7 @@
  * itself.
  */
 
+import { shownProtocolName } from '@app/universe/protocol-names';
 import type { ChainProfile } from './multichain-view';
 import {
   ExactNumber,
@@ -166,7 +167,7 @@ export function readProtocolIndex(
     const coverage = text(item.coverage);
     return {
       id,
-      displayName: text(item.displayName) ?? id,
+      displayName: shownProtocolName(id, text(item.displayName) ?? id),
       routeId: tab?.id ?? null,
       releaseLabel: release.label,
       releaseTone: release.tone,

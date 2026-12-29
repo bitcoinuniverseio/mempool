@@ -27,3 +27,18 @@ node scripts/universe/reconciled-release.mjs check \
 ```
 
 `stage` takes the same arguments followed by an existing staging directory. It validates the complete receipt set before copying. Controlled regression fixtures exercise admission and refusal; they are not genuine application acceptance and must never be promoted to release evidence. Keep credentials, private source and sensitive operational details out of publishable receipts.
+
+## When the acceptance history no longer matches
+
+CI checks that every earlier row is still listed or retired, and that every reviewed source file is the text somebody reviewed.
+Read the difference first. A new hash alone is refused.
+
+1. **The matrix changed.** Run `node scripts/universe/acceptance-matrix.mjs`, then `node scripts/universe/application-source-successor.mjs`.
+   A new or changed operation needs a reason in `REVIEWED` in `application-source-successor.mjs`.
+2. **A protocol was removed for good.** Add it to `docs/acceptance/protocol-retirements-2026-12-27.json` with its commits and each of its rows.
+   It must be gone from the pinned, the coverage and the served list. A retired row never counts as passed.
+3. **A reviewed source file changed.** Compare it with its snapshot in `docs/acceptance/source-proof/mempool-reviewed-2026-12-27/`.
+   Say in `review.json` what changed, what it means for the reviewed statement and which tests hold it, then replace the snapshot.
+   Afterwards move `docs/acceptance/reconciled-operations.json` away and run `node scripts/universe/required-application-roster.mjs`.
+
+Files of an earlier date in `docs/acceptance` are history and stay unchanged.

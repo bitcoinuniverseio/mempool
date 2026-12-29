@@ -75,6 +75,17 @@ jobs:
       - name: The committed operation matrix is current
         run: node scripts/universe/acceptance-matrix.mjs --check
 
+      # These two bind the matrix to its history and to the reviewed source.
+      # Until 2026-12-27 nothing ran them here, and both had been out of date
+      # for weeks before anybody noticed.
+      - name: The acceptance history accounts for every row and reviewed source
+        run: |
+          node scripts/universe/application-source-successor.mjs --check
+          node scripts/universe/required-application-roster.mjs --check
+
+      - name: The acceptance history refuses lost, invented and promoted rows
+        run: node --test scripts/universe/application-source-successor.test.mjs scripts/universe/application-source-reconciliation.test.mjs scripts/universe/required-application-roster.test.mjs scripts/universe/reconciled-operations.test.mjs scripts/universe/reconciled-release.test.mjs scripts/universe/acceptance-contexts.test.mjs scripts/universe/acceptance-preflight.test.mjs scripts/universe/protocol-functional-projection.test.mjs
+
       - name: The protocol roster gate fires on the states it exists for
         run: node --test scripts/universe/protocol-contract.test.mjs
 
@@ -100,6 +111,9 @@ jobs:
       - name: Wire enum exceptions retain the text gate's negative controls
         run: node --test scripts/universe/check-text.test.mjs
 
+      - name: Component style check tells a mixed-up build from a good one
+        run: node --test scripts/universe/check-component-styles.test.mjs
+
       - name: No raw interface colour outside the allowlist
         run: node scripts/universe/check-colors.mjs
 
@@ -119,7 +133,7 @@ jobs:
         run: node scripts/universe/check-origins.mjs
 
       - name: Gateway routing
-        run: node --test scripts/universe/gateway.test.mjs scripts/universe/read-bridge.test.mjs scripts/universe/prewarm.test.mjs scripts/universe/gateway-https.test.mjs scripts/universe/onchain-art.test.mjs scripts/universe/chain-showcase.test.mjs scripts/universe/share-meta.test.mjs scripts/universe/precompress.test.mjs
+        run: node --test scripts/universe/gateway.test.mjs scripts/universe/read-bridge.test.mjs scripts/universe/prewarm.test.mjs scripts/universe/gateway-https.test.mjs scripts/universe/onchain-art.test.mjs scripts/universe/chain-showcase.test.mjs scripts/universe/share-meta.test.mjs scripts/universe/precompress.test.mjs scripts/universe/name-release.test.mjs
 
       - name: The Explorer admin address redirects to the Control Center
         run: node --test scripts/universe/admin-redirect.test.mjs
@@ -129,6 +143,9 @@ jobs:
 
       - name: The gateway bridges an upstream restart rather than failing
         run: node --test scripts/universe/gateway-restart.test.mjs
+
+      - name: The address index recovers from a long node outage and never repeats a broadcast
+        run: node --test scripts/universe/electrs-rpc-guard.test.mjs
 
       # The release gates are shell, and a shell script that has never been
       # parsed is a shell script that fails at three in the morning.
@@ -278,8 +295,8 @@ jobs:
         working-directory: backend
         # Several suites launch native engines and local HTTP processes. Jest's
         # default worker count makes those tests time out when the shared
-        # runner is busy, while the same suites pass in one process.
-        run: npm run test:ci -- --runInBand --forceExit
+        # runner is busy. Two workers halve the time and pass on two cores.
+        run: npm run test:ci -- --maxWorkers=2 --forceExit
 
       # The failure that shipped was a configuration one: the migrations never
       # ran against the engine production uses, so nothing caught the syntax it
@@ -346,6 +363,9 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=3072
         run: npm run build:universe
 
+      - name: Every built component carries its own styles
+        run: node scripts/universe/check-component-styles.mjs frontend/src/app frontend/dist
+
       - name: Built bundle carries no upstream marks
         run: node scripts/universe/check-branding.mjs frontend/dist
 
@@ -372,7 +392,12 @@ jobs:
 
       - name: The unfinished-page gate fires on the states that shipped
         working-directory: scripts/universe/visual-qa
-        run: node --test progress-gate.test.mjs mobile-session.test.mjs capture-gate.test.mjs
+        run: node --test progress-gate.test.mjs mobile-session.test.mjs capture-gate.test.mjs capture-args.test.mjs plain-http.test.mjs turns.test.mjs
+
+      # A misspelt flag once measured every page for days instead of nine.
+      - name: The checking tools refuse flags they do not know
+        working-directory: scripts/universe/visual-qa
+        run: node --test qa-args.test.mjs
 
       # The public chain page gate, checked against the states it exists for.
       # It runs against the live origin rather than this build, so nothing in
@@ -875,6 +900,10 @@ jobs:
         working-directory: scripts/universe/visual-qa
         run: node mobile-probe-regression.mjs
 
+      - name: A page that shows nothing fails the phone check
+        working-directory: scripts/universe/visual-qa
+        run: node --test blank-page.ci.test.mjs
+
       - name: The address portfolio link retains its touch target
         working-directory: scripts/universe/visual-qa
         run: UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT node --test address-portfolio-target.ci.test.mjs
@@ -1041,6 +1070,11 @@ jobs:
           kill -0 "$GATEWAY_PID"
           curl -fsS "http://127.0.0.1:$GATEWAY_PORT/__gateway/health"
 
+      # WebKit measured empty pages here and passed until 27 December 2026.
+      - name: WebKit draws pages, and an empty one fails
+        working-directory: scripts/universe/visual-qa
+        run: UNIVERSE_BROWSER_ENGINE=webkit node --test blank-page.ci.test.mjs
+
       # The full window set and the full route list, on the engine Safari is
       # built on. This is the closest an automated run gets to an iPhone, so it
       # is the one place worth paying for the whole matrix twice.
@@ -1079,6 +1113,8 @@ jobs:
           # On its own line: given together, node runs both files, and two Firefoxes,
           # at once, which stalls on a busy runner.
           UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test late-collections.ci.test.mjs
+          UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test clear-focus.ci.test.mjs
+          UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test late-chain-home.ci.test.mjs
           node mobile-check.mjs --base=http://127.0.0.1:$GATEWAY_PORT \
             --browser=firefox --routes=home,tx,address,blocks,docs \
             --out=./artifacts-mobile-firefox

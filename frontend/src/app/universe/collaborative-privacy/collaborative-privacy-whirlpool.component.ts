@@ -1,41 +1,38 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { MIX_STYLES } from './mix-look';
 
 @Component({
   selector: 'app-collaborative-privacy-whirlpool',
   standalone: true,
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="container-xl py-4">
-      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
-          <h1 class="h2 mb-1">Whirlpool</h1>
-          <p class="text-muted mb-0">Mix fixed amounts, remix for free.</p>
-        </div>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
-      </div>
-
-      <div class="row g-4 mb-4">
-        <div class="col-md-6">
-          <div class="card bg-dark border-secondary p-4 h-100">
-            <h5 class="card-title text-warning">5 in, 5 out</h5>
-            <p class="text-muted small">
-              Each round mixes 2 new coins with 3 returning ones for free.
-            </p>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="card bg-dark border-secondary p-4 h-100">
-            <h5 class="card-title text-warning">Fixed pools</h5>
-            <p class="text-muted small">
-              Fixed pool sizes: 0.001, 0.01, 0.05 and 0.5 BTC.
-            </p>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl mix">
+      <h1>Whirlpool</h1>
+      <p class="lead-in">Five equal coins in. Five equal coins out.</p>
+      <figure>
+        <svg viewBox="0 0 320 236" role="img" aria-label="Five equal coins go in, one of them yours. Five equal coins come out, and nobody can see which is yours.">
+          <ng-container *ngFor="let y of rows; let i = index">
+            <path class="way" [attr.d]="'M92 ' + y + 'C136 ' + y + ' 130 118 160 118C190 118 184 ' + y + ' 228 ' + y" />
+            <g [class.you]="i === 0"><rect x="2" [attr.y]="y - 18" width="90" height="36" rx="10" /><text x="47" [attr.y]="y + 6">{{ i === 0 ? 'You' : '0.01' }}</text></g>
+            <g><rect x="228" [attr.y]="y - 18" width="90" height="36" rx="10" /><text x="273" [attr.y]="y + 6">?</text></g>
+          </ng-container>
+          <circle cx="160" cy="118" r="20" /><path class="swap" d="M151 113h18l-5-5M169 123h-18l5 5" />
+        </svg>
+        <figcaption>Mix again to hide better</figcaption>
+      </figure>
+      <section class="know" aria-labelledby="whirlpool-know"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2" /></svg><div><h2 id="whirlpool-know">The first Whirlpool is closed</h2><p>It shut down in April 2024. We have not checked newer versions.</p></div></section>
+      <nav aria-label="Next">
+        <a class="main" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">See Payjoin wallets</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl">Back to CoinJoin</a>
+      </nav>
     </div>
-  `
+  `,
+  styles: [MIX_STYLES],
 })
-export class CollaborativePrivacyWhirlpoolComponent {}
+export class CollaborativePrivacyWhirlpoolComponent {
+  readonly rows = [22, 70, 118, 166, 214];
+}

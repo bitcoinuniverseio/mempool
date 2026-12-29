@@ -1,6 +1,6 @@
 <ng-container *ngIf="{ val: network$ | async } as network">
 <header *ngIf="headerVisible" class="site-header">
-  <a class="skip-to-main" href="#main-content" i18n="@@universe.nav.skip-to-main">Skip to main content</a>
+  <a class="skip-to-main" href="#main-content" (click)="skipToMain($event)" i18n="@@universe.nav.skip-to-main">Skip to main content</a>
 
   <div class="header-bar">
 

@@ -1,75 +1,17 @@
-<div class="container-xl product-page">
-  <header class="page-head">
-    <nav class="crumbs">
-      <a [routerLink]="['/protocols' | relativeUrl]">Protocols</a>
-      <span class="divider">/</span>
-      <span>Wildkin</span>
-    </nav>
-    <h1>Wildkin</h1>
-    <p class="summary">
-      Creatures and family trees on Bitcoin.
-    </p>
-  </header>
-
-  <nav class="nav-tabs">
-    <a [routerLink]="['/wildkin' | relativeUrl]" class="active">Overview</a>
-    <a [routerLink]="['/wildkin/creatures' | relativeUrl]">Creatures</a>
-    <a [routerLink]="['/wildkin/bloodlines' | relativeUrl]">Families</a>
-  </nav>
-
+<div class="container-xl page">
+  <app-wildkin-head heading="Wildkin"></app-wildkin-head>
   <ng-container *ngIf="vm$ | async as vm">
-    <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Loading…</p>
-    </div>
+    <section class="card-box"><app-wildkin-picture [quiet]="vm.off === true"></app-wildkin-picture></section>
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'Wildkin is not loading right now.'" (retry)="retry()"></app-page-state>
 
-    <p *ngIf="vm.kind === 'error'" class="text-muted" role="status">Not available right now.</p>
-
-    <ng-container *ngIf="vm.kind === 'ready' && vm.status">
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <span class="metric-label">Ruleset</span>
-          <span class="metric-value">{{ vm.status.ruleset }}</span>
-          <span class="metric-sub">Status: {{ vm.status.activationStatus }}</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">Creatures</span>
-          <span class="metric-value">{{ vm.status.totalCreaturesCount }}</span>
-                  </div>
-        <div class="metric-card">
-          <span class="metric-label">Braids</span>
-          <span class="metric-value">{{ vm.status.totalBraidsCount }}</span>
-          <span class="metric-sub">Two-parent births</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">Generations</span>
-          <span class="metric-value">{{ vm.status.maxAncestryDepth }}</span>
-                  </div>
-      </div>
-
-      <section class="panel">
-        <h2>Recent creatures</h2>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Gen</th>
-              <th>Status</th>
-              <th>Coin</th>
-              <th>Born at</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let c of vm.status.latestCreatures">
-              <td class="mono"><a [routerLink]="['/wildkin/creature' | relativeUrl, c.creatureId]">{{ c.creatureId }}</a></td>
-              <td><strong>{{ c.name }}</strong></td>
-              <td>Gen {{ c.generation }}</td>
-              <td><span class="badge badge-success">{{ c.status }}</span></td>
-              <td class="mono">{{ c.bindingUtxo.slice(0, 16) }}...</td>
-              <td>{{ c.birthBlockHeight }}</td>
-            </tr>
-          </tbody>
-        </table>
+    <ng-container *ngIf="vm.kind === 'ready' && vm.status as s">
+      <section class="card-box mid">
+        <p *ngIf="s.activationStatus !== 'active'" role="status"><b>The rules are a draft and can still change.</b></p>
+        <ul class="tiles"><li><b>{{ s.totalCreaturesCount | number }}</b>creatures</li><li><b>{{ s.totalBraidsCount | number }}</b>born to two parents</li><li><b>{{ s.maxAncestryDepth | number }}</b>generations</li></ul>
+      </section>
+      <section class="card-box" *ngIf="s.latestCreatures?.length">
+        <h2>Newest</h2>
+        <ul class="cards"><li *ngFor="let c of s.latestCreatures"><a class="item" [routerLink]="['/wildkin/creature' | relativeUrl, c.creatureId]"><span class="face" aria-hidden="true">{{ c.name.slice(0, 1) }}</span><span><b>{{ c.name }}</b><span class="quiet">{{ generation(c.generation) }}</span></span></a></li></ul>
       </section>
     </ng-container>
   </ng-container>

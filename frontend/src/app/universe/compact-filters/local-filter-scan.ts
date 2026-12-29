@@ -5,12 +5,12 @@ const unhex=(hex:string)=>Uint8Array.from(hex.match(/../g)||[],x=>parseInt(x,16)
 const hex=(bytes:Uint8Array)=>Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
 const sha256d=(bytes:Uint8Array)=>sha256(sha256(bytes));
 export function scanScript(input:string,network:string):Uint8Array {
- const value=input.trim();if(value.length>20010)throw Error('Descriptor or address exceeds the local limit.');
- const raw=/^raw\(([0-9a-f]+)\)$/i.exec(value);if(raw){if(raw[1].length%2||raw[1].length>20000)throw Error('Invalid raw script.');return unhex(raw[1]);}
- if(value.includes('(')&&!/^addr\([^()]+\)$/.test(value))throw Error('This scanner supports addresses, addr(address) and raw(scriptHex). Other descriptor profiles are not implemented.');
+ const value=input.trim();if(value.length>20010)throw Error('This is too long to be an address.');
+ const raw=/^raw\(([0-9a-f]+)\)$/i.exec(value);if(raw){if(raw[1].length%2||raw[1].length>20000)throw Error('This script is not valid.');return unhex(raw[1]);}
+ if(value.includes('(')&&!/^addr\([^()]+\)$/.test(value))throw Error('Paste one address. Whole wallets do not work here.');
  const address=value.startsWith('addr(')?value.slice(5,-1):value;
  const params=network==='main'?NETWORK:network==='regtest'?{...TEST_NETWORK,bech32:'bcrt'}:TEST_NETWORK;
- try{return OutScript.encode(Address(params).decode(address));}catch{throw Error('Invalid address or wrong network. Private keys are not supported.');}
+ try{return OutScript.encode(Address(params).decode(address));}catch{throw Error('This address has a typo or belongs to another network.');}
 }
 export function verifyLocalFilter(filter:any):void {
  if(!filter||!/^[0-9a-f]{64}$/.test(filter.block_hash)||!/^[0-9a-f]{64}$/.test(filter.prev_filter_header)||!/^[0-9a-f]{64}$/.test(filter.filter_header))throw Error('Malformed filter evidence.');

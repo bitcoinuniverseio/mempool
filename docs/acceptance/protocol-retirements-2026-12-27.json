@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "universe-protocol-retirements-v1",
+  "recordedOn": "2026-12-27",
+  "functionalAcceptance": false,
+  "policy": "A retired row is neither passed nor failed. It keeps its last status and the hash of its complete record. The October requirements that name these protocols stay in place and unmet.",
+  "servedReadback": {
+    "url": "https://explorer.bitcoinuniverse.io/api/v1/universe/protocols",
+    "readOn": "2026-12-27",
+    "path": "docs/acceptance/source-proof/served-protocols-2026-12-27.json.gz",
+    "sha256": "221f1a3555598c784ff78c27c7cf2e0dd87a3ed0afebd172e278cd99403d2a99",
+    "sourceSha": "e5c1e6926c3e64a21df729359723e254ebe36d86",
+    "protocolCount": 36,
+    "operationCount": 113
+  },
+  "protocols": [
+    {
+      "protocol": "patina",
+      "name": "PATINA",
+      "identityRow": "PRO-27",
+      "removedOn": "2026-12-18",
+      "reason": "PATINA was removed from Bitcoin Universe for good. The explorer, its API and the served protocol list no longer offer it.",
+      "overlayRepository": "bitcoinuniverseio/backend-apis",
+      "overlayCommits": [
+        "a8a28a5933995d7095944d3bc12acf2c2a398a2d",
+        "460e84bac63d619a0a84ac26dad8545bc734646d"
+      ],
+      "explorerCommits": [
+        "ced8a7556207710245fc3de35a10adb5425b26ac",
+        "e3174064332d241a136a80aefb7adbddc250d0ec",
+        "8bcdbb90aa4fc72bc2757f033396c190f01f9e2c",
+        "61e37aad6014e4fd6d3e1f4e818f28edc3da3a5c"
+      ],
+      "rows": [
+        {
+          "id": "PRO-27/registry",
+          "lastStatus": "PASS LOCAL",
+          "recordSha256": "484d8426ff0ad0642b004a6117e70f0f35d6419661f5d815ffbbdff93c18025e"
+        },
+        {
+          "id": "PRO-27/objects",
+          "lastStatus": "BLOCKED",
+          "recordSha256": "bdadd5007711eda4ecd0e3ad3f63bf79d86d7082b90362f5cbbf3c069300571a"
+        }
+      ]
+    },
+    {
+      "protocol": "tandem",
+      "name": "TANDEM",
+      "identityRow": "PRO-29",
+      "removedOn": "2026-12-18",
+      "reason": "TANDEM was removed from Bitcoin Universe for good. The explorer, its API and the served protocol list no longer offer it.",
+      "overlayRepository": "bitcoinuniverseio/backend-apis",
+      "overlayCommits": [
+        "a8a28a5933995d7095944d3bc12acf2c2a398a2d",
+        "460e84bac63d619a0a84ac26dad8545bc734646d"
+      ],
+      "explorerCommits": [
+        "ced8a7556207710245fc3de35a10adb5425b26ac",
+        "e3174064332d241a136a80aefb7adbddc250d0ec",
+        "8bcdbb90aa4fc72bc2757f033396c190f01f9e2c",
+        "61e37aad6014e4fd6d3e1f4e818f28edc3da3a5c"
+      ],
+      "rows": [
+        {
+          "id": "PRO-29/registry",
+          "lastStatus": "PASS LOCAL",
+          "recordSha256": "7d41fb15bc62339492e8130896da166b225bd8927663f1e4e6a33d9362b3c9d4"
+        },
+        {
+          "id": "PRO-29/objects",
+          "lastStatus": "BLOCKED",
+          "recordSha256": "5765769fe9ec9646808c63b694b3b380b3b52ae027135d816fd8ce46fec17d89"
+        }
+      ]
+    },
+    {
+      "protocol": "anima",
+      "name": "ANIMA",
+      "identityRow": "PRO-32",
+      "removedOn": "2026-12-18",
+      "reason": "ANIMA was removed from Bitcoin Universe for good. The explorer, its API and the served protocol list no longer offer it.",
+      "overlayRepository": "bitcoinuniverseio/backend-apis",
+      "overlayCommits": [
+        "a8a28a5933995d7095944d3bc12acf2c2a398a2d",
+        "460e84bac63d619a0a84ac26dad8545bc734646d"
+      ],
+      "explorerCommits": [
+        "ced8a7556207710245fc3de35a10adb5425b26ac",
+        "e3174064332d241a136a80aefb7adbddc250d0ec",
+        "8bcdbb90aa4fc72bc2757f033396c190f01f9e2c",
+        "61e37aad6014e4fd6d3e1f4e818f28edc3da3a5c"
+      ],
+      "rows": [
+        {
+          "id": "PRO-32/registry",
+          "lastStatus": "PASS LOCAL",
+          "recordSha256": "0cf52937fdc2f32c371e82ee6854bad2b2dbc7518a076b88acdf2971266a413a"
+        },
+        {
+          "id": "PRO-32/status",
+          "lastStatus": "BLOCKED",
+          "recordSha256": "d92e9b9f2a150dd8743925dc12d1859e5f7f12802a0d061bc584efc2ebbf9d9f"
+        },
+        {
+          "id": "PRO-32/transitions",
+          "lastStatus": "BLOCKED",
+          "recordSha256": "674dd61e84dc54987a1d406109066043bbc9d3224e33e1338eb1f19b0aeb6996"
+        },
+        {
+          "id": "PRO-32/transition",
+          "lastStatus": "BLOCKED",
+          "recordSha256": "6465a2b93bac40a08cf57269420ff0c1d53d8a134fd7146111e4c7831be7e2e2"
+        },
+        {
+          "id": "PRO-32/items",
+          "lastStatus": "BLOCKED",
+          "recordSha256": "7ccd21bc2269db9fa54b96af45af8bd7f1c158e5368fe55f35ab57f988c287e1"
+        },
+        {
+          "id": "PRO-32/item",
+          "lastStatus": "BLOCKED",
+          "recordSha256": "23f76db2eb8fa7cc194c9cfe56e36a2711c84ea04300cdd063b43b53faca6cec"
+        },
+        {
+          "id": "PRO-32/item-history",
+          "lastStatus": "BLOCKED",
+          "recordSha256": "196c9647a0c5f596cf25bb0ac3883372231db3b4ae1b704d638aabff2847aa93"
+        }
+      ]
+    }
+  ]
+}

@@ -17,6 +17,15 @@ describe('formal artifact verdict rendering state',()=>{
   const p=page(throwError(()=>({error:{stage:'checker-unavailable',error:'Owned checker missing'}})));p.verifyProof();expect(p.result.verified).toBe(false);expect(p.result.message).toBe('Owned checker missing');
   p.manifestInput='{';p.verifyProof();expect(p.result.message).toBe('Could not read this JSON.');
  });
+ it('says no only when a checker ran and refused',()=>{
+  const say=(response:any)=>{const p=page(response);p.verifyProof();return p.answer;};
+  expect(say(of({verified:true,proof_state:'proof_checked'}))).toBe('yes');
+  expect(say(of({verified:false,proof_state:'proof_failed'}))).toBe('no');
+  expect(say(of({verified:false,proof_state:'unsupported_proof_system'}))).toBe('unknown');
+  expect(say(of({}))).toBe('unknown');
+  expect(say(throwError(()=>({status:503,error:{stage:'checker-unavailable',error:'x'}})))).toBe('unknown');
+  expect(say(throwError(()=>({status:0})))).toBe('unknown');
+ });
  it('loads the bound Lean profile and cancels the previous in-flight checker',()=>{
   const result=new Subject();const p=page(result);p.verifyProof();p.loadLeanSample();const sample=JSON.parse(p.manifestInput);expect(sample).toMatchObject({proof_system:'lean4',proof_profile:'simplicity-u32-equality-v1',kernel_revision:'lean-4.24.0',statement:'(42 : UInt32) = (42 : UInt32)'});result.next({verified:true});expect(p.result).toBeNull();expect(p.verifying).toBe(false);p.ngOnDestroy();
  });

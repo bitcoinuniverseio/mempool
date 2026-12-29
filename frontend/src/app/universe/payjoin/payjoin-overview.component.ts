@@ -5,140 +5,97 @@ import { Subscription } from 'rxjs';
 import { PayjoinApiService, PayjoinOverview } from './payjoin.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
+interface Coin { who: 'You' | 'Shop'; btc: string; y: number }
+interface Way { name: string; alt: string; ins: Coin[]; outs: Coin[]; seen: string; hidden: boolean }
+
+/**
+ * The same payment made twice: 0.01 from a coin of 0.05, without the fee.
+ * In a Payjoin the shop adds a coin of 0.02, so 0.01 is not among the outputs.
+ */
+export const WAYS: Way[] = [
+  {
+    name: 'Normal payment', alt: 'You put in 0.05. The shop gets 0.01 and you get 0.04 back.', hidden: false,
+    ins: [{ who: 'You', btc: '0.05', y: 62 }], outs: [{ who: 'Shop', btc: '0.01', y: 28 }, { who: 'You', btc: '0.04', y: 96 }],
+    seen: 'Others can guess you paid 0.01',
+  },
+  {
+    name: 'Payjoin', alt: 'You put in 0.05 and the shop puts in 0.02. The shop gets 0.03 and you get 0.04 back.', hidden: true,
+    ins: [{ who: 'You', btc: '0.05', y: 28 }, { who: 'Shop', btc: '0.02', y: 96 }], outs: [{ who: 'Shop', btc: '0.03', y: 28 }, { who: 'You', btc: '0.04', y: 96 }],
+    seen: 'The 0.01 shows up nowhere',
+  },
+];
+
 @Component({
   selector: 'app-payjoin-overview',
   standalone: true,
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Payjoin</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Both sides add coins, so no one can tell who paid.
-        </p>
+    <div class="container-xl payjoin">
+      <h1>Hide what you paid</h1>
+      <p class="lead-in">With Payjoin, the shop adds a coin to your payment.</p>
 
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link active" [routerLink]="'/payments/payjoin' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/analyze' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/directory' | relativeUrl">Relays</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">Wallets</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/playground' | relativeUrl">Try it</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
+      <div class="ways">
+        <figure *ngFor="let way of ways" [class.good]="way.hidden">
+          <h2>{{ way.name }}</h2>
+          <svg class="flow" viewBox="0 0 320 152" role="img" [attr.aria-label]="way.alt">
+            <path *ngFor="let coin of way.ins" class="way" [attr.d]="'M122 ' + (coin.y + 14) + 'C146 ' + (coin.y + 14) + ' 140 76 160 76'" />
+            <path *ngFor="let coin of way.outs" class="way" [attr.d]="'M160 76C180 76 174 ' + (coin.y + 14) + ' 198 ' + (coin.y + 14)" />
+            <g *ngFor="let coin of way.ins" [class.shop]="coin.who === 'Shop'"><rect x="2" [attr.y]="coin.y - 12" width="120" height="52" rx="10" /><image href="/resources/universe/chains/bitcoin.svg" x="12" [attr.y]="coin.y - 2" width="32" height="32" /><text x="52" [attr.y]="coin.y + 11">{{ coin.who }}</text><text class="much" x="52" [attr.y]="coin.y + 30">{{ coin.btc }}</text></g>
+            <g *ngFor="let coin of way.outs" [class.shop]="coin.who === 'Shop'"><rect x="198" [attr.y]="coin.y - 12" width="120" height="52" rx="10" /><image href="/resources/universe/chains/bitcoin.svg" x="208" [attr.y]="coin.y - 2" width="32" height="32" /><text x="248" [attr.y]="coin.y + 11">{{ coin.who }}</text><text class="much" x="248" [attr.y]="coin.y + 30">{{ coin.btc }}</text></g>
+          </svg>
+          <figcaption><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" /><path *ngIf="way.hidden" d="M4 3l16 18" /></svg>{{ way.seen }}</figcaption>
+        </figure>
       </div>
+      <p class="example">Example in BTC, without the fee.</p>
 
-      <div *ngIf="error" class="text-muted my-3" role="status">
-        Not available right now.
-      </div>
-
-      <div *ngIf="!loading && overview" class="content-body">
-        <!-- Metric Cards -->
-        <section class="row g-3 mb-4">
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Relays</div>
-              <div class="h4 my-1 text-primary">{{ overview.active_directories_count }}</div>
-              <div class="small text-muted">Online now</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Payjoins (24h)</div>
-              <div class="h4 my-1 text-success">{{ overview.total_payjoins_detected_24h ?? 'n/a' }}</div>
-              <div class="small text-muted">Seen on chain</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Tracking broken (24h)</div>
-              <div class="h4 my-1 text-info">{{ overview.common_input_heuristic_breaks_24h ?? 'n/a' }}</div>
-              <div class="small text-muted">Guesses spoiled for trackers</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Quick Explanation -->
-        <section class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">How it works</h2>
-          <div class="row g-3">
-            <div class="col-12 col-md-4">
-              <div class="p-3 border rounded bg-body h-100">
-                <div class="fw-bold mb-1">1. The usual guess</div>
-                <div class="small text-muted">
-                  Trackers assume every input in a payment is the sender's.
-                </div>
-              </div>
-            </div>
-            <div class="col-12 col-md-4">
-              <div class="p-3 border rounded bg-body h-100">
-                <div class="fw-bold mb-1">2. The receiver adds a coin</div>
-                <div class="small text-muted">
-                  The receiver adds one of their coins before you sign.
-                </div>
-              </div>
-            </div>
-            <div class="col-12 col-md-4">
-              <div class="p-3 border rounded bg-body h-100">
-                <div class="fw-bold mb-1">3. The guess breaks</div>
-                <div class="small text-muted">
-                  Outsiders cannot tell who paid or how much.
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
+      <nav aria-label="Payjoin tools">
+        <a [routerLink]="'/payments/payjoin/compatibility' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h16v13H3zM3 7l12-4v4M15 13.500h4" /></svg><strong>Find a wallet</strong><span>Which ones can do this.</span></a>
+        <a [routerLink]="'/payments/payjoin/playground' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z" /></svg><strong>Practice</strong><span>No real money.</span></a>
+        <a [routerLink]="'/payments/payjoin/analyze' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6zM9 12l2 2 4-4.500" /></svg><strong>Check a Payjoin</strong><span>Before you sign.</span></a>
+      </nav>
+      <p class="relays" *ngIf="overview?.active_directories_count > 0"><a [routerLink]="'/payments/payjoin/directory' | relativeUrl">{{ overview.active_directories_count | number }} {{ overview.active_directories_count === 1 ? 'relay' : 'relays' }} online</a></p>
     </div>
   `,
   styles: [`
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--bs-primary, #f7931a);
-      color: #fff;
-    }
+    .payjoin { max-width: 960px; padding-bottom: 4rem; padding-top: 2rem; }
+    h1 { font-weight: 700; margin: 0; text-align: center; }
+    .lead-in { font-size: 1.125rem; margin: .5rem 0 1.5rem; text-align: center; }
+    .ways { display: grid; gap: 1rem; }
+    figure { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); margin: 0; padding: 1.25rem 1rem; }
+    .good { border: 2px solid var(--u-brand); }
+    h2 { font-size: 1.375rem; font-weight: 700; margin: 0 0 .5rem; text-align: center; }
+    .flow { display: block; margin: 0 auto; max-width: 420px; width: 100%; }
+    .flow rect { fill: var(--u-brand-subtle); stroke: var(--u-brand); stroke-width: 2; }
+    .flow .shop rect { fill: var(--u-surface-inset); stroke: var(--u-text-secondary); }
+    .way { fill: none; stroke: var(--u-text-secondary); stroke-width: 2; }
+    text { fill: var(--u-text-primary); font-size: 14px; }
+    .much { font-size: 17px; font-weight: 700; }
+    figcaption { align-items: center; display: flex; font-size: 1.125rem; font-weight: 600; gap: .5rem; justify-content: center; margin-top: .75rem; }
+    figcaption svg { fill: none; flex: none; height: 28px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 28px; }
+    .example { color: var(--u-text-secondary); margin: .75rem 0 0; text-align: center; }
+    nav { display: grid; gap: 1rem; margin: 2rem 0 1rem; }
+    nav a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); column-gap: 1rem; display: grid; grid-template-columns: 48px 1fr; padding: 1.25rem; text-decoration: none; }
+    nav a:hover { border-color: var(--u-brand); }
+    nav svg { fill: none; grid-row: span 2; height: 48px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 48px; }
+    nav strong { font-size: 1.25rem; }
+    @media (min-width: 768px) { .ways { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 992px) { nav { grid-template-columns: repeat(3, 1fr); } nav a { align-content: start; grid-template-columns: 1fr; justify-items: center; row-gap: .5rem; text-align: center; } nav svg { grid-row: auto; } }
+    .relays { margin: 0; text-align: center; }
+    .relays a { align-items: center; color: var(--u-text-primary); display: inline-flex; min-height: 44px; text-decoration: underline; }
+    a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
   `],
 })
 export class PayjoinOverviewComponent implements OnInit, OnDestroy {
+  readonly ways = WAYS;
+  /** Only adds the relay count. The page is complete without it. */
   overview: PayjoinOverview | null = null;
-  loading = true;
-  error: string | null = null;
-  private sub = new Subscription();
+  private sub?: Subscription;
 
-  constructor(
-    private api: PayjoinApiService,
-    private cd: ChangeDetectorRef
-  ) {}
+  constructor(private api: PayjoinApiService, private cd: ChangeDetectorRef) {}
 
   ngOnInit(): void {
-    this.sub.add(
-      this.api.getOverview$().subscribe({
-        next: data => {
-          this.overview = data;
-          this.loading = false;
-          this.cd.markForCheck();
-        },
-        error: err => {
-          this.error = 'Not available right now.';
-          this.loading = false;
-          this.cd.markForCheck();
-        },
-      })
-    );
+    this.sub = this.api.getOverview$().subscribe({ next: data => { this.overview = data; this.cd.markForCheck(); }, error: () => undefined });
   }
-
-  ngOnDestroy(): void {
-    this.sub.unsubscribe();
-  }
+  ngOnDestroy(): void { this.sub?.unsubscribe(); }
 }

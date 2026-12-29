@@ -1,83 +1,41 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { SHARED_WALLET_STYLES, SharedWalletHeadComponent } from './shared-wallet-look';
 
 @Component({
   selector: 'app-multiparty-bsms',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [CommonModule, SharedWalletHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Multisig setup</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Set up a multisig wallet across devices.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/tools/multiparty' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">MuSig2</a>
-          <a class="nav-link active" [routerLink]="'/tools/multiparty/bsms' | relativeUrl">Setup</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/policies' | relativeUrl">Policies</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/labels' | relativeUrl">Labels</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/compatibility' | relativeUrl">Devices</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Steps</h2>
-            <div class="d-flex flex-column gap-3">
-              <div class="p-3 border rounded bg-body">
-                <div class="fw-bold">1. Share keys</div>
-                <p class="small text-muted mb-0 mt-1">
-                  Each device shares its signed public key.
-                </p>
-              </div>
-
-              <div class="p-3 border rounded bg-body">
-                <div class="fw-bold">2. Check the wallet</div>
-                <p class="small text-muted mb-0 mt-1">
-                  The coordinator combines keys and each device confirms the result.
-                </p>
-              </div>
-
-              <div class="p-3 border rounded bg-body">
-                <div class="fw-bold">3. Save it</div>
-                <p class="small text-muted mb-0 mt-1">
-                  Each device saves the wallet, so future addresses are checked.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <div class="d-flex align-items-center gap-2 mb-3"><h2 class="h5 m-0">Example</h2><span class="u-sample-badge">Sample data</span></div>
-            <pre class="p-3 bg-body border rounded font-monospace small text-break mb-3" tabindex="0" role="region" aria-label="Example wallet, scroll horizontally" i18n-aria-label>
-wsh(sortedmulti(2,
-  [73c5da0a/48'/0'/0'/2']xpub6E.../0/*,
-  [f54c9d21/48'/0'/0'/2']xpub6F.../0/*
-))#a89c7d8e
-            </pre>
-
-            <div class="alert alert-info py-2 px-3 small m-0">
-              This stops a hacked app from swapping in someone else's key.
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-shared-wallet-head heading="Set up a shared wallet"></app-shared-wallet-head>
+      <ol class="grid">
+        <li class="panel">
+          <svg viewBox="0 0 200 110" aria-hidden="true"><rect x="16" y="14" width="36" height="58" rx="7" /><rect x="82" y="38" width="36" height="58" rx="7" /><rect x="148" y="14" width="36" height="58" rx="7" /><path class="hot" d="M60 44q14 0 16 12m64-12q-14 0-16 12M71 52l5 5 5-6m48 1-5 5-5-6" /><circle class="hot" cx="34" cy="36" r="5" /><circle class="hot" cx="166" cy="36" r="5" /><path class="hot" d="M34 41v14m0-5h5M166 41v14m0-5h5" /></svg>
+          <h2>Share</h2><p>Each device gives its public key.</p>
+        </li>
+        <li class="panel">
+          <svg viewBox="0 0 200 110" aria-hidden="true"><rect x="30" y="16" width="50" height="78" rx="8" /><rect x="120" y="16" width="50" height="78" rx="8" /><path class="hot" d="M42 44h26M42 54h26M42 64h16M132 44h26M132 54h26M132 64h16M94 50h12M94 60h12" /></svg>
+          <h2>Compare</h2><p>All devices must show the same code.</p>
+        </li>
+        <li class="panel">
+          <svg viewBox="0 0 200 110" aria-hidden="true"><rect x="72" y="12" width="56" height="86" rx="9" /><path class="hot" d="M86 56l10 10 19-22" /></svg>
+          <h2>Save</h2><p>Your device then warns you of a wrong address.</p>
+        </li>
+      </ol>
+      <a class="maker" href="https://sparrowwallet.com/" target="_blank" rel="noopener noreferrer"><img src="/resources/universe/brands/sparrow.png" alt="" width="56" height="56"><span><b>Make one with Sparrow</b>Opens sparrowwallet.com</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg></a>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+  styles: [SHARED_WALLET_STYLES, `
+    ol { list-style: none; }
+    .panel svg { fill: none; height: 130px; margin: 0 auto; max-width: 100%; stroke: var(--u-text-muted); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+    .panel .hot { stroke: var(--u-brand); }
+    .maker { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-brand); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 16px; margin: 16px auto 0; max-width: 480px; padding: 16px; text-decoration: none; }
+    .maker:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+    .maker span { flex: 1; min-width: 0; }
+    .maker b { display: block; font-size: 1.15rem; }
+    .maker svg { fill: none; height: 24px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 24px; }
   `],
 })
 export class MultipartyBsmsComponent {}

@@ -1,25 +1,65 @@
-<div class="container-xl product-page">
- <header class="page-head"><h1>Private Zcash view</h1><p class="summary">See payments to you with a viewing key. It stays in your browser.</p></header>
- <nav class="nav-tabs"><a [routerLink]="['/zcash/privacy' | relativeUrl]">Pools</a><a class="active">Your payments</a></nav>
+<div class="container-xl product-page keys">
+ <header class="page-head"><h1 i18n="universe.zec-key.title">Your private Zcash payments</h1></header>
+ <nav class="nav-tabs" aria-label="Zcash privacy pages"><a [routerLink]="['/zcash/privacy' | relativeUrl]" i18n="universe.zec-key.pools">Pools</a><a class="active" aria-current="page" [routerLink]="['/zcash/privacy/workspace' | relativeUrl]" i18n="universe.zec-key.yours">Your payments</a></nav>
+
+ <!-- The whole promise in one picture: the key goes into this device and stays. -->
+ <div class="panel path" role="img" aria-label="Your key stays on this device. Only you see your payments." i18n-aria-label="universe.zec-key.promise">
+  <span><svg viewBox="0 0 24 24"><path d="M15.500 3.500a5 5 0 1 0 0 10a5 5 0 0 0 0 -10M11.500 12 4 19.500V21h3v-2h2v-2l2.500-2.500" /></svg>Your key</span>
+  <i></i>
+  <span class="here"><svg viewBox="0 0 24 24"><path d="M6 11h12v9.500H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 15v2" /></svg>This device</span>
+  <i></i>
+  <span><img src="/resources/universe/chains/zcash.png" width="44" height="44" alt="">Your payments</span>
+ </div>
+
  <section class="panel">
-  <h2>Scan with a viewing key <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-  <p>Your key is never uploaded. Shows payments received, not balance.</p>
-  <div class="form-group"><label for="zcash-key-type">Key type</label><select class="form-control" id="zcash-key-type" [(ngModel)]="keyType" (ngModelChange)="clear()"><option value="unified-full">Unified Full Viewing Key (UFVK)</option><option value="unified-incoming">Unified Incoming Viewing Key (UIVK)</option><option value="sapling-extended-full">Sapling Extended Full Viewing Key</option><option value="sapling-incoming-hex">Sapling Incoming Key, 32-byte hex</option><option value="orchard-incoming-hex">Orchard Incoming Key, 64-byte hex</option></select></div>
-  <div class="form-group"><label for="viewingKeyInput">Viewing key</label><input id="viewingKeyInput" type="password" autocomplete="off" spellcheck="false" [(ngModel)]="viewingKey" (ngModelChange)="clear()" placeholder="Paste viewing key" /></div>
-  <div class="form-group"><label for="zcash-scan-network">Network</label><select class="form-control" id="zcash-scan-network" [(ngModel)]="network" (ngModelChange)="clear()"><option value="mainnet">Mainnet</option><option value="testnet">Testnet</option></select></div>
-  <div class="form-group"><label for="zcash-scan-mode">Scan</label><select class="form-control" id="zcash-scan-mode" [(ngModel)]="mode" (ngModelChange)="clear()"><option value="owned-blocks">Recent blocks</option><option value="compact-artifact">From a file</option></select></div>
-  <ng-container *ngIf="mode === 'owned-blocks'"><div class="form-group"><label for="startHeightInput">Start block</label><input id="startHeightInput" type="number" min="1" [(ngModel)]="startHeight" (ngModelChange)="clear()" /></div><div class="form-group"><label for="zcash-block-count">Blocks (1 to 10)</label><input id="zcash-block-count" type="number" min="1" max="10" [(ngModel)]="blockCount" (ngModelChange)="clear()" /></div></ng-container>
-  <div class="form-group" *ngIf="mode === 'compact-artifact'"><label for="zcash-compact-artifact">Outputs file (JSON)</label><textarea id="zcash-compact-artifact" class="form-control font-monospace" rows="10" [(ngModel)]="artifactInput" (ngModelChange)="clear()"></textarea><p>A file shows notes only, not a live balance.</p></div>
-  <div class="d-flex flex-wrap gap-2"><button class="btn-primary" (click)="scan()" [disabled]="scanning || !viewingKey.trim()">{{ scanning ? 'Loading…' : 'Scan' }}</button><button class="btn btn-outline-secondary" (click)="scan(true)" *ngIf="resume" [disabled]="scanning">Scan next</button><button class="btn btn-outline-secondary" (click)="clearKey()">Clear</button><button class="btn btn-outline-secondary" (click)="loadSample('sapling')">Sapling sample</button><button class="btn btn-outline-secondary" (click)="loadSample('orchard')">Orchard sample</button></div>
-  <div *ngIf="error" role="alert" class="alert alert-danger mt-3">{{ error }}</div>
+  <form (ngSubmit)="scan()">
+   <label class="big" for="viewingKeyInput" i18n="universe.zec-key.key">Viewing key</label> <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+   <input id="viewingKeyInput" name="viewingKey" type="password" autocomplete="off" spellcheck="false" [(ngModel)]="viewingKey" (ngModelChange)="keyChanged($event)" placeholder="uview1…" />
+   <p class="found" *ngIf="viewingKey.trim() && !spendingKey" role="status">{{ keyName }} · {{ network === 'testnet' ? 'Testnet' : 'Mainnet' }}</p>
+   <p class="stop" *ngIf="spendingKey" role="alert" i18n="universe.zec-key.spending">This looks like a key that can spend. Use a viewing key instead.</p>
+
+   <div class="go">
+    <button type="submit" class="btn-primary" [disabled]="scanning || !viewingKey.trim() || spendingKey">{{ scanning ? 'Looking…' : 'Find my payments' }}</button>
+    <button type="button" class="btn-secondary" *ngIf="scanning" (click)="clear()" i18n="universe.zec-key.stop">Stop</button>
+    <button type="button" class="btn-secondary" *ngIf="!scanning && viewingKey" (click)="clearKey()" i18n="universe.zec-key.clear">Clear</button>
+    <button type="button" class="btn-secondary" *ngIf="!viewingKey" (click)="loadSample('sapling'); scan()" i18n="universe.zec-key.example">Try an example</button>
+   </div>
+
+   <div class="failed" *ngIf="error" role="alert">
+    <p>{{ message }}</p>
+    <button type="button" class="btn-secondary" *ngIf="viewingKey.trim() && !scanning && !spendingKey" (click)="scan()" i18n="universe.zec-key.retry">Retry</button>
+   </div>
+
+   <details [open]="mode === 'compact-artifact' && !isSample">
+    <summary i18n="universe.zec-key.options">Options</summary>
+    <div class="options">
+     <label for="zcash-scan-mode"><span i18n="universe.zec-key.where">Look in</span><select id="zcash-scan-mode" name="mode" [(ngModel)]="mode" (ngModelChange)="clear()"><option value="owned-blocks">Blocks</option><option value="compact-artifact">A file</option></select></label>
+     <ng-container *ngIf="mode === 'owned-blocks'">
+      <label for="startHeightInput"><span i18n="universe.zec-key.from">From block</span><input id="startHeightInput" name="startHeight" type="number" min="1" [(ngModel)]="startHeight" (ngModelChange)="touched = true; clear()" /></label>
+      <label for="zcash-block-count"><span i18n="universe.zec-key.count">How many (up to 10)</span><input id="zcash-block-count" name="blockCount" type="number" min="1" max="10" [(ngModel)]="blockCount" (ngModelChange)="touched = true; clear()" /></label>
+     </ng-container>
+     <label for="zcash-key-type"><span i18n="universe.zec-key.type">Key type</span><select id="zcash-key-type" name="keyType" [(ngModel)]="keyType" (ngModelChange)="clear()"><option *ngFor="let kind of keyKinds" [value]="kind.type">{{ kind.name }}</option></select></label>
+     <label for="zcash-scan-network"><span i18n="universe.zec-key.network">Network</span><select id="zcash-scan-network" name="network" [(ngModel)]="network" (ngModelChange)="clear()"><option value="mainnet">Mainnet</option><option value="testnet">Testnet</option></select></label>
+     <label class="wide" for="zcash-compact-artifact" *ngIf="mode === 'compact-artifact'"><span i18n="universe.zec-key.file">File contents (JSON)</span><textarea id="zcash-compact-artifact" name="artifact" rows="6" spellcheck="false" [(ngModel)]="artifactInput" (ngModelChange)="clear()"></textarea></label>
+    </div>
+   </details>
+  </form>
  </section>
- <section class="panel" *ngIf="result$ | async as res">
-  <h2>Results <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-  <p class="alert alert-warning">Spent payments are not tracked, so balance is unknown.</p>
-  <p *ngIf="res.mode === 'compact-artifact'">From a file. No blocks scanned.</p>
-  <div class="metrics-grid"><div class="metric-card"><span class="metric-label">Key type</span><span class="metric-value">{{ res.key_family }}</span></div><div class="metric-card"><span class="metric-label">Blocks</span><span class="metric-value">{{ res.scanned_blocks }}</span></div><div class="metric-card"><span class="metric-label">Payments found</span><span class="metric-value">{{ res.notes_found }}</span></div><div class="metric-card"><span class="metric-label">Received</span><span class="metric-value">{{ res.received_zatoshis }} zat</span></div></div>
-  <p>Pools: {{ res.sapling_supported ? 'Sapling ' : '' }}{{ res.orchard_supported ? 'Orchard' : '' }}</p>
-  <p *ngIf="res.last_hash" class="text-break">Last block {{ res.last_hash }}. Next starts at {{ res.next_height }}.</p>
-  <app-fact-list *ngFor="let note of res.notes" [record]="note"></app-fact-list>
+
+ <section class="panel answer" *ngIf="result$ | async as res" aria-live="polite">
+  <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+  <ng-container *ngIf="res.notes_found > 0; else none">
+   <p class="amount">{{ zec(res.received_zatoshis) }} <span>ZEC</span></p>
+   <p>Received in {{ res.notes_found | number }} {{ res.notes_found === 1 ? 'payment' : 'payments' }}</p>
+   <p class="soft" i18n="universe.zec-key.not-balance">Not your balance: spending isn't counted.</p>
+  </ng-container>
+  <ng-template #none><p class="amount small" i18n="universe.zec-key.none">No payments to you here</p></ng-template>
+  <p class="soft" *ngIf="res.mode !== 'compact-artifact' && res.next_height">Blocks {{ res.next_height - res.scanned_blocks | number:'1.0-0' }} to {{ res.next_height - 1 | number:'1.0-0' }}</p>
+  <button type="button" class="btn-primary" *ngIf="resume" (click)="scan(true)" [disabled]="scanning" i18n="universe.zec-key.next">Look in the next blocks</button>
+  <details class="left">
+   <summary i18n="universe.zec-key.details">Details</summary>
+   <dl><dt>Key</dt><dd>{{ res.key_family }}</dd><dt>Pools</dt><dd>{{ res.sapling_supported ? 'Sapling ' : '' }}{{ res.orchard_supported ? 'Orchard' : '' }}</dd><ng-container *ngIf="res.last_hash"><dt>Last block</dt><dd>{{ res.last_hash }}</dd></ng-container></dl>
+   <app-fact-list *ngFor="let note of res.notes" [record]="note"></app-fact-list>
+  </details>
  </section>
 </div>

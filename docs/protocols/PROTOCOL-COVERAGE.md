@@ -20,11 +20,11 @@ A protocol never silently disappears from this table: `PROTOCOL-ROSTER.lock`
 records every id that has been published, and the gate fails when one of them
 stops appearing.
 
-Pinned from bitcoinuniverseio/backend-apis at commit 8c5577e705687782c188d5f63389352983a3f4f6,
+Pinned from bitcoinuniverseio/backend-apis at commit e5c1e6926c3e64a21df729359723e254ebe36d86,
 manifest schema universe-explorer-protocol-manifest-v1, registry version 1.1.0,
-recorded 2026-10-18T19:20:18.802Z.
+recorded 2026-12-26T21:17:26.416Z.
 
-39 protocol identities are retained. 7 carry historical readable declarations; these are not current runtime or E2E passes. Operation descriptors identify implemented public reads and their owned authority routes; configuration and acceptance are separate. The registry is not the complete application operation inventory.
+36 protocol identities are retained. 7 carry historical readable declarations; these are not current runtime or E2E passes. Operation descriptors identify implemented public reads and their owned authority routes; configuration and acceptance are separate. The registry is not the complete application operation inventory.
 
 | id | family | chain | authority | historical declaration | coverage | implemented reads |
 |---|---|---|---|---|---|---|
@@ -54,12 +54,9 @@ recorded 2026-10-18T19:20:18.802Z.
 | dust20 | OTHER | bitcoin | index-dust20 | BLOCKED | unknown | registry, activity |
 | block20 | OTHER | bitcoin | index-block20 | BLOCKED | unknown | registry, activity |
 | chainbloom | OTHER | bitcoin | index-chainbloom | BLOCKED | unknown | registry, objects |
-| patina | OTHER | bitcoin | index-patina | BLOCKED | unknown | registry, objects |
 | witness_circles | OTHER | bitcoin | index-witness-circles | BLOCKED | unknown | registry, objects |
-| tandem | OTHER | bitcoin | index-tandem | BLOCKED | unknown | registry, objects |
 | cat20 | OTHER | fractal | index-cat20 | BLOCKED | unknown | registry, activity |
 | ordex | OTHER | bitcoin | ordex-journal | BLOCKED | unknown | registry, objects |
-| anima | OTHER | bitcoin | index-anima | BLOCKED | unknown | registry, status, transitions, transition, items, item, item-history |
 | doginals | OTHER | dogecoin | ord-dogecoin | BLOCKED | unknown | registry, chain-list, chain-detail |
 | drc20 | OTHER | dogecoin | ord-dogecoin | BLOCKED | unknown | registry, chain-list, chain-detail, holders |
 | tap_doge | OTHER | dogecoin | index-doge-tap | BLOCKED | unknown | registry, activity, chain-list, chain-detail, holders, events |

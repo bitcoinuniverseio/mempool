@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { StateService } from '@app/services/state.service';
 import { UniverseWebsocketService, UniverseStreamState } from '@app/universe/universe-websocket.service';
 import { merge } from 'rxjs';
@@ -15,6 +16,8 @@ import {
   filterEntries,
   summarize,
 } from './live-buffer';
+import { LiveLane, LiveStory, lane, stories } from './live-view';
+import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 /**
  * The live universe, on one page.
@@ -39,7 +42,7 @@ type Verbose = 'off' | 'key';
 @Component({
   selector: 'app-universe-live',
   standalone: true,
-  imports: [CommonModule, AsyncPipe],
+  imports: [CommonModule, RouterModule, RelativeUrlPipe],
   templateUrl: './live-universe.component.html',
   styleUrls: ['./live-universe.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,11 +60,12 @@ export class LiveUniverseComponent {
   readonly verbosity = signal<Verbose>('key');
   readonly reducedMotion = signal(false);
   readonly announcement = signal('');
+  private lastAnnounced = '';
   readonly now = signal(Date.now());
 
-  readonly streamStatus$ = this.websocket.status$;
+  private readonly statuses = toSignal(this.websocket.status$, { initialValue: {} as Readonly<Record<string, UniverseStreamState>> });
   readonly chains = CHAINS;
-  readonly channels = ['chain-status', 'mempool-snapshot', 'candidate-buckets', 'confirmed-protocol-activity'] as const;
+  readonly channels = ['chain-status', 'mempool-snapshot', 'candidate-buckets', 'confirmed-protocol-activity', 'block-assets'] as const;
   readonly completions = ['complete', 'partial', 'unavailable'] as const;
 
   constructor() {
@@ -105,8 +109,10 @@ export class LiveUniverseComponent {
       merge(...CHAINS.map((chain) => this.websocket.stream$(chain)))
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((envelope) => {
-          this.buffer.set(appendEnvelopes(this.buffer(), [envelope], Date.now()));
-          this.announce(envelope.chain, envelope.channel, envelope.completeness);
+          const receivedAt = Date.now();
+          this.now.set(receivedAt);
+          this.buffer.set(appendEnvelopes(this.buffer(), [envelope], receivedAt));
+          this.announceNews();
         });
 
       // Ages are words, not ticking numbers, so the page stays calm.
@@ -119,21 +125,43 @@ export class LiveUniverseComponent {
     return chain ? chain.charAt(0).toUpperCase() + chain.slice(1) : chain;
   }
 
-  allUnavailable(statuses: Readonly<Record<string, UniverseStreamState>>): boolean {
-    return this.chains.every(chain => statuses[chain]?.status === 'unavailable');
+  chainLogo(chain: string): string {
+    return `/resources/universe/chains/${chain}.${chain === 'bitcoin' ? 'svg' : 'png'}`;
   }
 
-  streamLabel(state: UniverseStreamState | undefined): string {
-    if (!state || state.status === 'connecting') return $localize`:@@universe.live.connecting:Connecting`;
-    if (state.status === 'live') return $localize`:@@universe.live.receiving:Live`;
-    if (state.status === 'reconnecting') return $localize`:@@universe.live.reconnecting:Reconnecting`;
-    if (state.status === 'resync-required') return $localize`:@@universe.live.resync:Refreshing`;
-    return $localize`:@@universe.live.unavailable:Live data is not available right now.`;
+  blockRoute(chain: string): string {
+    return chain === 'bitcoin' ? '/block' : `/${chain}/block`;
   }
 
-  private announce(chain: string, channel: string, completeness: string): void {
+  /**
+   * A chain is live while its updates keep arriving. One of its channels being
+   * unavailable does not make the whole chain unavailable.
+   */
+  laneState(row: LiveLane): 'live' | 'waiting' | 'off' {
+    if (row.lastReceivedAt !== null && this.now() - row.lastReceivedAt < QUIET_AFTER_MS) { return 'live'; }
+    return this.statuses()[row.chain]?.status === 'unavailable' ? 'off' : 'waiting';
+  }
+
+  laneLabel(state: 'live' | 'waiting' | 'off'): string {
+    if (state === 'live') { return $localize`:@@universe.live.receiving:Live`; }
+    if (state === 'off') { return $localize`:@@universe.live.off:Not available`; }
+    return $localize`:@@universe.live.connecting:Connecting`;
+  }
+
+  pulseLabel(row: LiveLane): string {
+    return $localize`:@@universe.live.pulse-label:${row.beats.length}:COUNT: updates in the last two minutes`;
+  }
+
+  /** Speaks new blocks and replaced blocks. The routine updates stay silent. */
+  private announceNews(): void {
     if (this.verbosity() === 'off' || this.paused()) { return; }
-    this.announcement.set(`${this.chainName(chain)} ${channel.replace(/-/g, ' ')}, ${completeness}`);
+    const news = stories(this.buffer().entries).find((story) => story.kind === 'block' || story.kind === 'reorg');
+    if (!news || news.key === this.lastAnnounced) { return; }
+    this.lastAnnounced = news.key;
+    const chain = this.chainName(news.chain);
+    this.announcement.set(news.kind === 'block'
+      ? $localize`:@@universe.live.say-block:${chain}:CHAIN: new block ${news.value}:HEIGHT:`
+      : $localize`:@@universe.live.say-reorg:${chain}:CHAIN: blocks replaced, ${news.value}:COUNT:`);
   }
 
   readonly filtered = computed<readonly LiveEntry[]>(() =>
@@ -149,10 +177,22 @@ export class LiveUniverseComponent {
     return entries.slice(-VISIBLE_ROWS);
   });
 
+  readonly lanes = computed<readonly LiveLane[]>(() =>
+    CHAINS.map((chain) => lane(chain, this.buffer().entries, this.now())));
+
+  readonly feed = computed<readonly LiveStory[]>(() => {
+    const position = this.position();
+    const entries = this.paused() && position !== null ? this.filtered().slice(0, position + 1) : this.filtered();
+    return stories(entries).slice(0, VISIBLE_ROWS);
+  });
+
+  readonly silent = computed<boolean>(() => this.lanes().every((row) => this.laneState(row) === 'off'));
+
+  readonly trackChain = (_: number, row: LiveLane): string => row.chain;
+  readonly trackStory = (_: number, story: LiveStory): string => story.key;
+
   readonly summaries = computed<readonly ChannelSummary[]>(() =>
     summarize(this.buffer().entries, this.buffer().gaps));
-
-  readonly atLiveEdge = computed<boolean>(() => !this.paused() || this.position() === null);
 
   readonly scrubMax = computed<number>(() => Math.max(0, this.filtered().length - 1));
 
@@ -173,11 +213,6 @@ export class LiveUniverseComponent {
     this.paused.set(true);
   }
 
-  jumpToLive(): void {
-    this.paused.set(false);
-    this.position.set(null);
-  }
-
   onScrub(value: number): void {
     this.paused.set(true);
     this.position.set(value);
@@ -194,3 +229,4 @@ export class LiveUniverseComponent {
 }
 
 const VISIBLE_ROWS = 30;
+const QUIET_AFTER_MS = 60_000;

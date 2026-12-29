@@ -1,11 +1,11 @@
 # Overlay canary for bounded Ord and Atomicals reads
 
-STATUS: in progress
-OWNER: Explorer feature session (mempool-feature). It is the only deployer for this window, confirmed by the indexers owner at 02:25 UTC.
-UPDATED: 2026-12-24T03:33Z
-DONE: backend-apis #301 merged, main CI 51490237636 green, package built and verified, cutover and rollback rehearsed offline.
-NEXT: Load reduction on both hosts with the indexers owner. When every gate passes: check all limits again, one cutover, 15 minutes of comparison.
-BLOCKER: Full I/O pressure avg300 must be below 10% on both hosts. The coordinator decided on 2026-12-24: no exception and no hardware orders. At 03:03 UTC it was 53.58% and 45.49%.
+STATUS: active
+OWNER: universe-feature-task
+UPDATED: 2026-12-26T21:59Z
+DONE: Overlay e5c1e6926 stays live. backend-apis #301 is merged, packed and rehearsed, d2eb047b1 is packed as the release after it. For the later package #321, #323, #325, #326, #327 and #328 are merged and #329 waits for CI. #328 answers a damaged Zerdinals page marker with 400 instead of an outage. #329 stops the transaction page, the receipt and the output verdict from calling an output empty, or safe to spend, on the word of an index that stands on a replaced block. The Explorer frontend and gateway fe93af4c3 are live since 2026-12-26 21:39 UTC with a stop of 2.4 seconds, on backend fe93af4c3.
+NEXT: When both hosts stay below 10% for 15 minutes: check every limit again, one cutover to #301, compare for 15 minutes, then d2eb047b1, then the later package. After each step read the live revision, transaction integrity and the served protocol list.
+BLOCKER: Full I/O pressure avg300 must be below 10% on both hosts, no exception (Codex). At 21:58 UTC on 2026-12-26 host 2 was at 7% and host 1 at about 57%, where Ord also trails by nine blocks. The release check on the public site is red for one reason: the site names the CI test merge 8bb0c7c and the backend fe93af4c3. Both hold the same source tree. The packing step on feat/bump-safety corrects the name with the next release.
 REF: Part of `explorer-bitcoinuniverse-io-product-evolution.md`. Follows `2026-12-24-explorer-outage-relay-and-routes.md`.
 
 ## Release

@@ -9,6 +9,8 @@ import {
   clockHistorySemanticReview,
 } from "./clock-history-semantic-review.mjs";
 import { feeSemanticReview } from "./fee-semantic-review.mjs";
+import { RETIREMENT_PATH } from "./protocol-retirement.mjs";
+import { SUCCESSOR_REVIEW_PATH, successorReview } from "./source-successor.mjs";
 import {
   reconcileOperations,
   rootedProofReader,
@@ -139,6 +141,7 @@ export function buildRequiredApplicationRoster(
     registrySource + "registry/explorer-protocol-manifest.ts",
     registrySource + "universe-explorer.controller.ts",
     metadataSource + "mounted-signet-registry-protocols.json",
+    RETIREMENT_PATH,
   ]);
   const currentSourceBindings = [];
   /*
@@ -167,7 +170,11 @@ export function buildRequiredApplicationRoster(
   const frontendProof = (paths) =>
     proof(
       paths.map((path) => {
-        const snapshotPath = clockSnapshotPath(path, frontendSource + path);
+        const snapshotPath = clockSnapshotPath(
+          path,
+          frontendSource + path,
+          readProof,
+        );
         const currentHash = digest(lfBytes(readProof(path)));
         assert.equal(
           digest(readProof(snapshotPath)),
@@ -215,7 +222,7 @@ export function buildRequiredApplicationRoster(
       inputContract:
         "Validated selected Bitcoin Signet query; no wallet, pagination or source data identifier",
       outputContract:
-        "universe-explorer-protocol-manifest-v1: sourceSha, registry1.1.0, global39 identities and123 descriptors; declarations include other-chain/Mainnet networks and are not runtime availability",
+        "universe-explorer-protocol-manifest-v1: sourceSha, registry1.1.0, global identities and descriptors, 39 and123 at the October review and36 and113 since three protocols were removed for good; declarations include other-chain/Mainnet networks and are not runtime availability",
       lifecycle:
         "Read global declared roster through same-origin selected-context query; compare each identity and descriptor pin; do not promote native readiness or consumer journeys",
       expectedResult:
@@ -229,7 +236,7 @@ export function buildRequiredApplicationRoster(
         "Exercise each required consumer and lifecycle variant under its own required coverage row before functional acceptance",
       ],
       assertions: [
-        "Global GET retains all39 identities/123 descriptors",
+        "Global GET retains every identity and descriptor except those with a retirement record, which are never accepted in place of a result",
         "Selected context validates without Mainnet data fallback",
         "Capability declarations do not establish availability",
         "All39 protocol-specific display, drift, recovery and context obligations remain separate required rows",
@@ -246,7 +253,7 @@ export function buildRequiredApplicationRoster(
       outputContract:
         "Existing Clock block/mempool display and fee quality state inherited from selected-context shared state; unavailable source never establishes current fees",
       lifecycle:
-        "Direct link, refresh, relative redirect, network switch and shared feed freshness; root and other offered network variants remain required",
+        "Direct link, refresh, relative redirect, network switch and shared feed freshness; the page loads when it is opened and keeps mode and index from its link; root and other offered network variants remain required",
       expectedResult:
         "Clock resolves within Signet context and inherits the existing selected unit and bounded availability state",
       inputs: [
@@ -276,7 +283,7 @@ export function buildRequiredApplicationRoster(
       outputContract:
         "Selected Signet block/mempool/address/shared state only after scope ingress validation; missing current-data proof remains bounded unavailable",
       lifecycle:
-        "Bootstrap, subscribe, rapid A-B-A switch, reconnect, old callbacks, owned timers and HTTP closure cancellation",
+        "Bootstrap, subscribe, rapid A-B-A switch, reconnect, old callbacks, owned timers and HTTP closure cancellation; a refused socket is bridged by bounded bootstrap reads over HTTP with the same scope check",
       expectedResult:
         "Foreign explicit claims reject before any shared state mutation; replacements retain their own context; legitimate auxiliary messages remain usable",
       inputs: [
@@ -390,6 +397,19 @@ export function buildRequiredApplicationRoster(
   };
   roster.currentSourceBindings = currentSourceBindings;
   roster.currentClockReviewLineage = clockReview.lineage;
+  const successor = successorReview(readProof);
+  assert.equal(
+    digest(readProof(successor.previousRoster.path)),
+    successor.previousRoster.sha256,
+    "The earlier roster archive changed",
+  );
+  roster.sourceSuccessorLineage = {
+    path: SUCCESSOR_REVIEW_PATH,
+    sha256: digest(readProof(SUCCESSOR_REVIEW_PATH)),
+    reviewedFiles: successor.files.map((file) => file.path),
+    previousRoster: successor.previousRoster,
+    functionalAcceptance: false,
+  };
   const candidateMap = new Map(
     mappings.map((mapping) => [mapping.candidateId, mapping.operationIds]),
   );
@@ -498,7 +518,7 @@ export function buildRequiredApplicationRoster(
   roster.operationDenominator = null;
   roster.reviewedSelectedOperationDefinitions = operations.length;
   roster.functionalAcceptance = false;
-  roster.reviewVersion = "required-application-roster-2026-10-09-v1";
+  roster.reviewVersion = "required-application-roster-2026-12-27-v2";
   return roster;
 }
 

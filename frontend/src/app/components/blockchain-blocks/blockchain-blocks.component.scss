@@ -30,7 +30,9 @@
   position: relative;
   z-index: 11;
   font-size: 14px;
-  margin-left: 4px;
+  // 24px to tap, without moving the time beside it.
+  padding: 4px;
+  margin: -4px -4px -4px 0;
   transition: color 0.15s ease-in-out;
   &:hover {
     color: var(--u-brand);

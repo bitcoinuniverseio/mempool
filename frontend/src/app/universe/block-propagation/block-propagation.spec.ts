@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { HttpErrorResponse } from '@angular/common/http';
 import { convertToParamMap } from '@angular/router';
-import { Subject, firstValueFrom, of, throwError } from 'rxjs';
+import { ReplaySubject, Subject, firstValueFrom, of, throwError } from 'rxjs';
 import { BlockPropagationApiService, branchVerdict } from './block-propagation.service';
 import { BlockPropagationBlockDetailComponent } from './block-propagation-block-detail.component';
 import { BlockPropagationRaceDetailComponent } from './block-propagation-race-detail.component';
@@ -53,6 +53,21 @@ describe('propagation backend response contracts', () => {
   it('does not promote arbitrary live/stale-tip HTTP200 to observation evidence', async () => {
     await expect(firstValueFrom(apiFor({ live_blocks: [] }).getLive$())).rejects.toThrow('contract');
     await expect(firstValueFrom(apiFor([]).getStaleTips$())).rejects.toThrow('contract');
+  });
+});
+
+describe('the first read on the main network', () => {
+  it('asks at once although no network change is ever announced, and once for each change', () => {
+    const networkChanged$ = new ReplaySubject<string>(1), get = vi.fn(() => new Subject());
+    const page = new BlockPropagationOverviewComponent(new BlockPropagationApiService({ get } as never, { network: '', networkChanged$ } as never));
+    page.ngOnInit(); expect(get).toHaveBeenCalledTimes(1); expect(page.loading).toBe(true);
+    networkChanged$.next(''); expect(get).toHaveBeenCalledTimes(1);
+    networkChanged$.next('signet'); expect(get).toHaveBeenCalledTimes(2); page.ngOnDestroy();
+  });
+  it('tells a missing source from a failed read', () => {
+    const read = (error: unknown) => { const page = new BlockPropagationOverviewComponent({ getOverview$: () => throwError(() => error) } as never); page.ngOnInit(); page.ngOnDestroy(); return page.off; };
+    expect(read(new HttpErrorResponse({ status: 503, error: { stage: 'unavailable-sensor-fleet' } }))).toBe(true);
+    expect(read(new HttpErrorResponse({ status: 503 }))).toBe(false);
   });
 });
 

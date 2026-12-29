@@ -22,6 +22,17 @@ describe('actual pinned SimplicityHL compiler WASM',()=>{
   expect(sample.witness_base64).toBe('AAAAKg==');expect(sample.cmr).not.toBe(initial.cmr);
   expect(Number(sample.static_cost)).toBeGreaterThan(100);expect(sample.memory_bound).toBeGreaterThan(0);
  });
+ it('builds every example the page offers, each to a different program',async()=>{
+  const page=new SimplicityToolsComponent({markForCheck:vi.fn()} as any,{} as any),roots=new Set<string>();
+  for(const example of page.examples){page.loadSample(example.kind);expect(page.kind).toBe(example.kind);roots.add((await compile(page.sourceCode,JSON.parse(page.witnessJson))).cmr);}
+  expect(roots.size).toBe(page.examples.length);
+ });
+ it('names the line and the reason the compiler gives',async()=>{
+  const page=new SimplicityToolsComponent({markForCheck:vi.fn()} as any,{} as any);
+  page.error=await compile('fn main() {\n  let x: u32 = true;\n}').then(()=>'',e=>e.message);
+  expect(page.reason).toBe('Line 2: Expected expression of type u32, found type bool');
+  page.error='Missing witness value: SIGNATURE';expect(page.reason).toBe(page.error);
+ });
  it('changes the program commitment when source semantics change',async()=>{
   const a=await compile('fn main() { assert!(jet::eq_32(1, 1)); }');
   const b=await compile('fn main() { assert!(jet::eq_32(2, 2)); }');

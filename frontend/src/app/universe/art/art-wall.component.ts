@@ -28,10 +28,17 @@ const PIXEL_ART_BYTES = 2048;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
+  /** Words the template chooses between. */
+  readonly say = {
+    noneBlock: $localize`:@@mempool.show.none-block:No inscriptions or runes in this block.`,
+    noneRecent: $localize`:@@mempool.show.none-recent:No inscriptions or runes in recent blocks.`,
+    inscription: $localize`:@@mempool.show.inscription:Inscription`,
+    block: $localize`:@@mempool.show.w-block:block`,
+  };
   /** When set, show this block only; otherwise the last 24 blocks. */
   @Input() blockHash: string | null = null;
   /** Heading level text; empty hides the heading row. */
-  @Input() heading = 'Fresh on chain';
+  @Input() heading = $localize`:@@mempool.show.fresh:Fresh on chain`;
   /** How many images to show before "Show more". */
   @Input() limit = 24;
   /** Compact mode drops the token rows (used inside block pages). */
@@ -116,14 +123,14 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
     }
     const c = summary.counts;
     const stats: Stat[] = [
-      { key: 'images', label: 'Images', value: c.images, logo: this.logos.ordinals },
-      { key: 'runes', label: 'Rune moves', value: c.runes, logo: this.logos.runes },
+      { key: 'images', label: $localize`:@@mempool.show.l-images:Images`, value: c.images, logo: this.logos.ordinals },
+      { key: 'runes', label: $localize`:@@mempool.show.l-runes:Rune moves`, value: c.runes, logo: this.logos.runes },
       { key: 'alkanes', label: 'Alkanes', value: c.alkanes ?? 0, logo: this.logos.alkanes },
       { key: 'brc20', label: 'BRC-20', value: c.brc20, logo: this.logos.brc20 },
       { key: 'tap', label: 'TAP', value: c.tap, logo: this.logos.tap },
       { key: 'bitmap', label: 'Bitmap', value: c.bitmap, logo: this.logos.bitmap },
-      { key: 'names', label: 'Names', value: c.names, logo: this.logos.names },
-      { key: 'text', label: 'Text', value: c.text + c.html, logo: null, glyph: 'Aa' },
+      { key: 'names', label: $localize`:@@mempool.show.l-names:Names`, value: c.names, logo: this.logos.names },
+      { key: 'text', label: $localize`:@@mempool.show.l-text:Text`, value: c.text + c.html, logo: null, glyph: 'Aa' },
     ];
     this.stats = stats.filter(s => s.value > 0);
     // Larger files are usually finished pieces; tiny ones are often trait layers.

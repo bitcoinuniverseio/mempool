@@ -1,0 +1,132 @@
+<div class="developer container-xl">
+  <header class="top">
+    <h1 i18n="universe.developer.title">Developer API</h1>
+    <a class="act" routerLink="/docs/api" i18n="universe.developer.docs">Documentation</a>
+  </header>
+
+  <!-- Shown once, so copying it is the one thing to do here. -->
+  <section class="secret" *ngIf="generatedKeySecret as secret" role="status">
+    <strong i18n="universe.developer.save-key">Save this key now. It is shown only once.</strong>
+    <code>{{ secret }}</code>
+    <button type="button" class="act main" (click)="copy(secret)">{{ copied === secret ? 'Copied' : 'Copy key' }}</button>
+  </section>
+
+  <p class="problem" *ngIf="loadError" role="alert">{{ loadError }} <button *ngIf="hasKey" type="button" class="act" (click)="refresh()" i18n="universe.developer.retry">Retry</button></p>
+
+  <!-- No key yet: two ways in, side by side. -->
+  <div class="doors" *ngIf="!hasKey">
+    <form class="card-box" (ngSubmit)="createOwner()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      <h2 i18n="universe.developer.new">New account</h2>
+      <label for="ownerName" i18n="universe.developer.name">Name</label>
+      <input id="ownerName" name="ownerName" type="text" autocomplete="off" [(ngModel)]="ownerName" placeholder="My app" />
+      <button type="submit" class="act main" [disabled]="!ownerName.trim() || busy">{{ busy ? 'Creating…' : 'Get a key' }}</button>
+    </form>
+    <form class="card-box" (ngSubmit)="useKey()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 3.500a5 5 0 1 0 0 10a5 5 0 0 0 0 -10M11.500 12 4 19.500V21h3v-2h2v-2l2.500-2.500" /></svg>
+      <h2 i18n="universe.developer.have">I have a key</h2>
+      <label for="pasteKey" i18n="universe.developer.key">Key</label>
+      <input id="pasteKey" name="pasteKey" type="password" autocomplete="off" [(ngModel)]="pastedKey" placeholder="uip_live_…" />
+      <button type="submit" class="act main" [disabled]="!pastedKey.trim().startsWith('uip_live_')" i18n="universe.developer.use">Use key</button>
+    </form>
+  </div>
+
+  <ng-container *ngIf="hasKey">
+    <section class="card-box" aria-labelledby="dev-usage">
+      <h2 id="dev-usage" i18n="universe.developer.usage">Requests</h2>
+      <ng-container *ngIf="usage?.state === 'observed' && usage?.usage as seen">
+        <div class="numbers">
+          <div><strong>{{ seen.requests_total | number }}</strong><span i18n="universe.developer.total">Total</span></div>
+          <div><strong>{{ seen.latency_ms.p50 | number:'1.0-0' }} ms</strong><span i18n="universe.developer.speed">Typical time</span></div>
+        </div>
+        <div class="split" *ngIf="seen.responses_2xx + seen.responses_4xx + seen.responses_5xx > 0" aria-hidden="true">
+          <i class="good" *ngIf="seen.responses_2xx" [style.flex-grow]="seen.responses_2xx"></i>
+          <i class="bad" *ngIf="seen.responses_4xx + seen.responses_5xx" [style.flex-grow]="seen.responses_4xx + seen.responses_5xx"></i>
+        </div>
+        <p class="keyline"><span><i class="good"></i>Worked <b>{{ seen.responses_2xx | number }}</b></span><span><i class="bad"></i>Failed <b>{{ seen.responses_4xx + seen.responses_5xx | number }}</b></span><span *ngIf="seen.rate_limited">Over the limit <b>{{ seen.rate_limited | number }}</b></span></p>
+        <p class="soft">Since {{ seen.first_observed_at | date:'mediumDate' }}</p>
+      </ng-container>
+      <p *ngIf="usage?.state === 'no-observations'" i18n="universe.developer.no-requests">No requests yet.</p>
+      <p *ngIf="!usage && !usageError" role="status" i18n="universe.developer.loading">Loading…</p>
+      <p *ngIf="!usage && usageError" role="status" i18n="universe.developer.unavailable">Not available right now.</p>
+    </section>
+
+    <section class="card-box" aria-labelledby="dev-keys">
+      <div class="head">
+        <h2 id="dev-keys" i18n="universe.developer.keys">Keys</h2>
+        <button type="button" class="act" [attr.aria-expanded]="showNewKeyForm" (click)="showNewKeyForm = !showNewKeyForm">{{ showNewKeyForm ? 'Cancel' : 'New key' }}</button>
+      </div>
+      <form class="add" *ngIf="showNewKeyForm" (ngSubmit)="createKey()">
+        <label for="newKeyLabelInput" i18n="universe.developer.key-name">Name</label>
+        <input id="newKeyLabelInput" name="newKeyLabel" type="text" autocomplete="off" [(ngModel)]="newKeyLabel" placeholder="Dashboard" />
+        <fieldset>
+          <legend i18n="universe.developer.can">This key can</legend>
+          <label class="pick" *ngFor="let scope of scopes" [class.on]="selectedScopes.has(scope)">
+            <input type="checkbox" [checked]="selectedScopes.has(scope)" (change)="toggleScope(scope)" />{{ scopeName(scope) }}
+          </label>
+        </fieldset>
+        <button type="submit" class="act main" [disabled]="!newKeyLabel.trim() || selectedScopes.size === 0 || busy">{{ busy ? 'Creating…' : 'Create key' }}</button>
+      </form>
+      <p *ngIf="loading" role="status" i18n="universe.developer.loading">Loading…</p>
+      <p *ngIf="!loading && !loadError && keys.length === 0" i18n="universe.developer.no-keys">No keys yet.</p>
+      <ul class="list">
+        <li *ngFor="let key of keys" [class.gone]="key.revoked">
+          <div class="who">
+            <strong>{{ key.name }}</strong>
+            <span>{{ scopeNames(key.scopes) }}</span>
+            <span class="soft">{{ key.last_used_at ? 'Used ' + (key.last_used_at | date:'mediumDate') : 'Never used' }}<ng-container *ngIf="limitOf(key.key_id) as limit"> · {{ limit | number }} a minute</ng-container></span>
+          </div>
+          <span class="tag" *ngIf="key.revoked" i18n="universe.developer.stopped">Stopped</span>
+          <button type="button" class="act" *ngIf="!key.revoked && confirming !== key.key_id" [disabled]="busy" (click)="confirming = key.key_id" [attr.aria-label]="'Stop key ' + key.name" i18n="universe.developer.stop">Stop</button>
+          <div class="sure" *ngIf="!key.revoked && confirming === key.key_id" role="alertdialog" [attr.aria-label]="'Stop key ' + key.name">
+            <p i18n="universe.developer.stop-sure">Apps using this key stop working. This can't be undone.</p>
+            <button type="button" class="act" (click)="confirming = null" i18n="universe.developer.keep">Keep</button>
+            <button type="button" class="act danger" [disabled]="busy" (click)="confirming = null; revokeKey(key.key_id)" i18n="universe.developer.stop-yes">Stop key</button>
+          </div>
+          <details><summary i18n="universe.developer.details">Details</summary><dl><dt>Key ID</dt><dd>{{ key.key_id }}</dd><dt>Created</dt><dd>{{ key.created_at | date:'medium' }}</dd><dt>Permissions</dt><dd>{{ key.scopes?.join(', ') }}</dd></dl></details>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card-box" aria-labelledby="dev-hooks">
+      <div class="head">
+        <h2 id="dev-hooks" i18n="universe.developer.alerts">Alerts to your server</h2>
+        <button type="button" class="act" [attr.aria-expanded]="showNewWebhookForm" (click)="showNewWebhookForm = !showNewWebhookForm">{{ showNewWebhookForm ? 'Close' : 'Add' }}</button>
+      </div>
+      <form class="add" *ngIf="showNewWebhookForm" (ngSubmit)="registerWebhook()">
+        <label for="webhookUrl" i18n="universe.developer.webhook-url">Web address (HTTPS)</label>
+        <input id="webhookUrl" name="webhookUrl" type="url" autocomplete="off" [(ngModel)]="newWebhookUrl" placeholder="https://example.org/alerts" />
+        <button type="submit" class="act main" [disabled]="!newWebhookUrl.trim().startsWith('https://') || busy">{{ busy ? 'Adding…' : 'Add' }}</button>
+      </form>
+      <div class="secret" *ngIf="generatedWebhookSecret as secret" role="status">
+        <strong i18n="universe.developer.save-secret">Save this secret now. It is shown only once.</strong>
+        <span>It proves an alert is from us: check the <code>X-Universe-Signature</code> header.</span>
+        <code>{{ secret }}</code>
+        <button type="button" class="act main" (click)="copy(secret)">{{ copied === secret ? 'Copied' : 'Copy secret' }}</button>
+      </div>
+      <p *ngIf="webhookError" role="alert">{{ webhookError }}</p>
+      <p *ngIf="loadingWebhooks" role="status" i18n="universe.developer.loading">Loading…</p>
+      <p *ngIf="!loadingWebhooks && !webhookError && webhooks.length === 0" i18n="universe.developer.no-alerts">None yet.</p>
+      <ul class="list">
+        <li *ngFor="let w of webhooks">
+          <div class="who"><strong>{{ w.url }}</strong><span class="soft">{{ w.active ? 'On' : 'Off' }}</span></div>
+          <button type="button" class="act" (click)="loadAttempts(w.webhook_id)" [attr.aria-label]="'Show what was sent to ' + w.url" i18n="universe.developer.sent">What was sent</button>
+          <div class="sent" *ngIf="attempts[w.webhook_id] as sent">
+            <p *ngIf="sent.length === 0" i18n="universe.developer.nothing-sent">Nothing sent yet.</p>
+            <p *ngFor="let a of sent"><b [class.ok]="a.success" [class.no]="!a.success">{{ a.success ? 'Delivered' : 'Failed' }}</b> {{ a.started_at | date:'medium' }}<ng-container *ngIf="a.status_code !== null"> · HTTP {{ a.status_code }}</ng-container></p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card-box leave">
+      <div class="who"><strong i18n="universe.developer.this-device">Key on this device</strong><span class="soft" *ngIf="ownerId">Account {{ ownerId }}</span></div>
+      <button type="button" class="act" *ngIf="confirming !== 'forget'" (click)="confirming = 'forget'" i18n="universe.developer.forget">Forget key</button>
+      <div class="sure" *ngIf="confirming === 'forget'" role="alertdialog" aria-label="Forget key">
+        <p i18n="universe.developer.forget-sure">Do you have your own copy? Without it you can't get back in.</p>
+        <button type="button" class="act" (click)="confirming = null" i18n="universe.developer.keep">Keep</button>
+        <button type="button" class="act danger" (click)="confirming = null; forgetKey()" i18n="universe.developer.forget-yes">Forget key</button>
+      </div>
+    </section>
+  </ng-container>
+</div>

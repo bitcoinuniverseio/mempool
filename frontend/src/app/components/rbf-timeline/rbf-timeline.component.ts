@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnChanges, Inject, LOCALE_ID, HostListener } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, OnInit, OnChanges, Inject, LOCALE_ID, HostListener, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { RbfTree, RbfTransaction } from '@interfaces/node-api.interface';
 import { StateService } from '@app/services/state.service';
@@ -23,7 +23,8 @@ function isTimelineCell(val: RbfTree | TimelineCell): boolean {
   styleUrls: ['./rbf-timeline.component.scss'],
   standalone: false,
 })
-export class RbfTimelineComponent implements OnInit, OnChanges {
+export class RbfTimelineComponent implements OnInit, OnChanges, AfterViewInit {
+  @ViewChild('scroller') scroller?: ElementRef<HTMLElement>;
   @Input() replacements: RbfTree;
   @Input() txid: string;
   @Input() rowLimit: number = 5; // If explicitly set to 0, all timelines rows will be displayed by default
@@ -55,6 +56,19 @@ export class RbfTimelineComponent implements OnInit, OnChanges {
     if (changes.txid && !changes.txid.firstChange && changes.txid.previousValue !== changes.txid.currentValue) {
       setTimeout(() => { this.scrollToSelected(); });
     }
+  }
+
+  /**
+   * A long history opens on the version being viewed, or on the latest one,
+   * instead of on the oldest. Only the row moves, never the page.
+   */
+  ngAfterViewInit(): void {
+    const row = this.scroller?.nativeElement;
+    if (!row || !this.stateService.isBrowser || row.scrollWidth <= row.clientWidth) { return; }
+    const selected = row.querySelector<HTMLElement>('.node.selected') ?? row.querySelector<HTMLElement>('.nodes .node:last-child');
+    if (!selected) { return; }
+    const offset = selected.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    row.scrollLeft += offset - (row.clientWidth - selected.offsetWidth) / 2;
   }
 
   // converts a tree of RBF events into a format that can be more easily rendered in HTML

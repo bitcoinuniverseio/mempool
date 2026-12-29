@@ -6,7 +6,9 @@ import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state'
 import { StateService } from '@app/services/state.service';
 import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
-import { templateWeight, validTemplateContext } from '../intelligence-platform/mining-template-observation';
+import { templateWeight } from '../intelligence-platform/mining-template-observation';
+import { nextBlock, nodeSays, programName, templatesFit } from './next-block';
+import { PageStateComponent } from '../page-state/page-state.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 import {
@@ -30,12 +32,16 @@ interface NetworkViewModel {
   readonly stage?: string;
 }
 
+/** One read that ended, well or badly, so that one failure does not hide the others. */
+interface Read<T> { readonly value?: T; readonly error?: unknown; }
+const answer = <T>(read: Observable<T>): Observable<Read<T>> => read.pipe(map((value): Read<T> => ({ value })), catchError((error: unknown) => of<Read<T>>({ error })));
+
 @Component({
   selector: 'app-network-observatory',
   templateUrl: './network-observatory.component.html',
-  styleUrls: ['../product-page.scss', './network-observatory.component.scss'],
+  styleUrls: ['./network-observatory.component.scss'],
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, PageStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NetworkObservatoryComponent implements OnInit, OnDestroy {
@@ -49,13 +55,12 @@ export class NetworkObservatoryComponent implements OnInit, OnDestroy {
     private seo: SeoService,
     private selectedState: StateService,
   ) {
-    this.seo.setTitle('Node comparison');
+    this.seo.setTitle('What our node sees');
   }
 
   ngOnInit(): void {
-    // No per-read fallback: a fleet table the source could not answer is an
-    // error with its reason, not an empty table under a live-looking timeline.
-    // Retry re-runs all three reads; a click while one attempt is in flight
+    // A node list the source could not answer is a failure with its reason,
+    // not an empty list. Retry re-runs all three reads; a click while one attempt is in flight
     // cancels it.
     this.subscription = merge(
       this.retry$.pipe(map(() => this.selectedNetwork())),
@@ -63,18 +68,20 @@ export class NetworkObservatoryComponent implements OnInit, OnDestroy {
     ).pipe(
       startWith(this.selectedNetwork()),
       switchMap(expectedNetwork => combineLatest([
-        this.api.getObserverNodes$(),
-        this.api.getPropagationObservation$(),
-        this.api.getBlockTemplateComparison$(),
+        answer(this.api.getObserverNodes$()),
+        answer(this.api.getPropagationObservation$()),
+        answer(this.api.getBlockTemplateComparison$()),
       ]).pipe(
-        map(([nodesData, propagation, templates]): NetworkViewModel => {
-          if (!Array.isArray(nodesData?.nodes) || nodesData.nodes.some(node => node.network !== expectedNetwork) ||
-              propagation?.network !== expectedNetwork || templates?.network !== expectedNetwork || !Array.isArray(templates?.candidateTemplates) || templates.candidateTemplates.some(t => t.configuredNetwork != null && t.configuredNetwork !== expectedNetwork || t.observationContext != null && (!validTemplateContext(t.observationContext,expectedNetwork) || t.observationContext.checkpoint.block_hash !== t.prevBlockHash || t.observationContext.checkpoint.height + 1 !== templates.blockHeight || t.observationContext.provenance !== (t.sourceType === 'core_gbt' ? 'bitcoin-core-gbt' : 'backend-mempool-projection')) || t.weightBasis != null && (t.weightBasis !== (t.sourceType === 'core_gbt' ? 'core-transaction-weights' : 'vsize-derived-estimate') || templateWeight(t.totalWeight,t.estimatedWeight,t.weightBasis) === 'Not reported'))) {
-            throw new Error('Observer facts do not match the selected network. Retry on the intended source.');
+        map(([nodes, seen, next]): NetworkViewModel => {
+          const templates = templatesFit(next.value, expectedNetwork) ? next.value : undefined;
+          const lost = [nodes, seen, next].find(read => 'error' in read);
+          // The next block does not depend on the node list, so it stays when that is missing.
+          if (lost) { return { ...this.failure(lost.error), templates }; }
+          if (!templates || !Array.isArray(nodes.value?.nodes) || nodes.value.nodes.some(node => node.network !== expectedNetwork) || seen.value?.network !== expectedNetwork) {
+            return this.failure(new Error('Observer facts do not match the selected network. Retry on the intended source.'));
           }
-          return { kind: 'ready', nodes: nodesData.nodes, propagation, templates };
+          return { kind: 'ready', nodes: nodes.value.nodes, propagation: seen.value, templates };
         }),
-        catchError((error) => of(this.failure(error))),
         startWith<NetworkViewModel>({ kind: 'loading' }),
       )),
     ).subscribe((vm) => this.state.next(vm));
@@ -100,6 +107,7 @@ export class NetworkObservatoryComponent implements OnInit, OnDestroy {
   }
 
   templateWeight = templateWeight;
+  readonly block = nextBlock; readonly says = nodeSays; readonly program = programName;
 
   /** A value one local observer did not measure is shown as exactly that. */
   measured(value: number | null | undefined, unit: string): string {

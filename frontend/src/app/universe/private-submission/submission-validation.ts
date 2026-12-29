@@ -9,7 +9,8 @@ export function rawTransactionId(raw: string): string {
     throw Error('Enter complete transaction hex within4MB.');
   const tx = Transaction.fromRaw(
     Uint8Array.from(raw.match(/../g)!, (s) => parseInt(s, 16)),
-    { allowUnknownInputs: true, allowUnknownOutputs: true }
+    // Only the ID is wanted here. The library's own signing rules refuse real payments, bare public keys among them.
+    { allowUnknownInputs: true, allowUnknownOutputs: true, disableScriptCheck: true }
   );
   if (!tx.inputsLength || !tx.outputsLength)
     throw Error('Transaction needs inputs and outputs.');

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
-import { AbspToken, DBTC, referenceOf, short, troubleOf } from './absp';
+import { AbspToken, DBTC, referenceOf, SAY, short, troubleOf } from './absp';
 import { AbspApiService, AbspView } from './absp-api.service';
 import { AbspGoComponent } from './absp-go.component';
 import { AbspLogoComponent } from './absp-logo.component';
@@ -18,8 +18,8 @@ import { AbspLogoComponent } from './absp-logo.component';
   styleUrls: ['./absp.scss'],
 })
 export class AbspListComponent implements OnInit, OnDestroy {
-  readonly views: ReadonlyArray<{ id: AbspView; name: string }> = [{ id: 'all', name: 'Out now' }, { id: 'upcoming', name: 'Coming' }, { id: 'archived', name: 'Retired' }];
-  readonly short = short;
+  readonly views: ReadonlyArray<{ id: AbspView; name: string }> = [{ id: 'all', name: $localize`:@@mempool.absp.v-out:Out now` }, { id: 'upcoming', name: $localize`:@@mempool.absp.v-coming:Coming` }, { id: 'archived', name: $localize`:@@mempool.absp.v-retired:Retired` }];
+  readonly short = short; readonly say = SAY;
   view: AbspView = 'all';
   query = '';
   mistyped = false;
@@ -35,7 +35,7 @@ export class AbspListComponent implements OnInit, OnDestroy {
 
   constructor(private api: AbspApiService, private cd: ChangeDetectorRef, private router: Router, private seo: SeoService) {}
 
-  ngOnInit(): void { this.seo.setTitle('ABSP tokens and DBTC'); this.load(); }
+  ngOnInit(): void { this.seo.setTitle($localize`:@@mempool.absp.seo:ABSP tokens and DBTC`); this.load(); }
   ngOnDestroy(): void { this.sub?.unsubscribe(); }
 
   show(view: AbspView): void { this.view = view; this.tokens = view === 'all' ? [DBTC] : []; this.next = null; this.keptAt = null; this.load(); }
