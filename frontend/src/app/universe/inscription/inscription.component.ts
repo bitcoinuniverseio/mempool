@@ -1,5 +1,6 @@
 import { ElectrsApiService } from '@app/services/electrs-api.service';
 import { OnchainPreview, onchainPreview, parseInscriptionId } from './onchain-preview';
+import { OnwardLink, onwardLinks } from './onward-links';
 import { assetRouteContext$, assetRouteState$ } from '../asset-route-context';
 import {
   NamesAssetViewState,
@@ -106,6 +107,7 @@ export class InscriptionComponent implements OnInit, OnDestroy {
   /** Zoomed copy of a trait layer, for the art it was made from. */
   stageCrop: { readonly for: string; readonly url: string } | null = null;
   lightArt = false;
+  private onwardCache: { entry: OnchainEntry | null; id: string; links: OnwardLink[] } | null = null;
   private trailCache: { key: string; steps: TrailStep[] } | null = null;
   /** Inert preview decoded from the reveal transaction, keyed by inscription id. */
   onchain: OnchainEntry | null = null;
@@ -458,6 +460,19 @@ export class InscriptionComponent implements OnInit, OnDestroy {
     this.lightArt = !!crop && crop.kind !== 'empty' && crop.light;
     if (this.stageCrop) { this.pixelArt = true; }
     this.cdr?.markForCheck();
+  }
+
+  /** The same inscription in the other Universe apps. */
+  onwardFor(id: string, entry: OnchainEntry | null): OnwardLink[] {
+    if (this.onwardCache?.id === id && this.onwardCache.entry === entry) {return this.onwardCache.links;}
+    const links = onwardLinks({
+      id,
+      network: this.api.network,
+      text: entry?.preview?.kind === 'text' ? entry.preview.text : null,
+      revealHeight: entry?.height ?? null,
+    });
+    this.onwardCache = { entry, id, links };
+    return links;
   }
 
   /** Block, then the reveal transaction, then this inscription. */

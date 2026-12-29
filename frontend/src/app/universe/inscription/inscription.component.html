@@ -66,6 +66,31 @@
           <button *ngIf="state.kind === 'unavailable'" type="button" class="btn-hub" (click)="retry()">Try again</button>
         </div>
 
+        <!-- The same inscription in the other Universe apps -->
+        <nav class="onward" *ngIf="onwardFor(id, page.onchain) as links" [hidden]="!links.length" aria-label="Open in Universe" i18n-aria-label="universe.inscription.onward-title">
+          <a *ngFor="let link of links" class="owner-card" [href]="link.url" target="_blank" rel="noopener">
+            <span class="owner-ico" [class.rune]="link.icon" aria-hidden="true">
+              <img *ngIf="link.icon as icon; else tradeIcon" [src]="icon" alt="" width="26" height="26">
+              <ng-template #tradeIcon><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></ng-template>
+            </span>
+            <span class="owner-text" [ngSwitch]="link.kind">
+              <ng-container *ngSwitchCase="'bitmap'">
+                <small>Bitmap World</small>
+                <b i18n="universe.inscription.onward-bitmap">See block {{ link.subject }}</b>
+              </ng-container>
+              <ng-container *ngSwitchCase="'brc20'">
+                <small>BRC-20</small>
+                <b i18n="universe.inscription.onward-brc20">See the {{ link.subject }} market</b>
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                <small>Bitcoin Universe</small>
+                <b i18n="universe.inscription.onward-market">See it in the market</b>
+              </ng-container>
+            </span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+        </nav>
+
         <ng-container *ngIf="page.v as v">
           <!-- Who holds it now -->
           <a *ngIf="v.address as address" class="owner-card" [routerLink]="[networkPath('/address'), address]">
