@@ -31027,8 +31027,8 @@
         <target>停止比较</target>
       </trans-unit>
       <trans-unit id="928c3f29b0b83939a2c56c9f4e608b976a36ff83" datatype="html">
-        <source><x id="START_TAG_:SVG:SVG" equiv-text="START_TAG_:SVG:SVG"/><x id="START_TAG_:SVG:PATH" equiv-text="START_TAG_:SVG:PATH"/><x id="CLOSE_TAG_:SVG:PATH" equiv-text="CLOSE_TAG_:SVG:PATH"/><x id="CLOSE_TAG_:SVG:SVG" equiv-text="CLOSE_TAG_:SVG:SVG"/><x id="START_TAG_SPAN" equiv-text="START_TAG_SPAN"/>Stays on your device. Never paste a seed phrase.<x id="CLOSE_TAG_SPAN" equiv-text="CLOSE_TAG_SPAN"/></source>
-        <target><x id="START_TAG_:SVG:SVG" equiv-text="START_TAG_:SVG:SVG"/><x id="START_TAG_:SVG:PATH" equiv-text="START_TAG_:SVG:PATH"/><x id="CLOSE_TAG_:SVG:PATH" equiv-text="CLOSE_TAG_:SVG:PATH"/><x id="CLOSE_TAG_:SVG:SVG" equiv-text="CLOSE_TAG_:SVG:SVG"/><x id="START_TAG_SPAN" equiv-text="START_TAG_SPAN"/>只留在你的设备上。切勿粘贴助记词。<x id="CLOSE_TAG_SPAN" equiv-text="CLOSE_TAG_SPAN"/></target>
+        <source><x id="START_TAG__SVG_SVG" equiv-text="START_TAG__SVG_SVG"/><x id="START_TAG__SVG_PATH" equiv-text="START_TAG__SVG_PATH"/><x id="CLOSE_TAG__SVG_PATH" equiv-text="CLOSE_TAG__SVG_PATH"/><x id="CLOSE_TAG__SVG_SVG" equiv-text="CLOSE_TAG__SVG_SVG"/><x id="START_TAG_SPAN" equiv-text="START_TAG_SPAN"/>Stays on your device. Never paste a seed phrase.<x id="CLOSE_TAG_SPAN" equiv-text="CLOSE_TAG_SPAN"/></source>
+        <target><x id="START_TAG__SVG_SVG" equiv-text="START_TAG__SVG_SVG"/><x id="START_TAG__SVG_PATH" equiv-text="START_TAG__SVG_PATH"/><x id="CLOSE_TAG__SVG_PATH" equiv-text="CLOSE_TAG__SVG_PATH"/><x id="CLOSE_TAG__SVG_SVG" equiv-text="CLOSE_TAG__SVG_SVG"/><x id="START_TAG_SPAN" equiv-text="START_TAG_SPAN"/>只留在你的设备上。切勿粘贴助记词。<x id="CLOSE_TAG_SPAN" equiv-text="CLOSE_TAG_SPAN"/></target>
       </trans-unit>
       <trans-unit id="5cc47ade8785a1d80954242e5e6766a5763968c9" datatype="html">
         <source>Sample data</source>
@@ -35733,6 +35733,66 @@
       <trans-unit id="universe.portfolio.manage.delete-failed" datatype="html">
         <source>Local data could not be deleted. Unlock the vault and retry. Nothing was partially deleted.</source>
         <target>无法删除本地数据。请解锁保险库后重试。没有任何内容被部分删除。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.btc-title" datatype="html">
+        <source>Everything built on Bitcoin.</source>
+        <target>比特币上的一切。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.btc-lede" datatype="html">
+        <source>Collections, tokens and protocols. Live from the chain.</source>
+        <target>收藏品、代币与协议，链上实时更新。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.n-protocols" datatype="html">
+        <source>protocols</source>
+        <target>个协议</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.orbit" datatype="html">
+        <source>Protocols and collections</source>
+        <target>协议与收藏品</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.fresh-art" datatype="html">
+        <source>Fresh art</source>
+        <target>最新作品</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.find-token" datatype="html">
+        <source>Find a token</source>
+        <target>查找代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.no-token-match" datatype="html">
+        <source>No token matches “<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>”.</source>
+        <target>没有与“<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>”匹配的代币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.show-all-tokens" datatype="html">
+        <source>Show all</source>
+        <target>显示全部</target>
+      </trans-unit>
+      <trans-unit id="mempool.dir.filter" datatype="html">
+        <source>Filter protocols</source>
+        <target>筛选协议</target>
+      </trans-unit>
+      <trans-unit id="mempool.dir.all" datatype="html">
+        <source>All</source>
+        <target>全部</target>
+      </trans-unit>
+      <trans-unit id="mempool.dir.live" datatype="html">
+        <source>Live</source>
+        <target>已上线</target>
+      </trans-unit>
+      <trans-unit id="mempool.dir.not-live" datatype="html">
+        <source>Not live yet</source>
+        <target>尚未上线</target>
+      </trans-unit>
+      <trans-unit id="mempool.search.chain" datatype="html">
+        <source>Search <x id="chain" equiv-text="chainLabel"/></source>
+        <target>搜索 <x id="chain" equiv-text="chainLabel"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.search.short" datatype="html">
+        <source>Search tx, block, address</source>
+        <target>搜索交易、区块、地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.search.long" datatype="html">
+        <source>Search transaction, block, address or asset</source>
+        <target>搜索交易、区块、地址或资产</target>
       </trans-unit>
     </body>
   </file>

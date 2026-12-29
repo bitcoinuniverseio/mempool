@@ -31026,8 +31026,8 @@
         <target>Parar de comparar</target>
       </trans-unit>
       <trans-unit id="928c3f29b0b83939a2c56c9f4e608b976a36ff83" datatype="html">
-        <source><x id="START_TAG_:SVG:SVG" equiv-text="START_TAG_:SVG:SVG"/><x id="START_TAG_:SVG:PATH" equiv-text="START_TAG_:SVG:PATH"/><x id="CLOSE_TAG_:SVG:PATH" equiv-text="CLOSE_TAG_:SVG:PATH"/><x id="CLOSE_TAG_:SVG:SVG" equiv-text="CLOSE_TAG_:SVG:SVG"/><x id="START_TAG_SPAN" equiv-text="START_TAG_SPAN"/>Stays on your device. Never paste a seed phrase.<x id="CLOSE_TAG_SPAN" equiv-text="CLOSE_TAG_SPAN"/></source>
-        <target><x id="START_TAG_:SVG:SVG" equiv-text="START_TAG_:SVG:SVG"/><x id="START_TAG_:SVG:PATH" equiv-text="START_TAG_:SVG:PATH"/><x id="CLOSE_TAG_:SVG:PATH" equiv-text="CLOSE_TAG_:SVG:PATH"/><x id="CLOSE_TAG_:SVG:SVG" equiv-text="CLOSE_TAG_:SVG:SVG"/><x id="START_TAG_SPAN" equiv-text="START_TAG_SPAN"/>Fica no seu dispositivo. Nunca cole uma frase-semente.<x id="CLOSE_TAG_SPAN" equiv-text="CLOSE_TAG_SPAN"/></target>
+        <source><x id="START_TAG__SVG_SVG" equiv-text="START_TAG__SVG_SVG"/><x id="START_TAG__SVG_PATH" equiv-text="START_TAG__SVG_PATH"/><x id="CLOSE_TAG__SVG_PATH" equiv-text="CLOSE_TAG__SVG_PATH"/><x id="CLOSE_TAG__SVG_SVG" equiv-text="CLOSE_TAG__SVG_SVG"/><x id="START_TAG_SPAN" equiv-text="START_TAG_SPAN"/>Stays on your device. Never paste a seed phrase.<x id="CLOSE_TAG_SPAN" equiv-text="CLOSE_TAG_SPAN"/></source>
+        <target><x id="START_TAG__SVG_SVG" equiv-text="START_TAG__SVG_SVG"/><x id="START_TAG__SVG_PATH" equiv-text="START_TAG__SVG_PATH"/><x id="CLOSE_TAG__SVG_PATH" equiv-text="CLOSE_TAG__SVG_PATH"/><x id="CLOSE_TAG__SVG_SVG" equiv-text="CLOSE_TAG__SVG_SVG"/><x id="START_TAG_SPAN" equiv-text="START_TAG_SPAN"/>Fica no seu dispositivo. Nunca cole uma frase-semente.<x id="CLOSE_TAG_SPAN" equiv-text="CLOSE_TAG_SPAN"/></target>
       </trans-unit>
       <trans-unit id="5cc47ade8785a1d80954242e5e6766a5763968c9" datatype="html">
         <source>Sample data</source>
@@ -35732,6 +35732,66 @@
       <trans-unit id="universe.portfolio.manage.delete-failed" datatype="html">
         <source>Local data could not be deleted. Unlock the vault and retry. Nothing was partially deleted.</source>
         <target>Nada foi apagado. Desbloqueie e tente de novo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.btc-title" datatype="html">
+        <source>Everything built on Bitcoin.</source>
+        <target>Tudo o que foi criado no Bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.btc-lede" datatype="html">
+        <source>Collections, tokens and protocols. Live from the chain.</source>
+        <target>Coleções, tokens e protocolos. Ao vivo da rede.</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.n-protocols" datatype="html">
+        <source>protocols</source>
+        <target>protocolos</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.orbit" datatype="html">
+        <source>Protocols and collections</source>
+        <target>Protocolos e coleções</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.fresh-art" datatype="html">
+        <source>Fresh art</source>
+        <target>Arte nova</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.find-token" datatype="html">
+        <source>Find a token</source>
+        <target>Buscar um token</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.no-token-match" datatype="html">
+        <source>No token matches “<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>”.</source>
+        <target>Nenhum token corresponde a “<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>”.</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.show-all-tokens" datatype="html">
+        <source>Show all</source>
+        <target>Ver todos</target>
+      </trans-unit>
+      <trans-unit id="mempool.dir.filter" datatype="html">
+        <source>Filter protocols</source>
+        <target>Filtrar protocolos</target>
+      </trans-unit>
+      <trans-unit id="mempool.dir.all" datatype="html">
+        <source>All</source>
+        <target>Todos</target>
+      </trans-unit>
+      <trans-unit id="mempool.dir.live" datatype="html">
+        <source>Live</source>
+        <target>Ao vivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.dir.not-live" datatype="html">
+        <source>Not live yet</source>
+        <target>Ainda não ativos</target>
+      </trans-unit>
+      <trans-unit id="mempool.search.chain" datatype="html">
+        <source>Search <x id="chain" equiv-text="chainLabel"/></source>
+        <target>Buscar em <x id="chain" equiv-text="chainLabel"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.search.short" datatype="html">
+        <source>Search tx, block, address</source>
+        <target>Busque tx, bloco, endereço</target>
+      </trans-unit>
+      <trans-unit id="mempool.search.long" datatype="html">
+        <source>Search transaction, block, address or asset</source>
+        <target>Busque transação, bloco, endereço ou ativo</target>
       </trans-unit>
     </body>
   </file>
