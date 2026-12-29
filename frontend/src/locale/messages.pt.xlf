@@ -13497,6 +13497,58 @@
         <source>Moved</source>
         <target>Movido</target>
       </trans-unit>
+      <trans-unit id="address.activity.sold" datatype="html">
+        <source>Sold</source>
+        <target>Vendido</target>
+      </trans-unit>
+      <trans-unit id="address.activity.bought" datatype="html">
+        <source>Bought</source>
+        <target>Comprado</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.sold" datatype="html">
+        <source>Sold for</source>
+        <target>Vendido por</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.selling" datatype="html">
+        <source>Selling for</source>
+        <target>À venda por</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.many-sold" datatype="html">
+        <source><x id="INTERPOLATION"/> items sold for</source>
+        <target><x id="INTERPOLATION"/> itens vendidos por</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.many-selling" datatype="html">
+        <source><x id="INTERPOLATION"/> items selling for</source>
+        <target><x id="INTERPOLATION"/> itens à venda por</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.seller" datatype="html">
+        <source>Seller</source>
+        <target>Vendedor</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.sellers" datatype="html">
+        <source>Sellers</source>
+        <target>Vendedores</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.buyer" datatype="html">
+        <source>Buyer</source>
+        <target>Comprador</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.show-all" datatype="html">
+        <source>Show all <x id="INTERPOLATION"/></source>
+        <target>Ver todos os <x id="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="universe.sale.proof" datatype="html">
+        <source>The seller signed this price.</source>
+        <target>O vendedor assinou este preço.</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.proof-many" datatype="html">
+        <source>Each seller signed their own price.</source>
+        <target>Cada vendedor assinou o próprio preço.</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.last" datatype="html">
+        <source>Last sale</source>
+        <target>Última venda</target>
+      </trans-unit>
       <trans-unit id="address.activity.waiting-block" datatype="html">
         <source>Waiting for a block</source>
         <target>Esperando um bloco</target>

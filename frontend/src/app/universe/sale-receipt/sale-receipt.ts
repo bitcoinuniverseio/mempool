@@ -94,3 +94,15 @@ export function saleThatMoved(tx: Transaction | null | undefined, vout: number, 
   return saleReceiptOf(tx)?.sales.find(({ moved }) =>
     !!moved && moved.vout === vout && offset >= moved.offset && offset < moved.offset + moved.value) || null;
 }
+
+/** What an address bought or sold here, or null when it did neither. */
+export function tradeAt(tx: Transaction | null | undefined, address: string): { readonly kind: 'bought' | 'sold'; readonly sats: number } | null {
+  const sales = (address && saleReceiptOf(tx)?.sales) || [];
+  const total = (list: readonly CoinSale[]): number => list.reduce((sum, sale) => sum + sale.priceSats, 0);
+  const sold = sales.filter(({ seller, paidTo }) => seller === address || paidTo === address);
+  if (sold.length) {return { kind: 'sold', sats: total(sold) };}
+  // Whoever funded the purchase paid for all of it, also when the coins went to another address.
+  const paid = tx?.vin?.some(({ prevout }) => prevout?.scriptpubkey_address === address);
+  const bought = paid ? sales : sales.filter(({ moved }) => moved?.address === address);
+  return bought.length ? { kind: 'bought', sats: total(bought) } : null;
+}
