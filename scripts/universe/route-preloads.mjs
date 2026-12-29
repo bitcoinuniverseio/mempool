@@ -15,6 +15,8 @@ import { join } from 'node:path';
 const MAX_PRELOADS = 32;
 const LOADER = /\bload(?:Children|Component):\(\)=>(Promise\.all\(\[[^\]]*\]\)|\w+\.e\(\d+\))(?:\.then\(\w+\.bind\([^)]*\)\))?(?:\.then\(\w+=>\w+\.(\w+)\))?/;
 const HOME_MODULES = ['BitcoinGraphsModule', 'GraphsModule'];
+/** Where the graph pages name the charting library, which only pages with a chart need. */
+const CHARTS = /\becharts:\(\)=>(Promise\.all\(\[[^\]]*\]\)|\w+\.e\(\d+\))/;
 const SHELL_MODULE = 'MasterPageModule';
 
 /** Read by the home page before it can draw anything below the hero. */
@@ -83,6 +85,7 @@ export async function readRouteMap(dir) {
 
   const top = await routesIn([main]);
   const home = [];
+  const charts = [];
   let level = top;
   for (const module of HOME_MODULES) {
     const route = level.find(entry => entry.name === module);
@@ -90,11 +93,15 @@ export async function readRouteMap(dir) {
     const group = toFiles(route.ids);
     home.push(...group);
     level = await routesIn(group);
+    for (const name of group) {
+      const library = (await readFile(join(dir, name), 'utf8')).match(CHARTS);
+      if (library) charts.push(...toFiles([...library[1].matchAll(/\.e\((\d+)\)/g)].map(m => m[1])));
+    }
   }
   const shellRoute = top.find(entry => entry.name === SHELL_MODULE);
   const shell = shellRoute ? toFiles(shellRoute.ids) : [];
   const page = base => entry => ({ path: entry.path, files: [...new Set([...base, ...toFiles(entry.ids)])] });
-  const pages = [...(await routesIn(shell)).map(page(shell)), ...level.map(page(home))];
+  const pages = [...(await routesIn(shell)).map(page(shell)), ...level.map(page([...home, ...charts]))];
   return { home: [...new Set(home)], pages };
 }
 

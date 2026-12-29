@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Inject, Input, LOCALE_ID, OnInit } from '@angular/core';
-import { echarts, EChartsOption } from '@app/graphs/echarts';
+import type { EChartsOption } from '@app/graphs/echarts';
 import { Observable, of } from 'rxjs';
 import { catchError, map, share, startWith, switchMap, tap } from 'rxjs/operators';
 import { ApiService } from '@app/services/api.service';
@@ -13,7 +13,7 @@ import { ActivatedRoute } from '@angular/router';
 import { FiatShortenerPipe } from '@app/shared/pipes/fiat-shortener.pipe';
 import { FiatCurrencyPipe } from '@app/shared/pipes/fiat-currency.pipe';
 import { StateService } from '@app/services/state.service';
-import { chartChrome, chartDataZoomStyle, rampStops } from '@app/shared/chart-theme';
+import { chartChrome, chartDataZoomStyle, rampStops, linearGradient } from '@app/shared/chart-theme';
 
 @Component({
   selector: 'app-price-chart',
@@ -148,7 +148,7 @@ export class PriceChartComponent implements OnInit {
     this.chartOptions = {
       title: title,
       color: [
-        new echarts.graphic.LinearGradient(0, 0, 0, 1, rampStops('a')),
+        linearGradient(0, 0, 0, 1, rampStops('a')),
       ],
       animation: false,
       grid: {
