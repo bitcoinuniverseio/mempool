@@ -39,3 +39,9 @@ The Explorer main loop failed 89 times since 27 December 00:55, 82 of them with 
 Exact limits and host details are kept in UNIVERSE-PERF's private notes on the build host.
 
 `prompts/tasks/2026-12-24-explorer-outage-relay-and-routes.md` covers an earlier fee outage with a different cause (saving the history of replaced transactions).
+
+## Update 07:00
+
+- It happened again: rejected calls at 06:26 (995), 06:39 to 06:42 (4,130) and 06:53 to 06:56 (2,444). Fees failed at 06:26:56 and in the last period until about 06:59.
+- Seen live at 06:56: the queue was full of calls whose callers had already given up. The node was waiting for its own slow disk reads, and three new blocks waited with it.
+- So a caller that times out and asks again adds to the problem. Check the retry and time limits of the Explorer backend for this.
