@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { brotliCompressSync } from 'node:zlib';
 import {
-  parseBlock, parseTransaction, inscriptionsOf, reservedRuneName, runestoneOf, runeName, summarize, contentOf, transactionSummary, textProtocolOf,
+  parseBlock, parseTransaction, inscriptionsOf, reservedRuneName, runestoneOf, runeName, summarize, contentOf, provesNoContent, transactionSummary, textProtocolOf,
 } from './onchain-art.mjs';
 import { artRouteFor, createArtService, loadHidden, loadSnapshot, mergeRecent, withoutHidden } from './art-service.mjs';
 import { createHash } from 'node:crypto';
@@ -193,6 +193,16 @@ test('art routes accept only well formed paths', () => {
   assert.equal(artRouteFor(`/api/v1/art/content/${h}`), null);
   assert.equal(artRouteFor('/api/v1/art/block/xyz'), null);
   assert.equal(artRouteFor('/api/v1/artwork'), null);
+});
+
+test('a transaction proves it has no content only when nothing in it could be content', () => {
+  const read = (options) => parseTransaction(reveal(options));
+  assert.equal(provesNoContent(parseTransaction(tx({})), 0), true, 'no envelope at all');
+  assert.equal(provesNoContent(read({ type: 'image/png', body: Buffer.alloc(0) }), 0), true, 'an envelope without a body');
+  assert.equal(provesNoContent(read({ type: 'image/png', body: PNG }), 0), false, 'content');
+  assert.equal(provesNoContent(read({ type: 'image/png', body: Buffer.alloc(0), delegate: true }), 0), false, 'a delegate');
+  assert.equal(provesNoContent(read({ type: 'application/x-evil', body: PNG }), 0), false, 'a type we do not show');
+  assert.equal(provesNoContent(read({ type: 'image/png', body: PNG }), 1), false, 'an envelope we may have missed');
 });
 
 function fakeResponse() {

@@ -18,6 +18,9 @@ import { fileURLToPath } from 'node:url';
 export const MEDIA_WIDTHS = [240, 480, 960];
 const SHRINKABLE = /^image\/(?:png|jpe?g|webp|gif|avif)\b/i;
 const BODY_MAX = 24 * 1024 * 1024;
+const ABSENT_MS = 10 * 60_000;
+const WARM_RETRY_MS = 60_000;
+const WARM_RETRY_MAX_MS = 6 * 60 * 60_000;
 
 /** A width we make copies at: the smallest that covers the one asked for. */
 export function mediaWidthFor(value) {
@@ -38,17 +41,22 @@ export function requestedWidth(url) {
   return match ? mediaWidthFor(match[1]) : null;
 }
 
-/** Runs at most `limit` jobs at once; people waiting go before warm-up reads. */
+/** Runs at most `limit` jobs at once; people go before warm-up reads, which never take every place. */
 export function createQueue(limit) {
+  const idleLimit = Math.max(1, Math.ceil(limit * 0.6));
   let running = 0;
+  let idling = 0;
   const urgent = [];
   const idle = [];
   const next = () => {
     if (running >= limit) return;
-    const job = urgent.shift() || idle.shift();
+    const warm = !urgent.length;
+    if (warm && idling >= idleLimit) return;
+    const job = warm ? idle.shift() : urgent.shift();
     if (!job) return;
     running++;
-    Promise.resolve().then(job.run).then(job.resolve, job.reject).finally(() => { running--; next(); });
+    if (warm) idling++;
+    Promise.resolve().then(job.run).then(job.resolve, job.reject).finally(() => { running--; if (warm) idling--; next(); });
   };
   return {
     add(run, background = false) {
@@ -204,8 +212,15 @@ export function createMediaCache({ dir = null, shrinker = null, memoryBytes = 96
     const hit = await known(key);
     if (hit) return hit;
     const miss = missing.get(key);
-    if (miss && miss.until > now()) throw failure(miss.status, 'missing');
-    return once(key, () => reads.add(async () => {
+    if (miss && (background ? miss.warmAfter : miss.until) > now()) throw failure(miss.status, 'missing');
+    // A person never waits for a warm-up read that is still in the queue, so
+    // the two have their own flights. A warm-up read joins a person's.
+    const flight = background && !flights.has(key) ? `${key} warm` : key;
+    return once(flight, () => reads.add(async () => {
+      if (background) {
+        const read = await known(key);
+        if (read) return read;
+      }
       try {
         const found = await load();
         if (!found?.body?.length || found.body.length > BODY_MAX) throw failure(404, 'empty or oversized');
@@ -215,9 +230,16 @@ export function createMediaCache({ dir = null, shrinker = null, memoryBytes = 96
         missing.delete(key);
         return entry;
       } catch (error) {
-        // Absent art is asked for again in ten minutes, a busy source in one second.
+        // For a person, absent art is asked for again in ten minutes, a busy
+        // source in one second. Warm-up waits twice as long after each failure:
+        // nobody is looking, and the source has more urgent reads to answer.
         const absent = error?.status === 404;
-        missing.set(key, { status: absent ? 404 : 502, until: now() + (absent ? 600_000 : 1_000) });
+        const failures = (missing.get(key)?.failures || 0) + (error?.deferred ? 0 : 1);
+        const wait = Math.min((absent ? ABSENT_MS : WARM_RETRY_MS) * 2 ** Math.max(0, failures - 1), WARM_RETRY_MAX_MS);
+        // A warm-up read that was refused says nothing to a person who asks now.
+        const until = absent ? now() + ABSENT_MS : background ? missing.get(key)?.until || 0 : now() + 1_000;
+        missing.delete(key);
+        missing.set(key, { status: absent ? 404 : 502, failures, until, warmAfter: now() + wait });
         while (missing.size > 5000) missing.delete(missing.keys().next().value);
         throw error;
       }
@@ -277,6 +299,7 @@ export function createMediaCache({ dir = null, shrinker = null, memoryBytes = 96
 /**
  * The first source to answer. The second starts when the first fails or takes
  * longer than `patienceMs`, so a slow node read never holds a picture up.
+ * A failure marked `final` settles it: that source knows there is nothing.
  */
 export function firstOf(sources, patienceMs = 1200) {
   return new Promise((resolve, reject) => {
@@ -297,7 +320,11 @@ export function firstOf(sources, patienceMs = 1200) {
       }, (error) => {
         errors.push(error);
         failed++;
-        if (failed === sources.length && !settled) {
+        if (error?.final && !settled) {
+          settled = true;
+          timers.forEach(clearTimeout);
+          reject(error);
+        } else if (failed === sources.length && !settled) {
           settled = true;
           // Missing everywhere is missing; anything else may still succeed later.
           reject(errors.find((e) => e?.status !== 404) || errors[0]);

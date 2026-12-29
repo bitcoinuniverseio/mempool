@@ -64,6 +64,50 @@ test('absent art is remembered, a busy source is asked again', async () => {
   assert.equal((await cache.get('b', async () => png(10))).body.length, 10);
 });
 
+test('warm-up waits longer after every failure, and never holds a person back', async () => {
+  let clock = 0;
+  let reads = 0;
+  const cache = createMediaCache({ now: () => clock });
+  const busy = async () => { reads++; throw Object.assign(new Error('busy'), { status: 503 }); };
+  // One warm-up pass every 45 seconds for a day.
+  for (; clock < 86_400_000; clock += 45_000) await cache.get('a', busy, { background: true }).catch(() => {});
+  assert.ok(reads <= 13, `asked ${reads} times in a day`);
+  assert.equal((await cache.get('a', async () => png(10))).body.length, 10);
+
+  reads = 0;
+  const absent = async () => { reads++; throw Object.assign(new Error('gone'), { status: 404 }); };
+  for (clock = 0; clock < 86_400_000; clock += 45_000) await cache.get('b', absent, { background: true }).catch(() => {});
+  assert.ok(reads <= 9, `asked ${reads} times in a day`);
+});
+
+test('a person does not wait for a queued warm-up read of the same picture', async () => {
+  const cache = createMediaCache({ readsAtOnce: 3 });
+  let open;
+  const gate = new Promise((resolve) => { open = resolve; });
+  const slow = [cache.get('x', () => gate, { background: true }), cache.get('y', () => gate, { background: true }), cache.get('z', () => gate, { background: true })];
+  const seen = await Promise.race([
+    cache.get('z', async () => png(10)),
+    new Promise((resolve) => setTimeout(() => resolve('still waiting'), 200)),
+  ]);
+  open(png(20));
+  await Promise.all(slow);
+  assert.notEqual(seen, 'still waiting');
+});
+
+test('warm-up reads leave places free for people', async () => {
+  const queue = createQueue(5);
+  let open;
+  const gate = new Promise((resolve) => { open = resolve; });
+  let warm = 0;
+  const jobs = Array.from({ length: 8 }, () => queue.add(() => { warm++; return gate; }, true));
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(warm, 3);
+  assert.equal(await queue.add(async () => 'served'), 'served');
+  open();
+  await Promise.all(jobs);
+  assert.equal(warm, 8);
+});
+
 test('people go before warm-up reads', async () => {
   const queue = createQueue(1);
   const order = [];
@@ -81,6 +125,13 @@ test('the first source to answer wins; missing everywhere is missing', async () 
   const missing = async () => { throw Object.assign(new Error('no'), { status: 404 }); };
   await assert.rejects(firstOf([missing, missing]), { status: 404 });
   await assert.rejects(firstOf([missing, async () => { throw Object.assign(new Error('busy'), { status: 503 }); }]), { status: 503 });
+});
+
+test('a source that knows there is nothing ends the search', async () => {
+  const proven = async () => { throw Object.assign(new Error('no'), { status: 404, final: true }); };
+  let asked = false;
+  await assert.rejects(firstOf([proven, async () => { asked = true; return 1; }]), { status: 404 });
+  assert.equal(asked, false);
 });
 
 test('the folder is kept under its limit, oldest first', async () => {

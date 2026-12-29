@@ -16,7 +16,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { requestedWidth } from './media-cache.mjs';
-import { contentOf, parseBlock, parseTransaction, reservedRuneName, runestoneOf, summarize, transactionSummary } from './onchain-art.mjs';
+import { contentOf, parseBlock, parseTransaction, provesNoContent, reservedRuneName, runestoneOf, summarize, transactionSummary } from './onchain-art.mjs';
 
 const ART_PATH = /^\/api\/v1\/art\/(recent|block\/([0-9a-f]{64})|tx\/([0-9a-f]{64})|content\/([0-9a-f]{64})i(\d{1,5}))$/;
 const RECENT_BLOCKS = 24;
@@ -287,7 +287,8 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
     const hit = content.get(key);
     if (hit) return hit;
     const hex = await read(`/api/v1/tx/${txid}/hex`, 'text');
-    let found = contentOf(parseTransaction(Buffer.from(hex, 'hex')), index);
+    const tx = parseTransaction(Buffer.from(hex, 'hex'));
+    let found = contentOf(tx, index);
     if (found?.delegate && depth < 1) {
       const [, delegateTx, delegateIndex] = /^([0-9a-f]{64})i(\d+)$/.exec(found.delegate) || [];
       found = delegateTx ? await inscriptionContent(delegateTx, Number(delegateIndex), depth + 1).catch(() => null) : null;
@@ -297,6 +298,7 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
     if (!found) {
       const error = new Error('not-found');
       error.status = 404;
+      error.final = provesNoContent(tx, index);
       throw error;
     }
     content.set(key, found);

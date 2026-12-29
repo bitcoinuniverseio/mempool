@@ -26,6 +26,8 @@ const {
   ordRecordRouteFor,
   collectionPagePaths,
   pinnedHubCount,
+  hubMedia,
+  mediaPathsIn,
 } = await import('./gateway.mjs');
 
 /**
@@ -979,3 +981,28 @@ test('hub data: warm reads are saved and served at once after a restart, stale o
   }
 });
 
+test('artwork named in hub answers is only read in sizes this gateway serves', () => {
+  const key = 'a'.repeat(64);
+  const rev = 'b'.repeat(64);
+  const base = `/collection-media/assets/${key}`;
+  const text = JSON.stringify({ imageUrl: `${base}/featured?rev=${rev}`, src: `${base}/grid-1x?rev=${rev}`, srcSet: `${base}/grid-1x?rev=${rev} 1x, ${base}/grid-2x?rev=${rev} 2x` });
+  assert.deepEqual(mediaPathsIn(text), [`${base}/featured?rev=${rev}`]);
+  assert.deepEqual(mediaPathsIn(JSON.stringify({ imageUrl: `${base}/featured` })), [`${base}/featured`]);
+});
+
+test('hub artwork: a person gets three tries, warm-up one, and a refusal rests the hub', async () => {
+  const up = await hubUpstream(() => [503, '{}']);
+  try {
+    const route = (letter) => ({ upstream: up.upstream, path: `/collection-media/assets/${letter.repeat(64)}/featured`, hub: 'media' });
+    await assert.rejects(hubMedia(route('1')), { status: 503 });
+    assert.equal(up.reads(), 3);
+    await assert.rejects(hubMedia(route('2'), { background: true }), { status: 503 });
+    assert.equal(up.reads(), 4);
+    await assert.rejects(hubMedia(route('3'), { background: true }), { status: 503 });
+    assert.equal(up.reads(), 4, 'the hub is left alone after a refusal');
+    await assert.rejects(hubMedia(route('3')), { status: 503 });
+    assert.equal(up.reads(), 7, 'a person is still served');
+  } finally {
+    await up.close();
+  }
+});

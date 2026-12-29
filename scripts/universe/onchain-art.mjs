@@ -436,6 +436,17 @@ export function contentOf(tx, index) {
   return { type: charset, body };
 }
 
+/**
+ * True when the transaction itself proves `<txid>i<n>` has no content: it
+ * holds no ord envelope at all, or that one carries no body and no delegate.
+ * False means only that this reader cannot tell.
+ */
+export function provesNoContent(tx, index) {
+  const ins = inscriptionsOf(tx).find((item) => item.index === index);
+  if (ins) return !ins.delegate && ins.body.length === 0;
+  return !tx.inputs.some((input) => (input.witness || []).some((item) => item.includes('ord')));
+}
+
 /** Transaction summary: inscriptions (with kind), runestone and token operations. */
 export function transactionSummary(tx) {
   const items = inscriptionsOf(tx).map((ins) => {
