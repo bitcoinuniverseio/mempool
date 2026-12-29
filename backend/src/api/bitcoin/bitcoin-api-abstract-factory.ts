@@ -63,6 +63,8 @@ export interface BitcoinRpcCredentials {
   timeout: number;
   cookie?: string;
   maxSockets?: number;
+  /** Keeps one connection for the main update loop. Only for a pool the loop uses. */
+  keepOneForTip?: boolean;
 }
 
 export interface HealthCheckHost {

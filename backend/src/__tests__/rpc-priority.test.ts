@@ -9,7 +9,7 @@ const settle = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 3
 
 describe('connections of a node pool', () => {
   it('keeps one of four for marked calls and starts them first', () => {
-    const slots = new RpcSlots(4), started: string[] = [];
+    const slots = new RpcSlots(4, true), started: string[] = [];
     const ask = (name: string, priority = false): (() => void) => slots.acquire(priority, () => started.push(name));
     const slow = ['a', 'b', 'c', 'd', 'e'].map(name => ask(name));
     expect(started).toEqual(['a', 'b', 'c']);
@@ -21,8 +21,14 @@ describe('connections of a node pool', () => {
     expect(started.slice(5)).toEqual(['d']);
   });
 
+  it('keeps none in a pool the loop does not use', () => {
+    const slots = new RpcSlots(4, false), started: string[] = [];
+    for (const name of ['a', 'b', 'c', 'd', 'e']) { slots.acquire(false, () => started.push(name)); }
+    expect(started).toEqual(['a', 'b', 'c', 'd']);
+  });
+
   it('never opens more than the limit, frees a slot once, and forgets a call that left the queue', () => {
-    const slots = new RpcSlots(2), started: string[] = [];
+    const slots = new RpcSlots(2, true), started: string[] = [];
     const ask = (name: string): (() => void) => slots.acquire(false, () => started.push(name));
     const a = ask('a'); ask('b'); const c = ask('c'); ask('d');
     expect(started).toEqual(['a', 'b']);
@@ -55,7 +61,7 @@ describe('the node client while page reads hold their connections', () => {
       });
     });
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
-    client = new JsonRPC({ host: '127.0.0.1', port: (server.address() as any).port, timeout: 1_500, maxSockets: 8 });
+    client = new JsonRPC({ host: '127.0.0.1', port: (server.address() as any).port, timeout: 1_500, maxSockets: 8, keepOneForTip: true });
   });
   afterEach(async () => { client.agent.destroy(); server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); });
 

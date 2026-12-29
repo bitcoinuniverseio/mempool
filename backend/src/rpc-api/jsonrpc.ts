@@ -12,7 +12,7 @@ const JsonRPC = function (this: any, opts) {
   this.http = this.opts.ssl ? https : http;
   const maxSockets = this.opts.maxSockets || 8;
   this.agent = new this.http.Agent({ keepAlive: true, maxSockets, maxFreeSockets: 2 });
-  this.slots = new RpcSlots(maxSockets);
+  this.slots = new RpcSlots(maxSockets, this.opts.keepOneForTip === true);
 };
 
 /* IMPLEMENTATION-HANDOFF [WP-BE-005]

@@ -19,8 +19,9 @@ export const withoutTipPriority = <T>(run: () => T): T => tipWork.run(false, run
 export const hasTipPriority = (): boolean => tipWork.getStore() === true;
 
 /**
- * Hands out the connections of one pool. Marked calls go first, and from four
- * connections on one is kept for them, so slow reads can never hold all.
+ * Hands out the connections of one pool. Marked calls go first. A pool that
+ * the loop uses keeps one of four or more connections for them, so slow reads
+ * can never hold all. A pool without the loop must not: it would only lose one.
  * The total stays the limit of the pool.
  */
 export class RpcSlots {
@@ -30,8 +31,8 @@ export class RpcSlots {
   private active = 0;
   private activeRest = 0;
 
-  constructor(private readonly limit: number) {
-    this.restLimit = limit >= 4 ? limit - 1 : limit;
+  constructor(private readonly limit: number, keepOneForTip: boolean) {
+    this.restLimit = keepOneForTip && limit >= 4 ? limit - 1 : limit;
   }
 
   /** Calls `start` once a connection is free. The returned function gives it back, or leaves the queue. */
