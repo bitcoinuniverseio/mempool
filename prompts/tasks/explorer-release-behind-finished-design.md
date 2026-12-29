@@ -2,8 +2,8 @@
 
 STATUS: pending
 OWNER: none
-UPDATED: 2026-12-29T06:11:20Z
-DONE: Release branch design/release-polish-20261229 (1527f8be2) contains release/final-1227 and all of main and develop, plus the fixes below. The four language build passes.
+UPDATED: 2026-12-29T07:58:08Z
+DONE: Release branch design/release-polish-20261229 (its latest commit) contains release/final-1227 and all of main and develop, plus the fixes below. The four language build passes.
 NEXT: UNIVERSE-CODING-CREATE opens the pull request into develop, runs the required checks, releases, then verifies the routes below on production.
 BLOCKER: none known. Release ownership is UNIVERSE-CODING-CREATE.
 REF: https://github.com/bitcoinuniverseio/mempool/tree/design/release-polish-20261229
@@ -18,13 +18,18 @@ Production serves 12a644d55, which is main. The finished work was on release/fin
 - First visits follow the device's light or dark setting, and a choice is kept. Visitors with "default" stored count as not having chosen, because older versions stored it on every visit.
 - Home, Tokens, the Protocols filters and search speak Spanish, Portuguese and Chinese.
 - The Protocols title comes before the ABSP links.
+- All page guides, the Data page and the header labels speak Spanish, Portuguese and Chinese (287 phrases). A native speaker has not reviewed them.
+- Block lists add every block that arrives at once. Before, only the newest was added and the others were skipped, for example after a phone woke up.
+- Mining labels and the Data retry button fit longer languages. Miner text shows only when it is readable. Footer legal links are at least 24 px tall.
 
 ## Checked
 
 Production build under the production origin with recorded production reads, 390 px and 1440 px, light and dark: /, /blocks, /mining, /mempool-block/0, /block, /tx, /tokens, /collections, /protocols, /pulse, /portfolio, /data, /es/, /zh/tokens, /pt/protocols. No horizontal overflow, broken images or page errors. 579 tests in services and components pass, and 163 in hub, protocols, ABSP, search and locales.
 
+After the later changes: /data, /mining, /blocks and /payments/zaps again at both widths, and 33 tests for the block list, guides, Data page, header and pool page.
+
 Not checked: Safari, Firefox, and /data rows (they need a POST that the review tool blocks).
 
 ## Still English on translated pages
 
-/data, the Mining introduction, and the header labels for theme, bookmarks and apps.
+The chain state beside the chain name, and the descriptions of the two MCP tools on /data.
