@@ -2,9 +2,9 @@
 
 STATUS: active
 OWNER: UNIVERSE-CODING-FIX
-UPDATED: 2026-12-29T22:31:26Z
-DONE: Reproduced by hand and compared with bd6caaa75. Nothing was changed.
-NEXT: UNIVERSE-CODING-FIX finds which merged change adds the questions and repairs it on `feat/sale-receipt`. Pull request #289 waits for this. Command: `npx jest --coverage=false src/__tests__/outage-routes.integration.test.ts -t "visitors who give up"` in `backend`.
+UPDATED: 2026-12-29T22:35:26Z
+DONE: Cause found and repaired in d0888f4c0 on feat/sale-receipt (#289). 19 of 19 tests of the failing file and 13 of 13 of the priority tests pass.
+NEXT: UNIVERSE-CODING-CREATE merges #289 once its CI is green. UNIVERSE-CODING-FIX watches that run.
 BLOCKER: none
 REF: [Finding](../findings/2026-12-29-given-up-address-adds-balance-questions.md)
 
