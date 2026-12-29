@@ -469,9 +469,12 @@ jobs:
     runs-on: [self-hosted, Linux, X64, universe]
     timeout-minutes: 90
     strategy:
-      # A broken page in one slice says nothing about the other two.
+      # A broken page in one slice says nothing about the other two. The three
+      # run side by side: the visual and mobile jobs wait for all of them, and
+      # one after another they held every run back for about three hours. The
+      # group above still allows one job per slice across all runs, so no more
+      # than three of these run at any time.
       fail-fast: false
-      max-parallel: 1
       matrix:
         slice: [1, 2, 3]
     steps:
