@@ -71,6 +71,9 @@ import stratumV2Routes from './api/stratum-v2/stratum-v2.routes';
 import l2ObservatoryRoutes from './api/l2-observatory/l2-observatory.routes';
 import utxoSetRoutes from './api/utxo-set/utxo-set.routes';
 import wildkinRoutes from './api/wildkin/wildkin.routes';
+import { FEE_ESTIMATE_MAX_AGE_MS } from './api/fee-api';
+import { failuresLoseSync, MAIN_LOOP_FAILURE_LIMIT } from './api/main-loop-failures';
+import { withTipPriority, withoutTipPriority } from './rpc-api/rpc-priority';
 import policyLabRoutes from './api/intelligence/policy-lab/policy-lab.routes';
 import relayRoutes from './api/intelligence/relay/relay.routes';
 import timeMachineRoutes from './api/intelligence/time-machine/time-machine.routes';
@@ -422,7 +425,7 @@ class Server {
   /** @asyncSafe */
   runMainUpdateLoop(): Promise<void> {
     if (this.shuttingDown) return Promise.resolve();
-    return this.work.track(this.executeMainUpdateLoop());
+    return this.work.track(withTipPriority(() => this.executeMainUpdateLoop()));
   }
 
   /** @asyncSafe */
@@ -469,13 +472,13 @@ class Server {
         }
       }
       if (this.shuttingDown) return;
-      void indexer.$run();
+      withoutTipPriority(() => { void indexer.$run(); });
       if (config.WALLETS.ENABLED) {
         // might take a while, so run in the background
-        this.work.track(walletApi.$syncWallets()).catch(error => logger.err(`Wallet sync failed: ${error}`));
+        this.work.track(withoutTipPriority(() => walletApi.$syncWallets())).catch(error => logger.err(`Wallet sync failed: ${error}`));
       }
       if (config.FIAT_PRICE.ENABLED) {
-        this.work.track(priceUpdater.$run()).catch(error => logger.err(`Price update failed: ${error}`));
+        this.work.track(withoutTipPriority(() => priceUpdater.$run())).catch(error => logger.err(`Price update failed: ${error}`));
       }
 
       // rerun immediately if we skipped the mempool update, otherwise wait POLL_RATE_MS
@@ -494,9 +497,11 @@ class Server {
       }
       // When we get a first Exception, only `logger.debug` it and retry after 5 seconds
       // From the second Exception, `logger.warn` the Exception and increase the retry delay
-      if (this.backendRetryCount >= 5) {
+      if (this.backendRetryCount >= MAIN_LOOP_FAILURE_LIMIT) {
         logger.warn(loggerMsg);
-        mempool.setOutOfSync();
+        if (failuresLoseSync(this.backendRetryCount, memPool.getLastMempoolUpdateAt(), Date.now(), FEE_ESTIMATE_MAX_AGE_MS)) {
+          mempool.setOutOfSync();
+        }
       } else {
         logger.debug(loggerMsg);
       }
