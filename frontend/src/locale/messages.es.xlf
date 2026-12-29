@@ -31027,8 +31027,8 @@
         <target>Dejar de comparar</target>
       </trans-unit>
       <trans-unit id="928c3f29b0b83939a2c56c9f4e608b976a36ff83" datatype="html">
-        <source><x id="START_TAG_:SVG:SVG" equiv-text="START_TAG_:SVG:SVG"/><x id="START_TAG_:SVG:PATH" equiv-text="START_TAG_:SVG:PATH"/><x id="CLOSE_TAG_:SVG:PATH" equiv-text="CLOSE_TAG_:SVG:PATH"/><x id="CLOSE_TAG_:SVG:SVG" equiv-text="CLOSE_TAG_:SVG:SVG"/><x id="START_TAG_SPAN" equiv-text="START_TAG_SPAN"/>Stays on your device. Never paste a seed phrase.<x id="CLOSE_TAG_SPAN" equiv-text="CLOSE_TAG_SPAN"/></source>
-        <target><x id="START_TAG_:SVG:SVG" equiv-text="START_TAG_:SVG:SVG"/><x id="START_TAG_:SVG:PATH" equiv-text="START_TAG_:SVG:PATH"/><x id="CLOSE_TAG_:SVG:PATH" equiv-text="CLOSE_TAG_:SVG:PATH"/><x id="CLOSE_TAG_:SVG:SVG" equiv-text="CLOSE_TAG_:SVG:SVG"/><x id="START_TAG_SPAN" equiv-text="START_TAG_SPAN"/>Se queda en tu dispositivo. Nunca pegues una frase semilla.<x id="CLOSE_TAG_SPAN" equiv-text="CLOSE_TAG_SPAN"/></target>
+        <source><x id="START_TAG__SVG_SVG" equiv-text="START_TAG__SVG_SVG"/><x id="START_TAG__SVG_PATH" equiv-text="START_TAG__SVG_PATH"/><x id="CLOSE_TAG__SVG_PATH" equiv-text="CLOSE_TAG__SVG_PATH"/><x id="CLOSE_TAG__SVG_SVG" equiv-text="CLOSE_TAG__SVG_SVG"/><x id="START_TAG_SPAN" equiv-text="START_TAG_SPAN"/>Stays on your device. Never paste a seed phrase.<x id="CLOSE_TAG_SPAN" equiv-text="CLOSE_TAG_SPAN"/></source>
+        <target><x id="START_TAG__SVG_SVG" equiv-text="START_TAG__SVG_SVG"/><x id="START_TAG__SVG_PATH" equiv-text="START_TAG__SVG_PATH"/><x id="CLOSE_TAG__SVG_PATH" equiv-text="CLOSE_TAG__SVG_PATH"/><x id="CLOSE_TAG__SVG_SVG" equiv-text="CLOSE_TAG__SVG_SVG"/><x id="START_TAG_SPAN" equiv-text="START_TAG_SPAN"/>Se queda en tu dispositivo. Nunca pegues una frase semilla.<x id="CLOSE_TAG_SPAN" equiv-text="CLOSE_TAG_SPAN"/></target>
       </trans-unit>
       <trans-unit id="5cc47ade8785a1d80954242e5e6766a5763968c9" datatype="html">
         <source>Sample data</source>
