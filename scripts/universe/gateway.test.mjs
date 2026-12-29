@@ -13,7 +13,6 @@ const {
   contentSecurityPolicy,
   localeRedirectFor,
   spaFallbackFor,
-  hubRouteFor,
   serveHubData,
   warmHubData,
   clearHubDataCache,
@@ -747,7 +746,7 @@ test('hub data: a catalog the hub is still building never replaces the real one'
   const unfinished = JSON.stringify({ data: { revision: '', complete: false, collectionCount: 0, collections: [] } });
   const up = await hubUpstream((n) => [200, n === 2 ? real : unfinished]);
   try {
-    const route = { ...hubRouteFor('/hub/collection-cache/catalog/ordinals', '/hub/collection-cache/catalog/ordinals'), upstream: up.upstream };
+    const route = { ...routeFor('/hub/collection-cache/catalog/ordinals', '/hub/collection-cache/catalog/ordinals'), upstream: up.upstream };
     let clock = 1_000_000;
     const now = () => clock;
     const cold = recorder();
