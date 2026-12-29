@@ -38054,6 +38054,10 @@
         <source><x id="START_BOLD_TEXT"/>Not a valid address.<x id="CLOSE_BOLD_TEXT"/> Check for a typo or a missing character.</source>
         <target><x id="START_BOLD_TEXT"/>地址无效。<x id="CLOSE_BOLD_TEXT"/>请检查是否输错或缺少字符。</target>
       </trans-unit>
+      <trans-unit id="mempool.show.no-preview" datatype="html">
+        <source>No preview</source>
+        <target>无预览</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

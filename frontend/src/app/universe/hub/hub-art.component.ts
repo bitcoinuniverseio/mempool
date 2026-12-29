@@ -22,7 +22,8 @@ const MISSING_ART = new Set<string>();
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span class="art" data-clip-ok [class.loaded]="loaded" [class.waiting]="!loaded && !failed && !retrying" [class.whole]="whole" [class.pixel]="pixel" [style.--orb-hue]="hue">
-      <span class="orb" *ngIf="failed || retrying" aria-hidden="true"><svg viewBox="0 0 100 100"><text x="50" y="50">{{ glyph }}</text></svg></span>
+      <span class="stand-in" *ngIf="cover && (failed || retrying); else orb"><img class="cover" [src]="cover" alt="" loading="lazy" decoding="async"><span *ngIf="failed" class="none" i18n="@@mempool.show.no-preview">No preview</span></span>
+      <ng-template #orb><span class="orb" *ngIf="failed || retrying" aria-hidden="true"><svg viewBox="0 0 100 100"><text x="50" y="50">{{ glyph }}</text></svg></span></ng-template>
       <img *ngIf="current && !failed" [src]="current" [attr.alt]="alt" [attr.loading]="eager ? 'eager' : 'lazy'"
         decoding="async" (load)="onLoad($event)" (error)="onError()" draggable="false">
     </span>
@@ -57,6 +58,10 @@ const MISSING_ART = new Set<string>();
       transform: scale(1.03);
     }
     .loaded img { opacity: 1; transform: scale(1); }
+    /* A piece the browser cannot draw: its collection's colours, never its picture. */
+    .stand-in { position: absolute; inset: 0; display: grid; place-items: center; background: #14101c; }
+    .stand-in .cover, .loaded .stand-in .cover { opacity: 0.45; filter: blur(18px); transform: scale(1.3); object-fit: cover; }
+    .none { position: relative; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.62); color: #fff; font-size: 0.75rem; font-weight: 600; }
     /* Very tall or wide art shows whole instead of losing its head or edges. */
     .whole img { object-fit: contain; }
     .pixel img { image-rendering: pixelated; }
@@ -70,6 +75,8 @@ export class HubArtComponent implements OnChanges, OnDestroy {
   @Input() eager = false;
   @Input() pixelated = false;
   @Input() alt = '';
+  /** The collection's picture, blurred behind a piece that has no picture of its own. */
+  @Input() cover: string | null = null;
   /** How large it is drawn. The server sends a copy cut to fit. */
   @Input() size: ArtSize = 'medium';
 
@@ -133,9 +140,28 @@ export class HubArtComponent implements OnChanges, OnDestroy {
         this.cd.markForCheck();
       }, 1500 * this.attempts);
       this.cd.markForCheck();
+      if (this.attempts === 1) { void this.stopIfNotAPicture(this.src, src); }
       return;
     }
+    this.giveUp();
+  }
+
+  /** Some inscriptions are web pages or text. Asking again cannot make those a picture. */
+  private async stopIfNotAPicture(src: string, url: string): Promise<void> {
+    if (!src.includes('/ordinals/content/')) { return; }
+    try {
+      const reply = await fetch(url, { method: 'HEAD' });
+      const type = reply.headers.get('content-type') || '';
+      if (reply.ok && type && !type.startsWith('image/') && this.src === src) {
+        this.clearRetry();
+        this.giveUp();
+      }
+    } catch { /* The retries go on. */ }
+  }
+
+  private giveUp(): void {
     if (this.src) { MISSING_ART.add(this.src); }
+    this.current = null;
     this.retrying = false;
     this.failed = true;
     this.cd.markForCheck();

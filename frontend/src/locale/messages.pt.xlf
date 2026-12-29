@@ -38053,6 +38053,10 @@
         <source><x id="START_BOLD_TEXT"/>Not a valid address.<x id="CLOSE_BOLD_TEXT"/> Check for a typo or a missing character.</source>
         <target><x id="START_BOLD_TEXT"/>Endereço inválido.<x id="CLOSE_BOLD_TEXT"/> Veja se há um erro ou se falta um caractere.</target>
       </trans-unit>
+      <trans-unit id="mempool.show.no-preview" datatype="html">
+        <source>No preview</source>
+        <target>Sem prévia</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
