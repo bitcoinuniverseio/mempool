@@ -721,6 +721,8 @@ test('hub data: a read someone asked for is kept warm, then forgotten', async ()
 test('hub data: every catalog collection has its page reads pinned warm', async () => {
   clearHubDataCache();
   const catalog = { data: { collections: [{ slug: 'nodemonkes', name: 'NodeMonkes' }, { slug: 'bitcoin-frogs', name: 'Bitcoin Frogs' }, { slug: '../etc', name: 'Bad' }] } };
+  Object.assign(catalog.data, { complete: true, revision: 'abc', collectionCount: 3, readyCollectionCount: 3 });
+  catalog.data.collections.forEach(c => Object.assign(c, { collectionId: c.name, state: 'ready' }));
   const up = await hubUpstream(() => [200, JSON.stringify(catalog)]);
   try {
     assert.equal(pinnedHubCount(), 0, 'nothing is pinned before the catalog is known');
@@ -979,3 +981,64 @@ test('hub data: warm reads are saved and served at once after a restart, stale o
   }
 });
 
+test('hub data: incomplete Ordinals snapshots cannot replace a complete catalog', async () => {
+  clearHubDataCache();
+  const good = { data: { revision: 'abc', complete: true, collectionCount: 1, readyCollectionCount: 1,
+    collections: [{ collectionId: 'one', state: 'ready' }] } };
+  const bad = { data: { revision: '', complete: false, collections: [], collectionCount: 0, readyCollectionCount: 0 } };
+  let value = bad;
+  const up = await hubUpstream(() => [200, JSON.stringify(value)]);
+  const route = { upstream: up.upstream, path: '/collection-cache/catalog/ordinals', hub: 'data' };
+  const read = async t => {
+    const res = recorder();
+    await serveHubData({ method: 'GET' }, res, route, () => t);
+    return res;
+  };
+  try {
+    assert.equal((await read(100)).status, 502);
+    value = good;
+    assert.deepEqual(JSON.parse((await read(200)).body), good);
+    value = bad;
+    await warmHubData(() => 120000);
+    assert.deepEqual(JSON.parse((await read(86400000)).body), good);
+    await warmHubData(() => 86400000);
+    value = { data: { ...good.data, revision: 'new' } };
+    await warmHubData(() => 86400001);
+    assert.deepEqual(JSON.parse((await read(86400002)).body), value);
+  } finally {
+    clearHubDataCache();
+    await up.close();
+  }
+});
+
+test('hub data: restore only complete Ordinals snapshots across a prolonged outage', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'catalog-cache-'));
+  try {
+    clearHubDataCache();
+    const file = join(dir, 'hub-cache.json');
+    const upstream = new URL(process.env.UNIVERSE_GATEWAY_HUB || 'https://api.bitcoinuniverse.io').href;
+    const path = '/collection-cache/catalog/ordinals';
+    const now = () => 86400000;
+    const write = data => writeFileSync(file, JSON.stringify({ v: 1, upstream, rows: [
+      { path, at: 1000, body: Buffer.from(JSON.stringify({ data })).toString('base64') },
+    ] }));
+    write({ complete: false, collections: [] });
+    assert.equal(loadHubCache(file, now), 0);
+    const good = { revision: 'r', complete: true, collectionCount: 1, readyCollectionCount: 1,
+      collections: [{ collectionId: 'one', state: 'ready' }] };
+    write({ ...good, collectionCount: 2 });
+    assert.equal(loadHubCache(file, now), 0);
+    write(good);
+    assert.equal(loadHubCache(file, now), 1);
+    const res = recorder();
+    await serveHubData({ method: 'GET' }, res, { upstream: 'http://127.0.0.1:9', path, hub: 'data' }, now);
+    assert.deepEqual(JSON.parse(res.body).data, good);
+    assert.equal(res.headers['x-hub-cache'], 'stale');
+  } finally {
+    clearHubDataCache();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
