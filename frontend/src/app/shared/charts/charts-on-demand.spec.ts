@@ -4,9 +4,10 @@ import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { echarts } from '@app/graphs/echarts';
 import { registerWorldMap } from '@app/graphs/world-map';
-import { linearGradient } from '@app/shared/chart-theme';
+import { chartChrome, linearGradient } from '@app/shared/chart-theme';
 
-const stops = [{ offset: 0, color: '#c40059' }, { offset: 0.5, color: '#a3006baa' }, { offset: 1, color: '#5b2fa600' }];
+const [first, second, third] = chartChrome().series;
+const stops = [{ offset: 0, color: first }, { offset: 0.5, color: second + 'aa' }, { offset: 1, color: third + '00' }];
 
 function draw(gradient: unknown): string {
   const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width: 400, height: 200 });
