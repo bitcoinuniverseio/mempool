@@ -970,13 +970,12 @@ jobs:
   # nothing about the platform half this work was written for.
   mobile-engines:
     name: WebKit and Firefox
-    # Last, and alone. This job runs in a container, and when another job of the
-    # same run ends, the build host's clean-up takes the container's processes
-    # for that job's leftovers. It stopped runs 51706062839 and 51741324648 that
-    # way, half way through and with no fault found. A failure in
-    # another job does not skip this one, so one run still reports everything.
-    needs: [docs, backend, frontend, visual, mobile]
-    if: ${{ !cancelled() && needs.frontend.result == 'success' }}
+    # Starts with the build, beside the other browser jobs. It is the longest
+    # job of the run. From 25 December it waited for all others, because the build
+    # host's clean-up stopped this container when another job of the run ended.
+    # That clean-up was repaired the same day and now stops only what its own
+    # runner started.
+    needs: frontend-build
     concurrency:
       group: universe-ci-mobile-engines
       cancel-in-progress: false

@@ -45,16 +45,16 @@ test('focused Firefox regression shares the established container launch environ
   assert.throws(() => validate(misplaced));
 });
 
-test('no other job of the run can end while the container job is running', () => {
+test('the longest browser job starts with the build and waits for nothing else', () => {
   const source = workflow('universe-ci');
-  const names = [...source.slice(source.indexOf('\njobs:\n')).matchAll(/^  ([A-Za-z_][\w-]*):$/gm)].map(match => match[1]);
-  const job = name => source.slice(source.indexOf(`\n  ${name}:\n`)).slice(1).split(/\n  [A-Za-z_][\w-]*:\n/)[0];
-  const needs = name => (job(name).match(/^    needs: \[?([^\]\n]+)/m)?.[1] ?? '').split(',').map(item => item.trim()).filter(Boolean);
-  const before = (name, seen = new Set()) => { for (const need of needs(name)) { if (!seen.has(need)) { seen.add(need); before(need, seen); } } return seen; };
-  assert.deepEqual(names.filter(name => /^    container:/m.test(job(name))), ['mobile-engines']);
-  const waited = before('mobile-engines');
-  assert.deepEqual(names.filter(name => name !== 'mobile-engines' && !waited.has(name)), []);
-  assert.match(job('mobile-engines'), /if: \$\{\{ !cancelled\(\) && needs\.frontend\.result == 'success' \}\}/);
+  const job = name => source.slice(source.indexOf(`\n  ${name}:\n`)).slice(1).split(/\n  [a-z][a-z-]*:\n/)[0];
+  const engines = job('mobile-engines');
+  assert.match(engines, /^    needs: frontend-build$/m);
+  // Without its own condition it is skipped only when the build failed, and
+  // then the required check "Frontend build" is red.
+  assert.doesNotMatch(engines, /^    if:/m);
+  assert.match(job('frontend'), /^    needs: \[frontend-build, routes\]$/m);
+  assert.match(job('frontend'), /^    if: always\(\)$/m);
 });
 
 test('smoke origin remains one literal argument in every actual smoke command', () => {
