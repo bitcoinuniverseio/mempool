@@ -2,7 +2,7 @@
 
 STATUS: pending
 OWNER: none
-UPDATED: 2026-12-29T07:58:08Z
+UPDATED: 2026-12-29T09:10:56Z
 DONE: Release branch design/release-polish-20261229 (its latest commit) contains release/final-1227 and all of main and develop, plus the fixes below. The four language build passes.
 NEXT: UNIVERSE-CODING-CREATE opens the pull request into develop, runs the required checks, releases, then verifies the routes below on production.
 BLOCKER: none known. Release ownership is UNIVERSE-CODING-CREATE.
@@ -21,6 +21,7 @@ Production serves 12a644d55, which is main. The finished work was on release/fin
 - All page guides, the Data page and the header labels speak Spanish, Portuguese and Chinese (287 phrases), and so do the code tool (/tools) and AI agents (/agents), 141 more. A native speaker has not reviewed them.
 - Block lists add every block that arrives at once. Before, only the newest was added and the others were skipped, for example after a phone woke up.
 - System status says Unknown, not Down, when a reading is missing or outdated. A device clock that runs a few seconds slow also made every healthy chain look down. chain-health.spec.ts still rejects readings from the future on purpose, so such a visitor now sees Unknown.
+- The FAQ answers are about a quarter of their former length (3,754 to 1,004 words) and, like System status, speak Spanish, Portuguese and Chinese. The Universe Lens answer was empty. On phones a linked question opened without its answer, and links inside answers did not open their question. All three are fixed.
 - Mining labels and the Data retry button fit longer languages. Miner text shows only when it is readable. Footer legal links are at least 24 px tall.
 
 ## Checked
@@ -29,8 +30,10 @@ Production build under the production origin with recorded production reads, 390
 
 After the later changes: /data, /mining, /blocks and /payments/zaps again at both widths, and 33 tests for the block list, guides, Data page, header and pool page.
 
+The FAQ and System status in all four languages, plus 7 tests; FAQ links followed at both widths, including Back. The two block audit questions stay hidden while audits are off, so they were not seen in a browser.
+
 Not checked: Safari, Firefox, and /data rows (they need a POST that the review tool blocks).
 
 ## Still English on translated pages
 
-The chain state beside the chain name, System status, the FAQ and API reference, the descriptions of the two MCP tools on /data, and explanations the server sends inside Details on /tools. Answers on /tools were checked by tests, not in a translated browser session.
+The chain state beside the chain name, the API reference, the descriptions of the two MCP tools on /data, and explanations the server sends inside Details on /tools. Answers on /tools were checked by tests, not in a translated browser session.

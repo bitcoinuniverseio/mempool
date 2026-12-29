@@ -37505,6 +37505,554 @@
         <source>From <x id="date"/></source>
         <target>A partir de <x id="date"/></target>
       </trans-unit>
+      <trans-unit id="mempool.status.status" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.check-again" datatype="html">
+        <source>Check again</source>
+        <target>Verificar de novo</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.chains" datatype="html">
+        <source>Chains</source>
+        <target>Redes</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.parts" datatype="html">
+        <source>Parts</source>
+        <target>Partes</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.no-answer" datatype="html">
+        <source>No answer</source>
+        <target>Sem resposta</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.no-chains" datatype="html">
+        <source>We could not check the chains just now. Try again in a moment.</source>
+        <target>Não foi possível verificar as redes agora. Tente de novo em instantes.</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.features" datatype="html">
+        <source>Bitcoin features</source>
+        <target>Recursos do Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.indexers" datatype="html">
+        <source>Protocol indexers</source>
+        <target>Indexadores de protocolos</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.indexers-ready" datatype="html">
+        <source>Protocol indexers up to date</source>
+        <target>Indexadores de protocolos em dia</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.show" datatype="html">
+        <source>Show each indexer</source>
+        <target>Ver cada indexador</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.protocol-status" datatype="html">
+        <source>Protocol status</source>
+        <target>Status dos protocolos</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.protocols" datatype="html">
+        <source>Protocols</source>
+        <target>Protocolos</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.chain" datatype="html">
+        <source>Chain</source>
+        <target>Rede</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.up-to" datatype="html">
+        <source>Up to block</source>
+        <target>Até o bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.more" datatype="html">
+        <source>More tools</source>
+        <target>Mais ferramentas</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.network" datatype="html">
+        <source>Network</source>
+        <target>Rede</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.replacements" datatype="html">
+        <source>Replacements</source>
+        <target>Substituições</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.source" datatype="html">
+        <source>Source code</source>
+        <target>Código-fonte</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.agents" datatype="html">
+        <source>Agents</source>
+        <target>Agentes</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.checking" datatype="html">
+        <source>Checking...</source>
+        <target>Verificando...</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.all-ok" datatype="html">
+        <source>Everything is working</source>
+        <target>Tudo funcionando</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.some" datatype="html">
+        <source>Working, some features are catching up</source>
+        <target>Funcionando, alguns recursos estão se atualizando</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.unchecked" datatype="html">
+        <source>We could not check just now</source>
+        <target>Não foi possível verificar agora</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.trouble" datatype="html">
+        <source>Having trouble right now</source>
+        <target>Com problemas no momento</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.blocks" datatype="html">
+        <source>Blocks</source>
+        <target>Blocos</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.addresses" datatype="html">
+        <source>Addresses</source>
+        <target>Endereços</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.mempool" datatype="html">
+        <source>Mempool</source>
+        <target>Mempool</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.catching-up" datatype="html">
+        <source>Catching up</source>
+        <target>Atualizando</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.working" datatype="html">
+        <source>Working</source>
+        <target>Funcionando</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.partly" datatype="html">
+        <source>Partly working</source>
+        <target>Funcionando em parte</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.unknown" datatype="html">
+        <source>Unknown</source>
+        <target>Desconhecido</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.down" datatype="html">
+        <source>Down</source>
+        <target>Fora do ar</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.charts" datatype="html">
+        <source>Mempool charts</source>
+        <target>Gráficos da mempool</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.mining" datatype="html">
+        <source>Mining</source>
+        <target>Mineração</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.lookup" datatype="html">
+        <source>Address lookup</source>
+        <target>Busca de endereços</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.lightning" datatype="html">
+        <source>Lightning Network</source>
+        <target>Rede Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.insights" datatype="html">
+        <source>Mempool insights</source>
+        <target>Análises da mempool</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.prices" datatype="html">
+        <source>Prices</source>
+        <target>Preços</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.audit" datatype="html">
+        <source>Block audit</source>
+        <target>Auditoria de blocos</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.pqsb" datatype="html">
+        <source>Espresso PQSB-SegWit feed</source>
+        <target>Dados do Espresso PQSB-SegWit</target>
+      </trans-unit>
+      <trans-unit id="mempool.status.checked" datatype="html">
+        <source>Checked <x id="INTERPOLATION"/></source>
+        <target>Verificado às <x id="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.status.latest" datatype="html">
+        <source>Latest block <x id="START_LINK"/><x id="INTERPOLATION"/><x id="CLOSE_LINK"/></source>
+        <target>Último bloco <x id="START_LINK"/><x id="INTERPOLATION"/><x id="CLOSE_LINK"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.status.count" datatype="html">
+        <source><x id="INTERPOLATION"/> of <x id="INTERPOLATION_1"/> indexers up to date</source>
+        <target><x id="INTERPOLATION"/> de <x id="INTERPOLATION_1"/> indexadores em dia</target>
+      </trans-unit>
+      <trans-unit id="faq.basics" datatype="html">
+        <source>Basics</source>
+        <target>O básico</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-a-mempool" datatype="html">
+        <source>What is a mempool?</source>
+        <target>O que é uma mempool?</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-a-mempool.1" datatype="html">
+        <source>The waiting room for transactions that are not in a block yet. Each node keeps its own, so two nodes can show slightly different lists.</source>
+        <target>A sala de espera das transações que ainda não estão em um bloco. Cada nó tem a sua, então dois nós podem mostrar listas um pouco diferentes.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-a-mempool-explorer" datatype="html">
+        <source>What is a mempool explorer?</source>
+        <target>O que é um explorador de mempool?</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-a-mempool-explorer.1" datatype="html">
+        <source>It shows waiting transactions grouped into the blocks we expect next. The line separates expected blocks from confirmed ones.</source>
+        <target>Mostra as transações em espera agrupadas nos próximos blocos que esperamos. A linha separa os blocos esperados dos confirmados.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-a-blockchain" datatype="html">
+        <source>What is a blockchain?</source>
+        <target>O que é uma blockchain?</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-a-blockchain.1" datatype="html">
+        <source>A shared public record of every transaction. Miners add to it one block at a time.</source>
+        <target>Um registro público e compartilhado de todas as transações. Os mineradores o ampliam bloco a bloco.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-a-block-explorer" datatype="html">
+        <source>What is a block explorer?</source>
+        <target>O que é um explorador de blocos?</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-a-block-explorer.1" datatype="html">
+        <source>A search engine for a blockchain. Look up any block, transaction or address.</source>
+        <target>Um buscador para a blockchain. Encontre qualquer bloco, transação ou endereço.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-mining" datatype="html">
+        <source>What is mining?</source>
+        <target>O que é mineração?</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-mining.1" datatype="html">
+        <source>Miners gather waiting transactions into a block and race to solve a hard puzzle. The first to solve it adds the block and earns the new coins and the fees.</source>
+        <target>Os mineradores reúnem transações em espera em um bloco e competem para resolver um problema difícil. O primeiro a conseguir adiciona o bloco e ganha as moedas novas e as taxas.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-mining.2" datatype="html">
+        <source>That is why transactions with higher fees usually go first.</source>
+        <target>Por isso as transações com taxas mais altas costumam ir primeiro.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-are-mining-pools" datatype="html">
+        <source>What are mining pools?</source>
+        <target>O que são pools de mineração?</target>
+      </trans-unit>
+      <trans-unit id="faq.what-are-mining-pools.1" datatype="html">
+        <source>Groups of miners who work together and share the rewards, so each one is paid more regularly.</source>
+        <target>Grupos de mineradores que trabalham juntos e dividem as recompensas, para que cada um receba com mais regularidade.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-are-vb-wu" datatype="html">
+        <source>What are virtual bytes (vB) and weight units (WU)?</source>
+        <target>O que são bytes virtuais (vB) e unidades de peso (WU)?</target>
+      </trans-unit>
+      <trans-unit id="faq.what-are-vb-wu.1" datatype="html">
+        <source>They measure how much block space a transaction takes. 1 vB is 4 WU, and a block holds up to 4,000,000 WU.</source>
+        <target>Medem quanto espaço uma transação ocupa no bloco. 1 vB são 4 WU e um bloco comporta até 4.000.000 WU.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-are-vb-wu.2" datatype="html">
+        <source>Size depends on the number of inputs, outputs and signatures, not on the amount sent. Bigger transactions pay more.</source>
+        <target>O tamanho depende do número de entradas, saídas e assinaturas, não do valor enviado. Transações maiores pagam mais.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-svb" datatype="html">
+        <source>What is sat/vB?</source>
+        <target>O que é sat/vB?</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-svb.1" datatype="html">
+        <source>The fee rate: how many satoshis you pay for each virtual byte. A higher rate usually confirms sooner.</source>
+        <target>A taxa por tamanho: quantos satoshis você paga por byte virtual. Uma taxa maior costuma confirmar antes.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-svb.2" datatype="html">
+        <source>Rates change all the time. Check the <x id="START_LINK"/>current fees<x id="CLOSE_LINK"/> before you send.</source>
+        <target>As taxas mudam o tempo todo. Veja as <x id="START_LINK"/>taxas atuais<x id="CLOSE_LINK"/> antes de enviar.</target>
+      </trans-unit>
+      <trans-unit id="faq.help-stuck-transaction" datatype="html">
+        <source>Help! My transaction is stuck</source>
+        <target>Ajuda! Minha transação está presa</target>
+      </trans-unit>
+      <trans-unit id="faq.why-is-transaction-stuck-in-mempool" datatype="html">
+        <source>Why isn't my transaction confirming?</source>
+        <target>Por que minha transação não confirma?</target>
+      </trans-unit>
+      <trans-unit id="faq.why-is-transaction-stuck-in-mempool.1" datatype="html">
+        <source>Its fee rate is probably lower than what others are paying right now. It either confirms in full or not at all, so it can never be half done.</source>
+        <target>Provavelmente a taxa dela é menor do que a que outros pagam agora. Ela confirma por inteiro ou não confirma, então nunca fica pela metade.</target>
+      </trans-unit>
+      <trans-unit id="faq.why-is-transaction-stuck-in-mempool.2" datatype="html">
+        <source>You can wait, or <x id="START_LINK"/>speed it up<x id="CLOSE_LINK"/>.</source>
+        <target>Você pode esperar ou <x id="START_LINK"/>acelerá-la<x id="CLOSE_LINK"/>.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-to-get-transaction-confirmed-quickly" datatype="html">
+        <source>How can I get my transaction confirmed more quickly?</source>
+        <target>Como posso acelerar a confirmação da minha transação?</target>
+      </trans-unit>
+      <trans-unit id="faq.how-to-get-transaction-confirmed-quickly.1" datatype="html">
+        <source>Raise its fee in the wallet you sent it from:</source>
+        <target>Aumente a taxa na carteira de onde você enviou:</target>
+      </trans-unit>
+      <trans-unit id="faq.how-to-get-transaction-confirmed-quickly.2" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Replace it (RBF).<x id="CLOSE_BOLD_TEXT"/> Send the same payment again with a higher fee.</source>
+        <target><x id="START_BOLD_TEXT"/>Substitua (RBF).<x id="CLOSE_BOLD_TEXT"/> Envie o mesmo pagamento de novo com uma taxa maior.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-to-get-transaction-confirmed-quickly.3" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Pull it along (CPFP).<x id="CLOSE_BOLD_TEXT"/> Spend coins you received in it, with a high fee that covers both.</source>
+        <target><x id="START_BOLD_TEXT"/>Puxe-a junto (CPFP).<x id="CLOSE_BOLD_TEXT"/> Gaste moedas que você recebeu nela, com uma taxa alta que cubra as duas.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-to-get-transaction-confirmed-quickly.4" datatype="html">
+        <source>Not sure how? Ask your wallet or exchange.</source>
+        <target>Não sabe como? Pergunte à sua carteira ou corretora.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-prevent-stuck-transaction" datatype="html">
+        <source>How can I prevent a transaction from getting stuck in the future?</source>
+        <target>Como evitar que uma transação fique presa no futuro?</target>
+      </trans-unit>
+      <trans-unit id="faq.how-prevent-stuck-transaction.1" datatype="html">
+        <source>Check the <x id="START_LINK"/>current fees<x id="CLOSE_LINK"/> and pick the speed you need. If your wallet offers RBF, turn it on so you can raise the fee later.</source>
+        <target>Veja as <x id="START_LINK"/>taxas atuais<x id="CLOSE_LINK"/> e escolha a velocidade de que precisa. Se sua carteira oferece RBF, ative-o para poder aumentar a taxa depois.</target>
+      </trans-unit>
+      <trans-unit id="faq.using-this-website" datatype="html">
+        <source>Using this website</source>
+        <target>Usar este site</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-transactions" datatype="html">
+        <source>How can I look up a transaction?</source>
+        <target>Como busco uma transação?</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-transactions.1" datatype="html">
+        <source>Paste its transaction ID into the search box.</source>
+        <target>Cole o ID da transação na busca.</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-addresses" datatype="html">
+        <source>How can I look up an address?</source>
+        <target>Como busco um endereço?</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-addresses.1" datatype="html">
+        <source>Paste the address into the search box.</source>
+        <target>Cole o endereço na busca.</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-blocks" datatype="html">
+        <source>How can I look up a block?</source>
+        <target>Como busco um bloco?</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-blocks.1" datatype="html">
+        <source>Type its number or paste its hash into the search box.</source>
+        <target>Digite o número ou cole o hash na busca.</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-fee-estimates" datatype="html">
+        <source>How can I look up fee estimates?</source>
+        <target>Onde vejo as taxas estimadas?</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-fee-estimates.1" datatype="html">
+        <source>They are on the <x id="START_LINK"/>home page<x id="CLOSE_LINK"/>. Pick by how long you can wait:</source>
+        <target>Estão na <x id="START_LINK"/>página inicial<x id="CLOSE_LINK"/>. Escolha conforme o tempo que você pode esperar:</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-fee-estimates.2" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Next block:<x id="CLOSE_BOLD_TEXT"/> the middle rate of the first expected block.</source>
+        <target><x id="START_BOLD_TEXT"/>Próximo bloco:<x id="CLOSE_BOLD_TEXT"/> a taxa mediana do primeiro bloco esperado.</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-fee-estimates.3" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>About 30 min and about 1 hour:<x id="CLOSE_BOLD_TEXT"/> lower rates, based on the blocks after it.</source>
+        <target><x id="START_BOLD_TEXT"/>Cerca de 30 min e cerca de 1 hora:<x id="CLOSE_BOLD_TEXT"/> taxas menores, com base nos blocos seguintes.</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-fee-estimates.4" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Cheapest:<x id="CLOSE_BOLD_TEXT"/> for when you are in no rush.</source>
+        <target><x id="START_BOLD_TEXT"/>Mais barata:<x id="CLOSE_BOLD_TEXT"/> para quando você não tem pressa.</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-fee-estimates.5" datatype="html">
+        <source>These are estimates. No fee guarantees a time.</source>
+        <target>São estimativas. Nenhuma taxa garante um prazo.</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-historical-trends" datatype="html">
+        <source>How can I explore historical trends?</source>
+        <target>Como exploro tendências históricas?</target>
+      </trans-unit>
+      <trans-unit id="faq.looking-up-historical-trends.1" datatype="html">
+        <source>Open <x id="START_LINK"/>Charts<x id="CLOSE_LINK"/> to see the mempool and transactions over time.</source>
+        <target>Abra <x id="START_LINK"/>Gráficos<x id="CLOSE_LINK"/> para ver a mempool e as transações ao longo do tempo.</target>
+      </trans-unit>
+      <trans-unit id="faq.advanced" datatype="html">
+        <source>Advanced</source>
+        <target>Avançado</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-full-mempool" datatype="html">
+        <source>What does it mean for the mempool to be "full"?</source>
+        <target>O que significa a mempool estar "cheia"?</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-full-mempool.1" datatype="html">
+        <source>Most nodes keep up to 300 MB of waiting transactions. Past that they drop the cheapest ones and raise their minimum fee.</source>
+        <target>A maioria dos nós guarda até 300 MB de transações em espera. Acima disso, descartam as mais baratas e aumentam a taxa mínima.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-full-mempool.2" datatype="html">
+        <source>When it is full, pay more than the minimum fee shown on the <x id="START_LINK"/>home page<x id="CLOSE_LINK"/>.</source>
+        <target>Quando estiver cheia, pague mais que a taxa mínima mostrada na <x id="START_LINK"/>página inicial<x id="CLOSE_LINK"/>.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-big-is-mempool-used-by-mempool-space" datatype="html">
+        <source>How big is the mempool used by this explorer?</source>
+        <target>Qual é o tamanho da mempool deste explorador?</target>
+      </trans-unit>
+      <trans-unit id="faq.how-big-is-mempool-used-by-mempool-space.1" datatype="html">
+        <source>Much larger than the usual 300 MB, so cheap transactions stay visible even when the network is busy. We also run nodes with the usual limit to know the lowest fee most nodes accept.</source>
+        <target>Bem maior que os 300 MB usuais, então transações baratas continuam visíveis mesmo com a rede cheia. Também usamos nós com o limite usual para saber a menor taxa que a maioria aceita.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-memory-usage" datatype="html">
+        <source>What is memory usage?</source>
+        <target>O que é o uso de memória?</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-memory-usage.1" datatype="html">
+        <source>The memory our node uses to hold waiting transactions. It is always more than their combined size, and it can pass 300 MB because our node has a higher limit.</source>
+        <target>A memória que nosso nó usa para guardar as transações em espera. É sempre maior que a soma dos tamanhos e pode passar de 300 MB porque nosso nó tem um limite maior.</target>
+      </trans-unit>
+      <trans-unit id="faq.why-empty-blocks" datatype="html">
+        <source>Why are there empty blocks?</source>
+        <target>Por que existem blocos vazios?</target>
+      </trans-unit>
+      <trans-unit id="faq.why-empty-blocks.1" datatype="html">
+        <source>Right after a block is found, pools start on the next one before they have checked which transactions are still waiting. If they find it in those first moments, it is empty. It still helps secure the chain.</source>
+        <target>Logo após um bloco ser encontrado, os pools começam o próximo antes de verificar quais transações ainda esperam. Se o encontram nesses primeiros instantes, ele sai vazio. Mesmo assim, ajuda a proteger a rede.</target>
+      </trans-unit>
+      <trans-unit id="faq.why-block-timestamps-dont-always-increase" datatype="html">
+        <source>Why don't block timestamps always increase?</source>
+        <target>Por que os horários dos blocos nem sempre aumentam?</target>
+      </trans-unit>
+      <trans-unit id="faq.why-block-timestamps-dont-always-increase.1" datatype="html">
+        <source>Miners set the time themselves. It only has to be later than the median of the last 11 blocks and at most two hours ahead, so two blocks can look out of order.</source>
+        <target>Os próprios mineradores definem o horário. Ele só precisa ser posterior à mediana dos últimos 11 blocos e no máximo duas horas adiantado, então dois blocos podem parecer fora de ordem.</target>
+      </trans-unit>
+      <trans-unit id="faq.why-dont-fee-ranges-match" datatype="html">
+        <source>Why doesn't the fee range shown for a block match the feerates of transactions within the block?</source>
+        <target>Por que a faixa de taxas de um bloco não bate com as taxas das transações dele?</target>
+      </trans-unit>
+      <trans-unit id="faq.why-dont-fee-ranges-match.1" datatype="html">
+        <source>We show the rate that was really needed to get in. A cheap transaction can get in because a later one paid extra for both (CPFP), so we count their combined rate.</source>
+        <target>Mostramos a taxa realmente necessária para entrar. Uma transação barata pode entrar porque outra posterior pagou a mais pelas duas (CPFP), então contamos a taxa combinada.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-block-audits-work" datatype="html">
+        <source>How do block audits work?</source>
+        <target>Como funcionam as auditorias de blocos?</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-block-audits-work.1" datatype="html">
+        <source>We compare the block we expected with the block that was mined. Differences can hint that a miner added or left out transactions on purpose. Colors show why:</source>
+        <target>Comparamos o bloco que esperávamos com o que foi minerado. As diferenças podem indicar que um minerador incluiu ou deixou de fora transações de propósito. As cores mostram o motivo:</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-block-audits-work.2" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Added.<x id="CLOSE_BOLD_TEXT"/> In the block, but we did not expect it.</source>
+        <target><x id="START_BOLD_TEXT"/>Adicionada.<x id="CLOSE_BOLD_TEXT"/> Está no bloco, mas não a esperávamos.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-block-audits-work.3" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Recently broadcasted.<x id="CLOSE_BOLD_TEXT"/> Seen under 3 minutes before the block, so the miner may not have had it.</source>
+        <target><x id="START_BOLD_TEXT"/>Transmitida recentemente.<x id="CLOSE_BOLD_TEXT"/> Vista menos de 3 minutos antes do bloco, então talvez o minerador não a tivesse.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-block-audits-work.4" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Marginal fee.<x id="CLOSE_BOLD_TEXT"/> Its fee was on the edge, so either result is normal.</source>
+        <target><x id="START_BOLD_TEXT"/>Taxa marginal.<x id="CLOSE_BOLD_TEXT"/> A taxa estava no limite, então qualquer resultado é normal.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-block-audits-work.5" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Removed.<x id="CLOSE_BOLD_TEXT"/> Expected with a good fee, but missing. The miner may have left it out on purpose.</source>
+        <target><x id="START_BOLD_TEXT"/>Removida.<x id="CLOSE_BOLD_TEXT"/> Esperada e com boa taxa, mas ausente. Talvez o minerador a tenha deixado de fora de propósito.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-block-audits-work.6" datatype="html">
+        <source>Only removed transactions lower <x id="START_LINK"/>block health<x id="CLOSE_LINK"/>.</source>
+        <target>Só as transações removidas reduzem a <x id="START_LINK"/>saúde do bloco<x id="CLOSE_LINK"/>.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-block-health" datatype="html">
+        <source>What is block health?</source>
+        <target>O que é a saúde do bloco?</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-block-health.1" datatype="html">
+        <source>How complete a block is. 100% means nothing seems to have been left out on purpose.</source>
+        <target>O quanto um bloco está completo. 100% significa que nada parece ter sido deixado de fora de propósito.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-block-health.2" datatype="html">
+        <source>We divide the expected transactions that made it in by that number plus the <x id="START_LINK"/>removed<x id="CLOSE_LINK"/> ones. Very new and marginal transactions do not count against it.</source>
+        <target>Dividimos as transações esperadas que entraram por esse número mais as <x id="START_LINK"/>removidas<x id="CLOSE_LINK"/>. As muito recentes e as marginais não contam contra.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-mempool-lens-work" datatype="html">
+        <source>How does Universe Lens work?</source>
+        <target>Como funciona a Lente Universe?</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-mempool-lens-work.1" datatype="html">
+        <source>Open a <x id="START_LINK"/>block<x id="CLOSE_LINK"/>, tap the lens and pick filters. Matching transactions light up. The less obvious filters:</source>
+        <target>Abra um <x id="START_LINK"/>bloco<x id="CLOSE_LINK"/>, toque na lente e escolha filtros. As transações correspondentes se acendem. Os filtros menos óbvios:</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-mempool-lens-work.2" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>RBF enabled:<x id="CLOSE_BOLD_TEXT"/> the sender can still raise the fee.</source>
+        <target><x id="START_BOLD_TEXT"/>RBF enabled:<x id="CLOSE_BOLD_TEXT"/> quem envia ainda pode aumentar a taxa.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-mempool-lens-work.3" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Replacement:<x id="CLOSE_BOLD_TEXT"/> took the place of an earlier version.</source>
+        <target><x id="START_BOLD_TEXT"/>Replacement:<x id="CLOSE_BOLD_TEXT"/> substituiu uma versão anterior.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-mempool-lens-work.4" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Paid for by child:<x id="CLOSE_BOLD_TEXT"/> a later transaction paid extra to speed it up.</source>
+        <target><x id="START_BOLD_TEXT"/>Paid for by child:<x id="CLOSE_BOLD_TEXT"/> uma transação posterior pagou a mais para acelerá-la.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-mempool-lens-work.5" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Pays for parent:<x id="CLOSE_BOLD_TEXT"/> pays extra to speed up an earlier one.</source>
+        <target><x id="START_BOLD_TEXT"/>Pays for parent:<x id="CLOSE_BOLD_TEXT"/> paga a mais para acelerar uma anterior.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-mempool-lens-work.6" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Fake pubkey:<x id="CLOSE_BOLD_TEXT"/> data hidden inside an address key. This is a best guess.</source>
+        <target><x id="START_BOLD_TEXT"/>Fake pubkey:<x id="CLOSE_BOLD_TEXT"/> dados escondidos na chave de um endereço. É uma estimativa.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-mempool-lens-work.7" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Coinjoin:<x id="CLOSE_BOLD_TEXT"/> several people mix coins for privacy.</source>
+        <target><x id="START_BOLD_TEXT"/>Coinjoin:<x id="CLOSE_BOLD_TEXT"/> várias pessoas misturam moedas para ter privacidade.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-mempool-lens-work.8" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Consolidation:<x id="CLOSE_BOLD_TEXT"/> many small coins joined into a few.</source>
+        <target><x id="START_BOLD_TEXT"/>Consolidação:<x id="CLOSE_BOLD_TEXT"/> muitas moedas pequenas unidas em poucas.</target>
+      </trans-unit>
+      <trans-unit id="faq.how-do-mempool-lens-work.9" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Batch payment:<x id="CLOSE_BOLD_TEXT"/> one transaction that pays many people.</source>
+        <target><x id="START_BOLD_TEXT"/>Pagamento em lote:<x id="CLOSE_BOLD_TEXT"/> uma transação que paga muitas pessoas.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-are-sigops" datatype="html">
+        <source>What are sigops?</source>
+        <target>O que são sigops?</target>
+      </trans-unit>
+      <trans-unit id="faq.what-are-sigops.1" datatype="html">
+        <source>Signature checks. Every node must run them, so each block may hold 80,000 at most.</source>
+        <target>Verificações de assinatura. Todos os nós precisam fazê-las, então cada bloco comporta no máximo 80.000.</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-adjusted-vsize" datatype="html">
+        <source>What is adjusted vsize?</source>
+        <target>O que é o vsize ajustado?</target>
+      </trans-unit>
+      <trans-unit id="faq.what-is-adjusted-vsize.1" datatype="html">
+        <source>A transaction with many <x id="START_LINK"/>signature checks<x id="CLOSE_LINK"/> uses up a block faster than its size suggests. Its adjusted size is its normal size or 5 times its sigops, whichever is larger. Fee rates use this number.</source>
+        <target>Uma transação com muitas <x id="START_LINK"/>verificações de assinatura<x id="CLOSE_LINK"/> esgota o bloco mais rápido do que seu tamanho sugere. O tamanho ajustado é o normal ou 5 vezes seus sigops, o que for maior. As taxas usam esse número.</target>
+      </trans-unit>
+      <trans-unit id="faq.why-do-the-projected-block-fee-ranges-overlap" datatype="html">
+        <source>Why do the projected block fee ranges overlap?</source>
+        <target>Por que as faixas de taxas dos blocos previstos se sobrepõem?</target>
+      </trans-unit>
+      <trans-unit id="faq.why-do-the-projected-block-fee-ranges-overlap.1" datatype="html">
+        <source>The last gap in a block may only fit a small, cheaper transaction, while a bigger one that pays more waits for the next block. Blocks that reach the <x id="START_LINK"/>sigop limit<x id="CLOSE_LINK"/> also fill up with cheaper transactions.</source>
+        <target>No último espaço de um bloco talvez só caiba uma transação pequena e mais barata, enquanto outra maior que paga mais espera o próximo. Blocos que atingem o <x id="START_LINK"/>limite de sigops<x id="CLOSE_LINK"/> também se completam com transações mais baratas.</target>
+      </trans-unit>
+      <trans-unit id="faq.self-hosting" datatype="html">
+        <source>About this site</source>
+        <target>Sobre este site</target>
+      </trans-unit>
+      <trans-unit id="faq.who-runs-this-website" datatype="html">
+        <source>Who runs this website?</source>
+        <target>Quem mantém este site?</target>
+      </trans-unit>
+      <trans-unit id="faq.who-runs-this-website.1" datatype="html">
+        <source>Bitcoin Universe. It is an independent site built on the open source Mempool project (AGPL license), not affiliated with or endorsed by mempool.space.</source>
+        <target>A Bitcoin Universe. É um site independente baseado no projeto de código aberto Mempool (licença AGPL), sem afiliação nem endosso do mempool.space.</target>
+      </trans-unit>
+      <trans-unit id="faq.address-lookup-issues" datatype="html">
+        <source>Why does an address page sometimes say it cannot show a balance?</source>
+        <target>Por que às vezes um endereço não mostra o saldo?</target>
+      </trans-unit>
+      <trans-unit id="faq.address-lookup-issues.1" datatype="html">
+        <source>The page tells you which one it is. Your coins are not affected.</source>
+        <target>A página diz qual é o motivo. Suas moedas não são afetadas.</target>
+      </trans-unit>
+      <trans-unit id="faq.address-lookup-issues.2" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Still catching up.<x id="CLOSE_BOLD_TEXT"/> Our address data is updating. The page works again by itself.</source>
+        <target><x id="START_BOLD_TEXT"/>Atualizando.<x id="CLOSE_BOLD_TEXT"/> Nossos dados de endereços estão sendo atualizados. A página volta a funcionar sozinha.</target>
+      </trans-unit>
+      <trans-unit id="faq.address-lookup-issues.3" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Too much history.<x id="CLOSE_BOLD_TEXT"/> A few addresses have millions of transactions, more than one lookup can return.</source>
+        <target><x id="START_BOLD_TEXT"/>Histórico grande demais.<x id="CLOSE_BOLD_TEXT"/> Alguns endereços têm milhões de transações, mais do que uma consulta retorna.</target>
+      </trans-unit>
+      <trans-unit id="faq.address-lookup-issues.4" datatype="html">
+        <source><x id="START_BOLD_TEXT"/>Not a valid address.<x id="CLOSE_BOLD_TEXT"/> Check for a typo or a missing character.</source>
+        <target><x id="START_BOLD_TEXT"/>Endereço inválido.<x id="CLOSE_BOLD_TEXT"/> Veja se há um erro ou se falta um caractere.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -63,22 +63,22 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
   template: `
     <div class="container-xl product-page">
       <header class="page-head">
-        <h1>Status</h1>
+        <h1 i18n="@@mempool.status.status">Status</h1>
       </header>
 
       <section class="overall" role="status" aria-live="polite">
         <span class="big-dot" [ngClass]="overallTone"></span>
         <div class="grow">
           <strong>{{ overallLabel }}</strong>
-          <small *ngIf="checkedAt">Checked {{ checkedAt }}</small>
+          <small *ngIf="checkedAt" i18n="@@mempool.status.checked">Checked {{ checkedAt }}</small>
         </div>
-        <button type="button" class="icon-btn" [class.spin]="loading" (click)="refresh()" [disabled]="loading" aria-label="Check again" title="Check again">
+        <button type="button" class="icon-btn" [class.spin]="loading" (click)="refresh()" [disabled]="loading" i18n-aria-label="@@mempool.status.check-again" aria-label="Check again" i18n-title="@@mempool.status.check-again" title="Check again">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
         </button>
       </section>
 
       <section class="panel">
-        <h2>Chains</h2>
+        <h2 i18n="@@mempool.status.chains">Chains</h2>
         <div class="status-grid">
           <ng-container *ngIf="loading && !chains.length">
             <div class="skeleton" *ngFor="let i of [1, 2, 3]"></div>
@@ -89,20 +89,20 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
               <h3>{{ chain.chain | titlecase }}</h3>
               <span class="word"><span class="dot" [ngClass]="chainTone(chain)"></span>{{ toneWord(chainTone(chain)) }}</span>
             </div>
-            <p class="tip" *ngIf="chain.tip?.heightAtomic">Latest block <a [routerLink]="chainBlockLink(chain)">{{ chain.tip.heightAtomic | number }}</a></p>
-            <ul class="checks" aria-label="Parts">
+            <p class="tip" *ngIf="chain.tip?.heightAtomic" i18n="@@mempool.status.latest">Latest block <a [routerLink]="chainBlockLink(chain)">{{ chain.tip.heightAtomic | number }}</a></p>
+            <ul class="checks" i18n-aria-label="@@mempool.status.parts" aria-label="Parts">
               <li *ngFor="let part of chainParts(chain)"><span class="dot" [ngClass]="part.tone"></span>{{ part.label }}</li>
             </ul>
           </article>
           <article class="chain-card" *ngIf="!loading && !chains.length">
-            <div class="chain-head"><h3>Chains</h3><span class="word"><span class="dot idle"></span>No answer</span></div>
-            <p class="tip">We could not check the chains just now. Try again in a moment.</p>
+            <div class="chain-head"><h3 i18n="@@mempool.status.chains">Chains</h3><span class="word"><span class="dot idle"></span><span i18n="@@mempool.status.no-answer">No answer</span></span></div>
+            <p class="tip" i18n="@@mempool.status.no-chains">We could not check the chains just now. Try again in a moment.</p>
           </article>
         </div>
       </section>
 
       <section class="panel" *ngIf="capabilityEntries.length">
-        <h2>Bitcoin features</h2>
+        <h2 i18n="@@mempool.status.features">Bitcoin features</h2>
         <ul class="rows">
           <li *ngFor="let item of capabilityEntries">
             <span class="dot" [ngClass]="stateTone(item.state)"></span>
@@ -113,23 +113,23 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
       </section>
 
       <section class="panel" *ngIf="sources.length">
-        <h2>Protocol indexers</h2>
-        <p class="tip">{{ readySourceCount }} of {{ sources.length }} indexers up to date</p>
-        <div class="meter" role="progressbar" aria-label="Protocol indexers up to date" [attr.aria-valuenow]="readySourceCount" aria-valuemin="0" [attr.aria-valuemax]="sources.length">
+        <h2 i18n="@@mempool.status.indexers">Protocol indexers</h2>
+        <p class="tip" i18n="@@mempool.status.count">{{ readySourceCount }} of {{ sources.length }} indexers up to date</p>
+        <div class="meter" role="progressbar" i18n-aria-label="@@mempool.status.indexers-ready" aria-label="Protocol indexers up to date" [attr.aria-valuenow]="readySourceCount" aria-valuemin="0" [attr.aria-valuemax]="sources.length">
           <div [style.width.%]="sources.length ? (100 * readySourceCount / sources.length) : 0"></div>
         </div>
         <details class="more">
-          <summary>Show each indexer</summary>
-          <div class="source-table-wrap" tabindex="0" role="region" aria-label="Protocol status" data-scroll-region="true">
+          <summary i18n="@@mempool.status.show">Show each indexer</summary>
+          <div class="source-table-wrap" tabindex="0" role="region" i18n-aria-label="@@mempool.status.protocol-status" aria-label="Protocol status" data-scroll-region="true">
             <table class="source-table">
               <thead>
-                <tr><th>Protocols</th><th>Chain</th><th>Status</th><th>Up to block</th></tr>
+                <tr><th i18n="@@mempool.status.protocols">Protocols</th><th i18n="@@mempool.status.chain">Chain</th><th i18n="@@mempool.status.status">Status</th><th i18n="@@mempool.status.up-to">Up to block</th></tr>
               </thead>
               <tbody>
                 <tr *ngFor="let src of sources">
                   <td>{{ (src.protocols || []).join(', ') || src.authorityId }}</td>
                   <td>{{ src.chain | titlecase }}</td>
-                  <td><span class="word"><span class="dot" [ngClass]="src.ready ? 'ok' : stateTone(src.status)"></span>{{ src.ready ? 'Working' : toneWord(stateTone(src.status), src.status) }}</span></td>
+                  <td><span class="word"><span class="dot" [ngClass]="src.ready ? 'ok' : stateTone(src.status)"></span>{{ src.ready ? w.working : toneWord(stateTone(src.status), src.status) }}</span></td>
                   <td class="mono">{{ src.checkpoint?.heightAtomic ? (src.checkpoint.heightAtomic | number) : '-' }}</td>
                 </tr>
               </tbody>
@@ -139,18 +139,21 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
       </section>
 
       <section class="panel">
-        <h2>More tools</h2>
+        <h2 i18n="@@mempool.status.more">More tools</h2>
         <div class="tools">
-          <a [routerLink]="'/network/propagation' | relativeUrl">Network</a>
-          <a [routerLink]="'/rbf' | relativeUrl">Replacements</a>
-          <a [routerLink]="'/source' | relativeUrl">Source code</a>
-          <a [routerLink]="'/agents' | relativeUrl">Agents</a>
+          <a [routerLink]="'/network/propagation' | relativeUrl" i18n="@@mempool.status.network">Network</a>
+          <a [routerLink]="'/rbf' | relativeUrl" i18n="@@mempool.status.replacements">Replacements</a>
+          <a [routerLink]="'/source' | relativeUrl" i18n="@@mempool.status.source">Source code</a>
+          <a [routerLink]="'/agents' | relativeUrl" i18n="@@mempool.status.agents">Agents</a>
         </div>
       </section>
     </div>
   `,
 })
 export class SystemStatusComponent implements OnInit, OnDestroy {
+  readonly w = {
+    working: $localize`:@@mempool.status.working:Working`,
+  };
   loading = true;
   checkedAt: string | null = null;
   chains: any[] = [];
@@ -174,12 +177,12 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
   }
 
   get overallLabel(): string {
-    if (this.loading && !this.chains.length) { return 'Checking...'; }
+    if (this.loading && !this.chains.length) { return $localize`:@@mempool.status.checking:Checking...`; }
     switch (this.overallTone) {
-      case 'ok': return 'Everything is working';
-      case 'warn': return 'Working, some features are catching up';
-      case 'idle': return 'We could not check just now';
-      default: return 'Having trouble right now';
+      case 'ok': return $localize`:@@mempool.status.all-ok:Everything is working`;
+      case 'warn': return $localize`:@@mempool.status.some:Working, some features are catching up`;
+      case 'idle': return $localize`:@@mempool.status.unchecked:We could not check just now`;
+      default: return $localize`:@@mempool.status.trouble:Having trouble right now`;
     }
   }
 
@@ -201,9 +204,9 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
     const h = chain?.health;
     const c = chain?.coverage;
     return [
-      { label: 'Blocks', tone: this.stateTone(h?.confirmed?.availability ?? c?.confirmedHistory) },
-      { label: 'Addresses', tone: this.stateTone(h?.address?.availability ?? c?.addressHistory) },
-      { label: 'Mempool', tone: this.stateTone(h?.mempool?.state) },
+      { label: $localize`:@@mempool.status.blocks:Blocks`, tone: this.stateTone(h?.confirmed?.availability ?? c?.confirmedHistory) },
+      { label: $localize`:@@mempool.status.addresses:Addresses`, tone: this.stateTone(h?.address?.availability ?? c?.addressHistory) },
+      { label: $localize`:@@mempool.status.mempool:Mempool`, tone: this.stateTone(h?.mempool?.state) },
     ];
   }
 
@@ -227,12 +230,12 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
   }
 
   toneWord(tone: string, state?: string): string {
-    if (state === 'syncing' || state === 'pending') { return 'Catching up'; }
+    if (state === 'syncing' || state === 'pending') { return $localize`:@@mempool.status.catching-up:Catching up`; }
     switch (tone) {
-      case 'ok': return 'Working';
-      case 'warn': return 'Partly working';
-      case 'idle': return 'Unknown';
-      default: return 'Down';
+      case 'ok': return $localize`:@@mempool.status.working:Working`;
+      case 'warn': return $localize`:@@mempool.status.partly:Partly working`;
+      case 'idle': return $localize`:@@mempool.status.unknown:Unknown`;
+      default: return $localize`:@@mempool.status.down:Down`;
     }
   }
 
@@ -289,15 +292,15 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
   private buildCapabilityEntries(cap: any): Array<{ label: string; state: string; detail: string | null; updated: string | null }> {
     if (!cap?.features) return [];
     const labels: Record<string, string> = {
-      statistics: 'Mempool charts',
-      mining: 'Mining',
-      addressLookup: 'Address lookup',
-      lightning: 'Lightning Network',
-      mempoolIntelligence: 'Mempool insights',
-      prices: 'Prices',
-      audit: 'Block audit',
-      rbf: 'Replacements',
-      pqsb: 'Espresso PQSB-SegWit feed',
+      statistics: $localize`:@@mempool.status.charts:Mempool charts`,
+      mining: $localize`:@@mempool.status.mining:Mining`,
+      addressLookup: $localize`:@@mempool.status.lookup:Address lookup`,
+      lightning: $localize`:@@mempool.status.lightning:Lightning Network`,
+      mempoolIntelligence: $localize`:@@mempool.status.insights:Mempool insights`,
+      prices: $localize`:@@mempool.status.prices:Prices`,
+      audit: $localize`:@@mempool.status.audit:Block audit`,
+      rbf: $localize`:@@mempool.status.replacements:Replacements`,
+      pqsb: $localize`:@@mempool.status.pqsb:Espresso PQSB-SegWit feed`,
     };
     const humanize = (key: string) =>
       key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
