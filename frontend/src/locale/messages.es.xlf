@@ -38031,8 +38031,8 @@
         <target>¿Quién gestiona este sitio?</target>
       </trans-unit>
       <trans-unit id="faq.who-runs-this-website.1" datatype="html">
-        <source>Bitcoin Universe. It is an independent site built on the open source Mempool project (AGPL license), not affiliated with or endorsed by mempool.space.</source>
-        <target>Bitcoin Universe. Es un sitio independiente basado en el proyecto de código abierto Mempool (licencia AGPL), sin afiliación ni respaldo de mempool.space.</target>
+        <source>Bitcoin Universe. It is an independent site built on the open source Mempool project (AGPL license), not affiliated with or endorsed by that project.</source>
+        <target>Bitcoin Universe. Es un sitio independiente basado en el proyecto de código abierto Mempool (licencia AGPL), sin afiliación ni respaldo de ese proyecto.</target>
       </trans-unit>
       <trans-unit id="faq.address-lookup-issues" datatype="html">
         <source>Why does an address page sometimes say it cannot show a balance?</source>

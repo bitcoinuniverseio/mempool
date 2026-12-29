@@ -348,10 +348,10 @@
 <ng-template type="how-do-block-audits-work">
   <p i18n="@@faq.how-do-block-audits-work.1">We compare the block we expected with the block that was mined. Differences can hint that a miner added or left out transactions on purpose. Colors show why:</p>
   <ul class="no-bull block-audit">
-    <li><span class="block-audit-highlight-color added">■</span> <span i18n="@@faq.how-do-block-audits-work.2"><b>Added.</b> In the block, but we did not expect it.</span></li>
-    <li><span class="block-audit-highlight-color recent">■</span> <span i18n="@@faq.how-do-block-audits-work.3"><b>Recently broadcasted.</b> Seen under 3 minutes before the block, so the miner may not have had it.</span></li>
-    <li><span class="block-audit-highlight-color marginal">■</span> <span i18n="@@faq.how-do-block-audits-work.4"><b>Marginal fee.</b> Its fee was on the edge, so either result is normal.</span></li>
-    <li><span class="block-audit-highlight-color removed">■</span> <span i18n="@@faq.how-do-block-audits-work.5"><b>Removed.</b> Expected with a good fee, but missing. The miner may have left it out on purpose.</span></li>
+    <li><span class="block-audit-highlight-color added">■</span>&ngsp;<span i18n="@@faq.how-do-block-audits-work.2"><b>Added.</b> In the block, but we did not expect it.</span></li>
+    <li><span class="block-audit-highlight-color recent">■</span>&ngsp;<span i18n="@@faq.how-do-block-audits-work.3"><b>Recently broadcasted.</b> Seen under 3 minutes before the block, so the miner may not have had it.</span></li>
+    <li><span class="block-audit-highlight-color marginal">■</span>&ngsp;<span i18n="@@faq.how-do-block-audits-work.4"><b>Marginal fee.</b> Its fee was on the edge, so either result is normal.</span></li>
+    <li><span class="block-audit-highlight-color removed">■</span>&ngsp;<span i18n="@@faq.how-do-block-audits-work.5"><b>Removed.</b> Expected with a good fee, but missing. The miner may have left it out on purpose.</span></li>
   </ul>
   <p i18n="@@faq.how-do-block-audits-work.6">Only removed transactions lower <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="what-is-block-health">block health</a>.</p>
 </ng-template>
@@ -388,7 +388,7 @@
 </ng-template>
 
 <ng-template type="who-runs-this-website">
-  <p i18n="@@faq.who-runs-this-website.1">Bitcoin Universe. It is an independent site built on the open source Mempool project (AGPL license), not affiliated with or endorsed by mempool.space.</p>
+  <p i18n="@@faq.who-runs-this-website.1">Bitcoin Universe. It is an independent site built on the open source Mempool project (AGPL license), not affiliated with or endorsed by that project.</p>
 </ng-template>
 
 <ng-template type="address-lookup-issues">
