@@ -454,7 +454,7 @@ export function hubRouteFor(pathname, originalUrl) {
     }
     if (HUB_DATA_PATHS.some((pattern) => pattern.test(rest))) {
       if (query.length > HUB_QUERY_LIMIT) return { upstream: null, status: 414 };
-      return { upstream: HUB, path: rest + query, hub: 'data' };
+      return hubDataRoute(rest + query);
     }
     return { upstream: null, status: 404 };
   }
@@ -507,12 +507,28 @@ async function fetchHubData(route, now) {
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
   const body = Buffer.from(await upstream.arrayBuffer());
+  if (upstream.status === 200 && unfinishedCatalog(route.path, body)) {
+    return { status: 503, type: 'application/json; charset=utf-8', body: Buffer.from('{"error":"catalog-not-ready"}'), at: now() };
+  }
   return {
     status: upstream.status,
     type: upstream.headers.get('content-type') || 'application/json; charset=utf-8',
     body,
     at: now(),
   };
+}
+
+/**
+ * The hub answers 200 with no collections and `"complete":false` until it has
+ * built its catalog. That is "not ready", never "there are no collections".
+ */
+function unfinishedCatalog(path, body) {
+  return path === HUB_CATALOG_PATH && body.includes('"complete":false');
+}
+
+/** A hub data read. The catalog is kept for a day: collections do not vanish while the hub is down. */
+function hubDataRoute(path) {
+  return { upstream: HUB, path, hub: 'data', ...(path === HUB_CATALOG_PATH ? { staleMs: HUB_COLLECTION_STALE_MS } : {}) };
 }
 
 function refreshHubData(route, now = Date.now) {
@@ -678,8 +694,10 @@ export function loadHubCache(file, now = Date.now) {
     if (typeof row?.path !== 'string' || !row.path.startsWith('/') || typeof row.body !== 'string' || !Number.isFinite(row.at)) continue;
     const route = { upstream: HUB, path: row.path, hub: 'data', ...(Number.isFinite(row.freshMs) ? { freshMs: row.freshMs } : {}), ...(Number.isFinite(row.staleMs) ? { staleMs: row.staleMs } : {}) };
     if (now() - row.at >= (route.staleMs ?? HUB_STALE_MS)) continue;
+    const body = Buffer.from(row.body, 'base64');
+    if (unfinishedCatalog(row.path, body)) continue;
     if (!hubCache.has(row.path)) {
-      hubCache.set(row.path, { status: 200, type: String(row.type || 'application/json; charset=utf-8'), body: Buffer.from(row.body, 'base64'), at: row.at });
+      hubCache.set(row.path, { status: 200, type: String(row.type || 'application/json; charset=utf-8'), body, at: row.at });
     }
     // A pinned read comes back from the catalog; it is not a visitor's want.
     if (row.pinned !== true) hubWanted.set(row.path, { route, askedAt: Number.isFinite(row.askedAt) ? row.askedAt : now() });
@@ -694,7 +712,7 @@ const HUB_SAVE_EVERY_MS = 5 * 60_000;
 export function startHubWarm(now = Date.now, file = null) {
   loadHubCache(file, now);
   for (const path of HUB_HOME_PATHS) {
-    if (!hubWanted.has(path)) wantHubData({ upstream: HUB, path, hub: 'data' }, now);
+    if (!hubWanted.has(path)) wantHubData(hubDataRoute(path), now);
   }
   let running = false;
   let savedAt = -1;

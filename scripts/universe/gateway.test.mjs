@@ -13,6 +13,7 @@ const {
   contentSecurityPolicy,
   localeRedirectFor,
   spaFallbackFor,
+  hubRouteFor,
   serveHubData,
   warmHubData,
   clearHubDataCache,
@@ -737,6 +738,61 @@ test('hub data: every catalog collection has its page reads pinned warm', async 
   } finally {
     clearHubDataCache();
     await up.close();
+  }
+});
+
+test('hub data: a catalog the hub is still building never replaces the real one', async () => {
+  clearHubDataCache();
+  const real = JSON.stringify({ data: { revision: 'r1', complete: true, collections: [{ slug: 'nodemonkes', name: 'NodeMonkes' }] } });
+  const unfinished = JSON.stringify({ data: { revision: '', complete: false, collectionCount: 0, collections: [] } });
+  const up = await hubUpstream((n) => [200, n === 2 ? real : unfinished]);
+  try {
+    const route = { ...hubRouteFor('/hub/collection-cache/catalog/ordinals', '/hub/collection-cache/catalog/ordinals'), upstream: up.upstream };
+    let clock = 1_000_000;
+    const now = () => clock;
+    const cold = recorder();
+    await serveHubData({ method: 'GET' }, cold, route, now);
+    assert.equal(cold.status, 503, 'with nothing to show, the page is told to try again');
+    assert.equal(cold.headers['cache-control'], 'no-store');
+
+    const good = recorder();
+    await serveHubData({ method: 'GET' }, good, route, now);
+    assert.equal(String(good.body), real);
+    assert.equal(pinnedHubCount(), 3);
+
+    // The hub restarts and stays unfinished for most of a day.
+    for (const step of [1, 7, 6]) {
+      clock += step * 3_600_000;
+      const seen = recorder();
+      await serveHubData({ method: 'GET' }, seen, route, now);
+      assert.equal(String(seen.body), real, `${step} more hours on`);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    assert.ok(up.reads() > 2, 'the hub is still asked');
+    assert.equal(pinnedHubCount(), 3, 'collection pages stay warm');
+  } finally {
+    clearHubDataCache();
+    await up.close();
+  }
+});
+
+test('hub data: a saved copy of an unfinished catalog is not loaded', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'hub-cache-'));
+  clearHubDataCache();
+  try {
+    const file = join(dir, 'hub-cache.json');
+    const row = (path, body) => ({ path, type: 'application/json', at: 1_000, askedAt: 1_000, body: Buffer.from(body).toString('base64') });
+    writeFileSync(file, JSON.stringify({ v: 1, upstream: 'https://api.bitcoinuniverse.io/', rows: [
+      row('/collection-cache/catalog/ordinals', '{"data":{"complete":false,"collections":[]}}'),
+      row('/market/prices', '{"btc":1}'),
+    ] }));
+    assert.equal(loadHubCache(file, () => 2_000), 1);
+  } finally {
+    clearHubDataCache();
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 
