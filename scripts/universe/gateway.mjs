@@ -702,9 +702,7 @@ export function startHubWarm(now = Date.now, file = null) {
   const pass = () => {
     if (running) return;
     running = true;
-    // Without a folder every start begins with no artwork. A CI job that lives
-    // for minutes would read all of it from the hub again, so it reads on demand.
-    warmHubData(now).then(() => (file ? warmHubMedia() : 0)).catch(() => {}).finally(() => {
+    warmHubData(now).then(() => warmHubMedia()).catch(() => {}).finally(() => {
       running = false;
       // At most every five minutes: the saved copy is only a head start, and
       // rewriting tens of megabytes every pass would load the disk for nothing.
@@ -947,23 +945,10 @@ export const art = createArtService({
   media: mediaCache,
 });
 
-/** After a refused warm-up read, the hub gets no more of them for a while. */
-const HUB_ART_REST_MS = 60_000;
-let hubArtRestUntil = 0;
-
-/**
- * One artwork from the hub. A person gets three tries, because a cold hub
- * answers a burst with 503 for a moment, but none after a slow failure.
- * A warm-up read gets one, and a refusal rests the hub.
- */
-async function readHubMedia(route, background = false) {
-  if (background && Date.now() < hubArtRestUntil) {
-    throw Object.assign(new Error('hub resting'), { status: 503, deferred: true });
-  }
+/** One artwork from the hub. Three tries: a cold hub answers a burst with 503 for a moment. */
+async function readHubMedia(route) {
   let last = null;
-  const started = Date.now();
-  for (const wait of background ? [0] : [0, 700, 2000]) {
-    if (Date.now() - started > 5_000) break;
+  for (const wait of [0, 700, 2000]) {
     if (wait) await new Promise((done) => setTimeout(done, wait));
     try {
       const upstream = await fetch(new URL(route.path, route.upstream), {
@@ -981,7 +966,6 @@ async function readHubMedia(route, background = false) {
       last = error;
     }
   }
-  if (background && last?.status !== 404) hubArtRestUntil = Date.now() + HUB_ART_REST_MS;
   throw last;
 }
 
@@ -991,13 +975,13 @@ const HUB_INSCRIPTION = /^\/ordinals\/content\/(([0-9a-f]{64})i(\d{1,5}))$/;
 export function hubMedia(route, { width = null, background = false } = {}) {
   const inscription = HUB_INSCRIPTION.exec(route.path);
   if (!inscription) {
-    return mediaCache.get(`hub:${route.upstream.host}${route.path}`, () => readHubMedia(route, background), { width, background });
+    return mediaCache.get(`hub:${route.upstream.host}${route.path}`, () => readHubMedia(route), { width, background });
   }
   const [, id, txid, index] = inscription;
   return art.visibleContent(id, {
     width,
     background,
-    load: () => firstOf([() => art.inscriptionContent(txid, Number(index)), () => readHubMedia(route, background)]),
+    load: () => firstOf([() => art.inscriptionContent(txid, Number(index)), () => readHubMedia(route)]),
   });
 }
 
@@ -1024,8 +1008,7 @@ async function serveHubMedia(request, response, route) {
   }
 }
 
-// Only sizes this gateway serves: "grid-1x" must not be read as "grid", which does not exist.
-const MEDIA_IN_DATA = /(\/collection-media\/assets\/[0-9a-f]{64}\/[a-z]{1,20}(?![a-z0-9-])(?:\?rev=[0-9a-f]{64})?)|"(?:inscriptionId|inscription_id)":"([0-9a-f]{64}i\d{1,5})"|"etchingTxid":"([0-9a-f]{64})"/g;
+const MEDIA_IN_DATA = /(\/collection-media\/assets\/[0-9a-f]{64}\/[a-z]{1,20}(?:\?rev=[0-9a-f]{64})?)|"(?:inscriptionId|inscription_id)":"([0-9a-f]{64}i\d{1,5})"|"etchingTxid":"([0-9a-f]{64})"/g;
 const MEDIA_WARM_PER_ANSWER = 64;
 const mediaWarmed = new Map();
 
