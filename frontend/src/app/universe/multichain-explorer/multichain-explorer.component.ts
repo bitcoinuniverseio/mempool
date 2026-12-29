@@ -1,3 +1,4 @@
+import { zordinalsLink } from './zordinals-link';
 import { ChainLensComponent } from '@app/universe/chain-dashboard/chain-lens.component';
 import { BlockAssetsComponent } from '@app/universe/block-assets/block-assets.component';
 import { shortAmount } from '@app/universe/multichain-explorer/short-amount';
@@ -135,6 +136,8 @@ interface ExplorerViewModel {
   readonly transactionList: TransactionListReading | null;
   /** One asset whose ledger is reported under more than one ruleset. */
   readonly rulesetAsset: RulesetAssetReading | null;
+  /** The same asset in Zordinals, on Zcash. */
+  readonly zordinals: string | null;
   readonly runeCard: RuneCard | null;
   /** A page of such assets, each row carrying its own ledger. */
   readonly rulesetList: RulesetAssetListReading | null;
@@ -510,6 +513,8 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
       collection,
       transactionList,
       rulesetAsset,
+      zordinals: this.chain === 'zcash' && this.page === 'protocol-detail' && !payloadError
+        ? zordinalsLink(this.activeProtocolId(), this.reference ?? '', payload) : null,
       runeCard: this.page === 'protocol-detail' && this.activeProtocolId() === 'zrunes' ? readRuneCard(payload, this.chain) : null,
       rulesetList,
       duneAsset,

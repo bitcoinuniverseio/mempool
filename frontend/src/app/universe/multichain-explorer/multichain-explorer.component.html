@@ -28,6 +28,11 @@
       <app-clipboard [button]="true" class="copy" [text]="vm.block?.hash || reference" ariaLabel="Copy"></app-clipboard>
     </span>
 
+    <a *ngIf="vm.zordinals as url" class="save zordinals" title="Zordinals" [href]="url" target="_blank" rel="noopener">
+      <ng-container i18n="universe.inscription.onward-market">See it in the market</ng-container>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
+    </a>
+
     <div class="container-buttons" *ngIf="savable() && !vm.payloadError">
       <button
         type="button"
