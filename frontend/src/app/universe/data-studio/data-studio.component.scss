@@ -142,6 +142,7 @@
   &.inline { background: transparent; border-style: dashed; margin: 0.5rem 0; }
   &.loading { justify-content: flex-start; }
   &.error { color: var(--u-text-primary); }
+  .btn { flex-shrink: 0; }
 }
 
 .spinner {

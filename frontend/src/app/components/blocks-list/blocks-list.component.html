@@ -40,13 +40,13 @@
                   appImageFallback alt="">
                 <span class="pool-name">{{ block.extras.pool.name }}</span>
               </a>
-              <span *ngIf="!widget" class="tooltiptext badge badge-secondary scriptmessage">{{ block.extras.coinbaseRaw | hex2ascii }}</span>
+              @if (!widget && (block.extras.coinbaseRaw | readableText); as note) {<span class="tooltiptext badge badge-secondary scriptmessage">{{ note }}</span>}
             </div>
             <div *ngIf="!indexingAvailable" class="tooltip-custom">
               <img width="22" height="22" src="{{ block.extras.pool['logo'] }}"
                 appImageFallback alt="">
               <span class="pool-name">{{ block.extras.pool.name }}</span>
-              <span *ngIf="!widget" class="tooltiptext badge badge-secondary scriptmessage">{{ block.extras.coinbaseRaw | hex2ascii }}</span>
+              @if (!widget && (block.extras.coinbaseRaw | readableText); as note) {<span class="tooltiptext badge badge-secondary scriptmessage">{{ note }}</span>}
             </div>
           </td>
           <td role="cell" i18n-data-label="latest-blocks.timestamp" data-label="Timestamp" class="timestamp" *ngIf="!widget" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}" [title]="block.timestamp * 1000 | date:'yyyy-MM-dd HH:mm'">

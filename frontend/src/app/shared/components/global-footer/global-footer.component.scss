@@ -226,6 +226,12 @@ footer {
   display: flex;
   flex-wrap: wrap;
   gap: var(--u-space-4);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
 }
 
 .footer-version a {

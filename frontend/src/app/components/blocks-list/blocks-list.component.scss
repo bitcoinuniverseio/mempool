@@ -38,6 +38,11 @@ tr, td, th {
   }
 }
 
+// Small enough that longer languages keep the whole column name.
+th.widget {
+  font-size: 0.875rem;
+}
+
 .clear-link {
   color: var(--u-brand);
 

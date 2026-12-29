@@ -35793,6 +35793,1154 @@
         <source>Search transaction, block, address or asset</source>
         <target>Busque transação, bloco, endereço ou ativo</target>
       </trans-unit>
+      <trans-unit id="mempool.guide.latest-blocks" datatype="html">
+        <source>Latest blocks</source>
+        <target>Últimos blocos</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.track-a-wallet" datatype="html">
+        <source>Track a wallet</source>
+        <target>Acompanhe uma carteira</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.fees-now" datatype="html">
+        <source>Fees now</source>
+        <target>Taxas agora</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.mining-pools" datatype="html">
+        <source>Mining pools</source>
+        <target>Pools de mineração</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.check-before-you-sign" datatype="html">
+        <source>Check before you sign</source>
+        <target>Confira antes de assinar</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.follow-the-money" datatype="html">
+        <source>Follow the money</source>
+        <target>Siga o dinheiro</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.time-machine" datatype="html">
+        <source>Time machine</source>
+        <target>Máquina do tempo</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.test-before-you-send" datatype="html">
+        <source>Test before you send</source>
+        <target>Teste antes de enviar</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.fast-cheap-payments-that-settle-back-to-bitcoin" datatype="html">
+        <source>Fast, cheap payments that settle back to Bitcoin.</source>
+        <target>Pagamentos rápidos e baratos liquidados no Bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.join-a-round" datatype="html">
+        <source>Join a round</source>
+        <target>Entre em uma rodada</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.pay-instantly" datatype="html">
+        <source>Pay instantly</source>
+        <target>Pague na hora</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.settle-on-bitcoin" datatype="html">
+        <source>Settle on Bitcoin</source>
+        <target>Liquide no Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.tokens-that-live-off-chain-anchored-to-bitcoin" datatype="html">
+        <source>Tokens that live off-chain, anchored to Bitcoin.</source>
+        <target>Tokens fora da cadeia, ancorados no Bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.get-a-contract-file" datatype="html">
+        <source>Get a contract file</source>
+        <target>Obtenha um contrato</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.check-it-here" datatype="html">
+        <source>Check it here</source>
+        <target>Verifique aqui</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.anchored-on-bitcoin" datatype="html">
+        <source>Anchored on Bitcoin</source>
+        <target>Ancorado no Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.tokens-and-art" datatype="html">
+        <source>Tokens and art</source>
+        <target>Tokens e arte</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.assets-on-bitcoin-sent-over-lightning" datatype="html">
+        <source>Assets on Bitcoin, sent over Lightning.</source>
+        <target>Ativos no Bitcoin, enviados pela Lightning.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.mint-an-asset" datatype="html">
+        <source>Mint an asset</source>
+        <target>Emita um ativo</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.send-on-lightning" datatype="html">
+        <source>Send on Lightning</source>
+        <target>Envie pela Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.proof-on-bitcoin" datatype="html">
+        <source>Proof on Bitcoin</source>
+        <target>Prova no Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.both-sides-add-coins-so-no-one-can-tell-who-paid" datatype="html">
+        <source>Both sides add coins, so no one can tell who paid.</source>
+        <target>Os dois lados somam moedas e ninguém sabe quem pagou.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.sender-proposes" datatype="html">
+        <source>Sender proposes</source>
+        <target>O remetente propõe</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.receiver-adds-a-coin" datatype="html">
+        <source>Receiver adds a coin</source>
+        <target>O destinatário soma uma moeda</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.payment-looks-normal" datatype="html">
+        <source>Payment looks normal</source>
+        <target>O pagamento parece comum</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.one-public-address-a-fresh-one-for-every-payment" datatype="html">
+        <source>One public address, a fresh one for every payment.</source>
+        <target>Um endereço público, um novo a cada pagamento.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.share-one-address" datatype="html">
+        <source>Share one address</source>
+        <target>Compartilhe um endereço</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.sender-makes-a-new-one" datatype="html">
+        <source>Sender makes a new one</source>
+        <target>O remetente cria um novo</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.nobody-links-them" datatype="html">
+        <source>Nobody links them</source>
+        <target>Ninguém os relaciona</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.scan-one-qr-to-pay-withdraw-or-log-in" datatype="html">
+        <source>Scan one QR to pay, withdraw or log in.</source>
+        <target>Leia um QR para pagar, sacar ou entrar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.scan-a-code" datatype="html">
+        <source>Scan a code</source>
+        <target>Leia um código</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.wallet-asks-the-server" datatype="html">
+        <source>Wallet asks the server</source>
+        <target>A carteira consulta o servidor</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.done-in-one-tap" datatype="html">
+        <source>Done in one tap</source>
+        <target>Pronto em um toque</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.an-email-style-address-for-lightning-payments" datatype="html">
+        <source>An email-style address for Lightning payments.</source>
+        <target>Um endereço tipo e-mail para pagamentos Lightning.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.name-domain" datatype="html">
+        <source>name@domain</source>
+        <target>nome@domínio</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.wallet-finds-the-node" datatype="html">
+        <source>Wallet finds the node</source>
+        <target>A carteira acha o nó</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.paid" datatype="html">
+        <source>Paid</source>
+        <target>Pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.let-apps-request-payments-from-your-wallet-safely" datatype="html">
+        <source>Let apps request payments from your wallet, safely.</source>
+        <target>Deixe apps pedirem pagamentos à sua carteira, com segurança.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.connect-an-app" datatype="html">
+        <source>Connect an app</source>
+        <target>Conecte um app</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.set-a-budget" datatype="html">
+        <source>Set a budget</source>
+        <target>Defina um limite</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.app-pays-for-you" datatype="html">
+        <source>App pays for you</source>
+        <target>O app paga por você</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.tip-posts-on-nostr-with-lightning" datatype="html">
+        <source>Tip posts on Nostr with Lightning.</source>
+        <target>Dê gorjetas no Nostr com Lightning.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.like-a-post" datatype="html">
+        <source>Like a post</source>
+        <target>Curta um post</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.send-sats" datatype="html">
+        <source>Send sats</source>
+        <target>Envie sats</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.receipt-on-nostr" datatype="html">
+        <source>Receipt on Nostr</source>
+        <target>Recibo no Nostr</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.ways-to-pay-and-get-paid-with-bitcoin" datatype="html">
+        <source>Ways to pay and get paid with Bitcoin.</source>
+        <target>Formas de pagar e receber com Bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.pick-a-wallet" datatype="html">
+        <source>Pick a wallet</source>
+        <target>Escolha uma carteira</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.send-or-request" datatype="html">
+        <source>Send or request</source>
+        <target>Envie ou solicite</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.confirmed-on-chain" datatype="html">
+        <source>Confirmed on-chain</source>
+        <target>Confirmado na cadeia</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.instant-payments-through-a-network-of-channels" datatype="html">
+        <source>Instant payments through a network of channels.</source>
+        <target>Pagamentos na hora por uma rede de canais.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.open-a-channel" datatype="html">
+        <source>Open a channel</source>
+        <target>Abra um canal</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.pay-through-peers" datatype="html">
+        <source>Pay through peers</source>
+        <target>Pague através de pares</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.close-to-bitcoin" datatype="html">
+        <source>Close to Bitcoin</source>
+        <target>Feche no Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.a-bitcoin-sidechain-for-fast-private-transfers" datatype="html">
+        <source>A Bitcoin sidechain for fast, private transfers.</source>
+        <target>Uma cadeia lateral para transferências rápidas e privadas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.peg-in-btc" datatype="html">
+        <source>Peg in BTC</source>
+        <target>Entre com BTC</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.move-l-btc-privately" datatype="html">
+        <source>Move L-BTC privately</source>
+        <target>Mova L-BTC em privado</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.peg-out" datatype="html">
+        <source>Peg out</source>
+        <target>Volte para BTC</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.private-digital-cash-backed-by-bitcoin" datatype="html">
+        <source>Private digital cash backed by bitcoin.</source>
+        <target>Dinheiro digital privado lastreado em bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.pick-a-mint" datatype="html">
+        <source>Pick a mint</source>
+        <target>Escolha um emissor</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.get-ecash-tokens" datatype="html">
+        <source>Get ecash tokens</source>
+        <target>Obtenha tokens ecash</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.spend-privately" datatype="html">
+        <source>Spend privately</source>
+        <target>Gaste em privado</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.a-bitcoin-compatible-chain-with-faster-blocks" datatype="html">
+        <source>A Bitcoin-compatible chain with faster blocks.</source>
+        <target>Uma cadeia compatível com Bitcoin e blocos mais rápidos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.fractal-blocks" datatype="html">
+        <source>Fractal blocks</source>
+        <target>Blocos da Fractal</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.cat-20-tokens" datatype="html">
+        <source>CAT-20 tokens</source>
+        <target>Tokens CAT-20</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.merged-with-bitcoin" datatype="html">
+        <source>Merged with Bitcoin</source>
+        <target>Minerado com o Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.stake-bitcoin-to-secure-other-chains-without-bridges" datatype="html">
+        <source>Stake bitcoin to secure other chains, without bridges.</source>
+        <target>Use bitcoin para proteger outras cadeias, sem pontes.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.lock-btc" datatype="html">
+        <source>Lock BTC</source>
+        <target>Bloqueie BTC</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.secure-a-chain" datatype="html">
+        <source>Secure a chain</source>
+        <target>Proteja uma cadeia</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.unlock-later" datatype="html">
+        <source>Unlock later</source>
+        <target>Desbloqueie depois</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.move-bitcoin-to-other-networks-and-back" datatype="html">
+        <source>Move bitcoin to other networks and back.</source>
+        <target>Leve bitcoin a outras redes e traga de volta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.lock-on-bitcoin" datatype="html">
+        <source>Lock on Bitcoin</source>
+        <target>Bloqueie no Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.use-on-the-l2" datatype="html">
+        <source>Use on the L2</source>
+        <target>Use na L2</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.withdraw-with-proof" datatype="html">
+        <source>Withdraw with proof</source>
+        <target>Saque com uma prova</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.miners-choose-the-payments-in-their-own-blocks" datatype="html">
+        <source>Miners choose the payments in their own blocks.</source>
+        <target>Os mineradores escolhem os pagamentos dos próprios blocos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.miner-connects" datatype="html">
+        <source>Miner connects</source>
+        <target>O minerador se conecta</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.builds-a-template" datatype="html">
+        <source>Builds a template</source>
+        <target>Monta um modelo</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.finds-a-block" datatype="html">
+        <source>Finds a block</source>
+        <target>Encontra um bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.mining-without-a-single-pool-in-control" datatype="html">
+        <source>Mining without a single pool in control.</source>
+        <target>Mineração sem um único pool no comando.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.many-miners" datatype="html">
+        <source>Many miners</source>
+        <target>Muitos mineradores</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.own-block-templates" datatype="html">
+        <source>Own block templates</source>
+        <target>Modelos próprios</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.fair-payouts" datatype="html">
+        <source>Fair payouts</source>
+        <target>Pagamentos justos</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.who-finds-blocks-and-how-much-they-earn" datatype="html">
+        <source>Who finds blocks and how much they earn.</source>
+        <target>Quem encontra os blocos e quanto ganha.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.pools-mine" datatype="html">
+        <source>Pools mine</source>
+        <target>Os pools mineram</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.a-block-is-found" datatype="html">
+        <source>A block is found</source>
+        <target>Um bloco é achado</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.reward-paid" datatype="html">
+        <source>Reward paid</source>
+        <target>A recompensa é paga</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.prove-a-file-existed-at-a-point-in-time" datatype="html">
+        <source>Prove a file existed at a point in time.</source>
+        <target>Prove que um arquivo existia em um certo momento.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.hash-your-file" datatype="html">
+        <source>Hash your file</source>
+        <target>Calcule o hash</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.stamp-it" datatype="html">
+        <source>Stamp it</source>
+        <target>Carimbe</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.anchored-in-a-block" datatype="html">
+        <source>Anchored in a block</source>
+        <target>Ancorado em um bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.stamp-a-file" datatype="html">
+        <source>Stamp a file</source>
+        <target>Carimbe um arquivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.calendars" datatype="html">
+        <source>Calendars</source>
+        <target>Calendários</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.check-that-a-custodian-holds-what-it-owes" datatype="html">
+        <source>Check that a custodian holds what it owes.</source>
+        <target>Confira se um custodiante tem o que deve.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.provider-publishes" datatype="html">
+        <source>Provider publishes</source>
+        <target>O provedor publica</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.we-check-on-chain" datatype="html">
+        <source>We check on-chain</source>
+        <target>Conferimos na cadeia</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.covered-or-not" datatype="html">
+        <source>Covered or not</source>
+        <target>Coberto ou não</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.which-coins-a-future-quantum-computer-could-reach" datatype="html">
+        <source>Which coins a future quantum computer could reach.</source>
+        <target>Quais moedas um computador quântico poderia alcançar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.public-keys-shown" datatype="html">
+        <source>Public keys shown</source>
+        <target>Chaves públicas visíveis</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.risk-measured" datatype="html">
+        <source>Risk measured</source>
+        <target>Risco medido</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.move-to-safety" datatype="html">
+        <source>Move to safety</source>
+        <target>Leve para um lugar seguro</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.every-unspent-coin-counted" datatype="html">
+        <source>Every unspent coin, counted.</source>
+        <target>Cada moeda não gasta, contada.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.all-coins" datatype="html">
+        <source>All coins</source>
+        <target>Todas as moedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.grouped-by-type" datatype="html">
+        <source>Grouped by type</source>
+        <target>Agrupadas por tipo</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.matches-supply" datatype="html">
+        <source>Matches supply</source>
+        <target>Bate com a emissão</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.charts" datatype="html">
+        <source>Charts</source>
+        <target>Gráficos</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.run-a-full-node-with-a-tiny-fraction-of-the-storage" datatype="html">
+        <source>Run a full node with a tiny fraction of the storage.</source>
+        <target>Rode um nó completo com bem pouco espaço.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.coin-set" datatype="html">
+        <source>Coin set</source>
+        <target>Conjunto de moedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.compressed-to-proofs" datatype="html">
+        <source>Compressed to proofs</source>
+        <target>Comprimido em provas</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.light-full-node" datatype="html">
+        <source>Light full node</source>
+        <target>Nó completo leve</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.node-tools" datatype="html">
+        <source>Node tools</source>
+        <target>Ferramentas de nó</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.unusual-chain-events-as-they-happen" datatype="html">
+        <source>Unusual chain events, as they happen.</source>
+        <target>Eventos incomuns da cadeia, na hora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.watch-the-chain" datatype="html">
+        <source>Watch the chain</source>
+        <target>Observe a cadeia</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.spot-the-unusual" datatype="html">
+        <source>Spot the unusual</source>
+        <target>Detecte o incomum</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.log-the-time" datatype="html">
+        <source>Log the time</source>
+        <target>Registre a hora</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.see-where-coins-came-from-and-where-they-went" datatype="html">
+        <source>See where coins came from and where they went.</source>
+        <target>Veja de onde vieram as moedas e para onde foram.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.pick-a-payment" datatype="html">
+        <source>Pick a payment</source>
+        <target>Escolha um pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.see-what-it-links-to" datatype="html">
+        <source>See what it links to</source>
+        <target>Veja as ligações</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.follow-the-coins" datatype="html">
+        <source>Follow the coins</source>
+        <target>Siga as moedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.see-what-was-waiting-at-any-saved-block" datatype="html">
+        <source>See what was waiting at any saved block.</source>
+        <target>Veja o que esperava em qualquer bloco salvo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.pick-a-block" datatype="html">
+        <source>Pick a block</source>
+        <target>Escolha um bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.see-what-was-waiting" datatype="html">
+        <source>See what was waiting</source>
+        <target>Veja o que esperava</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.compare-the-fees" datatype="html">
+        <source>Compare the fees</source>
+        <target>Compare as taxas</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.live-insight-into-blocks-fees-and-the-mempool" datatype="html">
+        <source>Live insight into blocks, fees and the mempool.</source>
+        <target>Informações ao vivo de blocos, taxas e mempool.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.read-the-chain" datatype="html">
+        <source>Read the chain</source>
+        <target>Leia a cadeia</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.measure-it" datatype="html">
+        <source>Measure it</source>
+        <target>Mede</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.show-what-matters" datatype="html">
+        <source>Show what matters</source>
+        <target>Mostra o que importa</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.proposed-bitcoin-upgrades-tested-side-by-side" datatype="html">
+        <source>Proposed Bitcoin upgrades, tested side by side.</source>
+        <target>Melhorias propostas para o Bitcoin, testadas lado a lado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.a-proposal" datatype="html">
+        <source>A proposal</source>
+        <target>Uma proposta</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.tests-run" datatype="html">
+        <source>Tests run</source>
+        <target>Testes executados</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.results-compared" datatype="html">
+        <source>Results compared</source>
+        <target>Resultados comparados</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.docs" datatype="html">
+        <source>Docs</source>
+        <target>Documentação</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.experiments-on-live-bitcoin-data" datatype="html">
+        <source>Experiments on live Bitcoin data.</source>
+        <target>Experimentos com dados reais do Bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.live-data" datatype="html">
+        <source>Live data</source>
+        <target>Dados ao vivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.try-an-idea" datatype="html">
+        <source>Try an idea</source>
+        <target>Teste uma ideia</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.see-the-result" datatype="html">
+        <source>See the result</source>
+        <target>Veja o resultado</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.bitcoin-nodes-around-the-world" datatype="html">
+        <source>Bitcoin nodes around the world.</source>
+        <target>Nós de Bitcoin pelo mundo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.nodes-connect" datatype="html">
+        <source>Nodes connect</source>
+        <target>Os nós se conectam</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.spread-worldwide" datatype="html">
+        <source>Spread worldwide</source>
+        <target>Pelo mundo todo</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.health-measured" datatype="html">
+        <source>Health measured</source>
+        <target>A saúde é medida</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.check-your-node" datatype="html">
+        <source>Check your node</source>
+        <target>Verifique seu nó</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.light-wallets-that-keep-your-addresses-private" datatype="html">
+        <source>Light wallets that keep your addresses private.</source>
+        <target>Carteiras leves que mantêm seus endereços privados.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.nodes-publish-filters" datatype="html">
+        <source>Nodes publish filters</source>
+        <target>Os nós publicam filtros</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.wallet-checks-locally" datatype="html">
+        <source>Wallet checks locally</source>
+        <target>A carteira confere localmente</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.nothing-revealed" datatype="html">
+        <source>Nothing revealed</source>
+        <target>Nada é revelado</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.how-new-blocks-spread-across-the-network" datatype="html">
+        <source>How new blocks spread across the network.</source>
+        <target>Como os novos blocos se espalham pela rede.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.block-found" datatype="html">
+        <source>Block found</source>
+        <target>Bloco encontrado</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.relayed-to-peers" datatype="html">
+        <source>Relayed to peers</source>
+        <target>Repassado aos pares</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.seconds-to-everyone" datatype="html">
+        <source>Seconds to everyone</source>
+        <target>A todos em segundos</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.get-a-node-running-in-hours-not-days" datatype="html">
+        <source>Get a node running in hours, not days.</source>
+        <target>Tenha um nó em horas, não em dias.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.download-a-snapshot" datatype="html">
+        <source>Download a snapshot</source>
+        <target>Baixe um snapshot</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.verify-it" datatype="html">
+        <source>Verify it</source>
+        <target>Verifique</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.node-is-live" datatype="html">
+        <source>Node is live</source>
+        <target>O nó está ativo</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.security" datatype="html">
+        <source>Security</source>
+        <target>Segurança</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.known-issues-and-safe-versions-for-your-node" datatype="html">
+        <source>Known issues and safe versions for your node.</source>
+        <target>Falhas conhecidas e versões seguras para seu nó.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.your-version" datatype="html">
+        <source>Your version</source>
+        <target>Sua versão</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.known-issues" datatype="html">
+        <source>Known issues</source>
+        <target>Falhas conhecidas</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.safe-to-run" datatype="html">
+        <source>Safe to run</source>
+        <target>Seguro para usar</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.fast-setup" datatype="html">
+        <source>Fast setup</source>
+        <target>Instalação rápida</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.your-own-bitcoin-node-at-a-glance" datatype="html">
+        <source>Your own Bitcoin node, at a glance.</source>
+        <target>Seu próprio nó de Bitcoin, num relance.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.run-a-node" datatype="html">
+        <source>Run a node</source>
+        <target>Rode um nó</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.verify-everything" datatype="html">
+        <source>Verify everything</source>
+        <target>Verifique tudo</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.trust-no-one" datatype="html">
+        <source>Trust no one</source>
+        <target>Não confie em ninguém</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.swap-coins-with-a-stranger-to-break-the-trail" datatype="html">
+        <source>Swap coins with a stranger to break the trail.</source>
+        <target>Troque moedas com um estranho para cortar o rastro.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.your-coins" datatype="html">
+        <source>Your coins</source>
+        <target>Suas moedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.swap-with-a-maker" datatype="html">
+        <source>Swap with a maker</source>
+        <target>Troque com outra pessoa</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.trail-broken" datatype="html">
+        <source>Trail broken</source>
+        <target>Rastro cortado</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.hand-over-a-coin-without-a-transaction" datatype="html">
+        <source>Hand over a coin without a transaction.</source>
+        <target>Entregue uma moeda sem uma transação.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.share-a-key" datatype="html">
+        <source>Share a key</source>
+        <target>Compartilhe uma chave</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.pass-ownership" datatype="html">
+        <source>Pass ownership</source>
+        <target>Passe a propriedade</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.withdraw-any-time" datatype="html">
+        <source>Withdraw any time</source>
+        <target>Saque quando quiser</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.move-bitcoin-without-waiting-for-blocks" datatype="html">
+        <source>Move bitcoin without waiting for blocks.</source>
+        <target>Mova bitcoin sem esperar pelos blocos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.lock-coins" datatype="html">
+        <source>Lock coins</source>
+        <target>Bloqueie moedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.move-off-chain" datatype="html">
+        <source>Move off-chain</source>
+        <target>Mova fora da cadeia</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.mix-coins-with-others-so-they-are-harder-to-trace" datatype="html">
+        <source>Mix coins with others so they are harder to trace.</source>
+        <target>Misture moedas com outros para dificultar o rastreio.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.join-others" datatype="html">
+        <source>Join others</source>
+        <target>Junte-se a outros</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.coins-mixed" datatype="html">
+        <source>Coins mixed</source>
+        <target>Moedas misturadas</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.hard-to-follow" datatype="html">
+        <source>Hard to follow</source>
+        <target>Difícil de seguir</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.swap-between-bitcoin-lightning-and-liquid" datatype="html">
+        <source>Swap between Bitcoin, Lightning and Liquid.</source>
+        <target>Troque entre Bitcoin, Lightning e Liquid.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.send-one-kind" datatype="html">
+        <source>Send one kind</source>
+        <target>Envie um tipo</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.atomic-swap" datatype="html">
+        <source>Atomic swap</source>
+        <target>Troca atômica</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.receive-the-other" datatype="html">
+        <source>Receive the other</source>
+        <target>Receba o outro</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.bets-and-contracts-settled-by-a-trusted-price-feed" datatype="html">
+        <source>Bets and contracts settled by a trusted price feed.</source>
+        <target>Apostas e contratos resolvidos por uma fonte de preços confiável.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.agree-terms" datatype="html">
+        <source>Agree terms</source>
+        <target>Combinem os termos</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.oracle-signs-result" datatype="html">
+        <source>Oracle signs result</source>
+        <target>O oráculo assina o resultado</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.winner-paid" datatype="html">
+        <source>Winner paid</source>
+        <target>O vencedor recebe</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.coins-that-can-be-clawed-back-if-stolen" datatype="html">
+        <source>Coins that can be clawed back if stolen.</source>
+        <target>Moedas que você recupera se forem roubadas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.lock-in-a-vault" datatype="html">
+        <source>Lock in a vault</source>
+        <target>Guarde em um cofre</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.wait-period" datatype="html">
+        <source>Wait period</source>
+        <target>Período de espera</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.cancel-if-stolen" datatype="html">
+        <source>Cancel if stolen</source>
+        <target>Cancele se houver roubo</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.payments-replaced-with-a-higher-fee" datatype="html">
+        <source>Payments replaced with a higher fee.</source>
+        <target>Pagamentos trocados por outros com taxa maior.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.payment-sent" datatype="html">
+        <source>Payment sent</source>
+        <target>Pagamento enviado</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.fee-raised" datatype="html">
+        <source>Fee raised</source>
+        <target>A taxa sobe</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.new-one-confirms" datatype="html">
+        <source>New one confirms</source>
+        <target>O novo é confirmado</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.payments-waiting-for-a-block" datatype="html">
+        <source>Payments waiting for a block.</source>
+        <target>Pagamentos à espera de um bloco.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.waits-in-line" datatype="html">
+        <source>Waits in line</source>
+        <target>Espera na fila</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.mined-in-a-block" datatype="html">
+        <source>Mined in a block</source>
+        <target>Entra em um bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.see-who-a-payment-file-pays-before-you-sign-it" datatype="html">
+        <source>See who a payment file pays before you sign it.</source>
+        <target>Veja a quem um arquivo paga antes de assinar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.open-the-file" datatype="html">
+        <source>Open the file</source>
+        <target>Abra o arquivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.see-who-is-paid" datatype="html">
+        <source>See who is paid</source>
+        <target>Veja quem recebe</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.sign-in-your-wallet" datatype="html">
+        <source>Sign in your wallet</source>
+        <target>Assine na sua carteira</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.find-out-if-a-payment-would-go-through" datatype="html">
+        <source>Find out if a payment would go through.</source>
+        <target>Descubra se um pagamento seria aceito.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.paste-it-signed" datatype="html">
+        <source>Paste it signed</source>
+        <target>Cole já assinado</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.our-node-tests-it" datatype="html">
+        <source>Our node tests it</source>
+        <target>Nosso nó testa</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.send-when-ready" datatype="html">
+        <source>Send when ready</source>
+        <target>Envie quando quiser</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.send-it" datatype="html">
+        <source>Send it</source>
+        <target>Envie</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.build-and-check-bitcoin-scripts-and-payments" datatype="html">
+        <source>Build and check Bitcoin scripts and payments.</source>
+        <target>Crie e confira scripts e pagamentos de Bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.paste-or-build" datatype="html">
+        <source>Paste or build</source>
+        <target>Cole ou crie</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.we-check-it" datatype="html">
+        <source>We check it</source>
+        <target>Nós conferimos</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.ready-to-use" datatype="html">
+        <source>Ready to use</source>
+        <target>Pronto para usar</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.digital-creatures-recorded-on-bitcoin" datatype="html">
+        <source>Digital creatures recorded on Bitcoin.</source>
+        <target>Criaturas digitais registradas no Bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.a-creature" datatype="html">
+        <source>A creature</source>
+        <target>Uma criatura</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.its-family" datatype="html">
+        <source>Its family</source>
+        <target>A família dela</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.kept-on-chain" datatype="html">
+        <source>Kept on-chain</source>
+        <target>Guardada na cadeia</target>
+      </trans-unit>
+      <trans-unit id="mempool.guide.try-next" datatype="html">
+        <source>Try next</source>
+        <target>Veja também</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.data" datatype="html">
+        <source>Data</source>
+        <target>Dados</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.views" datatype="html">
+        <source>Data views</source>
+        <target>Visões de dados</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.datasets" datatype="html">
+        <source>Datasets</source>
+        <target>Conjuntos</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.live" datatype="html">
+        <source>Live</source>
+        <target>Ao vivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.loading" datatype="html">
+        <source>Loading…</source>
+        <target>Carregando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.off" datatype="html">
+        <source>Not available right now.</source>
+        <target>Indisponível agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.live-off" datatype="html">
+        <source>Live data is not available right now.</source>
+        <target>Os dados ao vivo estão indisponíveis agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.retry" datatype="html">
+        <source>Retry</source>
+        <target>Tentar de novo</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.dataset" datatype="html">
+        <source>Dataset</source>
+        <target>Conjunto de dados</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.some-off" datatype="html">
+        <source>Some data is not available right now.</source>
+        <target>Alguns dados estão indisponíveis agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.sort" datatype="html">
+        <source>Sort</source>
+        <target>Ordenar</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.sort-by" datatype="html">
+        <source>Sort by</source>
+        <target>Ordenar por</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.filter" datatype="html">
+        <source>Filter</source>
+        <target>Filtrar</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.filter-field" datatype="html">
+        <source>Filter field</source>
+        <target>Campo do filtro</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.compare" datatype="html">
+        <source>Comparison</source>
+        <target>Comparação</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.filter-value" datatype="html">
+        <source>Filter value</source>
+        <target>Valor do filtro</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.per-page" datatype="html">
+        <source>Rows per page</source>
+        <target>Linhas por página</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.columns" datatype="html">
+        <source>Columns</source>
+        <target>Colunas</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.prev" datatype="html">
+        <source>Previous page</source>
+        <target>Página anterior</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.next" datatype="html">
+        <source>Next page</source>
+        <target>Próxima página</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.csv" datatype="html">
+        <source>Download these rows as CSV</source>
+        <target>Baixar estas linhas em CSV</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.json" datatype="html">
+        <source>Download these rows as JSON</source>
+        <target>Baixar estas linhas em JSON</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.results" datatype="html">
+        <source>Results</source>
+        <target>Resultados</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.none" datatype="html">
+        <source>No rows match</source>
+        <target>Nenhuma linha corresponde</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.full" datatype="html">
+        <source>Full dataset</source>
+        <target>Conjunto completo</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.agents" datatype="html">
+        <source>For agents</source>
+        <target>Para agentes</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.read-only" datatype="html">
+        <source>MCP · read-only</source>
+        <target>MCP · somente leitura</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.guide" datatype="html">
+        <source>Guide</source>
+        <target>Guia</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.copy-json" datatype="html">
+        <source>Copy JSON</source>
+        <target>Copiar JSON</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.copy-curl" datatype="html">
+        <source>Copy curl</source>
+        <target>Copiar curl</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.reset" datatype="html">
+        <source>Reset</source>
+        <target>Redefinir</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.connect" datatype="html">
+        <source>Connect</source>
+        <target>Conectar</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.pause" datatype="html">
+        <source>Pause</source>
+        <target>Pausar</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.blocks-name" datatype="html">
+        <source>Latest blocks</source>
+        <target>Últimos blocos</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.blocks-unit" datatype="html">
+        <source>blocks</source>
+        <target>blocos</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.mempool-name" datatype="html">
+        <source>Mempool</source>
+        <target>Mempool</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.tx-unit" datatype="html">
+        <source>transactions</source>
+        <target>transações</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.rows" datatype="html">
+        <source>rows</source>
+        <target>linhas</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.rows-off" datatype="html">
+        <source>Could not load rows. Try again.</source>
+        <target>Não foi possível carregar as linhas. Tente de novo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.f-merkle" datatype="html">
+        <source>Merkle root</source>
+        <target>Raiz de Merkle</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.f-header" datatype="html">
+        <source>Header</source>
+        <target>Cabeçalho</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.f-previous" datatype="html">
+        <source>Previous</source>
+        <target>Anterior</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.f-height" datatype="html">
+        <source>Height</source>
+        <target>Altura</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.f-hash" datatype="html">
+        <source>Hash</source>
+        <target>Hash</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.f-time" datatype="html">
+        <source>Time</source>
+        <target>Hora</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.f-version" datatype="html">
+        <source>Version</source>
+        <target>Versão</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.f-bits" datatype="html">
+        <source>Bits</source>
+        <target>Bits</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.f-nonce" datatype="html">
+        <source>Nonce</source>
+        <target>Nonce</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.number" datatype="html">
+        <source>Number</source>
+        <target>Número</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.any" datatype="html">
+        <source>Any value</source>
+        <target>Qualquer valor</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.newest" datatype="html">
+        <source>Newest first</source>
+        <target>Mais recentes primeiro</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.oldest" datatype="html">
+        <source>Oldest first</source>
+        <target>Mais antigos primeiro</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.to-asc" datatype="html">
+        <source>Descending, switch to ascending</source>
+        <target>Decrescente, mudar para crescente</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.to-desc" datatype="html">
+        <source>Ascending, switch to descending</source>
+        <target>Crescente, mudar para decrescente</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.run" datatype="html">
+        <source>Run</source>
+        <target>Executar</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.running" datatype="html">
+        <source>Running…</source>
+        <target>Executando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.connecting" datatype="html">
+        <source>Connecting</source>
+        <target>Conectando</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.paused" datatype="html">
+        <source>Paused</source>
+        <target>Em pausa</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.reconnecting" datatype="html">
+        <source>Reconnecting…</source>
+        <target>Reconectando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.snapshot" datatype="html">
+        <source>New snapshot</source>
+        <target>Novo snapshot</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.waiting" datatype="html">
+        <source>Waiting for the next snapshot</source>
+        <target>Aguardando o próximo snapshot</target>
+      </trans-unit>
+      <trans-unit id="mempool.header.saved" datatype="html">
+        <source>Saved bookmarks</source>
+        <target>Favoritos salvos</target>
+      </trans-unit>
+      <trans-unit id="mempool.header.saved-title" datatype="html">
+        <source>Saved in this browser</source>
+        <target>Salvo neste navegador</target>
+      </trans-unit>
+      <trans-unit id="mempool.header.apps-label" datatype="html">
+        <source>Bitcoin Universe apps</source>
+        <target>Apps do Bitcoin Universe</target>
+      </trans-unit>
+      <trans-unit id="mempool.header.apps" datatype="html">
+        <source>Apps</source>
+        <target>Apps</target>
+      </trans-unit>
+      <trans-unit id="mempool.header.more" datatype="html">
+        <source>More sections</source>
+        <target>Mais seções</target>
+      </trans-unit>
+      <trans-unit id="mempool.header.dark" datatype="html">
+        <source>Dark</source>
+        <target>Escuro</target>
+      </trans-unit>
+      <trans-unit id="mempool.header.contrast" datatype="html">
+        <source>Contrast</source>
+        <target>Contraste</target>
+      </trans-unit>
+      <trans-unit id="mempool.header.light" datatype="html">
+        <source>Light</source>
+        <target>Claro</target>
+      </trans-unit>
+      <trans-unit id="mempool.data.at-block" datatype="html">
+        <source>Block <x id="INTERPOLATION"/></source>
+        <target>Bloco <x id="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.data.of" datatype="html">
+        <source>of <x id="INTERPOLATION"/></source>
+        <target>de <x id="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.data.example" datatype="html">
+        <source>e.g. <x id="height"/></source>
+        <target>ex.: <x id="height"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.header.switch-theme" datatype="html">
+        <source>Switch theme (current: <x id="theme"/>)</source>
+        <target>Mudar tema (atual: <x id="theme"/>)</target>
+      </trans-unit>
+      <trans-unit id="mempool.header.theme" datatype="html">
+        <source>Theme: <x id="theme"/></source>
+        <target>Tema: <x id="theme"/></target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
