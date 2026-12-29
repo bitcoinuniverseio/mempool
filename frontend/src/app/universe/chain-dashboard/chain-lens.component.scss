@@ -23,7 +23,7 @@
 
 .lens-filter {
   border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   background: var(--u-surface-raised);
   color: var(--u-text-secondary);
   font-size: var(--u-text-sm);
@@ -69,7 +69,7 @@
   position: relative;
   // A set height, so the map always fills the panel from side to side.
   height: clamp(260px, 34vw, 400px);
-  border-radius: var(--u-radius-md);
+  border-radius: 8px;
   max-width: 100%;
   overflow: hidden;
   contain: layout style;

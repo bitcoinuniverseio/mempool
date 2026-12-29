@@ -31,11 +31,11 @@ const CAT_STYLES = `
   .face { align-items: center; background: var(--u-brand-subtle); border-radius: 50%; color: var(--u-text-primary); display: inline-flex; flex: none; font-size: 1.8rem; font-weight: 700; height: 72px; justify-content: center; width: 72px; }
   .small { font-size: 1.2rem; height: 48px; width: 48px; }
   .full { width: 100%; }
-  .bar { background: var(--u-surface-inset); border-radius: 999px; display: block; height: 14px; overflow: hidden; width: 100%; }
+  .bar { background: var(--u-surface-inset); border-radius: var(--u-radius-sm); display: block; height: 14px; overflow: hidden; width: 100%; }
   .bar i { background: var(--u-brand); display: block; height: 100%; min-width: 3px; }
   .list, .holders { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
   .holders { margin-top: 16px; }
-  .list a { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: flex; gap: 14px; min-height: 72px; padding: 12px 14px; text-decoration: none; }
+  .list a { align-items: center; color: var(--u-text-primary); display: flex; gap: 14px; min-height: 72px; padding: 12px 0; text-decoration: none; }
   .name, .count { display: grid; min-width: 0; overflow-wrap: anywhere; }
   .name { flex: 1; }
   .count { text-align: right; }

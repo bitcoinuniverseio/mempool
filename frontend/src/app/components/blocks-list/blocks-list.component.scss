@@ -316,7 +316,6 @@ th.widget {
   text-align: left;
 }
 
-
 // Plain relative times ("12 minutes ago") everywhere; the exact time is the
 // cell's tooltip.
 .ts-full,
@@ -339,7 +338,7 @@ th.widget {
       "when fees txs";
     gap: var(--u-space-2) var(--u-space-3);
     padding: var(--u-space-3) var(--u-space-1);
-    border-radius: 10px;
+    border-radius: var(--u-radius-sm);
     transition: background-color 160ms ease;
 
     &:hover {

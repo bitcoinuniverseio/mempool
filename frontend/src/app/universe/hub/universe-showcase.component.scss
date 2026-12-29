@@ -2,40 +2,9 @@
 
 :host {
   display: block;
-  // The stage's accent. Bitcoin's orange by default; the Zcash and Dogecoin
-  // showcases reuse these styles with their own colours.
+  // Bitcoin's orange by default; the Zcash and Dogecoin showcases reuse these
+  // styles with their own colour.
   --stage-accent: #f7931a;
-  --stage-accent-rgb: 247, 147, 26;
-  --stage-accent-soft: #f5c27a;
-  --stage-accent-hover: #ffa940;
-  --stage-accent-ink: #1a0f00;
-}
-
-// The stage stays dark in both themes: artwork reads best on night sky.
-.stage {
-  background:
-    radial-gradient(80% 90% at 78% 40%, rgba(var(--stage-accent-rgb), 0.16), transparent 60%),
-    radial-gradient(60% 80% at 10% 0%, rgba(168, 85, 247, 0.28), transparent 60%),
-    linear-gradient(180deg, #120a1c 0%, #0b0712 100%);
-  color: #fff;
-  isolation: isolate;
-  overflow: hidden;
-  position: relative;
-}
-
-.stage-glow {
-  background-image:
-    radial-gradient(1.2px 1.2px at 12% 22%, rgba(255, 255, 255, 0.7), transparent 60%),
-    radial-gradient(1px 1px at 32% 68%, rgba(255, 255, 255, 0.5), transparent 60%),
-    radial-gradient(1.4px 1.4px at 58% 14%, rgba(255, 255, 255, 0.6), transparent 60%),
-    radial-gradient(1px 1px at 72% 82%, rgba(255, 255, 255, 0.45), transparent 60%),
-    radial-gradient(1.2px 1.2px at 88% 30%, rgba(255, 255, 255, 0.55), transparent 60%),
-    radial-gradient(1px 1px at 44% 40%, rgba(255, 255, 255, 0.4), transparent 60%),
-    radial-gradient(1px 1px at 6% 86%, rgba(255, 255, 255, 0.5), transparent 60%);
-  inset: 0;
-  pointer-events: none;
-  position: absolute;
-  z-index: -1;
 }
 
 .stage-inner {
@@ -45,40 +14,30 @@
   grid-template-columns: minmax(0, 1fr);
   margin: 0 auto;
   max-width: var(--u-width-page);
-  padding: var(--u-space-6) var(--u-space-3) var(--u-space-5);
+  padding: var(--u-space-5) var(--u-space-3);
 
   @media (min-width: 992px) {
-    gap: var(--u-space-6);
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    min-height: 560px;
-    padding: var(--u-space-6) var(--u-space-4);
+    gap: var(--u-space-7);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: var(--u-space-7) var(--u-space-4) var(--u-space-6);
   }
 }
 
 .stage-copy {
   min-width: 0;
-  text-align: center;
-
-  @media (min-width: 992px) { text-align: left; }
 
   h1 {
-    background: linear-gradient(100deg, #fff 30%, var(--stage-accent-soft) 70%, var(--stage-accent));
-    -webkit-background-clip: text;
-    background-clip: text;
-    // A real colour under the gradient: forced colours, reader modes and the
-    // 200 percent zoom check all see white text, not text the colour of its
-    // own background.
-    color: #fff;
-    -webkit-text-fill-color: transparent;
+    color: var(--u-text-primary);
     font-size: clamp(2.1rem, 1.4rem + 3.4vw, 4rem);
-    font-weight: 850;
+    font-weight: 750;
     letter-spacing: -0.035em;
-    line-height: 1.02;
+    line-height: 1.04;
     margin: 0 0 var(--u-space-3);
+    text-wrap: balance;
   }
 
   .lede {
-    color: rgba(255, 255, 255, 0.78);
+    color: var(--u-text-secondary);
     font-size: clamp(1rem, 0.95rem + 0.3vw, 1.2rem);
     margin: 0 0 var(--u-space-5);
     text-wrap: balance;
@@ -87,215 +46,43 @@
   }
 }
 
+.stage-logo {
+  border-radius: 50%;
+  display: block;
+  height: 56px;
+  margin-bottom: var(--u-space-3);
+  width: 56px;
+
+  // On a phone the art says which chain it is, and the space goes to it.
+  @media (max-width: 575px) { height: 40px; width: 40px; }
+}
+
 .stage-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--u-space-2);
-  justify-content: center;
-
-  @media (min-width: 992px) { justify-content: flex-start; }
 
   // One line on a phone, each button as wide as its word needs plus an equal
   // share of what is left. Only enlarged text moves one to a second line.
   @media (max-width: 575px) {
-    .btn-hub { flex: 1 1 auto; font-size: 0.8125rem; gap: 5px; padding-inline: 6px; }
-    .btn-hub svg { height: 15px; width: 15px; }
+    .btn-hub { flex: 1 1 auto; font-size: var(--u-text-sm); padding-inline: 8px; }
   }
-
-  @media (max-width: 359.98px) {
-    .btn-hub { font-size: 0.75rem; gap: 4px; }
-    .btn-hub svg { height: 14px; width: 14px; }
-  }
-
-  .btn-hub {
-    background: var(--stage-accent);
-    color: var(--stage-accent-ink);
-
-    &:hover, &:focus-visible { background: var(--stage-accent-hover); color: var(--stage-accent-ink); }
-  }
-
-  .btn-hub.glass {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #fff;
-
-    &:hover, &:focus-visible { background: rgba(255, 255, 255, 0.18); color: #fff; }
-  }
-
-  .btn-hub:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 }
 
-.stage-stats {
-  // On a phone the space goes to the art.
-  @media (max-width: 575px) { display: none !important; }
-
-  color: rgba(255, 255, 255, 0.66);
-  display: flex;
-  font-size: var(--u-text-sm);
-  gap: var(--u-space-4);
-  justify-content: center;
+// Real art, edge to edge, and nothing drawn on it.
+.stage-art {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   list-style: none;
-  margin: var(--u-space-4) 0 0;
+  margin: 0;
   padding: 0;
 
-  @media (min-width: 992px) { justify-content: flex-start; }
+  @media (max-width: 991.98px) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
-  b { color: #fff; font-size: 1.15rem; font-variant-numeric: tabular-nums; margin-right: 4px; }
-}
-
-// Orbit: protocol logos on the inner ring, collection art on the outer ring.
-.orbit {
-  --size: min(92vw, 540px);
-  --r-in: calc(var(--size) * 0.25);
-  --r-out: calc(var(--size) * 0.43);
-  --sat-in: calc(var(--size) * 0.105);
-  --sat-out: calc(var(--size) * 0.14);
-  aspect-ratio: 1;
-  justify-self: center;
-  position: relative;
-  width: var(--size);
-
-  @media (max-width: 420px) { --sat-out: calc(var(--size) * 0.155); --sat-in: calc(var(--size) * 0.12); }
-}
-
-.ring {
-  border: 1px dashed rgba(255, 255, 255, 0.14);
-  border-radius: 50%;
-  left: 50%;
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-
-  &.ring-inner { height: calc(var(--r-in) * 2); width: calc(var(--r-in) * 2); }
-  &.ring-outer { border-style: solid; border-color: rgba(255, 255, 255, 0.08); height: calc(var(--r-out) * 2); width: calc(var(--r-out) * 2); }
-}
-
-.core {
-  border-radius: 50%;
-  // A steady glow. Pulsing it had the browser blur 170px again on every frame,
-  // for as long as home was open.
-  box-shadow: 0 0 60px rgba(var(--stage-accent-rgb), 0.55), 0 0 140px rgba(var(--stage-accent-rgb), 0.25);
-  height: calc(var(--size) * 0.2);
-  left: 50%;
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: calc(var(--size) * 0.2);
-}
-
-.spin {
-  // One glide into place, then rest. Turning for ever kept the browser
-  // redrawing for as long as the page was open, with no way to stop it.
-  --turn: -70deg;
-  animation: orbit-in 4.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-  inset: 0;
-  pointer-events: none;
-  position: absolute;
-
-  &.spin-inner { --turn: 70deg; }
-}
-
-.sat {
-  --angle: calc(var(--i) * 360deg / var(--n));
-  display: block;
-  height: 0;
-  left: 50%;
-  pointer-events: auto;
-  position: absolute;
-  top: 50%;
-  transform: rotate(var(--angle)) translateX(var(--r)) rotate(calc(var(--angle) * -1));
-  width: 0;
-  z-index: 1;
-
-  &:hover, &:focus-visible { z-index: 3; }
-}
-
-.sat-logo { --r: var(--r-in); }
-.sat-art { --r: var(--r-out); }
-
-.sat-body {
-  // Turns against its ring, so every picture stays upright.
-  --turn: 70deg;
-  animation: orbit-in 4.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-  display: block;
-  position: relative;
-}
-
-.spin-inner .sat-body { --turn: -70deg; }
-
-.sat-logo .sat-body {
-  background: #0d0912;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 14px;
-  height: var(--sat-in);
-  margin: calc(var(--sat-in) / -2) 0 0 calc(var(--sat-in) / -2);
-  overflow: visible;
-  padding: 6px;
-  width: var(--sat-in);
-
-  img { border-radius: 9px; display: block; height: 100%; object-fit: contain; width: 100%; }
-}
-
-.sat-logo.tile-light .sat-body { background: #fff; }
-
-.sat-art .sat-body {
-  // While art loads on the dark stage: a glass sheen, not light blocks.
-  --u-skeleton: rgba(255, 255, 255, 0.07);
-  --u-skeleton-sheen: rgba(255, 255, 255, 0.16);
-  --u-surface-sunken: #17121f;
-  border-radius: 18px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
-  height: var(--sat-out);
-  margin: calc(var(--sat-out) / -2) 0 0 calc(var(--sat-out) / -2);
-  width: var(--sat-out);
-
-  app-hub-art { border-radius: inherit; overflow: hidden; }
-}
-
-.sat-body {
-  transition: box-shadow var(--u-duration-base) var(--u-ease-out), scale var(--u-duration-base) var(--u-ease-out);
-}
-
-.sat:hover .sat-body, .sat:focus-visible .sat-body {
-  box-shadow: 0 0 0 2px var(--stage-accent), 0 14px 40px rgba(var(--stage-accent-rgb), 0.45);
-  scale: 1.22;
-}
-
-.sat:focus-visible { outline: none; }
-
-.sat-label {
-  background: rgba(10, 6, 16, 0.9);
-  border-radius: var(--u-radius-pill);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  left: 50%;
-  opacity: 0;
-  padding: 3px 10px;
-  pointer-events: none;
-  position: absolute;
-  top: calc(100% + 8px);
-  transform: translate(-50%, -4px);
-  transition: opacity var(--u-duration-fast) ease, transform var(--u-duration-fast) ease;
-  visibility: hidden;
-  white-space: nowrap;
-}
-
-.sat:hover .sat-label, .sat:focus-visible .sat-label { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-
-// Hovering or focusing anything in the orbit stops it, so a target never runs away.
-.orbit:hover .spin, .orbit:hover .sat-body,
-.orbit:focus-within .spin, .orbit:focus-within .sat-body {
-  animation-play-state: paused;
-}
-
-@keyframes orbit-in {
-  from { transform: rotate(var(--turn)); }
-  to { transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spin, .sat-body { animation: none; }
+  li { aspect-ratio: 1; border-radius: 4px; overflow: hidden; }
+  a { display: block; height: 100%; }
+  a:focus-visible { outline: 3px solid var(--u-focus-ring); outline-offset: -3px; }
 }
 
 // Sections below the stage.
@@ -324,7 +111,6 @@
   > .hub-state {
     align-self: center;
     border-style: solid;
-    box-shadow: var(--u-shadow-md);
     justify-self: center;
     max-width: calc(100% - 2 * var(--u-space-4));
     padding: var(--u-space-4) var(--u-space-5);
@@ -341,14 +127,12 @@
   // On a phone a long name takes two lines. Every row has room for that.
   @media (max-width: 575px) { grid-auto-rows: minmax(78px, auto); }
 
-  > .skel { border-radius: 16px; min-height: 72px; }
+  > .skel { border-radius: 8px; min-height: 72px; }
   > app-token-row { display: grid; }
 }
 
 .all-tokens {
   align-items: center;
-  background: var(--u-brand-subtle);
-  border-radius: 16px;
   color: var(--u-text-primary);
   display: flex;
   flex-wrap: wrap;
@@ -357,7 +141,7 @@
   grid-column: 1 / -1;
   grid-row: span var(--room);
   justify-content: center;
-  padding: var(--u-space-2) var(--u-space-4);
+  padding: var(--u-space-2) 0;
   text-decoration: none;
 
   @media (min-width: 900px) {
@@ -366,7 +150,7 @@
     &.full-wide { display: none; }
   }
 
-  &:hover, &:focus-visible { box-shadow: var(--u-shadow-md); color: var(--u-text-primary); text-decoration: none; }
+  &:hover, &:focus-visible { color: var(--u-text-primary); text-decoration: none; }
 
   img { border-radius: 50%; object-fit: contain; }
   .go { align-items: center; display: inline-flex; gap: 6px; }
@@ -388,149 +172,44 @@
 .proto-grid {
   display: grid;
   gap: var(--u-space-3);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
 
-  @media (min-width: 640px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (min-width: 640px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   @media (min-width: 992px) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 .proto {
   align-items: center;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 18px;
   color: var(--u-text-primary);
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: var(--u-space-4) var(--u-space-2);
+  gap: 12px;
+  min-height: var(--u-touch-target);
+  padding: var(--u-space-2) 0;
   text-decoration: none;
-  transition: transform var(--u-duration-fast) ease, box-shadow var(--u-duration-fast) ease, border-color var(--u-duration-fast) ease;
 
-  &:hover, &:focus-visible {
-    border-color: var(--u-brand-border);
-    box-shadow: var(--u-shadow-md);
-    color: var(--u-text-primary);
-    text-decoration: none;
-    transform: translateY(-3px);
-  }
+  &:hover, &:focus-visible { color: var(--u-brand); text-decoration: none; }
 }
 
 .proto-logo {
   background: #0d0912;
-  border-radius: 16px;
+  border-radius: 8px;
   display: block;
-  height: 56px;
-  padding: 6px;
-  width: 56px;
+  flex: none;
+  height: 48px;
+  padding: 5px;
+  width: 48px;
 
-  &.tile-light { background: #fff; box-shadow: inset 0 0 0 1px var(--u-border); }
+  &.tile-light { background: #fff; }
 
-  img { border-radius: 10px; display: block; height: 100%; object-fit: contain; width: 100%; }
+  img { border-radius: var(--u-radius-sm); display: block; height: 100%; object-fit: contain; width: 100%; }
 }
 
 .proto-name {
   font-size: var(--u-text-sm);
-  font-weight: 750;
-  text-align: center;
-}
-
-.community-grid {
-  display: grid;
-  gap: var(--u-space-4);
-  grid-template-columns: minmax(0, 1fr);
-
-  @media (min-width: 720px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @media (min-width: 1100px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-.community {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 20px;
-  overflow: hidden;
-  transition: box-shadow var(--u-duration-base) var(--u-ease-out), transform var(--u-duration-base) var(--u-ease-out);
-
-  &:hover { box-shadow: var(--u-shadow-lg); transform: translateY(-2px); }
-}
-
-.community-cover {
-  background: linear-gradient(120deg, #2a1640, #0e0915);
-  height: 96px;
-  overflow: hidden;
-  position: relative;
-
-  img {
-    filter: blur(18px) saturate(1.3);
-    height: 160%;
-    left: -30%;
-    object-fit: cover;
-    opacity: 0.85;
-    position: absolute;
-    top: -30%;
-    width: 160%;
-  }
-}
-
-.community-body {
-  display: grid;
-  gap: var(--u-space-3);
-  padding: 0 var(--u-space-4) var(--u-space-4);
-}
-
-.community-avatar {
-  border: 4px solid var(--u-surface-raised);
-  border-radius: 18px;
-  box-shadow: var(--u-shadow-md);
-  display: block;
-  height: 76px;
-  margin-top: -40px;
-  overflow: hidden;
-  position: relative;
-  width: 76px;
-}
-
-.community-text { display: flex; flex-direction: column; min-width: 0; }
-
-.community-name {
-  color: var(--u-text-primary);
-  font-size: var(--u-text-lg);
-  font-weight: 800;
-  overflow: hidden;
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  &:hover { color: var(--u-brand); text-decoration: none; }
-}
-
-.community-by {
-  color: var(--u-text-muted);
-  font-size: var(--u-text-sm);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.community-stats {
-  color: var(--u-text-muted);
-  display: flex;
-  flex-wrap: wrap;
-  font-size: var(--u-text-sm);
-  gap: var(--u-space-4);
-
-  b { color: var(--u-text-primary); font-variant-numeric: tabular-nums; }
-}
-
-.community-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--u-space-2);
-
-  .btn-hub { min-height: 40px; padding: 0 16px; }
-  @media (pointer: coarse), (max-width: 991.98px) { .btn-hub { min-height: var(--u-touch-target); } }
-  .btn-hub.ghost { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  font-weight: 650;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

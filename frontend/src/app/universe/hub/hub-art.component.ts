@@ -33,8 +33,7 @@ const MISSING_ART = new Set<string>();
     .art {
       position: relative; display: block; width: 100%; height: 100%; overflow: hidden;
       border-radius: inherit;
-      background:
-        radial-gradient(120% 120% at 30% 20%, hsl(var(--orb-hue) 85% 68%), hsl(calc(var(--orb-hue) + 40) 70% 38%) 60%, hsl(calc(var(--orb-hue) + 70) 60% 18%));
+      background: hsl(var(--orb-hue) 45% 38%);
     }
     .art.loaded { background: var(--u-surface-sunken); }
     /* While real art loads: a quiet sheen, not a letter that then swaps out. */
@@ -45,12 +44,12 @@ const MISSING_ART = new Set<string>();
     @keyframes art-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
     .orb {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      color: #fff; font-weight: 800;
+      color: #fff; font-weight: 700;
     }
     /* The letter grows with the tile, from 14px to 64px. The drawing scales by
        itself: measuring the tile with a container closed the page in older
        WebKit when the phone was turned. */
-    .orb svg { flex: none; width: 100%; min-width: 37px; max-width: 168px; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3)); }
+    .orb svg { flex: none; width: 100%; min-width: 37px; max-width: 168px; }
     .orb text { fill: currentColor; font-size: 38px; letter-spacing: -0.02em; text-anchor: middle; dominant-baseline: central; }
     img {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
@@ -61,7 +60,7 @@ const MISSING_ART = new Set<string>();
     /* A piece the browser cannot draw: its collection's colours, never its picture. */
     .stand-in { position: absolute; inset: 0; display: grid; place-items: center; background: #14101c; }
     .stand-in .cover, .loaded .stand-in .cover { opacity: 0.45; filter: blur(18px); transform: scale(1.3); object-fit: cover; }
-    .none { position: relative; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.62); color: #fff; font-size: 0.75rem; font-weight: 600; }
+    .none { position: relative; color: #fff; font-size: 0.75rem; font-weight: 600; }
     /* Very tall or wide art shows whole instead of losing its head or edges. */
     .whole img { object-fit: contain; }
     .pixel img { image-rendering: pixelated; }

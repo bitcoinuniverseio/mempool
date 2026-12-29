@@ -53,9 +53,9 @@ export const STOPPED = ['BTCPay Server', 'Wasabi Wallet'];
     .lead-in { font-size: 1.125rem; margin: .5rem 0 1.5rem; text-align: center; }
     ul { list-style: none; margin: 0; padding: 0; }
     .wallets { display: grid; gap: 1rem; margin-bottom: 2rem; }
-    .wallets > li { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: flex; flex-direction: column; padding: 1.5rem 1.25rem; text-align: center; }
-    .logo { align-items: center; background: #fff; border: 1px solid var(--u-border-strong); border-radius: 22px; display: flex; height: 96px; justify-content: center; width: 96px; }
-    .logo img { border-radius: 12px; }
+    .wallets > li { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; flex-direction: column; padding: 1.5rem 0; text-align: center; }
+    .logo { align-items: center; background: #fff; border: 1px solid var(--u-border-strong); border-radius: 8px; display: flex; height: 96px; justify-content: center; width: 96px; }
+    .logo img { border-radius: var(--u-radius-sm); }
     h2 { font-size: 1.5rem; font-weight: 700; margin: .75rem 0 .25rem; }
     .on { align-items: center; color: var(--u-text-secondary); display: flex; gap: .375rem; margin: 0 0 1rem; }
     svg { fill: none; height: 22px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 22px; }
@@ -64,7 +64,7 @@ export const STOPPED = ['BTCPay Server', 'Wasabi Wallet'];
     .can svg { color: var(--u-state-proven); stroke-width: 2.6; }
     .can .no { color: var(--u-text-secondary); font-weight: 400; }
     .can .no svg { color: var(--u-text-secondary); }
-    .site { align-items: center; background: var(--u-brand); border-radius: var(--u-radius-md); color: var(--u-brand-contrast); display: flex; font-weight: 700; justify-content: center; margin-top: auto; min-height: 52px; padding: .5rem 1rem; text-decoration: none; width: 100%; }
+    .site { align-items: center; background: var(--u-brand); border-radius: 8px; color: var(--u-brand-contrast); display: flex; font-weight: 700; justify-content: center; margin-top: auto; min-height: 52px; padding: .5rem 1rem; text-decoration: none; width: 100%; }
     .stopped { color: var(--u-text-secondary); margin: 1.25rem 0 0; text-align: center; }
     .back { margin: .5rem 0 0; text-align: center; }
     .back a { align-items: center; color: var(--u-text-primary); display: inline-flex; font-weight: 600; min-height: 44px; text-decoration: underline; }

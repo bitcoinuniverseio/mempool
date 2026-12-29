@@ -48,7 +48,7 @@ import { LightHeadComponent, serverGood, serverSays } from './light-client-look'
   styles: [`
     h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
     svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
-    .how { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 14px; padding: 28px 16px; text-align: center; }
+    .how { align-items: center; border-top: 1px solid var(--u-border); display: flex; flex-direction: column; gap: 14px; padding: 28px 0; text-align: center; }
     .how p { color: var(--u-text-secondary); font-size: 1.1rem; margin: 0; }
     .picture { color: var(--u-text-muted); max-width: clamp(520px, 49.5238vw, 728px); width: 100%; }
     .picture .mine { fill: #f7931a; stroke: #f7931a; }
@@ -57,15 +57,15 @@ import { LightHeadComponent, serverGood, serverSays } from './light-client-look'
     .btn { align-items: center; display: inline-flex; min-height: 48px; padding-inline: 24px; }
     .used { align-items: center; color: var(--u-text-secondary); display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: center; }
     .used a { align-items: center; color: var(--u-text-primary); display: inline-flex; font-weight: 600; gap: 10px; min-height: 48px; }
-    .used img { border-radius: 9px; }
-    .tile { background: #fff; border-radius: 9px; box-shadow: 0 0 0 1px var(--u-border); display: inline-flex; overflow: hidden; }
+    .used img { border-radius: var(--u-radius-sm); }
+    .tile { background: #fff; border-radius: 8px; box-shadow: 0 0 0 1px var(--u-border); display: inline-flex; overflow: hidden; }
     .tile img { border-radius: 0; transform: scale(1.700); }
     .top { align-items: center; display: flex; justify-content: space-between; margin: 32px 0 12px; }
     .top a { align-items: center; display: inline-flex; font-weight: 600; min-height: 44px; }
     ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); list-style: none; margin: 0; padding: 0; }
     ul > li:only-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 480px); }
     ul li:only-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 480px); }
-    li a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 14px; min-height: 76px; padding: 14px 16px; text-decoration: none; }
+    li a { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; gap: 14px; min-height: 76px; padding: 14px 0; text-decoration: none; }
     li a:hover { border-color: var(--u-brand); }
     li span { min-width: 0; }
     li b { display: block; font-size: 1.1rem; overflow-wrap: anywhere; }

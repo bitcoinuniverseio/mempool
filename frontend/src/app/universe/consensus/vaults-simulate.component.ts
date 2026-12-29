@@ -79,7 +79,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `,
   styles: [
     `
-      .check { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: grid; gap: 16px; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 16px; }
+      .check { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-sm); display: grid; gap: 16px; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 16px; }
       .check .u-sample-badge { justify-self: start; margin: 0; }
       .check h2 { font-size: 20px; font-weight: 700; margin: 0; text-align: center; }
       .check h2 + p { margin: 0; text-align: center; }
@@ -90,7 +90,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-top: 10px; }
       .other { text-align: center; }
       .other a { align-items: center; display: inline-flex; min-height: 44px; text-decoration: underline; }
-      .pair { align-items: center; background: var(--u-surface-sunken); border-radius: 12px; display: grid; gap: 8px; grid-template-columns: 1fr auto 1fr; padding: 16px 8px; text-align: center; }
+      .pair { align-items: center; display: grid; gap: 8px; grid-template-columns: 1fr auto 1fr; padding: 16px 0; text-align: center; }
       .pair > div { display: grid; gap: 4px; min-width: 0; }
       .pair code { background: none; color: var(--u-text-secondary); font-size: 14px; }
       .pair svg { height: 56px; width: 56px; }

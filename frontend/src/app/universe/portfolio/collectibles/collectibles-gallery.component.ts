@@ -53,7 +53,7 @@ const COLLECTIBLE_TYPES = new Set(['nft', 'inscription', 'rare_sat', 'name', 're
     `
       .gallery { display: flex; flex-direction: column; gap: 12px; }
       .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-      .grid li { border: 1px solid var(--u-separator, rgba(0,0,0,0.08)); border-radius: 12px; overflow: hidden; cursor: pointer; }
+      .grid li { border: 1px solid var(--u-separator, rgba(0,0,0,0.08)); border-radius: var(--u-radius-sm); overflow: hidden; cursor: pointer; }
       .grid li.selected { border-color: var(--u-brand, #c40059); }
       .thumb { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--u-surface-raised, rgba(0,0,0,0.04)); font-size: 40px; }
       .meta { padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; }

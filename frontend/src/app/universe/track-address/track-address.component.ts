@@ -49,8 +49,7 @@ const CHAIN_LOGO: Record<TrackChain, string> = {
   align-items: center;
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border-strong);
-  border-radius: var(--u-radius-pill);
-  box-shadow: var(--u-shadow-md);
+  border-radius: var(--u-radius-sm);
   display: flex;
   gap: var(--u-space-2);
   padding: 6px 6px 6px var(--u-space-3);
@@ -58,7 +57,7 @@ const CHAIN_LOGO: Record<TrackChain, string> = {
 
   &:focus-within {
     border-color: var(--u-brand);
-    box-shadow: 0 0 0 4px var(--u-brand-subtle), var(--u-shadow-md);
+    box-shadow: 0 0 0 1px var(--u-brand);
   }
   &.has-error { border-color: var(--u-state-unavailable); }
 }
@@ -96,7 +95,7 @@ input {
   gap: 6px;
   background: var(--u-brand);
   border: 0;
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   color: var(--u-brand-contrast);
   flex: none;
   font-weight: var(--u-weight-bold);
@@ -104,7 +103,7 @@ input {
   padding: 0 var(--u-space-5);
   transition: background-color var(--u-duration-fast), transform var(--u-duration-fast);
 
-  &:hover { background: var(--u-brand-hover); transform: translateY(-1px); }
+  &:hover { background: var(--u-brand-hover); }
   &:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
 }
 
@@ -118,15 +117,11 @@ input {
   font-size: var(--u-text-sm);
   margin: var(--u-space-2) 0 0;
   min-height: 1.5em;
-  text-align: center;
+  text-align: var(--track-align, center);
 }
 .track-error { color: var(--u-state-unavailable); }
 .track-sample {
-  background: var(--u-surface-sunken);
-  border: 1px dashed var(--u-border-strong);
-  border-radius: var(--u-radius-pill);
   color: var(--u-text-secondary);
-  padding: 2px 10px;
 }
 .track-try {
   background: none;

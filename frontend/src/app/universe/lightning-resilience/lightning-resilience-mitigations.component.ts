@@ -35,9 +35,9 @@ const WAYS: Record<string, { name: string; text: string; icon: string }> = {
   `,
   styles: [`
     ul { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); list-style: none; margin: 0; padding: 0; }
-    a { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 20px; text-decoration: none; }
+    a { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 20px 0; text-decoration: none; }
     a:hover { border-color: var(--u-brand); }
-    svg { background: var(--u-brand-subtle); border-radius: 16px; height: 72px; padding: 14px; width: 72px; }
+    svg { background: var(--u-brand-subtle); border-radius: var(--u-radius-sm); height: 72px; padding: 14px; width: 72px; }
     path { fill: none; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
     strong { font-size: 1.2rem; }
     span { color: var(--u-text-secondary); }

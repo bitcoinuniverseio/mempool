@@ -71,10 +71,10 @@
 
   .filter-tag {
     font-size: 0.9em;
-    background: var(--u-surface-inset);
+    background: transparent;
     border: solid 1px var(--primary);
     color: var(--u-block-ink);
-    border-radius: 0.2rem;
+    border-radius: var(--u-radius-sm);
     padding: 0.2em 0.5em;
     transition: background-color 300ms;
     margin-right: 0.25em;

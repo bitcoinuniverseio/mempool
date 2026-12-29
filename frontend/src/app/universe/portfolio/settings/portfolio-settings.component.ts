@@ -85,7 +85,7 @@ import { PortfolioVaultService } from '../stores/vault.service';
     `
       .settings { max-width: 640px; margin: 0 auto; padding: 16px 8px; display: flex; flex-direction: column; gap: 14px; }
       h1 { margin: 0; font-size: 20px; }
-      .panel { border: 1px solid var(--u-border); background: var(--u-surface-raised); color: var(--u-text-primary); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+      .panel { border-top: 1px solid var(--u-border); color: var(--u-text-primary); padding: 16px 0; display: flex; flex-direction: column; gap: 12px; }
       h2 { margin: 0; font-size: 15px; color: var(--u-text-primary); }
       details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 13.5px; }
       label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--u-text-primary); }

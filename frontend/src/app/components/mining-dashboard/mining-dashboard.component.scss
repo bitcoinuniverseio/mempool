@@ -8,10 +8,7 @@
 
 .card,
 :host ::ng-deep app-difficulty-mining .card {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-lg, 14px);
-  box-shadow: var(--u-shadow-md);
+  border-top: 1px solid var(--u-border);
 }
 
 .main-title {
@@ -92,7 +89,6 @@
   -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 80%, transparent 100%)
 }
 
-
 .more-padding {
   padding: 24px 20px !important;
 }
@@ -134,7 +130,6 @@
   text-decoration: none;
   color: inherit;
 }
-
 
 // The mining dashboard's own links.
 //

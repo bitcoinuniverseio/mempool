@@ -159,19 +159,19 @@ type GroupMode = 'asset' | 'account' | 'chain' | 'protocol' | 'priced';
       .table-wrap { overflow-x: auto; }
       table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
       th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--u-separator, rgba(0,0,0,0.06)); }
-      th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--u-fg-soft, inherit); }
+      th { font-size: 11.5px; color: var(--u-fg-soft, inherit); }
       .num { text-align: right; }
       tbody tr.clickable { cursor: pointer; }
       tbody tr.clickable:hover { background: var(--u-surface-raised, rgba(0,0,0,0.03)); }
       .sub { display: block; font-size: 11.5px; color: var(--u-fg-soft, inherit); }
       .expanded-row td { background: var(--u-surface-raised, rgba(0,0,0,0.03)); }
       .expansion { padding: 8px 4px; }
-      .expansion-title { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; color: var(--u-fg-soft, inherit); }
+      .expansion-title { margin: 0 0 6px; font-size: 12px; color: var(--u-fg-soft, inherit); }
       .expansion ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
       .expansion li { display: flex; gap: 14px; font-size: 12.5px; justify-content: space-between; flex-wrap: wrap; }
       .mono { font-family: monospace; }
       .cards { display: none; list-style: none; margin: 0; padding: 0; gap: 10px; flex-direction: column; }
-      .cards > li { border: 1px solid var(--u-separator, rgba(0,0,0,0.1)); border-radius: 12px; padding: 12px; }
+      .cards > li { border-top: 1px solid var(--u-border); padding: 12px 0; }
       .card-head { display: flex; justify-content: space-between; gap: 8px; }
       .card-sub { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12.5px; color: var(--u-fg-soft, inherit); font-variant-numeric: tabular-nums; }
       .location-toggle { min-height: 44px; margin-top: 6px; padding: 6px 10px; color: inherit; background: transparent; border: 1px solid var(--u-separator, rgba(0,0,0,0.1)); border-radius: 8px; }

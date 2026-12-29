@@ -1,67 +1,29 @@
 <section class="stage" [attr.aria-labelledby]="'stage-title-' + chain" *ngIf="part !== 'sections'">
-  <div class="stage-glow" aria-hidden="true"></div>
   <div class="stage-inner">
     <div class="stage-copy">
+      <img class="stage-logo" [src]="look.logo" alt="" width="56" height="56" decoding="async">
       <h1 [id]="'stage-title-' + chain">{{ look.title }}</h1>
       <p class="lede">{{ look.lede }}</p>
       <div class="stage-actions">
-        <a class="btn-hub" [routerLink]="[]" fragment="showcase-collections" (click)="scrollTo('showcase-collections'); $event.preventDefault()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-          <span i18n="@@mempool.show.collections">Collections</span>
-        </a>
-        <a class="btn-hub glass" [routerLink]="[]" fragment="showcase-tokens" (click)="scrollTo('showcase-tokens'); $event.preventDefault()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M15.5 9.5a6 6 0 1 1-6 6"/></svg>
-          <span i18n="@@mempool.show.tokens">Tokens</span>
-        </a>
-        <a class="btn-hub glass" [routerLink]="['/' + chain, 'protocols']">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>
-          <span i18n="@@mempool.show.protocols" i18n="@@mempool.show.protocols">Protocols</span>
-        </a>
+        <a class="btn-hub" [routerLink]="[]" fragment="showcase-collections" (click)="scrollTo('showcase-collections'); $event.preventDefault()" i18n="@@mempool.show.collections">Collections</a>
+        <a class="btn-hub ghost" [routerLink]="[]" fragment="showcase-tokens" (click)="scrollTo('showcase-tokens'); $event.preventDefault()" i18n="@@mempool.show.tokens">Tokens</a>
+        <a class="btn-hub ghost" [routerLink]="['/' + chain, 'protocols']" i18n="@@mempool.show.protocols">Protocols</a>
       </div>
-      <ul class="stage-stats" *ngIf="data$ | async as data">
-        <li *ngIf="data.stats.collections"><b>{{ count(data.stats.collections) }}</b>&ngsp;<span i18n="@@mempool.show.n-collections">collections</span></li>
-        <li *ngIf="data.stats.tokens"><b>{{ count(data.stats.tokens) }}</b>&ngsp;<span i18n="@@mempool.show.n-tokens">tokens</span></li>
-        <li *ngIf="data.stats.inscriptions"><b>{{ count(data.stats.inscriptions) }}</b>&ngsp;<span i18n="@@mempool.show.n-inscriptions">inscriptions</span></li>
-      </ul>
       <!-- Live block, fee and pending numbers from the dashboard. -->
       <ng-content></ng-content>
     </div>
 
-    <div class="orbit" data-clip-ok *ngIf="orbit$ | async as orbit" role="group" [attr.aria-label]="look.name">
-      <div class="ring ring-outer" aria-hidden="true"></div>
-      <div class="ring ring-inner" aria-hidden="true"></div>
-      <div class="core chain-core" aria-hidden="true">
-        <img [src]="look.logo" alt="" width="108" height="108" decoding="async">
-      </div>
-
-      <div class="spin spin-inner" [style.--n]="orbit.inner.length">
-        <a *ngFor="let item of orbit.inner; let i = index; trackBy: trackKey" class="sat sat-logo"
-          [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label">
-          <span class="sat-body">
-            <img *ngIf="item.image" [src]="item.image" alt="" width="44" height="44" decoding="async">
-            <span class="sat-label">{{ item.label }}</span>
-          </span>
+    <ul class="stage-art" *ngIf="stageArt$ | async as art" [attr.aria-label]="look.name">
+      <li *ngFor="let item of art; trackBy: trackKey">
+        <a *ngIf="item.link" [routerLink]="item.link" [attr.aria-label]="item.label" [attr.title]="item.label">
+          <app-hub-art [src]="item.image" [name]="item.label" [eager]="true"></app-hub-art>
         </a>
-      </div>
-
-      <div class="spin spin-outer" [style.--n]="orbit.outer.length || 1">
-        <ng-container *ngFor="let item of orbit.outer; let i = index; trackBy: trackKey">
-          <a *ngIf="item.link" class="sat sat-art" [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label">
-            <span class="sat-body">
-              <app-hub-art [src]="item.image" [name]="item.label" [eager]="true"></app-hub-art>
-              <span class="sat-label">{{ item.label }}</span>
-            </span>
-          </a>
-          <a *ngIf="!item.link" class="sat sat-art" [style.--i]="i" [href]="item.href" target="_blank" rel="noopener noreferrer"
-            [attr.aria-label]="item.label + say.newTab">
-            <span class="sat-body">
-              <app-hub-art [src]="item.image" [name]="item.label" [eager]="true"></app-hub-art>
-              <span class="sat-label">{{ item.label }}</span>
-            </span>
-          </a>
-        </ng-container>
-      </div>
-    </div>
+        <a *ngIf="!item.link" [href]="item.href" target="_blank" rel="noopener noreferrer" [attr.aria-label]="item.label + say.newTab" [attr.title]="item.label">
+          <app-hub-art [src]="item.image" [name]="item.label" [eager]="true"></app-hub-art>
+        </a>
+      </li>
+      <li *ngFor="let s of stageRoom(art.length)" class="skel" aria-hidden="true"></li>
+    </ul>
   </div>
 </section>
 
@@ -85,10 +47,10 @@
               <ng-template #cardBody>
                 <span class="c-art">
                   <app-hub-art [src]="c.image" [name]="c.name" [eager]="i < 5"></app-hub-art>
-                  <span class="c-floor" *ngIf="c.floor">{{ coin(c.floor) }} {{ look.coin }}</span>
                 </span>
                 <span class="c-name"><span>{{ c.name }}</span></span>
                 <span class="c-meta">
+                  <ng-container *ngIf="c.floor"><b>{{ coin(c.floor) }} {{ look.coin }}</b> · </ng-container>
                   <ng-container *ngIf="c.owners; else mintedMeta"><ng-container i18n="@@mempool.show.owners">{{ count(c.owners) }} owners</ng-container><ng-container *ngIf="!c.change7d"> · <ng-container i18n="@@mempool.show.items">{{ count(c.supply) }} items</ng-container></ng-container></ng-container>
                   <ng-template #mintedMeta><ng-container i18n="@@mempool.show.of-minted">{{ count(c.minted) }} of {{ count(c.supply) }} minted</ng-container></ng-template>
                   <ng-container *ngIf="c.change7d">

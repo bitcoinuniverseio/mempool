@@ -43,7 +43,7 @@ import { SilentPictureComponent } from './silent-picture.component';
     .reach { margin: 0; text-align: center; }
     .reach a, li a { align-items: center; color: var(--u-text-primary); display: inline-flex; min-height: 44px; text-decoration: underline; }
     ul { display: grid; gap: .5rem; list-style: none; margin: 0; padding: 0; }
-    li { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding: .5rem 1rem; }
+    li { align-items: center; border-top: 1px solid var(--u-border); display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding: .5rem 0; }
     li strong { flex: 1 1 10rem; }
     a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
   `],

@@ -42,9 +42,9 @@
 
 .save {
   flex: none;
-  background: var(--u-surface-raised);
+  background: transparent;
   border: 1px solid var(--u-border-strong);
-  border-radius: var(--u-radius-md);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   font-size: var(--u-text-sm);
   font-weight: var(--u-weight-medium);
@@ -56,13 +56,6 @@
   @include u.universe-touch-box;
 
   &:hover {
-    background: var(--u-surface-hover);
-    border-color: var(--u-brand-border);
-  }
-
-  &.is-saved {
-    background: var(--u-brand-subtle);
-    border-color: var(--u-brand-border);
     color: var(--u-brand);
   }
 }
@@ -97,14 +90,14 @@
 }
 
 .record-visual {
-  border-radius: 22px;
+  border-radius: 8px;
   display: block;
   flex: 0 0 112px;
   height: 112px;
   overflow: hidden;
   width: 112px;
 
-  @media (max-width: 575.98px) { border-radius: 18px; flex-basis: 84px; height: 84px; width: 84px; }
+  @media (max-width: 575.98px) { border-radius: 8px; flex-basis: 84px; height: 84px; width: 84px; }
 
   &.mark {
     align-items: center;
@@ -134,7 +127,7 @@
     --face: var(--u-block-projected-side);
 
     align-items: center;
-    background: linear-gradient(145deg, var(--u-brand), var(--face));
+    background: var(--u-brand);
     border-radius: 6px;
     display: flex;
     flex-basis: 84px;
@@ -223,10 +216,8 @@
   padding: 0;
 
   li {
-    background: var(--u-surface-sunken);
-    border-radius: 14px;
     min-width: 0;
-    padding: var(--u-space-2) var(--u-space-3);
+    padding: var(--u-space-2) 0;
   }
 }
 
@@ -281,7 +272,7 @@ a.holding-name { text-decoration: none; }
   .record-hero .block-nav:has(a + a) {
     flex: 1 1 100%;
 
-    a { border-radius: var(--u-radius-pill); flex: 1 1 0; }
+    a { border-radius: var(--u-radius-sm); flex: 1 1 0; }
   }
 }
 
@@ -296,20 +287,18 @@ a.holding-name { text-decoration: none; }
 
   a {
     align-items: center;
-    background: var(--u-surface-sunken);
-    border: 1px solid transparent;
-    border-radius: 14px;
+    border-top: 1px solid var(--u-border);
     color: var(--u-text-primary);
     display: flex;
     gap: var(--u-space-2);
     justify-content: space-between;
     min-height: 44px;
-    padding: 0 var(--u-space-3);
+    padding: 0 0;
     text-decoration: none;
 
     @include u.universe-motion(all, var(--u-duration-fast));
 
-    &:hover, &:focus-visible { border-color: var(--u-brand-border); color: var(--u-brand); }
+    &:hover, &:focus-visible { color: var(--u-brand); }
   }
 }
 
@@ -321,7 +310,7 @@ a.holding-name { text-decoration: none; }
   margin: 0;
   padding: 0;
 
-  a { aspect-ratio: 1; border-radius: 16px; display: block; overflow: hidden; }
+  a { aspect-ratio: 1; border-radius: 8px; display: block; overflow: hidden; }
 }
 
 .holding-list {
@@ -333,12 +322,10 @@ a.holding-name { text-decoration: none; }
 
   li {
     align-items: center;
-    background: var(--u-surface-sunken);
-    border-radius: 14px;
     display: flex;
     gap: var(--u-space-3);
     min-height: 56px;
-    padding: var(--u-space-2) var(--u-space-3);
+    padding: var(--u-space-2) 0;
   }
 }
 
@@ -410,7 +397,7 @@ app-universe-transaction-assets + .panel {
 .show-more {
   background: none;
   border: 1px solid var(--u-border);
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   display: block;
   font-weight: var(--u-weight-semibold);
@@ -472,12 +459,8 @@ app-universe-transaction-assets + .panel {
   margin-bottom: var(--u-space-5);
 
   a {
-    border: 1px solid var(--u-border);
-    border-radius: var(--u-radius-pill);
-    background: var(--u-surface-raised);
     color: var(--u-text-secondary);
     font-size: var(--u-text-sm);
-    padding: 0.3rem 0.8rem;
     text-decoration: none;
 
     // These are how a visitor moves between one chain's protocol families,
@@ -489,13 +472,10 @@ app-universe-transaction-assets + .panel {
     @include u.universe-motion(all, var(--u-duration-fast));
 
     &:hover {
-      border-color: var(--u-brand-border);
       color: var(--u-brand);
     }
 
     &.current {
-      background: var(--u-brand-subtle);
-      border-color: var(--u-brand-border);
       color: var(--u-brand);
       font-weight: var(--u-weight-semibold);
     }
@@ -530,7 +510,7 @@ app-universe-transaction-assets + .panel {
   align-items: center;
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border);
-  border-radius: 20px;
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   display: flex;
   flex-direction: column;
@@ -546,10 +526,8 @@ app-universe-transaction-assets + .panel {
   &:not(.off):hover,
   &:focus-visible {
     border-color: var(--u-brand-border);
-    box-shadow: var(--u-shadow-md);
     color: var(--u-text-primary);
     text-decoration: none;
-    transform: translateY(-2px);
   }
 
   &:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
@@ -559,7 +537,7 @@ app-universe-transaction-assets + .panel {
 .proto-tile-logo {
   align-items: center;
   background: #12091c;
-  border-radius: 20px;
+  border-radius: 8px;
   color: #f3e2a4;
   display: flex;
   font-size: 1.8rem;
@@ -656,9 +634,8 @@ app-universe-transaction-assets + .panel {
 .dune-symbol {
   display: inline-block;
   margin-left: var(--u-space-2);
-  padding: 0 var(--u-space-2);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-sm);
+  padding: 0 0;
+  border-top: 1px solid var(--u-border);
   color: var(--u-text-secondary);
   font-size: var(--u-text-sm);
 }
@@ -857,7 +834,7 @@ app-universe-transaction-assets + .panel {
 
 .token-bar {
   background: var(--u-surface-sunken);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   height: 10px;
   overflow: hidden;
 
@@ -878,9 +855,7 @@ app-universe-transaction-assets + .panel {
   @media (min-width: 640px) { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 
   > div {
-    background: var(--u-surface-sunken);
-    border-radius: 14px;
-    padding: var(--u-space-3);
+    padding: var(--u-space-3) 0;
   }
 
   dt { color: var(--u-text-secondary); font-size: var(--u-text-sm); font-weight: 500; }

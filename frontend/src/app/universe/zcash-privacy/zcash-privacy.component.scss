@@ -1,7 +1,7 @@
 .act {
   background: var(--u-brand);
   border: 0;
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   color: var(--u-brand-contrast);
   font-weight: var(--u-weight-semibold);
   margin: 0 var(--u-space-2) var(--u-space-2) 0;
@@ -32,7 +32,7 @@
   width: 45%;
 
   &.wide { height: 2.5rem; width: 70%; }
-  &.bar { border-radius: var(--u-radius-pill); height: 1.5rem; width: 100%; }
+  &.bar { border-radius: var(--u-radius-sm); height: 1.5rem; width: 100%; }
 }
 
 .share {
@@ -57,7 +57,7 @@
 }
 
 .split {
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   display: flex;
   gap: 2px;
   height: 1.5rem;

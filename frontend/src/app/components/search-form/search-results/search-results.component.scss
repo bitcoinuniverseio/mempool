@@ -12,7 +12,6 @@
   letter-spacing: var(--u-eyebrow-tracking);
   margin-bottom: var(--u-space-1);
   margin-left: 10px;
-  text-transform: uppercase;
 }
 
 .danger {
@@ -105,7 +104,7 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 8px;
   background: color-mix(in srgb, var(--u-brand) 14%, transparent);
   color: var(--u-brand);
   font-size: 0.85rem;
@@ -119,13 +118,10 @@
   height: 30px;
   padding: 4px;
   object-fit: contain;
-  border-radius: 9px;
+  border-radius: var(--u-radius-sm);
   box-shadow: inset 0 0 0 1px var(--u-border);
 }
 .dropdown-item:hover .kind-ico,
-.dropdown-item.active .kind-ico {
-  transform: scale(1.08);
-}
 .label {
   flex: 1 1 auto;
   min-width: 0;
@@ -159,19 +155,16 @@
   width: calc(100% - 1rem);
   margin: 0.5rem;
   padding: 0.8rem 0.9rem;
-  border: 1px solid var(--u-brand-border);
-  border-radius: var(--u-radius-md);
-  background:
-    radial-gradient(120% 160% at 0% 0%, var(--u-brand-subtle), transparent 60%),
-    var(--u-surface-raised);
+  border: 1px solid transparent;
+  border-radius: var(--u-radius-sm);
+  background: none;
   color: var(--u-text-primary);
   text-align: left;
   cursor: pointer;
   animation: la-in 0.2s ease both;
   transition: border-color 0.15s ease, transform 0.15s ease;
 
-  &:hover, &:focus-visible, &.active { border-color: var(--u-brand); }
-  &:hover, &:focus-visible { transform: translateY(-1px); }
+  &:hover, &:focus-visible, &.active { background: var(--u-surface-hover); }
 }
 @keyframes la-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .live-answer { animation: none; transition: none; } }
@@ -181,9 +174,8 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
-  background: var(--u-gradient-brand);
-  color: var(--u-brand-contrast);
+  border-radius: 8px;
+  color: var(--u-brand);
 }
 .la-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .la-title { font-size: var(--u-text-xs); color: var(--u-text-secondary); font-weight: var(--u-weight-semibold); }
@@ -204,7 +196,7 @@
   min-height: 36px;
   padding: 0 0.8rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   background: var(--u-brand-subtle);
   color: var(--u-brand);
   font-size: var(--u-text-sm);
@@ -212,5 +204,4 @@
   cursor: pointer;
   transition: transform 0.15s ease;
   @media (pointer: coarse), (max-width: 991.98px) { min-height: var(--u-touch-target); }
-  &:hover, &:focus-visible { transform: translateY(-1px); }
 }

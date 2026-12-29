@@ -60,10 +60,8 @@
 }
 
 .mint-card {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 20px;
-  padding: var(--u-space-4);
+  border-top: 1px solid var(--u-border);
+  padding: var(--u-space-4) 0;
 }
 
 .mint-head {
@@ -79,19 +77,15 @@
 
 .pill {
   align-items: center;
-  background: var(--u-surface-sunken);
-  border-radius: var(--u-radius-pill);
   color: var(--u-text-secondary);
   display: inline-flex;
   font-size: var(--u-text-sm);
   font-weight: 700;
   gap: 8px;
-  padding: 6px 12px;
 
   i { background: var(--u-text-muted); border-radius: 50%; height: 8px; width: 8px; }
 
   &.open {
-    background: color-mix(in srgb, #22c55e 14%, transparent);
     color: var(--u-state-proven);
 
     i { animation: pulse 1.6s ease-in-out infinite; background: #22c55e; }
@@ -102,12 +96,12 @@
 
 .mint-track {
   background: var(--u-surface-sunken);
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   height: 12px;
   overflow: hidden;
 
   .fill {
-    background: linear-gradient(90deg, #f7931a, #ff5fa2);
+    background: var(--u-brand);
     border-radius: inherit;
     display: block;
     height: 100%;
@@ -138,47 +132,38 @@
 
 // The cards to come, at their own size.
 .mint-pending { height: 102px; }
-.fact-pending { border-radius: 16px; height: 72px; }
+.fact-pending { border-radius: 8px; height: 72px; }
 
 .fact {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 16px;
+  border-top: 1px solid var(--u-border);
   display: grid;
   gap: 2px;
   min-width: 0;
-  padding: 12px 14px;
+  padding: 12px 0;
 }
 
-.fact-k { color: var(--u-text-muted); font-size: var(--u-text-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.fact-k { color: var(--u-text-muted); font-size: var(--u-text-xs); font-weight: 700; }
 .fact-v { color: var(--u-text-primary); font-size: 1.1rem; font-variant-numeric: tabular-nums; font-weight: 800; overflow-wrap: anywhere; }
 
 .parent-card {
   align-items: center;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 20px;
+  border-top: 1px solid var(--u-border);
   color: var(--u-text-primary);
   display: flex;
   gap: 14px;
-  padding: 10px 16px 10px 10px;
+  padding: 10px 0 10px;
   text-decoration: none;
   transition: border-color 160ms ease, transform 160ms ease;
 
-  &:hover, &:focus-visible { border-color: var(--u-brand); color: var(--u-text-primary); text-decoration: none; transform: translateY(-1px); }
+  &:hover, &:focus-visible { color: var(--u-text-primary); text-decoration: none; }
 
   > svg { color: var(--u-text-muted); flex: none; margin-left: auto; }
 }
 
-.parent-art { border-radius: 12px; flex: none; height: 56px; overflow: hidden; width: 56px; }
+.parent-art { border-radius: 8px; flex: none; height: 56px; overflow: hidden; width: 56px; }
 .parent-text { display: grid; min-width: 0; small { color: var(--u-text-secondary); } }
 
 .details {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 20px;
-  padding: 0 var(--u-space-4);
-
   summary {
     cursor: pointer;
     font-weight: 800;
@@ -221,7 +206,7 @@
 .copy-inline-btn {
   background: var(--u-surface-sunken);
   border: 1px solid var(--u-border-strong);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   cursor: pointer;
   font-size: var(--u-text-xs);

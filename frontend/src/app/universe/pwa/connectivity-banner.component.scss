@@ -11,8 +11,7 @@
 // alone, and never a modal interruption.
 .banner {
   align-items: center;
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
+  border-top: 1px solid var(--u-border);
   color: var(--u-text-primary);
   display: flex;
   flex-wrap: wrap;
@@ -20,7 +19,7 @@
   line-height: var(--u-leading-snug);
   margin: var(--u-space-2) auto var(--u-space-3);
   max-width: 72rem;
-  padding: var(--u-space-2) var(--u-space-3);
+  padding: var(--u-space-2) 0;
   width: calc(100% - 2 * var(--u-space-3));
 }
 
@@ -105,7 +104,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-secondary);
   cursor: pointer;
   display: inline-flex;

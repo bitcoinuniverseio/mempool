@@ -90,7 +90,7 @@ const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010
     .lead { color: var(--u-text-secondary); font-size: 1.1rem; }
     h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
     p { margin: 0; overflow-wrap: anywhere; }
-    .box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); padding: 20px 16px; }
+    .box { border-top: 1px solid var(--u-border); display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); padding: 20px 0; }
     .middle { justify-items: center; text-align: center; }
     label { font-weight: 600; margin: 0; }
     textarea { font-family: var(--font-family-monospace, monospace); }
@@ -103,13 +103,13 @@ const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010
     .verdict.yes > svg { color: var(--u-state-proven); }
     .verdict.no > svg { color: var(--u-state-unavailable); }
     .facts { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; list-style: none; margin: 0; padding: 0; width: 100%; }
-    .facts li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: grid; padding: 12px 8px; }
+    .facts li { display: grid; padding: 12px 0; }
     .facts span { color: var(--u-text-secondary); }
     .queue { display: flex; gap: 8px; justify-content: center; }
-    .queue i, .queue b { border: 2px solid var(--u-border-strong); border-radius: 9px; height: 40px; width: 40px; }
+    .queue i, .queue b { border: 2px solid var(--u-border-strong); border-radius: var(--u-radius-sm); height: 40px; width: 40px; }
     .queue b { background: var(--u-brand); border-color: var(--u-brand); }
     .fixes { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
-    .fixes li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: grid; gap: 4px; padding: 14px; }
+    .fixes li { display: grid; gap: 4px; padding: 14px 0; }
     summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; }
     .more { display: block; padding: 6px 16px; }
     dl { display: grid; gap: 4px 16px; grid-template-columns: auto minmax(0, 1fr); margin: 8px 0 16px; }

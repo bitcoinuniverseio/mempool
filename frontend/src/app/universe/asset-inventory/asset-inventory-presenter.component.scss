@@ -10,7 +10,7 @@
 .asset-inventory {
   @include u.universe-surface;
 
-  padding: 1rem;
+  padding: 1rem 0;
 }
 
 .inventory-header {
@@ -120,9 +120,8 @@
 }
 
 .asset-row {
-  border: 1px solid var(--u-divider);
-  border-radius: var(--u-radius-sm);
-  padding: 0.5rem 0.65rem;
+  border-top: 1px solid var(--u-border);
+  padding: 0.5rem 0;
   margin-bottom: 0.4rem;
 }
 
@@ -184,7 +183,6 @@
 .block-effect,
 .rarity-chip {
   font-size: 0.7rem;
-  text-transform: uppercase;
   padding: 0 0.4rem;
   border: 1px solid currentColor;
   border-radius: 8px;

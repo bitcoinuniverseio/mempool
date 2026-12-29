@@ -25,7 +25,7 @@
 .entry {
   @include u.universe-surface;
 
-  padding: 1rem 1.25rem;
+  padding: 1rem 0;
   margin-bottom: 1.5rem;
 
   label {
@@ -69,7 +69,7 @@
 .error {
   @include u.universe-surface;
 
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 0;
   margin-bottom: 1.25rem;
   max-width: 68ch;
   border-left: 4px solid var(--universe-state-unavailable-border);
@@ -79,8 +79,6 @@
   border-left-color: var(--universe-state-partial-border);
 }
 
-
-
 section {
   margin-bottom: 1.75rem;
 
@@ -89,7 +87,6 @@ section {
     margin-bottom: 0.65rem;
   }
 }
-
 
 .note,
 .unit {
@@ -102,9 +99,6 @@ section {
 
 .tag {
   font-size: 0.75rem;
-  border: 1px solid var(--u-border);
-  border-radius: 999px;
-  padding: 0.1rem 0.5rem;
   color: var(--u-text-muted);
 }
 
@@ -134,7 +128,6 @@ section {
   font-style: italic;
 }
 
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -147,14 +140,14 @@ section {
   border: 0;
 }
 
-.actions .btn { border-radius: 999px; min-height: 2.75rem; }
+.actions .btn { border-radius: var(--u-radius-sm); min-height: 2.75rem; }
 .actions .btn:not(.btn-primary) { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); color: inherit; }
 svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
 
 .answer {
   @include u.universe-surface;
 
-  padding: 1.5rem 1.25rem;
+  padding: 1.5rem 0;
   scroll-margin-top: 6rem;
   text-align: center;
 
@@ -179,7 +172,7 @@ svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linej
 .blocks svg { height: 28px; width: 28px; }
 .block { align-items: center; background: var(--u-surface-inset); border: 2px solid var(--u-border-strong); border-radius: var(--u-radius-sm); display: inline-flex; height: 44px; justify-content: center; width: 36px; }
 .block.next { background: var(--u-brand-subtle); border-color: var(--u-brand); color: var(--u-brand); width: 44px; }
-.you { align-items: center; background: var(--u-brand); border-radius: 999px; color: var(--u-brand-contrast); display: inline-flex; height: 44px; justify-content: center; width: 44px; }
+.you { align-items: center; background: var(--u-brand); border-radius: var(--u-radius-sm); color: var(--u-brand-contrast); display: inline-flex; height: 44px; justify-content: center; width: 44px; }
 
 .facts { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: center; margin: 1.25rem 0 0; }
 .facts dt { color: var(--u-text-muted); font-weight: 400; }
@@ -188,4 +181,4 @@ svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linej
 
 .all > summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; min-height: 2.75rem; }
 .all h3 { font-size: 1.1rem; }
-.go { align-items: center; border-radius: 999px; display: inline-flex; margin-top: 1.25rem; min-height: 2.75rem; }
+.go { align-items: center; border-radius: var(--u-radius-sm); display: inline-flex; margin-top: 1.25rem; min-height: 2.75rem; }

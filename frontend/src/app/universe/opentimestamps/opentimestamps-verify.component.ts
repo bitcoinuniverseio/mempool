@@ -89,11 +89,11 @@ import { EXAMPLE, hashFile, hashOfProof, isProof, toBase64 } from './timestamp-f
     h1 { font-weight: 700; margin: 0; }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
-    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: block; margin-bottom: 1rem; padding: 1.25rem; }
+    .card { border-top: 1px solid var(--u-border); display: block; margin-bottom: 1rem; padding: 1.25rem 0; }
     .drop { border: 2px dashed var(--u-border-strong); text-align: center; }
     .drop.over { background: var(--u-brand-subtle); border-color: var(--u-brand); }
     .pair { align-items: stretch; display: flex; gap: 0.75rem; justify-content: center; margin: 0.75rem 0 1.25rem; }
-    .slot { align-items: center; border: 2px solid transparent; border-radius: var(--u-radius-md); display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; max-width: 240px; min-width: 0; padding: 12px 8px; }
+    .slot { align-items: center; border: 2px solid transparent; border-radius: 8px; display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; max-width: 240px; min-width: 0; padding: 12px 8px; }
     .slot span { color: var(--u-text-secondary); max-width: 100%; overflow-wrap: anywhere; }
     .slot.full { background: var(--u-brand-subtle); border-color: var(--u-brand); }
     .slot.full span { color: var(--u-text-primary); }
@@ -115,7 +115,7 @@ import { EXAMPLE, hashFile, hashOfProof, isProof, toBase64 } from './timestamp-f
     .chain { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 1.25rem 0 0; padding: 0; }
     .chain li { align-items: center; display: flex; gap: 8px; min-width: 0; }
     .chain li + li::before { border-top: 3px dotted var(--u-state-proven); content: ''; width: 24px; }
-    .chain span, .chain a { align-items: center; border: 1px solid var(--u-border-strong); border-radius: 999px; color: inherit; display: inline-flex; gap: 8px; min-height: 44px; overflow-wrap: anywhere; padding: 4px 16px; }
+    .chain span, .chain a { align-items: center; color: inherit; display: inline-flex; gap: 8px; min-height: 44px; overflow-wrap: anywhere; }
     .chain a { font-weight: 600; text-decoration: underline; }
     dt { color: var(--u-text-secondary); font-weight: 400; }
     dd { margin: 0 0 0.5rem; overflow-wrap: anywhere; }

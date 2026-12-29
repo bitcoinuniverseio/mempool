@@ -74,7 +74,7 @@ type EventKind = 'all' | 'in' | 'out' | 'internal' | 'pending';
     `
       .activity { display: flex; flex-direction: column; gap: 12px; }
       .toolbar { display: flex; gap: 6px; flex-wrap: wrap; }
-      .toolbar button { min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--u-separator, rgba(0,0,0,0.12)); background: transparent; cursor: pointer; font-size: 12.5px; }
+      .toolbar button { min-height: 34px; padding: 4px 12px; border-radius: var(--u-radius-sm); border: 1px solid var(--u-separator, rgba(0,0,0,0.12)); background: transparent; cursor: pointer; font-size: 12.5px; }
       .toolbar button.active { border-color: var(--u-brand, #c40059); color: var(--u-brand, #c40059); font-weight: 600; }
       .timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
       .timeline li { padding: 10px 4px; border-bottom: 1px solid var(--u-separator, rgba(0,0,0,0.06)); }

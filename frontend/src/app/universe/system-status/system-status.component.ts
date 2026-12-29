@@ -16,11 +16,11 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../product-page.scss'],
   styles: [`
-    .overall { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-radius: var(--u-radius-lg); border: 1px solid var(--u-border); background: var(--u-surface-raised); margin: 0 0 1.25rem; }
+    .overall { display: flex; align-items: center; gap: 14px; padding: 18px 0; border-top: 1px solid var(--u-border); margin: 0 0 1.25rem; }
     .overall strong { font-size: 1.15rem; display: block; }
     .overall small { color: var(--u-text-muted); }
     .overall .grow { flex: 1 1 auto; min-width: 0; }
-    .icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--u-border); background: transparent; color: var(--u-text-primary); display: inline-grid; place-items: center; flex: none; }
+    .icon-btn { width: 44px; height: 44px; border-radius: var(--u-radius-sm); border: 1px solid var(--u-border); background: transparent; color: var(--u-text-primary); display: inline-grid; place-items: center; flex: none; }
     .icon-btn:hover { border-color: var(--u-brand); color: var(--u-brand); }
     .icon-btn.spin svg { animation: st-spin 0.9s linear infinite; }
     @keyframes st-spin { to { transform: rotate(360deg); } }
@@ -33,7 +33,7 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
     .big-dot.ok { box-shadow: 0 0 0 0 color-mix(in srgb, var(--u-state-proven) 50%, transparent); animation: st-pulse 2.2s ease-out infinite; }
     @keyframes st-pulse { 80%, 100% { box-shadow: 0 0 0 9px transparent; } }
     .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin: 0.75rem 0 0; }
-    .chain-card { padding: 16px; border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); background: var(--u-surface-raised); display: grid; gap: 12px; }
+    .chain-card { padding: 16px 0; border-top: 1px solid var(--u-border); display: grid; gap: 12px; }
     .chain-head { display: flex; align-items: center; gap: 10px; }
     .chain-head img { width: 32px; height: 32px; border-radius: 50%; }
     .chain-head h3 { font-size: 1rem; margin: 0; flex: 1 1 auto; }
@@ -41,22 +41,22 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
     .tip { font-variant-numeric: tabular-nums; color: var(--u-text-secondary); font-size: 0.9rem; margin: 0; }
     .tip a { color: inherit; }
     .checks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-    .checks li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--u-surface-inset); font-size: 0.8rem; color: var(--u-text-secondary); }
-    .rows { list-style: none; margin: 0.75rem 0 0; padding: 0; border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); overflow: hidden; background: var(--u-surface-raised); }
+    .checks li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--u-radius-sm); background: var(--u-surface-inset); font-size: 0.8rem; color: var(--u-text-secondary); }
+    .rows { list-style: none; margin: 0.75rem 0 0; padding: 0 0; border-top: 1px solid var(--u-border); overflow: hidden; }
     .rows li { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--u-divider); min-height: 48px; }
     .rows li:first-child { border-top: 0; }
     .rows .name { flex: 1 1 auto; min-width: 0; }
     .meter { height: 8px; border-radius: 999px; background: var(--u-surface-inset); overflow: hidden; margin: 0.75rem 0 0.5rem; }
-    .meter > div { height: 100%; background: var(--u-state-proven); border-radius: 999px; transition: width 0.4s ease; }
+    .meter > div { height: 100%; background: var(--u-state-proven); border-radius: var(--u-radius-sm); transition: width 0.4s ease; }
     details.more { margin-top: 0.5rem; }
     details.more summary { cursor: pointer; color: var(--u-brand); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
     .source-table-wrap { max-width: 100%; overflow-x: auto; }
     .source-table { width: 100%; border-collapse: collapse; font-size: var(--u-text-sm); }
     .source-table th, .source-table td { text-align: left; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--u-divider); }
     .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.75rem; }
-    .tools a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 1px solid var(--u-border); color: var(--u-text-primary); text-decoration: none; }
+    .tools a { min-height: 44px; display: inline-flex; align-items: center; color: var(--u-text-primary); text-decoration: none; }
     .tools a:hover { border-color: var(--u-brand); color: var(--u-brand); }
-    .skeleton { height: 120px; border-radius: var(--u-radius-lg); background: var(--u-surface-inset); animation: st-shimmer 1.4s ease-in-out infinite; }
+    .skeleton { height: 120px; border-radius: 8px; background: var(--u-surface-inset); animation: st-shimmer 1.4s ease-in-out infinite; }
     @keyframes st-shimmer { 50% { opacity: 0.5; } }
     @media (prefers-reduced-motion: reduce) { .big-dot.ok, .icon-btn.spin svg, .skeleton { animation: none; } .meter > div { transition: none; } }
   `],

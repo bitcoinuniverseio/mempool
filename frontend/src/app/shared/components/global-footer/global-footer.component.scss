@@ -182,9 +182,7 @@ footer {
   color: var(--u-text-primary);
   font-size: var(--u-text-xs);
   font-weight: var(--u-weight-semibold);
-  letter-spacing: 0.06em;
   margin: 0 0 var(--u-space-3);
-  text-transform: uppercase;
 }
 
 // --- Build line ------------------------------------------------------------
@@ -249,7 +247,7 @@ footer {
   > summary {
     align-items: center;
     border: 1px solid var(--u-border);
-    border-radius: 999px;
+    border-radius: var(--u-radius-sm);
     color: var(--u-text-secondary);
     cursor: pointer;
     display: inline-flex;

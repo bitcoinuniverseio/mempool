@@ -43,7 +43,7 @@
 .panel {
   @include u.universe-surface;
 
-  padding: 1rem;
+  padding: 1rem 0;
   margin-bottom: 0.75rem;
 
   h2 {
@@ -151,8 +151,6 @@
 
 .protocol-name {
   font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   margin: 0 0 0.5rem;
   color: var(--u-text-muted);
 
@@ -215,8 +213,6 @@
   }
 
   .rarity {
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     font-weight: 700;
     color: var(--universe-protocol-ordinals);
   }

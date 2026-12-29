@@ -4,7 +4,7 @@ export const MIX_STYLES = `
   h1 { font-weight: 700; margin: 0; }
   h2 { font-size: 1.25rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
   .lead-in { font-size: 1.125rem; margin: .5rem 0 1.5rem; }
-  figure { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); margin: 0 0 1rem; padding: 1rem; }
+  figure { border-top: 1px solid var(--u-border); color: var(--u-text-primary); margin: 0 0 1rem; padding: 1rem 0; }
   figure svg { display: block; margin: 0 auto; max-width: clamp(480px, 45.7143vw, 672px); width: 100%; }
   figcaption { font-weight: 600; margin-top: .75rem; }
   rect { fill: var(--u-surface-inset); stroke: var(--u-text-secondary); stroke-width: 2; }
@@ -13,9 +13,9 @@ export const MIX_STYLES = `
   circle { fill: var(--u-brand); }
   .swap { fill: none; stroke: var(--u-brand-contrast); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.4; }
   text { fill: var(--u-text-primary); font-size: 16px; font-weight: 700; text-anchor: middle; }
-  .know { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-brand); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: grid; gap: 1rem; grid-template-columns: 56px 1fr; margin-bottom: 1.5rem; padding: 1.25rem; text-align: left; }
+  .know { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: grid; gap: 1rem; grid-template-columns: 56px 1fr; margin-bottom: 1.5rem; padding: 1.25rem 0; text-align: left; }
   .know svg { fill: none; height: 56px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 56px; }
-  .know img { border-radius: 12px; }
+  .know img { border-radius: var(--u-radius-sm); }
   .know p { margin: .25rem 0 0; }
   nav { display: grid; gap: .75rem; }
   nav a { align-items: center; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: flex; font-weight: 600; justify-content: center; min-height: 52px; padding: .5rem 1rem; text-decoration: none; }
@@ -23,7 +23,7 @@ export const MIX_STYLES = `
   a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
   app-joinmarket-warning { display: block; margin-bottom: 1.5rem; text-align: left; }
   .cards { display: grid; gap: 1rem; list-style: none; margin: 0 0 1.5rem; padding: 0; text-align: left; }
-  .cards li { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); padding: 1.25rem 1rem; }
+  .cards li { border-top: 1px solid var(--u-border); color: var(--u-text-primary); padding: 1.25rem 0; }
   dl { display: grid; gap: .25rem 1rem; grid-template-columns: auto 1fr; margin: .75rem 0 0; }
   dt { color: var(--u-text-secondary); font-weight: 400; }
   dd { margin: 0; overflow-wrap: anywhere; text-align: right; }

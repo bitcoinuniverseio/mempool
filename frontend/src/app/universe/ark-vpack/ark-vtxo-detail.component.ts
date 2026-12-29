@@ -44,8 +44,8 @@ export function checkedVtxo(value: unknown, id: string, network: string): ArkVtx
     .back { align-items: center; display: inline-flex; font-weight: 600; gap: 6px; min-height: 44px; }
     .back svg { fill: none; height: 20px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; width: 20px; }
     h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); }
-    article { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 14px; margin-top: 16px; padding: 32px 16px; text-align: center; }
-    img { border-radius: 18px; }
+    article { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 8px; display: flex; flex-direction: column; gap: 14px; margin-top: 16px; padding: 32px 16px; text-align: center; }
+    img { border-radius: var(--u-radius-sm); }
     strong { font-size: clamp(1.8rem, 8vw, 2.8rem); font-variant-numeric: tabular-nums; line-height: 1.1; }
     p { font-size: 1.1rem; margin: 0; }
     .state { align-items: center; display: inline-flex; gap: 10px; }

@@ -21,7 +21,7 @@
 
 .window-option {
   border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   background: var(--u-surface-raised);
   color: var(--u-text-secondary);
   font-size: var(--u-text-sm);
@@ -133,7 +133,7 @@
   align-items: center;
   background: #fff;
   border: 2px solid transparent;
-  border-radius: 12px;
+  border-radius: 8px;
   color: #3b3340;
   display: flex;
   font-weight: 800;
@@ -183,7 +183,7 @@
   background: var(--u-skeleton);
 }
 
-.skel-list { border-radius: 20px; height: 240px; }
+.skel-list { border-radius: 8px; height: 240px; }
 
 @keyframes pools-pulse { 50% { opacity: 0.5; } }
 @keyframes donut-in { from { opacity: 0; transform: rotate(-60deg) scale(0.9); } }

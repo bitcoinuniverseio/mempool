@@ -39,7 +39,7 @@
 .freshness {
   @include u.universe-surface;
 
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 0;
   max-width: 34ch;
   border-left: 4px solid var(--universe-state-neutral-border);
 
@@ -65,7 +65,7 @@
 .missing {
   @include u.universe-surface;
 
-  padding: 1.25rem;
+  padding: 1.25rem 0;
   max-width: 60ch;
   border-left: 4px solid var(--universe-state-unavailable-border);
 }
@@ -146,7 +146,7 @@
 .group {
   @include u.universe-surface;
 
-  padding: 1rem 1.25rem;
+  padding: 1rem 0;
   margin-bottom: 1rem;
 
   h3 {

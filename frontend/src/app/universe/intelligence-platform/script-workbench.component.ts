@@ -12,13 +12,13 @@ import { RuleTreeComponent } from './rule-tree.component';
 import { holdsSecret, lockName, Pasted, Rule, rulesOf, whatIs } from './script-words';
 
 const EXAMPLES = [
-  { id: 'transaction', name: $localize`:@@mempool.code.ex-first:The first Bitcoin payment`, icon: 'M4 12h13M12 6l6 6-6 6M21 5v14' },
-  { id: 'miniscript', name: $localize`:@@mempool.code.ex-backup:A key with a backup`, icon: 'M10 7a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0Zm0 0h11v3M17 7v3M10 17a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0Zm0 0h11v3M17 17v3' },
-  { id: 'taproot', name: $localize`:@@mempool.code.ex-three:Three ways to spend`, icon: 'M12 21V11M12 11 5 4M12 11V3M12 11l7-7' },
-  { id: 'descriptor', name: $localize`:@@mempool.code.ex-wallet:A wallet`, icon: 'M4 7h15v13H4zM4 7l11-4v4M15 12h4v3h-4z' },
-  { id: 'psbt', name: $localize`:@@mempool.code.ex-sign:A payment to sign`, icon: 'M5 3h9l5 5v13H5zM14 3v5h5M8 17c2-4 3-4 3-1s2 1 4 0' },
-  { id: 'script', name: $localize`:@@mempool.code.ex-lock:A lock on coins`, icon: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4M12 15v2' },
-  { id: 'simulate', name: $localize`:@@mempool.code.ex-sum:2 + 3 = 5, in script`, icon: 'M4 8h6M7 5v6M14 6h6M14 10h6M4 18h6M15 15l4 6M19 15l-4 6' },
+  { id: 'transaction', name: $localize`:@@mempool.code.ex-first:The first Bitcoin payment` },
+  { id: 'miniscript', name: $localize`:@@mempool.code.ex-backup:A key with a backup` },
+  { id: 'taproot', name: $localize`:@@mempool.code.ex-three:Three ways to spend` },
+  { id: 'descriptor', name: $localize`:@@mempool.code.ex-wallet:A wallet` },
+  { id: 'psbt', name: $localize`:@@mempool.code.ex-sign:A payment to sign` },
+  { id: 'script', name: $localize`:@@mempool.code.ex-lock:A lock on coins` },
+  { id: 'simulate', name: $localize`:@@mempool.code.ex-sum:2 + 3 = 5, in script` },
 ];
 const FIELDS: Record<string, 'scriptInput' | 'simulateScriptInput' | 'descriptorInput' | 'taprootDescriptorInput' | 'psbtInput' | 'policyInput' | 'transactionInput'> = {
   script: 'scriptInput', simulate: 'simulateScriptInput', descriptor: 'descriptorInput', taproot: 'taprootDescriptorInput', psbt: 'psbtInput', miniscript: 'policyInput', transaction: 'transactionInput',
@@ -72,7 +72,7 @@ const SAMPLE_TAPROOT = 'tr(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f
 
       <section class="examples" *ngIf="!hasResult && !loading && !text" aria-labelledby="workbench-examples">
         <h2 id="workbench-examples" i18n="@@mempool.code.or-see">Or see one</h2>
-        <ul><li *ngFor="let e of examples"><button type="button" (click)="show(e.id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="e.icon" /></svg><span>{{ e.name }}</span></button></li></ul>
+        <ul><li *ngFor="let e of examples"><button type="button" (click)="show(e.id)">{{ e.name }}</button></li></ul>
       </section>
 
       <section class="panel" *ngIf="loadError" id="workbench-load-error" role="alert">
@@ -198,20 +198,20 @@ const SAMPLE_TAPROOT = 'tr(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f
     h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0 auto 20px; max-width: 720px; }
     h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
     p { margin: 0; overflow-wrap: anywhere; }
-    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 24px 16px; text-align: center; }
+    .panel { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 720px; padding: 24px 0; text-align: center; }
     form { display: grid; gap: 12px; text-align: left; width: 100%; }
     label { font-weight: 700; margin: 0 0 -6px; }
-    .code { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); font-family: var(--u-font-mono, monospace); font-size: 1rem; line-height: 1.5; min-height: 48px; overflow-wrap: anywhere; padding: 12px; width: 100%; }
+    .code { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font-family: var(--u-font-mono, monospace); font-size: 1rem; line-height: 1.5; min-height: 48px; overflow-wrap: anywhere; padding: 12px; width: 100%; }
     .code:focus-visible, summary:focus-visible, .examples button:focus-visible, .addresses a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     .hint { font-weight: 600; text-align: center; }
     .go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
     .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; white-space: normal; }
     .btn + .btn { margin-left: 0; }
     .examples { margin: 24px auto 0; max-width: 720px; }
-    .examples ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); list-style: none; margin: 12px 0 0; padding: 0; }
-    .examples button { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; font-weight: 600; gap: 8px; height: 100%; justify-content: center; min-height: 120px; padding: 12px; text-align: center; width: 100%; }
-    .examples button:hover { border-color: var(--u-brand); }
-    .examples svg { fill: none; height: 44px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; width: 44px; }
+    .examples ul { list-style: none; margin: 8px 0 0; padding: 0; }
+    .examples li { border-top: 1px solid var(--u-border); }
+    .examples button { background: none; border: 0; color: var(--u-text-primary); font-weight: 600; min-height: 48px; padding: 8px 0; text-align: left; width: 100%; }
+    .examples button:hover { color: var(--u-brand); }
     .verdict { height: 72px; width: 72px; }
     .verdict svg { fill: none; height: 100%; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 100%; }
     .good { color: var(--u-state-proven); }

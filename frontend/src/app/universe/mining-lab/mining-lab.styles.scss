@@ -14,11 +14,9 @@
 }
 
 .panel {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
+  border-top: 1px solid var(--u-border);
   margin: 0 0 var(--u-space-4);
-  padding: var(--u-space-4);
+  padding: var(--u-space-4) 0;
 }
 
 .heading,
@@ -59,7 +57,6 @@
   thead th {
     color: var(--u-text-faint);
     font-size: var(--u-text-xs);
-    text-transform: uppercase;
   }
 
   code {
@@ -104,7 +101,7 @@
   &.primary {
     background: var(--u-brand);
     border-color: var(--u-brand);
-    border-radius: var(--u-radius-pill);
+    border-radius: var(--u-radius-sm);
     color: var(--u-brand-contrast);
     font-weight: var(--u-weight-semibold);
     min-height: 44px;
@@ -128,19 +125,16 @@
 }
 
 .error {
-  background: var(--u-state-unavailable-surface);
-  border: 1px solid var(--u-state-unavailable-border);
-  border-radius: var(--u-radius-md);
+  border-top: 1px solid var(--u-border);
   margin: var(--u-space-3) 0;
-  padding: var(--u-space-3) var(--u-space-4);
+  padding: var(--u-space-3) 0;
 }
 
 .verdict {
-  border: 1px solid var(--u-border-strong);
-  border-radius: var(--u-radius-md);
+  border-top: 1px solid var(--u-border);
   font-weight: var(--u-weight-semibold);
   margin: var(--u-space-3) 0;
-  padding: var(--u-space-3) var(--u-space-4);
+  padding: var(--u-space-3) 0;
 }
 
 .commitment-verified {
@@ -296,7 +290,7 @@
   }
 
   .fill {
-    background: var(--u-gradient-brand);
+    background: var(--u-brand);
     border-radius: 5px 5px 0 0;
     transition: filter var(--u-duration-fast) var(--u-ease-out);
     width: 100%;
@@ -319,7 +313,7 @@
 
 .tile {
   background: var(--u-surface-sunken);
-  border-radius: var(--u-radius-md);
+  border-radius: 8px;
   padding: var(--u-space-3);
 
   dt {
@@ -379,7 +373,7 @@
   overflow: hidden;
 
   span {
-    background: var(--u-gradient-brand);
+    background: var(--u-brand);
     border-radius: inherit;
     display: block;
     height: 100%;

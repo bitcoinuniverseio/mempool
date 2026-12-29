@@ -9,14 +9,12 @@
 // Its own tinted surface, a border and a clock: never carried by colour alone.
 .chain-sync-notice:not(:empty) {
   align-items: center;
-  background: var(--universe-state-partial-surface);
-  border: 1px solid var(--universe-state-partial-border);
-  border-radius: var(--u-radius-md);
+  border-top: 1px solid var(--u-border);
   color: var(--u-text-primary);
   display: flex;
   gap: var(--u-space-3);
   line-height: var(--u-leading-snug);
-  padding: var(--u-space-3) var(--u-space-4);
+  padding: var(--u-space-3) 0;
 }
 
 .clock {

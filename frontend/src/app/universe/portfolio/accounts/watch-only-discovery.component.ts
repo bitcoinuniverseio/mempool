@@ -57,7 +57,7 @@ import { WatchOnlyDiscoveryService } from '../data/watch-only-discovery.service'
       .discovery-card {
         background: var(--u-surface-raised);
         border: 1px solid var(--u-border);
-        border-radius: 12px;
+        border-radius: 8px;
         padding: 16px 18px;
         display: flex;
         flex-direction: column;

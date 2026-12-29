@@ -36,7 +36,7 @@
 .tile {
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border);
-  border-radius: 20px;
+  border-radius: var(--u-radius-sm);
   min-width: 0;
   padding: var(--u-space-4);
 
@@ -75,7 +75,7 @@
 
 .block-row {
   align-items: center;
-  border-radius: 12px;
+  border-radius: 8px;
   color: var(--u-text-primary);
   display: grid;
   gap: var(--u-space-3);
@@ -118,7 +118,7 @@
   align-items: center;
   background: #fff;
   border: 1px solid var(--u-border);
-  border-radius: 12px;
+  border-radius: 8px;
   color: #3b3340;
   display: flex;
   font-weight: 800;

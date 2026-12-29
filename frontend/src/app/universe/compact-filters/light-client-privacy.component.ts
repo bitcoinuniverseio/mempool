@@ -40,7 +40,7 @@ import { LIGHT_STYLES, LightHeadComponent } from './light-client-look';
     .picture { max-width: clamp(340px, 32.381vw, 476px); }
     .leak { stroke: var(--u-state-unavailable); }
     ul { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; width: 100%; }
-    li { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: flex; gap: 16px; min-height: 68px; padding: 12px 16px; text-align: left; }
+    li { align-items: center; display: flex; gap: 16px; min-height: 68px; padding: 12px 0; text-align: left; }
     li svg { color: var(--u-brand); flex: none; height: 34px; stroke-width: 2; width: 34px; }
     li b { display: block; font-size: 1.1rem; }
   `],
