@@ -93,10 +93,37 @@ function buildRevealTransaction() {
   };
 }
 
+/**
+ * The purchase that put INSCRIPTION_ID where it is now, at output 1. The page
+ * reads it to say what the owner paid. The seller signed for one payment only,
+ * the way a marketplace listing is signed, and OWNER funded the rest.
+ */
+function buildSaleTransaction() {
+  const buyerScript = '0014e8df018c7e326cc253faac7e46cdc51e68542c42';
+  const key = '6a3e9c1f5b7d2048c6e0a4f8b2d6c0e4a8f2b6d0c4e8a2f6b0d4c8e2a6f0b4d8';
+  const buyer = (value) => ({ scriptpubkey: buyerScript, scriptpubkey_asm: 'OP_0 OP_PUSHBYTES_20 ' + buyerScript.slice(4), scriptpubkey_type: 'v0_p2wpkh', scriptpubkey_address: OWNER, value });
+  const seller = (value) => ({ scriptpubkey: '5120' + key, scriptpubkey_asm: 'OP_PUSHNUM_1 OP_PUSHBYTES_32 ' + key, scriptpubkey_type: 'v1_p2tr', scriptpubkey_address: 'bc1pdglfc86m05sy33hq5nut94kquj509dkscn529a4s6nyw9fhsknvqqlju7j', value });
+  const input = (txid, vout, prevout, witness) => ({ txid, vout, prevout, witness, is_coinbase: false, scriptsig: '', scriptsig_asm: '', sequence: 4_294_967_293, inner_redeemscript_asm: '', inner_witnessscript_asm: '', is_pegin: false });
+  const buyerWitness = ['30440220' + '3a'.repeat(32) + '0220' + '4b'.repeat(32) + '01', '02' + '5c'.repeat(32)];
+  const vin = [
+    input('1f'.repeat(32), 0, buyer(600), buyerWitness),
+    input('1f'.repeat(32), 1, buyer(600), buyerWitness),
+    input(INSCRIPTION_TXID, 0, seller(10_000), ['7c'.repeat(64) + '83']),
+    input('2e'.repeat(32), 0, buyer(300_000), buyerWitness),
+  ];
+  const vout = [buyer(1_200), buyer(10_000), seller(125_000), buyer(172_600)];
+  return {
+    txid: OUTPOINT_TXID, version: 2, locktime: 0, vin, vout,
+    size: 780, weight: 1_920, sigops: 3, fee: 2_400,
+    status: { confirmed: true, block_height: 886_950, block_hash: '00000000000000000000b4d8f2a6c0e4b8d2f6a0c4e8b2d6f0a4c8e2a6f0b4d8', block_time: 1_773_700_000 },
+  };
+}
+
 export const assetFixtures = {
   // The reveal transaction the inscription page decodes its preview from.
   // Unregistered, so the request was unmatched and failed the capture gate.
   [`/api/tx/${INSCRIPTION_TXID}`]: buildRevealTransaction(),
+  [`/api/tx/${OUTPOINT_TXID}`]: buildSaleTransaction(),
 
   '/api/v1/universe/blocks/887412/inscriptions': {
     schemaVersion: 'universe-asset-lookup-v1',
