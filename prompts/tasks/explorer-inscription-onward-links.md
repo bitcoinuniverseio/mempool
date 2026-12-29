@@ -2,10 +2,10 @@
 
 STATUS: active
 OWNER: claude-universe-coding-create-abaa7e7f
-UPDATED: 2026-12-29T07:35:00Z
+UPDATED: 2026-12-29T05:50:00Z
 DONE: The inscription page links the exact asset to the Core market, a Bitmap to its block in Bitmap World and a BRC-20 operation to its token market. 36 focused tests, type check, lint and text gate pass. Checked in a browser with live data at 1440 and 360 px.
-NEXT: Push `feat/inscription-onward-links`, open its PR after `release/final-1227` lands, release dev then production, and repeat the browser check on both.
-BLOCKER: The Universe Only credential is not provisioned on `master-universe`, so nothing can be pushed, merged or deployed from this session.
+NEXT: Pass CI on the pull request to develop, which also carries `release/final-1227`. Release dev, then production, and repeat the browser check on both.
+BLOCKER: none
 REF: branch `feat/inscription-onward-links`, based on `release/final-1227` at 7a9ef70d4
 
 ## Obstacle
