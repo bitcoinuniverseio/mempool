@@ -34,6 +34,10 @@ The problem comes and goes. The first four lookups were repeated with the same s
 
 The holdings read still answered `ord-unavailable` with no assets in all four cases. The two items that appeared were in the answer of a separate coin read, whose address contains `outpoints/batch`. For the two that stayed missing, that read answered 200 without the item. The Bitcoin Frogs address was not repeated.
 
+### Third check, 21:35 to 21:40 UTC
+
+NodeMonkes was shown. Bitcoin Monkes, which had appeared at 21:13, was missing again. Motocats and Bitcoin Wizards were missing too. All three missing cases showed no artwork and no note. The holdings read still answered `ord-unavailable` for all four.
+
 ## Expected
 
 The address page shows the artwork the address holds. When holdings could not be read, the page never looks like an address with no artwork.
