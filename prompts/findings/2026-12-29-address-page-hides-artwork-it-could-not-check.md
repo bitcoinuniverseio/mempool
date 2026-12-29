@@ -21,6 +21,19 @@ For each item below, the inscription record names an owner and a coin. The addre
 2. In all five cases `GET /api/v1/universe/inventory/addresses/<address>` answered 200 with `"assets":[]` and the reason `ord-unavailable` for ordinals.
 3. The last address was read three more times from the API, ending 21:01 UTC. It gave the same answer after 10 to 24 seconds.
 
+### Second check, 21:13 to 21:18 UTC
+
+The problem comes and goes. The first four lookups were repeated with the same steps.
+
+| Collection | Result |
+|---|---|
+| Bitcoin Monkes | Item shown after 19 seconds, with a note that some holdings could not be checked |
+| NodeMonkes | Item shown after 19 seconds, with the same note |
+| Motocats | Still missing, no artwork and no note |
+| Bitcoin Wizards | Still missing, but the note now appears |
+
+The holdings read still answered `ord-unavailable` with no assets in all four cases. The two items that appeared were in the answer of a separate coin read, whose address contains `outpoints/batch`. For the two that stayed missing, that read answered 200 without the item. The Bitcoin Frogs address was not repeated.
+
 ## Expected
 
 The address page shows the artwork the address holds. When holdings could not be read, the page never looks like an address with no artwork.
