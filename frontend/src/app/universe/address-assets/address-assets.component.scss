@@ -67,6 +67,8 @@
   &:hover b { text-decoration: underline; }
 }
 
+.holding-main .market { color: var(--u-text-secondary); margin-inline-start: 0.35em; vertical-align: -0.15em; }
+
 .holding-art {
   border-radius: 50%;
   flex: none;

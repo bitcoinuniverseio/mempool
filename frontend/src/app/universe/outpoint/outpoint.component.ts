@@ -7,6 +7,8 @@ import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { UniverseLocalService } from '@app/universe/universe-local.service';
 import { BookmarkButtonComponent } from '@app/universe/bookmark-button/bookmark-button.component';
+import { AssetDestination, assetDestination } from '@app/universe/asset-name/asset-destination';
+import { AssetNameComponent } from '@app/universe/asset-name/asset-name.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 import {
@@ -46,7 +48,7 @@ const VOUT = /^(0|[1-9][0-9]{0,9})$/;
 @Component({
   selector: 'app-universe-outpoint',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, BookmarkButtonComponent],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, BookmarkButtonComponent, AssetNameComponent],
   templateUrl: './outpoint.component.html',
   styleUrls: ['./outpoint.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -186,26 +188,9 @@ export class OutpointComponent implements OnInit, OnDestroy {
     }
   }
 
-  assetRoute(position: ExplorerOutpointPosition): string[] | null {
-    const id = position.asset?.assetId?.trim();
-    if (!id) {
-      return null;
-    }
-    const protocol = (position.asset?.protocolId || '').toLowerCase();
-    const kind = (position.asset?.assetKind || '').toLowerCase();
-    if (protocol === 'ordinals' || kind.includes('inscription')) {
-      return ['/inscription', id];
-    }
-    if (protocol === 'runes' || kind.includes('rune')) {
-      return ['/rune', id];
-    }
-    if (protocol === 'sats' || kind === 'sat') {
-      return ['/sat', id];
-    }
-    if (protocol) {
-      return ['/protocols', protocol];
-    }
-    return null;
+  /** Where the token itself opens. Its protocol is linked by the heading above it. */
+  destination(position: ExplorerOutpointPosition, checkpoint: OutpointEnrichment['checkpoint']): AssetDestination | null {
+    return assetDestination(position.asset, checkpoint?.chain ?? '', checkpoint?.network ?? '');
   }
 
   copyValue(key: string, value: string): void {

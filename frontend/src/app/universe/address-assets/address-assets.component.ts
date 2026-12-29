@@ -1,3 +1,4 @@
+import { assetDestination } from '@app/universe/asset-name/asset-destination';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -95,6 +96,8 @@ export interface ProtocolHolding {
   readonly art: string | null;
   readonly logo: ReturnType<typeof protocolLogo>;
   readonly protocolLabel: string;
+  /** The token's own market page, for a token without a page in Explorer. */
+  readonly market: string | null;
 }
 
 export interface AddressAssetsState {
@@ -216,7 +219,7 @@ export class AddressAssetsComponent implements OnChanges {
 
   readonly plainRune = plainRune;
 
-  /** Art opens the inscription, a rune its own page, anything else its protocol. */
+  /** Art opens the inscription, a rune its own page, a token without a market its protocol. */
   holdingRoute(holding: ProtocolHolding): readonly [string, string] {
     if (holding.isArt) {return ['/inscription', holding.assetId];}
     if (holding.protocolId === 'runes') {return ['/rune', plainRune(holding.displayName)];}
@@ -439,12 +442,14 @@ function plainRune(name: string): string {
 /** Everything the view needs for one holding, derived from the accumulator. */
 function present(holding: ProtocolHolding): ProtocolHolding {
   const isArt = /^[0-9a-f]{64}i\d+$/.test(holding.assetId) && holding.assetKind !== 'fungible';
+  const to = assetDestination(holding, holding.chain, holding.network);
   return {
     ...holding,
     isArt,
     art: isArt ? inscriptionArt(holding.assetId) : null,
     logo: protocolLogo(holding.protocolId),
     protocolLabel: protocolName(holding.protocolId),
+    market: to?.kind === 'market' ? to.url : null,
     displayName: isArt && holding.displayName === holding.assetId ? shortenAssetId(holding.assetId, 8) : holding.displayName,
     initials: initialsFor(holding.ticker ?? '', holding.displayName, holding.protocolId),
     shortAssetId: shortenAssetId(holding.assetId, 8),
@@ -544,6 +549,7 @@ export function summarise(
       art: null,
       logo: null,
       protocolLabel: '',
+      market: null,
     })
   );
 

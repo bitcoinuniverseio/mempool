@@ -94,14 +94,8 @@
           <ul class="position-list">
             <li *ngFor="let position of group.positions; trackBy: trackByPosition">
               <div class="asset-line">
-                <a *ngIf="assetRoute(position) as route; else plainAsset"
-                   class="asset-name asset-link"
-                   [routerLink]="route">
-                  {{ position.asset?.displayName || position.asset?.ticker || position.asset?.assetId }}
-                </a>
-                <ng-template #plainAsset>
-                  <span class="asset-name">{{ position.asset?.displayName || position.asset?.ticker || position.asset?.assetId }}</span>
-                </ng-template>
+                <app-universe-asset-name class="asset-name" [label]="position.asset?.displayName || position.asset?.ticker || position.asset?.assetId || ''"
+                  [to]="destination(position, vm.result?.checkpoint ?? null)"></app-universe-asset-name>
                 <button *ngIf="position.asset?.assetId as assetId"
                         type="button"
                         class="copy-chip"

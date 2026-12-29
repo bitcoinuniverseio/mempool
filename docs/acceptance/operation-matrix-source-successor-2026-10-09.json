@@ -3724,9 +3724,9 @@
     },
     {
       "path": "frontend/src/app/universe/outpoint/outpoint.component.ts",
-      "sha256": "0f5226ab8cd9ef35b79cfce8bd55f0ef8016ea87a43b2bd8291c9b38972bdd24",
+      "sha256": "43b13e9c93030f047143feb2615d2a2c33678bcedb83f150e892b04979ef1a56",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7635
+      "bytes": 7487
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-analyze.component.ts",
@@ -15242,7 +15242,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/outpoint/outpoint.component.ts",
-          "sha256": "0f5226ab8cd9ef35b79cfce8bd55f0ef8016ea87a43b2bd8291c9b38972bdd24",
+          "sha256": "43b13e9c93030f047143feb2615d2a2c33678bcedb83f150e892b04979ef1a56",
           "sha256Encoding": "utf8-lf"
         }
       },

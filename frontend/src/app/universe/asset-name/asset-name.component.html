@@ -1,0 +1,4 @@
+<a *ngIf="route as page; else elsewhere" [routerLink]="[page[0] | relativeUrl, page[1]]">{{ label }}</a>
+<ng-template #elsewhere><a *ngIf="market as url; else plain" class="market" [href]="url" target="_blank" rel="noopener"
+  title="See it in the market" i18n-title="universe.inscription.onward-market">{{ label }}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></a></ng-template>
+<ng-template #plain>{{ label }}</ng-template>

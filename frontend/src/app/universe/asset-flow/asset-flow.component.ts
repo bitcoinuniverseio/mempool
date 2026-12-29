@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges } f
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, map, of, startWith } from 'rxjs';
 import { groupIntegerDigits, presentQuantity } from '@app/universe/asset-summary/asset-summary.presentation';
+import { AssetDestination, assetDestination } from '@app/universe/asset-name/asset-destination';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import {
   ExplorerAssetAction,
@@ -202,6 +203,11 @@ export class AssetFlowComponent implements OnChanges {
       return core + ' ' + $localize`:@@universe.flow.summary-orphaned:The block that contained it is no longer part of the chain.`;
     }
     return core;
+  }
+
+  /** Where the named asset itself can be opened. */
+  destination(asset: ExplorerAssetRef | undefined, flow: ExplorerTransactionAssetFlow): AssetDestination | null {
+    return assetDestination(asset, flow.chain, flow.network);
   }
 
   /** Route to the dedicated page for the output a position sits on. */

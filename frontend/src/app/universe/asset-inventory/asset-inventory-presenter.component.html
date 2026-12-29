@@ -66,8 +66,7 @@
         <ul class="asset-list" *ngIf="group.assets.length">
           <li *ngFor="let row of rowsFor(group); trackBy: trackAsset" class="asset-row" [class.asset-row-compact]="row.compact">
             <div class="asset-main">
-              <a *ngIf="link(row.link) as route; else plainTitle" [routerLink]="route" class="asset-title">{{ row.title }}</a>
-              <ng-template #plainTitle><span class="asset-title">{{ row.title }}</span></ng-template>
+              <app-universe-asset-name class="asset-title" [label]="row.title" [to]="row.destination"></app-universe-asset-name>
               <span *ngIf="row.showKind && !row.compact" class="asset-kind">{{ row.kindLabel }}</span>
               <span *ngIf="row.subtitle && !row.compact" class="asset-id" [attr.title]="row.nativeId">{{ row.subtitle }}</span>
               <span *ngIf="row.sat" class="rarity-chip" [ngClass]="'rarity-' + row.sat.rarity">{{ row.sat.rarity }}</span>

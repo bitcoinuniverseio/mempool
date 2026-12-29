@@ -114,10 +114,6 @@ export class AssetInventoryPresenterComponent {
     return badge;
   }
 
-  link(route: unknown[] | null): unknown[] | null {
-    return route ? [this.relativeUrl.transform(route[0] as string), ...route.slice(1)] : null;
-  }
-
   txLink(txid: string): unknown[] {
     return [this.relativeUrl.transform('/tx'), txid];
   }

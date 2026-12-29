@@ -15,6 +15,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Subscription, filter, timer } from 'rxjs';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { UniverseWebsocketService } from '@app/universe/universe-websocket.service';
+import { AssetDestination, assetDestination } from '@app/universe/asset-name/asset-destination';
 import { UniverseSharedModule } from '@app/universe/universe-shared.module';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import {
@@ -237,6 +238,11 @@ export class BlockAssetsComponent implements OnChanges, OnDestroy {
   assetLink(event: BlockAssetEvent): unknown[] | null {
     const route = assetRoute(this.chain, event.asset);
     return route ? this.relative(route) : null;
+  }
+
+  /** An asset without a page here can still open in the market. */
+  destination(event: BlockAssetEvent, summary: BlockAssetActivitySummary): AssetDestination | null {
+    return assetDestination(event.asset, this.chain, summary.network);
   }
 
   protocolLink(protocolId: string): unknown[] {

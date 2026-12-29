@@ -144,7 +144,7 @@ beforeAll(async () => {
   // The real templates, read from disk. The shared module brings the
   // protocol badge and its siblings, each resolved from its own directory.
   const here = dirname(fileURLToPath(import.meta.url));
-  const dirs = ['.', '../protocol-badge', '../asset-flow', '../transaction-assets'].map((dir) => resolve(here, dir));
+  const dirs = ['.', '../protocol-badge', '../asset-flow', '../asset-name', '../transaction-assets'].map((dir) => resolve(here, dir));
   await resolveComponentResources((url: string) => {
     if (url.endsWith('.scss') || url.endsWith('.css')) {
       return Promise.resolve({ text: () => Promise.resolve('') } as Response);
