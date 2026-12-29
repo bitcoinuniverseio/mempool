@@ -515,17 +515,42 @@ async function fetchHubData(route, now) {
   };
 }
 
+// A failed cold build also arrives with HTTP 200. Never promote it to a catalog.
+function validCatalog(body) {
+  if (body.length > HUB_BODY_MAX) return false;
+  try {
+    const d = JSON.parse(body.toString('utf8'))?.data;
+    return d?.complete === true && typeof d.revision === 'string' && !!d.revision.trim()
+      && Array.isArray(d.collections) && d.collections.length > 0
+      && d.collectionCount === d.collections.length
+      && d.collections.every(c => typeof c?.collectionId === 'string' && !!c.collectionId.trim())
+      && d.readyCollectionCount > 0
+      && d.readyCollectionCount === d.collections.filter(c => c.state === 'ready').length;
+  } catch { return false; }
+}
+
+function catalogKey(path) {
+  return path.split('?', 1)[0] === HUB_CATALOG_PATH;
+}
+
 function refreshHubData(route, now = Date.now) {
   const key = route.path;
   let pending = hubInflight.get(key);
   if (!pending) {
     pending = fetchHubData(route, now)
       .then((entry) => {
+        if (catalogKey(key) && entry.status === 200 && !validCatalog(entry.body)) {
+          throw new Error('Incomplete Ordinals catalog');
+        }
         if (entry.status === 200 && entry.body.length <= HUB_BODY_MAX && (!route.keep || route.keep(entry))) {
           hubCache.delete(key);
           hubCache.set(key, entry);
           hubChanges++;
-          while (hubCache.size > HUB_CACHE_MAX) hubCache.delete(hubCache.keys().next().value);
+          while (hubCache.size > HUB_CACHE_MAX) {
+            const keys = hubCache.keys();
+            const first = keys.next().value;
+            hubCache.delete(first === HUB_CATALOG_PATH ? keys.next().value : first);
+          }
         }
         return entry;
       })
@@ -542,7 +567,11 @@ function wantHubData(route, now) {
   if (route.upstream === BACKEND || route.warm === false) return;
   hubWanted.delete(route.path);
   hubWanted.set(route.path, { route, askedAt: now() });
-  while (hubWanted.size > HUB_WARM_MAX) hubWanted.delete(hubWanted.keys().next().value);
+  while (hubWanted.size > HUB_WARM_MAX) {
+    const keys = hubWanted.keys();
+    const first = keys.next().value;
+    hubWanted.delete(first === HUB_CATALOG_PATH ? keys.next().value : first);
+  }
 }
 
 /*
@@ -602,7 +631,7 @@ export function pinnedHubCount() {
  */
 export async function warmHubData(now = Date.now) {
   for (const [key, want] of [...hubWanted]) {
-    if (now() - want.askedAt > HUB_WARM_WINDOW_MS) {
+    if (key !== HUB_CATALOG_PATH && now() - want.askedAt > HUB_WARM_WINDOW_MS) {
       hubWanted.delete(key);
       continue;
     }
@@ -642,6 +671,8 @@ export function saveHubCache(file) {
   const seen = new Set();
   const wants = [...hubWanted].map(([path, want]) => [path, want.route, want.askedAt]);
   const pins = [...hubPinned].map(([path, route]) => [path, route, undefined]);
+  // Persist the catalog first, even when collection details exhaust the byte budget.
+  wants.sort(([a], [b]) => Number(b === HUB_CATALOG_PATH) - Number(a === HUB_CATALOG_PATH));
   for (const [path, route, askedAt] of [...wants, ...pins]) {
     if (seen.has(path)) continue;
     seen.add(path);
@@ -677,7 +708,8 @@ export function loadHubCache(file, now = Date.now) {
   for (const row of saved.rows) {
     if (typeof row?.path !== 'string' || !row.path.startsWith('/') || typeof row.body !== 'string' || !Number.isFinite(row.at)) continue;
     const route = { upstream: HUB, path: row.path, hub: 'data', ...(Number.isFinite(row.freshMs) ? { freshMs: row.freshMs } : {}), ...(Number.isFinite(row.staleMs) ? { staleMs: row.staleMs } : {}) };
-    if (now() - row.at >= (route.staleMs ?? HUB_STALE_MS)) continue;
+    if (row.path !== HUB_CATALOG_PATH && now() - row.at >= (route.staleMs ?? HUB_STALE_MS)) continue;
+    if (catalogKey(row.path) && !validCatalog(Buffer.from(row.body, 'base64'))) continue;
     if (!hubCache.has(row.path)) {
       hubCache.set(row.path, { status: 200, type: String(row.type || 'application/json; charset=utf-8'), body: Buffer.from(row.body, 'base64'), at: row.at });
     }
@@ -724,7 +756,7 @@ export async function serveHubData(request, response, route, now = Date.now) {
   const age = hit ? now() - hit.at : Infinity;
   let entry = null;
   let state = 'miss';
-  if (hit && age < (route.staleMs ?? HUB_STALE_MS)) {
+  if (hit && (route.path === HUB_CATALOG_PATH || age < (route.staleMs ?? HUB_STALE_MS))) {
     entry = hit;
     state = age < (route.freshMs ?? HUB_FRESH_MS) ? 'fresh' : 'stale';
     if (state === 'stale') refreshHubData(route, now).catch(() => {});
