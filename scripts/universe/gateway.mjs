@@ -507,9 +507,6 @@ async function fetchHubData(route, now) {
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
   const body = Buffer.from(await upstream.arrayBuffer());
-  if (upstream.status === 200 && unfinishedCatalog(route.path, body)) {
-    return { status: 503, type: 'application/json; charset=utf-8', body: Buffer.from('{"error":"catalog-not-ready"}'), at: now() };
-  }
   return {
     status: upstream.status,
     type: upstream.headers.get('content-type') || 'application/json; charset=utf-8',
@@ -536,6 +533,9 @@ function refreshHubData(route, now = Date.now) {
   let pending = hubInflight.get(key);
   if (!pending) {
     pending = fetchHubData(route, now)
+      .then((entry) => (entry.status === 200 && unfinishedCatalog(route.path, entry.body)
+        ? { ...entry, status: 503, type: 'application/json; charset=utf-8', body: Buffer.from('{"error":"catalog-not-ready"}') }
+        : entry))
       .then((entry) => {
         if (entry.status === 200 && entry.body.length <= HUB_BODY_MAX && (!route.keep || route.keep(entry))) {
           hubCache.delete(key);
