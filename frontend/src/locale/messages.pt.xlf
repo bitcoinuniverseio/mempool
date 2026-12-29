@@ -36941,6 +36941,570 @@
         <source>Theme: <x id="theme"/></source>
         <target>Tema: <x id="theme"/></target>
       </trans-unit>
+      <trans-unit id="mempool.agents.title" datatype="html">
+        <source>AI agents</source>
+        <target>Agentes de IA</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.intro" datatype="html">
+        <source>Give your AI live Bitcoin, Dogecoin and Zcash data.</source>
+        <target>Dê à sua IA dados ao vivo de Bitcoin, Dogecoin e Zcash.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.one-step" datatype="html">
+        <source>Connect in one step</source>
+        <target>Conectar em um passo</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.try" datatype="html">
+        <source>Try it now</source>
+        <target>Teste agora</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.flow" datatype="html">
+        <source>Your AI asks Universe Explorer, which reads its own Bitcoin, Dogecoin and Zcash nodes</source>
+        <target>Sua IA pergunta ao Universe Explorer, que lê seus próprios nós de Bitcoin, Dogecoin e Zcash</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.your-ai" datatype="html">
+        <source>Your AI</source>
+        <target>Sua IA</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.checking" datatype="html">
+        <source>Checking</source>
+        <target>Verificando</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.live" datatype="html">
+        <source>Live</source>
+        <target>Ao vivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.catching-up" datatype="html">
+        <source>Catching up</source>
+        <target>Atualizando</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.connect" datatype="html">
+        <source>Connect</source>
+        <target>Conectar</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.where" datatype="html">
+        <source>Where you use AI</source>
+        <target>Onde você usa a IA</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.copied" datatype="html">
+        <source>Copied</source>
+        <target>Copiado</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.copy" datatype="html">
+        <source>Copy</source>
+        <target>Copiar</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.asking" datatype="html">
+        <source>Asking…</source>
+        <target>Perguntando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.again" datatype="html">
+        <source>Ask again</source>
+        <target>Perguntar de novo</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.list" datatype="html">
+        <source>List tools</source>
+        <target>Ver ferramentas</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.no-answer" datatype="html">
+        <source>No answer right now. Try again in a moment.</source>
+        <target>Sem resposta agora. Tente de novo em instantes.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.builders" datatype="html">
+        <source>For builders</source>
+        <target>Para desenvolvedores</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.rules" datatype="html">
+        <source>Rules for agents</source>
+        <target>Regras para agentes</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.rule-exact" datatype="html">
+        <source>Keep amounts as exact strings. Never turn large numbers into floats.</source>
+        <target>Guarde valores como texto exato. Nunca converta números grandes em ponto flutuante.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.rule-zcash" datatype="html">
+        <source>Zcash shows transparent data only. Never guess shielded details.</source>
+        <target>Zcash mostra só dados transparentes. Nunca adivinhe os protegidos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.rule-retry" datatype="html">
+        <source>On 429, back off and retry. A 503 means a source is down, not zero activity.</source>
+        <target>Com 429, espere e tente de novo. Um 503 indica fonte fora do ar, não falta de atividade.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.playground" datatype="html">
+        <source>Playground</source>
+        <target>Área de testes</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.docs" datatype="html">
+        <source>REST docs</source>
+        <target>Documentação REST</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.claude-1" datatype="html">
+        <source>Open Settings, then Connectors.</source>
+        <target>Abra Settings e depois Connectors.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.claude-2" datatype="html">
+        <source>Choose Add custom connector.</source>
+        <target>Escolha Add custom connector.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.claude-3" datatype="html">
+        <source>Paste this address.</source>
+        <target>Cole este endereço.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.desktop-1" datatype="html">
+        <source>Open Settings, then Developer, then Edit Config.</source>
+        <target>Abra Settings, depois Developer e Edit Config.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.desktop-2" datatype="html">
+        <source>Paste this and restart Claude.</source>
+        <target>Cole isto e reinicie o Claude.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.cursor-1" datatype="html">
+        <source>Open Settings, then MCP.</source>
+        <target>Abra Settings e depois MCP.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.cursor-2" datatype="html">
+        <source>Add a server and paste this.</source>
+        <target>Adicione um servidor e cole isto.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.curl-1" datatype="html">
+        <source>Run this in a terminal.</source>
+        <target>Execute isto em um terminal.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.tool-catalog" datatype="html">
+        <source>Lists the live data it can answer from.</source>
+        <target>Lista os dados ao vivo que pode consultar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.tool-query" datatype="html">
+        <source>Answers a question with live chain data.</source>
+        <target>Responde a uma pergunta com dados ao vivo da rede.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.rule-chains" datatype="html">
+        <source>Check <x id="START_TAG_CODE"/>/api/v1/chains<x id="CLOSE_TAG_CODE"/> before reading an empty answer as zero.</source>
+        <target>Consulte <x id="START_TAG_CODE"/>/api/v1/chains<x id="CLOSE_TAG_CODE"/> antes de tratar uma resposta vazia como zero.</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.response" datatype="html">
+        <source>Live response · <x id="INTERPOLATION"/> ms</source>
+        <target>Resposta ao vivo · <x id="INTERPOLATION"/> ms</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.title" datatype="html">
+        <source>What does this code do?</source>
+        <target>O que este código faz?</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.run-label" datatype="html">
+        <source>Script to run (hex)</source>
+        <target>Script a executar (hex)</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.paste" datatype="html">
+        <source>Paste any Bitcoin code</source>
+        <target>Cole qualquer código de Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.start-with" datatype="html">
+        <source>Start with (one hex value per line)</source>
+        <target>Começar com (um valor hex por linha)</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.which-coin" datatype="html">
+        <source>Which coin it spends (0 is the first)</source>
+        <target>Qual moeda gasta (0 é a primeira)</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.secret-warning" datatype="html">
+        <source>This holds a private key or secret words. Never paste it anywhere. We did not send it.</source>
+        <target>Contém uma chave privada ou palavras secretas. Nunca cole isso em lugar nenhum. Não enviamos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.open-payment-id" datatype="html">
+        <source>This is a payment ID. Open it</source>
+        <target>É um ID de pagamento. Abrir</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.open-address" datatype="html">
+        <source>This is an address. Open it</source>
+        <target>É um endereço. Abrir</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.unknown-code" datatype="html">
+        <source>We do not know this code.</source>
+        <target>Não conhecemos este código.</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.real" datatype="html">
+        <source>Real, from 2009</source>
+        <target>Real, de 2009</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.sample" datatype="html">
+        <source>Sample data</source>
+        <target>Dados de exemplo</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.run" datatype="html">
+        <source>Run it</source>
+        <target>Executar</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.explain" datatype="html">
+        <source>Explain it</source>
+        <target>Explicar</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.clear" datatype="html">
+        <source>Clear</source>
+        <target>Limpar</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.or-see" datatype="html">
+        <source>Or see one</source>
+        <target>Ou veja um exemplo</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.try-again" datatype="html">
+        <source>Try again</source>
+        <target>Tentar de novo</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.steps" datatype="html">
+        <source>The script, step by step</source>
+        <target>O script, passo a passo</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.run-steps" datatype="html">
+        <source>Run it step by step</source>
+        <target>Executar passo a passo</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.details" datatype="html">
+        <source>Details</source>
+        <target>Detalhes</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.type" datatype="html">
+        <source>Type</source>
+        <target>Tipo</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.commands" datatype="html">
+        <source>Commands counted</source>
+        <target>Comandos contados</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.relay" datatype="html">
+        <source>Will nodes pass it on?</source>
+        <target>Os nós vão retransmitir?</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.not-evaluated" datatype="html">
+        <source>Not evaluated</source>
+        <target>Não avaliado</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.yes" datatype="html">
+        <source>Yes</source>
+        <target>Sim</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.not-default" datatype="html">
+        <source>Not by default</source>
+        <target>Não por padrão</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.full-script" datatype="html">
+        <source>Full script</source>
+        <target>Script completo</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.checked" datatype="html">
+        <source>What was checked</source>
+        <target>O que foi verificado</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.note" datatype="html">
+        <source>Note</source>
+        <target>Nota</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.fits" datatype="html">
+        <source>The signature fits</source>
+        <target>A assinatura confere</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.not-fits" datatype="html">
+        <source>The signature does not fit</source>
+        <target>A assinatura não confere</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.still-spent" datatype="html">
+        <source>This does not mean the coin can still be spent.</source>
+        <target>Não significa que a moeda ainda possa ser gasta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.open-payment" datatype="html">
+        <source>Open the payment</source>
+        <target>Abrir o pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.reason" datatype="html">
+        <source>Reason</source>
+        <target>Motivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.payment-id" datatype="html">
+        <source>Payment ID</source>
+        <target>ID do pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.checked-with" datatype="html">
+        <source>Checked with</source>
+        <target>Verificado com</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ends-yes" datatype="html">
+        <source>It ends in yes</source>
+        <target>Termina em sim</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ends-no" datatype="html">
+        <source>It ends in no</source>
+        <target>Termina em não</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.too-long" datatype="html">
+        <source>Too long to finish</source>
+        <target>Longo demais para terminar</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.start" datatype="html">
+        <source>Start</source>
+        <target>Início</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.empty" datatype="html">
+        <source>Empty</source>
+        <target>Vazio</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.empty-value" datatype="html">
+        <source>empty</source>
+        <target>vazio</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.run-with" datatype="html">
+        <source>Run with</source>
+        <target>Executado com</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.signed" datatype="html">
+        <source>Signed, not checked with the network</source>
+        <target>Assinado, não verificado com a rede</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.needs-signing" datatype="html">
+        <source>Still needs signing</source>
+        <target>Ainda falta assinar</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.coin-in" datatype="html">
+        <source>Coin in</source>
+        <target>Moeda de entrada</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.coins-in" datatype="html">
+        <source>Coins in</source>
+        <target>Moedas de entrada</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.payment-out" datatype="html">
+        <source>Payment out</source>
+        <target>Pagamento de saída</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.payments-out" datatype="html">
+        <source>Payments out</source>
+        <target>Pagamentos de saída</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.unknown" datatype="html">
+        <source>Unknown</source>
+        <target>Desconhecida</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.fee" datatype="html">
+        <source>Fee</source>
+        <target>Taxa</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.check-before" datatype="html">
+        <source>Check a payment before you sign</source>
+        <target>Confira um pagamento antes de assinar</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.signing" datatype="html">
+        <source>Signing</source>
+        <target>Assinatura</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.checked-network" datatype="html">
+        <source>Checked with the network</source>
+        <target>Verificado com a rede</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.who" datatype="html">
+        <source>Who can spend</source>
+        <target>Quem pode gastar</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.copied" datatype="html">
+        <source>Copied</source>
+        <target>Copiado</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.copy-wallet" datatype="html">
+        <source>Copy for a wallet</source>
+        <target>Copiar para uma carteira</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.copy" datatype="html">
+        <source>Copy</source>
+        <target>Copiar</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.descriptor" datatype="html">
+        <source>Descriptor</source>
+        <target>Descritor</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.largest" datatype="html">
+        <source>Largest unlock</source>
+        <target>Maior desbloqueio</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.not-valid" datatype="html">
+        <source>Not a valid wallet code</source>
+        <target>Não é um código de carteira válido</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.checksum" datatype="html">
+        <source>Checksum</source>
+        <target>Soma de verificação</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.inner" datatype="html">
+        <source>Inner key</source>
+        <target>Chave interna</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.outer" datatype="html">
+        <source>Outer key</source>
+        <target>Chave externa</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.root" datatype="html">
+        <source>Tree root</source>
+        <target>Raiz da árvore</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.no-tree" datatype="html">
+        <source>Key only, no tree</source>
+        <target>Só chave, sem árvore</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-first" datatype="html">
+        <source>The first Bitcoin payment</source>
+        <target>O primeiro pagamento em Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-backup" datatype="html">
+        <source>A key with a backup</source>
+        <target>Uma chave com reserva</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-three" datatype="html">
+        <source>Three ways to spend</source>
+        <target>Três formas de gastar</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-wallet" datatype="html">
+        <source>A wallet</source>
+        <target>Uma carteira</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-sign" datatype="html">
+        <source>A payment to sign</source>
+        <target>Um pagamento a assinar</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-lock" datatype="html">
+        <source>A lock on coins</source>
+        <target>Um cadeado nas moedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-sum" datatype="html">
+        <source>2 + 3 = 5, in script</source>
+        <target>2 + 3 = 5, em script</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.kind-script" datatype="html">
+        <source>A script</source>
+        <target>Um script</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.kind-wallet" datatype="html">
+        <source>A wallet code</source>
+        <target>Um código de carteira</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.kind-taproot" datatype="html">
+        <source>A Taproot wallet code</source>
+        <target>Um código de carteira Taproot</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.kind-rules" datatype="html">
+        <source>Spending rules</source>
+        <target>Regras de gasto</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.kind-signed" datatype="html">
+        <source>A signed payment</source>
+        <target>Um pagamento assinado</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.looking" datatype="html">
+        <source>Looking…</source>
+        <target>Analisando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.enter-tr" datatype="html">
+        <source>Enter a public tr(...) descriptor.</source>
+        <target>Insira um descritor público tr(...).</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.off" datatype="html">
+        <source>Not available right now.</source>
+        <target>Indisponível agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.one-key" datatype="html">
+        <source>One key</source>
+        <target>Uma chave</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.key-1" datatype="html">
+        <source>One key, first address style (1…)</source>
+        <target>Uma chave, primeiro tipo de endereço (1…)</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.script-3" datatype="html">
+        <source>A script, by its hash (3…)</source>
+        <target>Um script, pelo hash (3…)</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.key-segwit" datatype="html">
+        <source>One key, SegWit (bc1q…)</source>
+        <target>Uma chave, SegWit (bc1q…)</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.script-segwit" datatype="html">
+        <source>A script, SegWit (bc1q…)</source>
+        <target>Um script, SegWit (bc1q…)</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.several" datatype="html">
+        <source>Several keys</source>
+        <target>Várias chaves</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.data-note" datatype="html">
+        <source>A note, not a payment</source>
+        <target>Uma nota, não um pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.unusual" datatype="html">
+        <source>An unusual script</source>
+        <target>Um script incomum</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.all" datatype="html">
+        <source>All of these</source>
+        <target>Todas estas</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.any" datatype="html">
+        <source>Any one of these</source>
+        <target>Qualquer uma destas</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.a-secret" datatype="html">
+        <source>A secret</source>
+        <target>Um segredo</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.size" datatype="html">
+        <source><x id="INTERPOLATION"/> bytes, <x id="INTERPOLATION_1"/> weight units</source>
+        <target><x id="INTERPOLATION"/> bytes, <x id="INTERPOLATION_1"/> unidades de peso</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.key" datatype="html">
+        <source>Key <x id="name"/></source>
+        <target>Chave <x id="name"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.code.some" datatype="html">
+        <source>Any <x id="needed"/> of these <x id="total"/></source>
+        <target><x id="needed"/> destas <x id="total"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.code.day" datatype="html">
+        <source>about <x id="n"/> day</source>
+        <target>aprox. <x id="n"/> dia</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.days" datatype="html">
+        <source>about <x id="n"/> days</source>
+        <target>aprox. <x id="n"/> dias</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.hour" datatype="html">
+        <source>about <x id="n"/> hour</source>
+        <target>aprox. <x id="n"/> hora</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.hours" datatype="html">
+        <source>about <x id="n"/> hours</source>
+        <target>aprox. <x id="n"/> horas</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.minute" datatype="html">
+        <source>about <x id="n"/> minute</source>
+        <target>aprox. <x id="n"/> minuto</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.minutes" datatype="html">
+        <source>about <x id="n"/> minutes</source>
+        <target>aprox. <x id="n"/> minutos</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.wait" datatype="html">
+        <source>Wait <x id="time"/></source>
+        <target>Esperar <x id="time"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.code.wait-block" datatype="html">
+        <source>Wait <x id="n"/> block, <x id="time"/></source>
+        <target>Esperar <x id="n"/> bloco, <x id="time"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.code.wait-blocks" datatype="html">
+        <source>Wait <x id="n"/> blocks, <x id="time"/></source>
+        <target>Esperar <x id="n"/> blocos, <x id="time"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.code.from-block" datatype="html">
+        <source>From block <x id="n"/></source>
+        <target>A partir do bloco <x id="n"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.code.from-date" datatype="html">
+        <source>From <x id="date"/></source>
+        <target>A partir de <x id="date"/></target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

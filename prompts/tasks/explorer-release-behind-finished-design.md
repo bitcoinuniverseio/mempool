@@ -18,7 +18,7 @@ Production serves 12a644d55, which is main. The finished work was on release/fin
 - First visits follow the device's light or dark setting, and a choice is kept. Visitors with "default" stored count as not having chosen, because older versions stored it on every visit.
 - Home, Tokens, the Protocols filters and search speak Spanish, Portuguese and Chinese.
 - The Protocols title comes before the ABSP links.
-- All page guides, the Data page and the header labels speak Spanish, Portuguese and Chinese (287 phrases). A native speaker has not reviewed them.
+- All page guides, the Data page and the header labels speak Spanish, Portuguese and Chinese (287 phrases), and so do the code tool (/tools) and AI agents (/agents), 141 more. A native speaker has not reviewed them.
 - Block lists add every block that arrives at once. Before, only the newest was added and the others were skipped, for example after a phone woke up.
 - System status says Unknown, not Down, when a reading is missing or outdated. A device clock that runs a few seconds slow also made every healthy chain look down. chain-health.spec.ts still rejects readings from the future on purpose, so such a visitor now sees Unknown.
 - Mining labels and the Data retry button fit longer languages. Miner text shows only when it is readable. Footer legal links are at least 24 px tall.
@@ -33,4 +33,4 @@ Not checked: Safari, Firefox, and /data rows (they need a POST that the review t
 
 ## Still English on translated pages
 
-The chain state beside the chain name, and the descriptions of the two MCP tools on /data.
+The chain state beside the chain name, System status, the FAQ and API reference, the descriptions of the two MCP tools on /data, and explanations the server sends inside Details on /tools. Answers on /tools were checked by tests, not in a translated browser session.

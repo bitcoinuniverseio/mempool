@@ -36942,6 +36942,570 @@
         <source>Theme: <x id="theme"/></source>
         <target>主题：<x id="theme"/></target>
       </trans-unit>
+      <trans-unit id="mempool.agents.title" datatype="html">
+        <source>AI agents</source>
+        <target>AI 智能体</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.intro" datatype="html">
+        <source>Give your AI live Bitcoin, Dogecoin and Zcash data.</source>
+        <target>让你的 AI 获取 Bitcoin、Dogecoin 和 Zcash 实时数据。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.one-step" datatype="html">
+        <source>Connect in one step</source>
+        <target>一步连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.try" datatype="html">
+        <source>Try it now</source>
+        <target>立即试用</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.flow" datatype="html">
+        <source>Your AI asks Universe Explorer, which reads its own Bitcoin, Dogecoin and Zcash nodes</source>
+        <target>你的 AI 向 Universe Explorer 提问，后者读取自己的 Bitcoin、Dogecoin 和 Zcash 节点</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.your-ai" datatype="html">
+        <source>Your AI</source>
+        <target>你的 AI</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.checking" datatype="html">
+        <source>Checking</source>
+        <target>检查中</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.live" datatype="html">
+        <source>Live</source>
+        <target>实时</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.catching-up" datatype="html">
+        <source>Catching up</source>
+        <target>同步中</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.connect" datatype="html">
+        <source>Connect</source>
+        <target>连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.where" datatype="html">
+        <source>Where you use AI</source>
+        <target>你在哪里使用 AI</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.copied" datatype="html">
+        <source>Copied</source>
+        <target>已复制</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.copy" datatype="html">
+        <source>Copy</source>
+        <target>复制</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.asking" datatype="html">
+        <source>Asking…</source>
+        <target>询问中…</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.again" datatype="html">
+        <source>Ask again</source>
+        <target>再问一次</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.list" datatype="html">
+        <source>List tools</source>
+        <target>列出工具</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.no-answer" datatype="html">
+        <source>No answer right now. Try again in a moment.</source>
+        <target>暂时没有回应，请稍后再试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.builders" datatype="html">
+        <source>For builders</source>
+        <target>供开发者使用</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.rules" datatype="html">
+        <source>Rules for agents</source>
+        <target>智能体规则</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.rule-exact" datatype="html">
+        <source>Keep amounts as exact strings. Never turn large numbers into floats.</source>
+        <target>金额保持为精确字符串，切勿把大数字转为浮点数。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.rule-zcash" datatype="html">
+        <source>Zcash shows transparent data only. Never guess shielded details.</source>
+        <target>Zcash 仅显示透明数据，切勿猜测屏蔽信息。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.rule-retry" datatype="html">
+        <source>On 429, back off and retry. A 503 means a source is down, not zero activity.</source>
+        <target>遇到 429 时请等待后重试。503 表示数据源故障，不代表没有活动。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.playground" datatype="html">
+        <source>Playground</source>
+        <target>试验场</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.docs" datatype="html">
+        <source>REST docs</source>
+        <target>REST 文档</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.claude-1" datatype="html">
+        <source>Open Settings, then Connectors.</source>
+        <target>打开 Settings，然后选择 Connectors。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.claude-2" datatype="html">
+        <source>Choose Add custom connector.</source>
+        <target>选择 Add custom connector。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.claude-3" datatype="html">
+        <source>Paste this address.</source>
+        <target>粘贴此地址。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.desktop-1" datatype="html">
+        <source>Open Settings, then Developer, then Edit Config.</source>
+        <target>打开 Settings，依次选择 Developer 和 Edit Config。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.desktop-2" datatype="html">
+        <source>Paste this and restart Claude.</source>
+        <target>粘贴以下内容并重启 Claude。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.cursor-1" datatype="html">
+        <source>Open Settings, then MCP.</source>
+        <target>打开 Settings，然后选择 MCP。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.cursor-2" datatype="html">
+        <source>Add a server and paste this.</source>
+        <target>添加服务器并粘贴以下内容。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.curl-1" datatype="html">
+        <source>Run this in a terminal.</source>
+        <target>在终端中运行。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.tool-catalog" datatype="html">
+        <source>Lists the live data it can answer from.</source>
+        <target>列出可供查询的实时数据。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.tool-query" datatype="html">
+        <source>Answers a question with live chain data.</source>
+        <target>用链上实时数据回答问题。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.rule-chains" datatype="html">
+        <source>Check <x id="START_TAG_CODE"/>/api/v1/chains<x id="CLOSE_TAG_CODE"/> before reading an empty answer as zero.</source>
+        <target>在把空结果当作零之前，请先查看 <x id="START_TAG_CODE"/>/api/v1/chains<x id="CLOSE_TAG_CODE"/>。</target>
+      </trans-unit>
+      <trans-unit id="mempool.agents.response" datatype="html">
+        <source>Live response · <x id="INTERPOLATION"/> ms</source>
+        <target>实时响应 · <x id="INTERPOLATION"/> 毫秒</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.title" datatype="html">
+        <source>What does this code do?</source>
+        <target>这段代码有什么用？</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.run-label" datatype="html">
+        <source>Script to run (hex)</source>
+        <target>要运行的脚本（十六进制）</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.paste" datatype="html">
+        <source>Paste any Bitcoin code</source>
+        <target>粘贴任意比特币代码</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.start-with" datatype="html">
+        <source>Start with (one hex value per line)</source>
+        <target>初始值（每行一个十六进制值）</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.which-coin" datatype="html">
+        <source>Which coin it spends (0 is the first)</source>
+        <target>花费哪一枚币（0 为第一枚）</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.secret-warning" datatype="html">
+        <source>This holds a private key or secret words. Never paste it anywhere. We did not send it.</source>
+        <target>其中包含私钥或助记词，切勿粘贴到任何地方。我们没有发送它。</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.open-payment-id" datatype="html">
+        <source>This is a payment ID. Open it</source>
+        <target>这是一个支付 ID，点击打开</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.open-address" datatype="html">
+        <source>This is an address. Open it</source>
+        <target>这是一个地址，点击打开</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.unknown-code" datatype="html">
+        <source>We do not know this code.</source>
+        <target>无法识别此代码。</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.real" datatype="html">
+        <source>Real, from 2009</source>
+        <target>真实数据，来自 2009 年</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.sample" datatype="html">
+        <source>Sample data</source>
+        <target>示例数据</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.run" datatype="html">
+        <source>Run it</source>
+        <target>运行</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.explain" datatype="html">
+        <source>Explain it</source>
+        <target>解释</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.clear" datatype="html">
+        <source>Clear</source>
+        <target>清除</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.or-see" datatype="html">
+        <source>Or see one</source>
+        <target>或查看示例</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.try-again" datatype="html">
+        <source>Try again</source>
+        <target>重试</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.steps" datatype="html">
+        <source>The script, step by step</source>
+        <target>逐步查看脚本</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.run-steps" datatype="html">
+        <source>Run it step by step</source>
+        <target>逐步运行</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.details" datatype="html">
+        <source>Details</source>
+        <target>详情</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.type" datatype="html">
+        <source>Type</source>
+        <target>类型</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.commands" datatype="html">
+        <source>Commands counted</source>
+        <target>已计命令数</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.relay" datatype="html">
+        <source>Will nodes pass it on?</source>
+        <target>节点会转发吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.not-evaluated" datatype="html">
+        <source>Not evaluated</source>
+        <target>未评估</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.yes" datatype="html">
+        <source>Yes</source>
+        <target>是</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.not-default" datatype="html">
+        <source>Not by default</source>
+        <target>默认不会</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.full-script" datatype="html">
+        <source>Full script</source>
+        <target>完整脚本</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.checked" datatype="html">
+        <source>What was checked</source>
+        <target>检查内容</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.note" datatype="html">
+        <source>Note</source>
+        <target>备注</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.fits" datatype="html">
+        <source>The signature fits</source>
+        <target>签名匹配</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.not-fits" datatype="html">
+        <source>The signature does not fit</source>
+        <target>签名不匹配</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.still-spent" datatype="html">
+        <source>This does not mean the coin can still be spent.</source>
+        <target>这并不表示该币仍可花费。</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.open-payment" datatype="html">
+        <source>Open the payment</source>
+        <target>打开该支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.reason" datatype="html">
+        <source>Reason</source>
+        <target>原因</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.payment-id" datatype="html">
+        <source>Payment ID</source>
+        <target>支付 ID</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.checked-with" datatype="html">
+        <source>Checked with</source>
+        <target>检查工具</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ends-yes" datatype="html">
+        <source>It ends in yes</source>
+        <target>结果为真</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ends-no" datatype="html">
+        <source>It ends in no</source>
+        <target>结果为假</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.too-long" datatype="html">
+        <source>Too long to finish</source>
+        <target>太长，无法完成</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.start" datatype="html">
+        <source>Start</source>
+        <target>开始</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.empty" datatype="html">
+        <source>Empty</source>
+        <target>空</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.empty-value" datatype="html">
+        <source>empty</source>
+        <target>空</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.run-with" datatype="html">
+        <source>Run with</source>
+        <target>运行工具</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.signed" datatype="html">
+        <source>Signed, not checked with the network</source>
+        <target>已签名，未与网络核对</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.needs-signing" datatype="html">
+        <source>Still needs signing</source>
+        <target>仍需签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.coin-in" datatype="html">
+        <source>Coin in</source>
+        <target>枚币输入</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.coins-in" datatype="html">
+        <source>Coins in</source>
+        <target>枚币输入</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.payment-out" datatype="html">
+        <source>Payment out</source>
+        <target>笔支付输出</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.payments-out" datatype="html">
+        <source>Payments out</source>
+        <target>笔支付输出</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.unknown" datatype="html">
+        <source>Unknown</source>
+        <target>未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.fee" datatype="html">
+        <source>Fee</source>
+        <target>手续费</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.check-before" datatype="html">
+        <source>Check a payment before you sign</source>
+        <target>签名前检查支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.signing" datatype="html">
+        <source>Signing</source>
+        <target>签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.checked-network" datatype="html">
+        <source>Checked with the network</source>
+        <target>是否与网络核对</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.who" datatype="html">
+        <source>Who can spend</source>
+        <target>谁可以花费</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.copied" datatype="html">
+        <source>Copied</source>
+        <target>已复制</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.copy-wallet" datatype="html">
+        <source>Copy for a wallet</source>
+        <target>复制到钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.copy" datatype="html">
+        <source>Copy</source>
+        <target>复制</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.descriptor" datatype="html">
+        <source>Descriptor</source>
+        <target>描述符</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.largest" datatype="html">
+        <source>Largest unlock</source>
+        <target>最大解锁数据</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.not-valid" datatype="html">
+        <source>Not a valid wallet code</source>
+        <target>不是有效的钱包代码</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.checksum" datatype="html">
+        <source>Checksum</source>
+        <target>校验和</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.inner" datatype="html">
+        <source>Inner key</source>
+        <target>内部公钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.outer" datatype="html">
+        <source>Outer key</source>
+        <target>输出公钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.root" datatype="html">
+        <source>Tree root</source>
+        <target>树根</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.no-tree" datatype="html">
+        <source>Key only, no tree</source>
+        <target>仅密钥，无脚本树</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-first" datatype="html">
+        <source>The first Bitcoin payment</source>
+        <target>第一笔比特币支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-backup" datatype="html">
+        <source>A key with a backup</source>
+        <target>带备份的密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-three" datatype="html">
+        <source>Three ways to spend</source>
+        <target>三种花费方式</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-wallet" datatype="html">
+        <source>A wallet</source>
+        <target>一个钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-sign" datatype="html">
+        <source>A payment to sign</source>
+        <target>待签名的支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-lock" datatype="html">
+        <source>A lock on coins</source>
+        <target>币上的锁</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.ex-sum" datatype="html">
+        <source>2 + 3 = 5, in script</source>
+        <target>用脚本计算 2 + 3 = 5</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.kind-script" datatype="html">
+        <source>A script</source>
+        <target>脚本</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.kind-wallet" datatype="html">
+        <source>A wallet code</source>
+        <target>钱包代码</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.kind-taproot" datatype="html">
+        <source>A Taproot wallet code</source>
+        <target>Taproot 钱包代码</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.kind-rules" datatype="html">
+        <source>Spending rules</source>
+        <target>花费规则</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.kind-signed" datatype="html">
+        <source>A signed payment</source>
+        <target>已签名的支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.looking" datatype="html">
+        <source>Looking…</source>
+        <target>分析中…</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.enter-tr" datatype="html">
+        <source>Enter a public tr(...) descriptor.</source>
+        <target>请输入公开的 tr(...) 描述符。</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.off" datatype="html">
+        <source>Not available right now.</source>
+        <target>暂时无法使用。</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.one-key" datatype="html">
+        <source>One key</source>
+        <target>一个密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.key-1" datatype="html">
+        <source>One key, first address style (1…)</source>
+        <target>一个密钥，最早的地址格式（1…）</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.script-3" datatype="html">
+        <source>A script, by its hash (3…)</source>
+        <target>脚本，使用其哈希（3…）</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.key-segwit" datatype="html">
+        <source>One key, SegWit (bc1q…)</source>
+        <target>一个密钥，SegWit（bc1q…）</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.script-segwit" datatype="html">
+        <source>A script, SegWit (bc1q…)</source>
+        <target>脚本，SegWit（bc1q…）</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.several" datatype="html">
+        <source>Several keys</source>
+        <target>多个密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.data-note" datatype="html">
+        <source>A note, not a payment</source>
+        <target>留言，不是支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.unusual" datatype="html">
+        <source>An unusual script</source>
+        <target>不常见的脚本</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.all" datatype="html">
+        <source>All of these</source>
+        <target>以下全部</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.any" datatype="html">
+        <source>Any one of these</source>
+        <target>以下任意一项</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.a-secret" datatype="html">
+        <source>A secret</source>
+        <target>一个秘密值</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.size" datatype="html">
+        <source><x id="INTERPOLATION"/> bytes, <x id="INTERPOLATION_1"/> weight units</source>
+        <target><x id="INTERPOLATION"/> 字节，<x id="INTERPOLATION_1"/> 重量单位</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.key" datatype="html">
+        <source>Key <x id="name"/></source>
+        <target>密钥 <x id="name"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.code.some" datatype="html">
+        <source>Any <x id="needed"/> of these <x id="total"/></source>
+        <target>以下 <x id="total"/> 项中任意 <x id="needed"/> 项</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.day" datatype="html">
+        <source>about <x id="n"/> day</source>
+        <target>约 <x id="n"/> 天</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.days" datatype="html">
+        <source>about <x id="n"/> days</source>
+        <target>约 <x id="n"/> 天</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.hour" datatype="html">
+        <source>about <x id="n"/> hour</source>
+        <target>约 <x id="n"/> 小时</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.hours" datatype="html">
+        <source>about <x id="n"/> hours</source>
+        <target>约 <x id="n"/> 小时</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.minute" datatype="html">
+        <source>about <x id="n"/> minute</source>
+        <target>约 <x id="n"/> 分钟</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.minutes" datatype="html">
+        <source>about <x id="n"/> minutes</source>
+        <target>约 <x id="n"/> 分钟</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.wait" datatype="html">
+        <source>Wait <x id="time"/></source>
+        <target>等待<x id="time"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.code.wait-block" datatype="html">
+        <source>Wait <x id="n"/> block, <x id="time"/></source>
+        <target>等待 <x id="n"/> 个区块，<x id="time"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.code.wait-blocks" datatype="html">
+        <source>Wait <x id="n"/> blocks, <x id="time"/></source>
+        <target>等待 <x id="n"/> 个区块，<x id="time"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.code.from-block" datatype="html">
+        <source>From block <x id="n"/></source>
+        <target>从区块 <x id="n"/> 起</target>
+      </trans-unit>
+      <trans-unit id="mempool.code.from-date" datatype="html">
+        <source>From <x id="date"/></source>
+        <target>从 <x id="date"/> 起</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

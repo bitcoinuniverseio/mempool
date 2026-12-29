@@ -122,20 +122,20 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
     <div class="container-xl product-page">
       <header class="agents-hero">
         <div>
-          <h1>AI agents</h1>
-          <p>Give your AI live Bitcoin, Dogecoin and Zcash data.</p>
+          <h1 i18n="@@mempool.agents.title">AI agents</h1>
+          <p i18n="@@mempool.agents.intro">Give your AI live Bitcoin, Dogecoin and Zcash data.</p>
           <div class="hero-actions">
-            <a class="pill pill-primary" href="#connect" (click)="scrollTo($event, 'connect')">Connect in one step</a>
-            <button type="button" class="pill pill-ghost" (click)="tryIt(); scrollTo($event, 'try')">Try it now</button>
+            <a class="pill pill-primary" href="#connect" (click)="scrollTo($event, 'connect')" i18n="@@mempool.agents.one-step">Connect in one step</a>
+            <button type="button" class="pill pill-ghost" (click)="tryIt(); scrollTo($event, 'try')" i18n="@@mempool.agents.try">Try it now</button>
           </div>
         </div>
 
-        <figure class="flow" aria-label="Your AI asks Universe Explorer, which reads its own Bitcoin, Dogecoin and Zcash nodes">
+        <figure class="flow" i18n-aria-label="@@mempool.agents.flow" aria-label="Your AI asks Universe Explorer, which reads its own Bitcoin, Dogecoin and Zcash nodes">
           <div class="node">
             <span class="bubble bubble-ai" aria-hidden="true">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/></svg>
             </span>
-            <small>Your AI</small>
+            <small i18n="@@mempool.agents.your-ai">Your AI</small>
           </div>
           <span class="wire" aria-hidden="true"></span>
           <div class="node">
@@ -149,8 +149,8 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
               <span class="name">{{ c.name }}</span>
               <span class="height" *ngIf="c.height">{{ c.height | number }}</span>
               <span class="dot" role="img" [class.on]="c.ready === true" [class.slow]="c.ready === false"
-                    [attr.aria-label]="c.ready === null ? 'Checking' : (c.ready ? 'Live' : 'Catching up')"
-                    [attr.title]="c.ready === null ? 'Checking' : (c.ready ? 'Live' : 'Catching up')"></span>
+                    [attr.aria-label]="c.ready === null ? w.checking : (c.ready ? w.live : w.catchingUp)"
+                    [attr.title]="c.ready === null ? w.checking : (c.ready ? w.live : w.catchingUp)"></span>
             </span>
           </div>
         </figure>
@@ -158,8 +158,8 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
 
       <section class="card" id="connect" aria-labelledby="connect-title">
         <div class="card-head">
-          <h2 id="connect-title">Connect</h2>
-          <div class="tabs" role="tablist" aria-label="Where you use AI">
+          <h2 id="connect-title" i18n="@@mempool.agents.connect">Connect</h2>
+          <div class="tabs" role="tablist" i18n-aria-label="@@mempool.agents.where" aria-label="Where you use AI">
             <button *ngFor="let t of clients" type="button" role="tab" [attr.aria-selected]="t.id === client.id" (click)="pick(t)">{{ t.label }}</button>
           </div>
         </div>
@@ -167,46 +167,56 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
           <ol class="steps"><li *ngFor="let step of client.steps">{{ step }}</li></ol>
           <div class="code">
             <pre>{{ client.code }}</pre>
-            <button type="button" class="copy" [class.done]="copied === client.id" (click)="copy(client.code, client.id)">{{ copied === client.id ? 'Copied' : 'Copy' }}</button>
+            <button type="button" class="copy" [class.done]="copied === client.id" (click)="copy(client.code, client.id)">{{ copied === client.id ? w.copied : w.copy }}</button>
           </div>
         </div>
       </section>
 
       <section class="card" id="try" aria-labelledby="try-title">
         <div class="card-head">
-          <h2 id="try-title">Try it now</h2>
-          <span class="live-tag" *ngIf="tools?.length">Live response · {{ took | number }} ms</span>
+          <h2 id="try-title" i18n="@@mempool.agents.try">Try it now</h2>
+          <span class="live-tag" *ngIf="tools?.length" i18n="@@mempool.agents.response">Live response · {{ took | number }} ms</span>
         </div>
         <div class="card-body" aria-live="polite">
-          <button type="button" class="pill try-btn" [disabled]="trying" (click)="tryIt()">{{ trying ? 'Asking…' : (tools ? 'Ask again' : 'List tools') }}</button>
+          <button type="button" class="pill try-btn" [disabled]="trying" (click)="tryIt()">{{ trying ? w.asking : (tools ? w.again : w.list) }}</button>
           <ul class="tools" *ngIf="tools?.length">
             <li *ngFor="let t of tools"><code>{{ t.name }}</code><span>{{ t.description }}</span></li>
           </ul>
-          <p class="fail" *ngIf="tryFailed">No answer right now. Try again in a moment.</p>
+          <p class="fail" *ngIf="tryFailed" i18n="@@mempool.agents.no-answer">No answer right now. Try again in a moment.</p>
         </div>
       </section>
 
-      <nav class="links" aria-label="For builders">
+      <nav class="links" i18n-aria-label="@@mempool.agents.builders" aria-label="For builders">
         <a href="/AGENTS.md" target="_blank" rel="noopener"><fa-icon [icon]="['fas', 'robot']" [fixedWidth]="true"></fa-icon>AGENTS.md</a>
         <a href="/llms.txt" target="_blank" rel="noopener"><fa-icon [icon]="['fas', 'list']" [fixedWidth]="true"></fa-icon>llms.txt</a>
         <a href="/openapi.json" target="_blank" rel="noopener"><fa-icon [icon]="['fas', 'code']" [fixedWidth]="true"></fa-icon>OpenAPI</a>
-        <a [routerLink]="'/data' | relativeUrl"><fa-icon [icon]="['fas', 'rocket']" [fixedWidth]="true"></fa-icon>Playground</a>
-        <a [routerLink]="'/docs/api/rest' | relativeUrl"><fa-icon [icon]="['fas', 'book']" [fixedWidth]="true"></fa-icon>REST docs</a>
+        <a [routerLink]="'/data' | relativeUrl"><fa-icon [icon]="['fas', 'rocket']" [fixedWidth]="true"></fa-icon><span i18n="@@mempool.agents.playground">Playground</span></a>
+        <a [routerLink]="'/docs/api/rest' | relativeUrl"><fa-icon [icon]="['fas', 'book']" [fixedWidth]="true"></fa-icon><span i18n="@@mempool.agents.docs">REST docs</span></a>
       </nav>
 
       <details class="rules">
-        <summary>Rules for agents</summary>
+        <summary i18n="@@mempool.agents.rules">Rules for agents</summary>
         <ul>
-          <li>Check <code>/api/v1/chains</code> before reading an empty answer as zero.</li>
-          <li>Keep amounts as exact strings. Never turn large numbers into floats.</li>
-          <li>Zcash shows transparent data only. Never guess shielded details.</li>
-          <li>On 429, back off and retry. A 503 means a source is down, not zero activity.</li>
+          <li i18n="@@mempool.agents.rule-chains">Check <code>/api/v1/chains</code> before reading an empty answer as zero.</li>
+          <li i18n="@@mempool.agents.rule-exact">Keep amounts as exact strings. Never turn large numbers into floats.</li>
+          <li i18n="@@mempool.agents.rule-zcash">Zcash shows transparent data only. Never guess shielded details.</li>
+          <li i18n="@@mempool.agents.rule-retry">On 429, back off and retry. A 503 means a source is down, not zero activity.</li>
         </ul>
       </details>
     </div>
   `,
 })
 export class AgentsHubComponent implements OnInit, OnDestroy {
+  readonly w = {
+    checking: $localize`:@@mempool.agents.checking:Checking`,
+    live: $localize`:@@mempool.agents.live:Live`,
+    catchingUp: $localize`:@@mempool.agents.catching-up:Catching up`,
+    copied: $localize`:@@mempool.agents.copied:Copied`,
+    copy: $localize`:@@mempool.agents.copy:Copy`,
+    asking: $localize`:@@mempool.agents.asking:Asking…`,
+    again: $localize`:@@mempool.agents.again:Ask again`,
+    list: $localize`:@@mempool.agents.list:List tools`,
+  };
   tiles: ChainTile[] = Object.keys(CHAIN_META).map(key => ({ key, ...CHAIN_META[key], ready: null, height: null }));
   readonly clients: AgentClient[] = agentClients(MCP_URL);
   client: AgentClient = this.clients[0];
@@ -223,7 +233,7 @@ export class AgentsHubComponent implements OnInit, OnDestroy {
     @Inject(SeoService) private seo: SeoService,
     @Inject(ChangeDetectorRef) private cdr: ChangeDetectorRef,
   ) {
-    this.seo.setTitle('AI agents');
+    this.seo.setTitle($localize`:@@mempool.agents.title:AI agents`);
   }
 
   ngOnInit(): void {
