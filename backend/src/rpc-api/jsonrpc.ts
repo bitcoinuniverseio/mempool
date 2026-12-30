@@ -103,9 +103,6 @@ JsonRPC.prototype.call = function (method, params, options?) {
     const onAbort = () => finish(failure('EABORTED', 'RPC request cancelled'));
     signal?.addEventListener('abort', onAbort, {once: true});
     const start = (): void => {
-      // After a stall several deadlines pass at once. The first one frees a connection for a call
-      // whose own deadline is due in the same moment: it settles that call, so nothing is sent.
-      if (performance.now() - asked >= timeout) { return; }
       try { request = this.http.request(requestOptions); }
       catch { finish(failure('ERPC_TRANSPORT', 'RPC transport failed')); return; }
       request.on('error', () => finish(failure('ERPC_TRANSPORT', 'RPC transport failed')));

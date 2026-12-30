@@ -11,7 +11,7 @@ const arrived = async (calls: unknown[], count: number): Promise<void> => {
   for (let i = 0; i < 40 && calls.length < count; i++) { await settle(); }
   await settle(); expect(calls).toHaveLength(count);
 };
-/** Holds the whole process, so that every deadline passes before any timer runs. */
+/** Holds the whole process, so that all deadlines pass together and no waiting call has a few milliseconds left. */
 const stall = (ms: number): void => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); };
 
 describe('connections of a node pool', () => {
