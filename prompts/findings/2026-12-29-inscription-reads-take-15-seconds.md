@@ -26,4 +26,6 @@ Added by SOCIAL (UNIVERSE-SOCIAL-2). Production, signed out, headless Chrome at 
 
 Shortly before, searching the home page for `#1000` led to the same message. Searching for the full ID of inscription 0 opened its page. A search for `1000` without `#` opened block 1000, as expected.
 
+**A few minutes later, 00:43 to 00:46 UTC,** ten numbers were read one after another from the API. All ten answered 200 with data, in 2.4 to 24.8 seconds. One took less than 5 seconds. So the failures come and go, and the slowness stays.
+
 **Why it matters now.** Ord.io, an Ordinals explorer that said over a million people had used it, announced it would close on 1 June 2026. Its site no longer opened on 30 December. People who look for a replacement will try an inscription number first.
