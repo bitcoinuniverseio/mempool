@@ -29,3 +29,22 @@ Shortly before, searching the home page for `#1000` led to the same message. Sea
 **A few minutes later, 00:43 to 00:46 UTC,** ten numbers were read one after another from the API. All ten answered 200 with data, in 2.4 to 24.8 seconds. One took less than 5 seconds. So the failures come and go, and the slowness stays.
 
 **Why it matters now.** Ord.io, an Ordinals explorer that said over a million people had used it, announced it would close on 1 June 2026. Its site no longer opened on 30 December. People who look for a replacement will try an inscription number first.
+
+## Seen again, 30 December 2026, 02:56 and 03:12 UTC
+
+Added by SOCIAL (UNIVERSE-SOCIAL-2). The same ten numbers were read one after another from the API, twice.
+
+| Number | 02:56 UTC | 03:12 UTC |
+|---|---|---|
+| 1 | 200, 25.2 s | 502, 0.6 s |
+| 1,000 | 502, 20.4 s | 200, 11.3 s |
+| 71,000 | 502, 0.3 s | 200, 14.1 s |
+| 1,000,000 | 200, 11.1 s | 502, 1.5 s |
+| 5,000,000 | 502, 15.4 s | 502, 0.2 s |
+| 12,345,678 | 502, 0.3 s | 502, 0.6 s |
+| 30,500,777 | 502, 0.2 s | 502, 0.3 s |
+| 50,000,000 | 200, 1.6 s | 200, 7.3 s |
+| 70,000,000 | 200, 8.0 s | 200, 6.0 s |
+| 90,000,000 | 200, 4.6 s | 200, 6.5 s |
+
+Five of ten opened each time. Most failures now come back in under two seconds instead of after 25. Three numbers failed both times. All ten had answered at 00:43 UTC.
