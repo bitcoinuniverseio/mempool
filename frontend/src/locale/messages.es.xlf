@@ -35878,6 +35878,38 @@
         <source>Checked for: <x id="INTERPOLATION" equiv-text="{{ v.protocols }}"/>.</source>
         <target>Se buscó: <x id="INTERPOLATION" equiv-text="{{ v.protocols }}"/>.</target>
       </trans-unit>
+      <trans-unit id="mempool.to-come.between" datatype="html">
+        <source>Expected between <x id="from" equiv-text="from"/> and <x id="to" equiv-text="to"/></source>
+        <target>Se espera entre el <x id="from" equiv-text="from"/> y el <x id="to" equiv-text="to"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.far" datatype="html">
+        <source>More than 100 years away.</source>
+        <target>Faltan más de 100 años.</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.stay" datatype="html">
+        <source>The block shows here when it is mined.</source>
+        <target>El bloque aparece aquí cuando se mine.</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.calendar" datatype="html">
+        <source>Add to calendar</source>
+        <target>Añadir al calendario</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.halving" datatype="html">
+        <source>A halving block. From here miners make <x id="n" equiv-text="n"/> new BTC per block.</source>
+        <target>Un bloque de halving. Desde aquí los mineros crean <x id="n" equiv-text="n"/> BTC nuevos por bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.title" datatype="html">
+        <source>Block <x id="block" equiv-text="block"/>: <x id="n" equiv-text="n"/> to go</source>
+        <target>Bloque <x id="block" equiv-text="block"/>: faltan <x id="n" equiv-text="n"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.about" datatype="html">
+        <source>Bitcoin block <x id="block" equiv-text="block"/> is not mined yet. See how many blocks are left and when to expect it.</source>
+        <target>El bloque <x id="block" equiv-text="block"/> de Bitcoin aún no se ha minado. Mira cuántos bloques faltan y cuándo se espera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.reminder" datatype="html">
+        <source>Bitcoin block <x id="block" equiv-text="block"/> is close</source>
+        <target>El bloque <x id="block" equiv-text="block"/> de Bitcoin está cerca</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

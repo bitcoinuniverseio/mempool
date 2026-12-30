@@ -3,7 +3,7 @@ import { Location } from '@angular/common';
 import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
 import { ElectrsApiService } from '@app/services/electrs-api.service';
 import { switchMap, tap, throttleTime, catchError, map, shareReplay, startWith, filter, take } from 'rxjs/operators';
-import { Observable, of, Subscription, asyncScheduler, EMPTY, combineLatest, forkJoin } from 'rxjs';
+import { Observable, of, Subject, Subscription, asyncScheduler, EMPTY, combineLatest, forkJoin, merge } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { SeoService } from '@app/services/seo.service';
 import { WebsocketService } from '@app/services/websocket.service';
@@ -64,6 +64,8 @@ export class BlockComponent implements OnInit, OnDestroy {
   error: any;
   /** The number asked for, when the server has no such block. */
   private unknownHeight: number | null = null;
+  /** The block somebody is waiting for on this page was mined. */
+  private readonly mined$ = new Subject<void>();
   blockSubsidy: number;
   fees: number;
   block$: Observable<any>;
@@ -190,9 +192,12 @@ export class BlockComponent implements OnInit, OnDestroy {
             this.fetchCanonicalBlock();
           }
         }
+        if (this.unknownHeight !== null && blocks.some((block) => block.height >= this.unknownHeight)) {
+          this.mined$.next();
+        }
       });
 
-    this.block$ = this.route.paramMap.pipe(
+    this.block$ = merge(this.route.paramMap, this.mined$.pipe(map(() => this.route.snapshot.paramMap))).pipe(
       switchMap((params: ParamMap) => {
         const blockHash: string = params.get('id') || '';
         this.block = undefined;
@@ -230,6 +235,8 @@ export class BlockComponent implements OnInit, OnDestroy {
           if (isBlockHeight) {
             blockInCache = this.latestBlocks.find((block) => block.height === parseInt(blockHash, 10));
             if (blockInCache) {
+              // Without its hash, the next new block would make this one look replaced.
+              this.blockHash = blockInCache.id;
               return of(blockInCache);
             }
             return this.electrsApiService.getBlockHashFromHeight$(parseInt(blockHash, 10))

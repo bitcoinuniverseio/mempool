@@ -35878,6 +35878,38 @@
         <source>Checked for: <x id="INTERPOLATION" equiv-text="{{ v.protocols }}"/>.</source>
         <target>检查范围：<x id="INTERPOLATION" equiv-text="{{ v.protocols }}"/>。</target>
       </trans-unit>
+      <trans-unit id="mempool.to-come.between" datatype="html">
+        <source>Expected between <x id="from" equiv-text="from"/> and <x id="to" equiv-text="to"/></source>
+        <target>预计在 <x id="from" equiv-text="from"/> 至 <x id="to" equiv-text="to"/> 之间</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.far" datatype="html">
+        <source>More than 100 years away.</source>
+        <target>还要一百多年。</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.stay" datatype="html">
+        <source>The block shows here when it is mined.</source>
+        <target>区块被挖出后会显示在这里。</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.calendar" datatype="html">
+        <source>Add to calendar</source>
+        <target>加入日历</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.halving" datatype="html">
+        <source>A halving block. From here miners make <x id="n" equiv-text="n"/> new BTC per block.</source>
+        <target>减半区块。从这里起，矿工每个区块产出 <x id="n" equiv-text="n"/> 个新 BTC。</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.title" datatype="html">
+        <source>Block <x id="block" equiv-text="block"/>: <x id="n" equiv-text="n"/> to go</source>
+        <target>区块 <x id="block" equiv-text="block"/>：还剩 <x id="n" equiv-text="n"/> 个</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.about" datatype="html">
+        <source>Bitcoin block <x id="block" equiv-text="block"/> is not mined yet. See how many blocks are left and when to expect it.</source>
+        <target>比特币区块 <x id="block" equiv-text="block"/> 尚未挖出。查看还剩多少区块以及预计时间。</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.reminder" datatype="html">
+        <source>Bitcoin block <x id="block" equiv-text="block"/> is close</source>
+        <target>比特币区块 <x id="block" equiv-text="block"/> 即将到来</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
