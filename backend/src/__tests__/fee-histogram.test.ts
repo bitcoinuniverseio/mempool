@@ -25,7 +25,7 @@ test('counts once per update, and not before the mempool is loaded', () => {
 });
 test('a mempool of 150,000 transactions takes a small part of a second', () => {
   const pool = Array.from({ length: 150_000 }, (_, n) => tx(0.1 + (n * 7919 % 100_003) / 1000, 141));
-  // The best of five: one run also measures how busy the machine is and how warm the compiler.
-  const times = Array.from({ length: 5 }, () => { const started = process.hrtime.bigint(); feeHistogram(pool); return Number(process.hrtime.bigint() - started) / 1e6; });
+  // Processor time, best of five: waiting for a busy machine and a cold compiler do not count.
+  const times = Array.from({ length: 5 }, () => { const started = process.cpuUsage(); feeHistogram(pool); return process.cpuUsage(started).user / 1e3; });
   expect(Math.min(...times)).toBeLessThan(500);
 });

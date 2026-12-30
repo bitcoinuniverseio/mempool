@@ -13,8 +13,10 @@ export function feeHistogram(transactions: Iterable<{ feePerVsize: number; vsize
   }
   const groups: [number, number][] = [];
   let held = 0, last = 0;
-  for (const [step, vsize] of [...byRate].sort((a, b) => b[0] - a[0])) {
-    held += vsize; last = step / STEPS;
+  // Numbers in a typed array sort without a call per comparison: several times faster on a full mempool.
+  const steps = Float64Array.from(byRate.keys()).sort();
+  for (let i = steps.length - 1; i >= 0; i--) {
+    held += byRate.get(steps[i]) ?? 0; last = steps[i] / STEPS;
     if (held > GROUP_VSIZE) {groups.push([last, Math.round(held)]); held = 0;}
   }
   if (held > 0) {groups.push([last, Math.round(held)]);}
