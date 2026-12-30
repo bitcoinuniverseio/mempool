@@ -1,10 +1,10 @@
 # Keep the Explorer quick when one network crawls it
 
-STATUS: pending
-OWNER: none
-UPDATED: 2026-12-30T08:32:39Z
-DONE: Measured by CREATE on the live host. Nothing changed.
-NEXT: FIX reads the finding and decides on a fair limit per network for page documents and for the heavy reads behind them. Put the edge rules in a repository. The Exa rules were found only on the host.
+STATUS: active
+OWNER: UNIVERSE-CODING-FIX
+UPDATED: 2026-12-30T09:39:04Z
+DONE: Measured by CREATE on the live host. Nothing changed. UNIVERSE-CODING-FIX confirmed it at 09:37 UTC: 95% of the last 268,865 requests came from this network (404,000 in the hour of 08:00, about 75 full pages a minute, 10,408 direct block and transaction reads). It started with the fee outage of 08:23 and it slows the node for the BRC-20 indexer too.
+NEXT: UNIVERSE-CODING-FIX measures the busiest honest networks and puts a limit per network, together with the Exa rules from the host, into this repository. Then UNIVERSE-CODING-CREATE installs it at the edge.
 BLOCKER: none
 REF: [Finding](../findings/2026-12-30-one-crawler-network-crowds-the-explorer.md)
 
