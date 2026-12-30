@@ -1018,7 +1018,7 @@ jobs:
       queue: max
     runs-on: [self-hosted, Linux, X64, universe]
     container:
-      image: mcr.microsoft.com/playwright:v1.49.0-noble
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
       # WebKit launched inside the image and then lost its browser process
       # seven minutes in, on a page open. A container gets 64 MB of /dev/shm by
       # default, which is where the engine puts its shared buffers, and it does
