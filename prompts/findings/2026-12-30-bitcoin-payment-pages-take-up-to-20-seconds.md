@@ -1,4 +1,4 @@
-# Explorer: Bitcoin payment pages take 4 to 20 seconds to show anything
+# Explorer: Bitcoin payment pages sometimes take up to 20 seconds to show anything
 
 - **Task:** [prompts/tasks/2026-12-30-bitcoin-payment-pages-take-up-to-20-seconds.md](../tasks/2026-12-30-bitcoin-payment-pages-take-up-to-20-seconds.md)
 - **First observed:** 2026-12-30, 04:03 UTC
@@ -21,6 +21,8 @@ Until the payment read answers, the page shows only "Loading transaction".
 3. In each load, the page appeared just after `/api/tx/<txid>` answered.
 4. That read, called directly six times from 04:05 to 04:06 UTC, took 1.2, 2.2, 2.6, 2.9, 9.0 and 16.7 seconds, always with status 200.
 5. `/api/block/<hash>/txs/25` for block 982,250 answered 503, "Complete block transactions are unavailable", after about 26 seconds, twice in a row from 04:01 UTC, then 200 in 0.7 seconds. `/txs/0` was always quick.
+
+6. The slowness comes and goes. Between 04:07 and 04:10 UTC, three rounds gave 7.7, 5.8 and 3.1 seconds for a payment from a recent block, and 3.5 to 4.8 seconds for the pizza payment.
 
 example.com answered in under 0.1 seconds in the same minutes. Dogecoin payment pages all showed their content within 7 seconds, the only point at which they were checked. The data on the Bitcoin pages was right in every payment compared.
 
