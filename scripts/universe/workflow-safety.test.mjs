@@ -24,9 +24,7 @@ test('all browser jobs consume one sealed frontend instead of rebuilding on cach
   assert.equal((source.match(/frontend-ci-artifact\.mjs seal/g) || []).length, 1);
   assert.match(source.slice(source.indexOf('  mobile-engines:')), /- \/opt\/actions-runner\/_local-artifacts:\/opt\/actions-runner\/_local-artifacts/);
   const engines = source.slice(source.indexOf('  mobile-engines:'));
-  // Three WebKit parts at once. The step waits for each part and keeps its result.
-  assert.match(engines, /--browser=webkit[^\n]*--shard=\$shard\/3 \\\n[^\n]*2>&1 &\n\s+pids="\$pids \$!"/);
-  assert.match(engines, /for pid in \$pids; do wait "\$pid" \|\| status=1; done/);
+  assert.doesNotMatch(engines, /pids=|2>&1 &/);
   assert.match(engines, /A third engine[^\n]*\n\s+if: \$\{\{ !cancelled\(\) \}\}/);
 });
 
