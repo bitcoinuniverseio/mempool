@@ -493,8 +493,8 @@ h1 {
 
   button {
     min-height: 38px;
-    padding: 0 clamp(0.6rem, 3.4vw, 1rem);
-    font-size: clamp(0.85rem, 4vw, 1rem);
+    padding: 0 clamp(0.4rem, 2.6vw, 1rem);
+    font-size: clamp(0.8rem, 4vw, 1rem);
     white-space: nowrap;
     @media (pointer: coarse), (max-width: 991.98px) { min-height: var(--u-touch-target); }
     border: 0;

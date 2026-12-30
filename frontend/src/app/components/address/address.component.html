@@ -206,9 +206,9 @@
         <span class="activity-count" *ngIf="transactions && activityView !== 'trades' && !activityMissing && (mempoolStats.tx_count + chainStats.tx_count) > transactions.length">{{ transactions.length | number }} of {{ mempoolStats.tx_count + chainStats.tx_count | number }}</span>
       </h2>
       <div class="view-toggle" *ngIf="!activityMissing" role="group" aria-label="Activity view">
-        <button type="button" [class.active]="activityView === 'simple'" [attr.aria-pressed]="activityView === 'simple'" (click)="activityView = 'simple'" i18n="address.view-simple">Simple</button>
-        <button type="button" [class.active]="activityView === 'detailed'" [attr.aria-pressed]="activityView === 'detailed'" (click)="activityView = 'detailed'" i18n="address.view-detailed">Detailed</button>
-        <button type="button" *ngIf="canListTrades" [class.active]="activityView === 'trades'" [attr.aria-pressed]="activityView === 'trades'" (click)="activityView = 'trades'" i18n="@@address.view-trades">Trades</button>
+        <button type="button" [class.active]="activityView === 'simple'" [attr.aria-pressed]="activityView === 'simple'" (click)="showActivity('simple')" i18n="address.view-simple">Simple</button>
+        <button type="button" [class.active]="activityView === 'detailed'" [attr.aria-pressed]="activityView === 'detailed'" (click)="showActivity('detailed')" i18n="address.view-detailed">Detailed</button>
+        <button type="button" *ngIf="canListTrades" [class.active]="activityView === 'trades'" [attr.aria-pressed]="activityView === 'trades'" (click)="showActivity('trades')" i18n="@@address.view-trades">Trades</button>
       </div>
     </div>
 
