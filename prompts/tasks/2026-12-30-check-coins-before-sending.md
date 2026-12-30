@@ -2,8 +2,8 @@
 
 STATUS: active
 OWNER: UNIVERSE-CODING-CREATE
-UPDATED: 2026-12-30T04:56:01Z
-DONE: The need and the live data were checked. An address with 11 coins was asked four times: three answers showed nothing, one showed ten Ordinals and a Rune. Built on branch feat/check-coins-before-sending. Against the live data one address with 11 coins ended with 11 to keep, where its page said "No tokens or art found so far". When the indexes are late the coins stay "Not checked" and can be asked again. Looked at on phone and desktop in both themes. 15 tests.
+UPDATED: 2026-12-30T05:34:15Z
+DONE: The need and the live data were checked. An address with 11 coins was asked four times: three answers showed nothing, one showed ten Ordinals and a Rune. Built on branch feat/check-coins-before-sending. Against the live data one address with 11 coins ended with 11 to keep, where its page said "No tokens or art found so far". When the indexes are late the coins stay "Not checked" and can be asked again. Looked at on phone and desktop in both themes. 15 tests. A line that points to Universe Wallet was considered and left out: the Wallet still offers a coin with Alkanes as payment (wallet 2026-12-30-coin-with-alkanes-offered-as-payment). Add it after that repair is live.
 NEXT: Open the pull request to develop as soon as #289 is merged, because it is built on it.
 BLOCKER: none
 REF: [help guides task](https://github.com/bitcoinuniverseio/core/blob/main/prompts/tasks/2026-12-30-docs-publish-help-guides.md)
