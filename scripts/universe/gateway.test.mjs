@@ -802,6 +802,15 @@ test('hub media: picture names with digits and dashes are read as they are', () 
   assert.equal(hubRouteFor(`/hub/collection-media/assets/${key}/-x`, `/hub/collection-media/assets/${key}/-x`).status, 404);
 });
 
+test('hub data: the live bitcoin price and the price of past days are read, nothing beside them', () => {
+  for (const path of ['/market/prices', '/market/prices/bitcoin/days']) {
+    assert.equal(hubRouteFor(`/hub${path}`, `/hub${path}`).path, path);
+  }
+  for (const path of ['/market/prices/bitcoin', '/market/prices/bitcoin/days/1', '/market/prices/solana/days']) {
+    assert.equal(hubRouteFor(`/hub${path}`, `/hub${path}`).status, 404);
+  }
+});
+
 test('hub data: every catalog collection has its page reads pinned warm', async () => {
   clearHubDataCache();
   const catalog = { data: { collections: [{ slug: 'nodemonkes', name: 'NodeMonkes' }, { slug: 'bitcoin-frogs', name: 'Bitcoin Frogs' }, { slug: '../etc', name: 'Bad' }] } };

@@ -435,7 +435,7 @@ const HUB_DATA_PATHS = [
   /^\/alkanes\/trade$/,
   /^\/op20\/indexer$/,
   /^\/satflow\/collection-stats\/floors$/,
-  /^\/market\/prices$/,
+  /^\/market\/prices(?:\/bitcoin\/days)?$/,
 ];
 const HUB_MEDIA_PATHS = [
   /^\/collection-media\/assets\/[0-9a-f]{64}\/[a-z][a-z0-9-]{0,19}$/,

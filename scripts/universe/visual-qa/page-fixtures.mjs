@@ -365,6 +365,7 @@ const market = {
   '/hub/collection-cache/collections/sample-1/market-items': { items: Array.from({ length: 12 }, (_, i) => ({ inscriptionId: `${'ab'.repeat(31)}${10 + i}i0`, name: `Sample #${i}`, inscriptionNumber: 1000 + i, price: i < 8 ? 3000000 + i * 1000 : null, universe: { contentType: 'image/svg+xml' } })) },
   '/hub/runes/market': { data: Array.from({ length: 12 }, (_, i) => ({ runeId: `84000${i}:1`, name: i === 1 ? 'A•VERY•LONG•SAMPLE•RUNE•NAME' : `SAMPLE•RUNE•${i}`, symbol: '◆', floorSats: i ? 12.5 * i : 0.004, volumeSats: 90000000 - i, holders: 12000 - i, trades: 300 - i, changePercent: i % 2 ? -3.1 : 8.4 })) },
   '/hub/market/prices': { btcUsd: 84000 },
+  '/hub/market/prices/bitcoin/days': { days: [] },
 };
 
 /** A fixed answer for every marketplace request, on every page. Nothing known is an empty answer, never a live one. */

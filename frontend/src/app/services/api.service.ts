@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { CpfpInfo, OptimizedMempoolStats, AddressInformation, LiquidPegs, ITranslators, PoolStat, BlockExtended, TransactionStripped, RewardStats, AuditScore, BlockSizesAndWeights,
   RbfTree, BlockAudit, CurrentPegs, AuditStatus, FederationAddress, FederationUtxo, RecentPeg, PegsVolume, AccelerationInfo, TestMempoolAcceptResult, WalletAddress, Treasury, SubmitPackageResult, ChainTip, StaleTip } from '@interfaces/node-api.interface';
-import { BehaviorSubject, Observable, catchError, filter, map, of, shareReplay, take, tap } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, filter, map, of, shareReplay, switchMap, take, tap, timeout } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { Transaction } from '@interfaces/electrs.interface';
 import { Conversion } from '@app/services/price.service';
@@ -10,6 +10,10 @@ import { StorageService } from '@app/services/storage.service';
 import { WebsocketResponse } from '@interfaces/websocket.interface';
 import { TxAuditStatus } from '@components/transaction/transaction.component';
 import { RequestCache } from '@app/services/request-cache';
+
+/** Our market service keeps a price for the start of every day from here on (28 August 2026). */
+const FIRST_PRICED_DAY = Date.UTC(2026, 7, 28) / 1000;
+const DAY_SECONDS = 86400;
 
 @Injectable({
   providedIn: 'root'
@@ -470,6 +474,35 @@ export class ApiService {
     );
   }
 
+  /** What bitcoin cost at the start of each day, from our own market service. Empty when it has none. */
+  private getBitcoinDays$(): Observable<Conversion['prices']> {
+    return this.httpClient.get<{ days?: { time: number, usd: number }[] }>('/hub/market/prices/bitcoin/days').pipe(
+      timeout(8000),
+      map(body => (Array.isArray(body?.days) ? body.days : [])
+        .filter(day => day?.usd > 0 && day.time >= FIRST_PRICED_DAY)
+        // Known in dollars only. Zero shows no amount in another currency, rather than one at an old exchange rate.
+        .map(day => ({ time: day.time, USD: day.usd, EUR: 0, GBP: 0, CAD: 0, CHF: 0, AUD: 0, JPY: 0 }))),
+      catchError(() => of([])),
+    );
+  }
+
+  /**
+   * The prices stored here end when no price feed fills them. The days after
+   * the last one then come from our market service, on bitcoin only.
+   */
+  private withLaterDays$(stored: Conversion, timestamp?: number): Observable<Conversion> {
+    const until = timestamp ?? Date.now() / 1000;
+    const newest = (stored?.prices ?? []).reduce((time, price) => Math.max(time, price.time ?? 0), 0);
+    if (!stored || !this.stateService.isBrowser || this.apiBasePath || this.stateService.network || until < FIRST_PRICED_DAY || until - newest < 2 * DAY_SECONDS) {
+      return of(stored);
+    }
+    return this.getBitcoinDays$().pipe(map(days => {
+      const later = days.filter(day => day.time > newest && day.time <= until).sort((a, b) => b.time - a.time);
+      if (!later.length) { return stored; }
+      return { ...stored, prices: timestamp ? later.slice(0, 1) : [...later, ...(stored.prices ?? [])] };
+    }));
+  }
+
   getHistoricalPrice$(timestamp: number | undefined, currency?: string): Observable<Conversion> {
     if (this.stateService.isAnyTestnet()) {
       return of({
@@ -522,7 +555,7 @@ export class ApiService {
     return this.httpClient.get<Conversion>(
       `${this.apiBaseUrl}${this.apiBasePath}/api/v1/historical-price` +
         (queryParams.length > 0 ? `?${queryParams.join('&')}` : '')
-    );
+    ).pipe(switchMap(stored => this.withLaterDays$(stored, timestamp)));
   }
 
   getTreasuries$(): Observable<Treasury[]> {
