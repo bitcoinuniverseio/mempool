@@ -1,0 +1,100 @@
+/** The coins of an address, sorted before a payment. */
+
+:host { display: block; margin-bottom: 1rem; }
+
+.coin-check {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: 20px;
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+
+  h2 { color: var(--u-text-primary); font-size: 1.25rem; font-weight: 700; margin: 0; }
+  p { margin: 0; }
+  ul { list-style: none; margin: 0; padding: 0; }
+}
+
+.intro {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+
+  > svg { flex: none; height: 56px; width: 120px; }
+  > div { color: var(--u-text-secondary); flex: 1 1 220px; min-width: 0; }
+  .btn { flex: none; min-height: 44px; }
+  .keep { fill: var(--u-brand); }
+  .mark { fill: var(--u-surface-raised); }
+  .plain { fill: none; stroke: var(--u-state-proven); stroke-width: 3; }
+  .gate { stroke: var(--u-border); stroke-dasharray: 4 5; stroke-linecap: round; stroke-width: 3; }
+}
+
+.coins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 104px;
+  overflow: hidden;
+
+  i { border: 2px solid var(--u-text-muted); border-radius: 50%; height: 18px; transition: background-color 240ms ease; width: 18px; }
+  .keep { background: var(--u-brand); border-color: var(--u-brand); }
+  .nothing-found { border-color: var(--u-state-proven); }
+  .open { border-style: dashed; }
+  .busy { animation: asking 1.4s ease-in-out infinite; }
+}
+
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+
+  li { align-items: baseline; color: var(--u-text-secondary); display: flex; gap: 6px; }
+  b { color: var(--u-text-primary); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+  small { font-size: var(--u-text-sm); }
+}
+
+.keep-list {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+
+  a {
+    align-items: center;
+    background: var(--u-surface-sunken);
+    border-radius: 14px;
+    color: inherit;
+    display: flex;
+    gap: 12px;
+    min-height: 64px;
+    padding: 8px 12px 8px 8px;
+    text-decoration: none;
+
+    &:hover b { text-decoration: underline; }
+  }
+
+  .art { border-radius: 12px; flex: none; height: 48px; overflow: hidden; width: 48px; }
+  .what { display: grid; flex: 1 1 auto; min-width: 0; }
+  .what b { color: var(--u-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .what small, .worth { color: var(--u-text-secondary); font-size: var(--u-text-sm); }
+  .worth { flex: none; font-variant-numeric: tabular-nums; }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  &:empty { display: none; }
+  .btn { min-height: 44px; }
+}
+
+.advice { color: var(--u-text-primary); }
+.note { color: var(--u-text-secondary); font-size: var(--u-text-sm); }
+
+@keyframes asking { 50% { opacity: 0.35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .coins .busy { animation: none; }
+  .coins i { transition: none; }
+}
