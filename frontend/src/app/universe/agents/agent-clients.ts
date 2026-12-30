@@ -13,25 +13,25 @@ export function agentClients(url: string): AgentClient[] {
     {
       id: 'claude',
       label: 'Claude',
-      steps: ['Open Settings, then Connectors.', 'Choose Add custom connector.', 'Paste this address.'],
+      steps: [$localize`:@@mempool.agents.claude-1:Open Settings, then Connectors.`, $localize`:@@mempool.agents.claude-2:Choose Add custom connector.`, $localize`:@@mempool.agents.claude-3:Paste this address.`],
       code: url,
     },
     {
       id: 'desktop',
       label: 'Claude Desktop',
-      steps: ['Open Settings, then Developer, then Edit Config.', 'Paste this and restart Claude.'],
+      steps: [$localize`:@@mempool.agents.desktop-1:Open Settings, then Developer, then Edit Config.`, $localize`:@@mempool.agents.desktop-2:Paste this and restart Claude.`],
       code: JSON.stringify({ mcpServers: { 'universe-explorer': { command: 'npx', args: ['-y', 'mcp-remote', url] } } }, null, 2),
     },
     {
       id: 'cursor',
       label: 'Cursor',
-      steps: ['Open Settings, then MCP.', 'Add a server and paste this.'],
+      steps: [$localize`:@@mempool.agents.cursor-1:Open Settings, then MCP.`, $localize`:@@mempool.agents.cursor-2:Add a server and paste this.`],
       code: JSON.stringify({ mcpServers: { 'universe-explorer': { url } } }, null, 2),
     },
     {
       id: 'curl',
       label: 'curl',
-      steps: ['Run this in a terminal.'],
+      steps: [$localize`:@@mempool.agents.curl-1:Run this in a terminal.`],
       code: `curl -sS -X POST "${url}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'`,
     },
   ];
@@ -46,8 +46,8 @@ export function firstSentence(text: string): string {
 
 /** Plain words for the tools the server is known to offer; anything new falls back to its own first sentence. */
 const PLAIN_TOOLS: Record<string, string> = {
-  data_catalog: 'Lists the live data it can answer from.',
-  data_query: 'Answers a question with live chain data.',
+  data_catalog: $localize`:@@mempool.agents.tool-catalog:Lists the live data it can answer from.`,
+  data_query: $localize`:@@mempool.agents.tool-query:Answers a question with live chain data.`,
 };
 
 export function toolSummary(name: string, description: string): string {

@@ -32,24 +32,16 @@
 }
 
 .live-dot {
-  animation: aw-pulse 2s ease-in-out infinite;
   background: var(--u-state-proven);
   border-radius: 50%;
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--u-state-proven) 60%, transparent);
   display: inline-block;
-  height: 10px;
-  width: 10px;
+  height: 8px;
+  width: 8px;
 }
 
 @keyframes aw-sheen {
   from { background-position: 100% 0; }
   to { background-position: 0 0; }
-}
-
-@keyframes aw-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--u-state-proven) 55%, transparent); }
-  70% { box-shadow: 0 0 0 9px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
 }
 
 .aw-stats {
@@ -75,6 +67,7 @@
     margin-inline: calc(-1 * var(--u-space-3));
     overflow-x: auto;
     padding-inline: var(--u-space-3);
+    scroll-padding-inline: var(--u-space-3);
     scroll-snap-type: x proximity;
     scrollbar-width: none;
 
@@ -83,18 +76,13 @@
   }
 }
 
-.stat-skel { border-radius: var(--u-radius-pill); height: 40px; width: 112px; }
+.stat-skel { border-radius: var(--u-radius-sm); height: 40px; width: 112px; }
 
 .stat {
   align-items: center;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-pill);
   color: var(--u-text-primary);
   display: inline-flex;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 14px 0 8px;
 
   img { border-radius: 6px; flex: none; height: 22px; object-fit: cover; width: 22px; }
   strong { font-size: var(--u-text-md, 1rem); font-variant-numeric: tabular-nums; font-weight: 800; }
@@ -134,7 +122,7 @@
   animation: aw-sheen 1.4s ease-in-out infinite;
   background: linear-gradient(100deg, var(--u-skeleton) 30%, var(--u-skeleton-sheen) 50%, var(--u-skeleton) 70%) 0 0 / 300% 100%;
   border: 1px solid var(--u-border);
-  border-radius: 14px;
+  border-radius: 8px;
   display: block;
   min-width: 0;
   overflow: hidden;
@@ -168,19 +156,24 @@
 
   &:hover, &:focus-visible {
     border-color: var(--u-brand);
-    box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--u-brand) 55%, transparent);
-    transform: translateY(-2px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot { animation: none; }
   .tile, .tile img { animation: none; transition: none; }
   .tile:hover { transform: none; }
 }
 
+.aw-ask {
+  padding: var(--u-space-4) 0;
+
+  p { color: var(--u-text-secondary); margin: 0 0 var(--u-space-3); max-width: 60ch; }
+}
+
 .aw-more {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--u-space-2);
   justify-content: center;
   margin-top: var(--u-space-3);
 }
@@ -226,7 +219,7 @@
 
 .coin {
   align-items: center;
-  border-radius: 16px;
+  border-radius: 8px;
   color: var(--u-text-primary);
   display: flex;
   flex: none;
@@ -243,52 +236,27 @@
     background: var(--u-surface-hover);
     color: var(--u-text-primary);
     text-decoration: none;
-    transform: translateY(-2px);
-
-    .face { box-shadow: 0 10px 24px -8px hsl(var(--h, 30) 80% 45% / 70%), inset 0 0 0 2px rgb(255 255 255 / 35%); }
   }
 }
 
 .face {
   --h: 30;
   align-items: center;
-  background:
-    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 45%), transparent 46%),
-    linear-gradient(145deg, hsl(var(--h) 85% 62%), hsl(calc(var(--h) + 40) 72% 38%));
+  background: hsl(var(--h) 45% 38%);
   border-radius: 50%;
-  box-shadow: 0 6px 16px -8px hsl(var(--h) 80% 40% / 60%), inset 0 0 0 2px rgb(255 255 255 / 22%);
   color: #fff;
   display: flex;
   flex: none;
   height: 56px;
   justify-content: center;
   position: relative;
-  transition: box-shadow var(--u-duration-fast) ease;
   width: 56px;
 
   .glyph {
     font-size: 26px;
     font-weight: 800;
     line-height: 1;
-    text-shadow: 0 1px 3px rgb(0 0 0 / 35%);
   }
-
-  i {
-    background: var(--u-surface-raised);
-    border: 1px solid var(--u-border);
-    border-radius: var(--u-radius-pill);
-    bottom: -4px;
-    color: var(--u-text-primary);
-    font-size: 10px;
-    font-style: normal;
-    font-weight: 800;
-    line-height: 1;
-    padding: 3px 6px;
-    position: absolute;
-    right: -6px;
-  }
-
-  .new { background: var(--u-brand); border-color: transparent; color: var(--u-brand-contrast); letter-spacing: 0.02em; }
 
   .proto-mark {
     border-radius: 6px;
@@ -318,7 +286,6 @@
   overflow: hidden;
   overflow-wrap: anywhere;
 
-  &.tick { text-transform: uppercase; }
 }
 
 .coin-n {

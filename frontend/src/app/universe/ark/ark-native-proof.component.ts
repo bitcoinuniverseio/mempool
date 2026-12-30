@@ -43,7 +43,7 @@ import { ArkNativeProofVerdict, ArkNativeProofInput, ArkNativeObservation, readA
       </ng-container>
     </section>`,
   styles: [`
-    .panel { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); color: var(--u-text-primary); margin-bottom: 1rem; padding: 1.25rem; }
+    .panel { border-top: 1px solid var(--u-border); color: var(--u-text-primary); margin-bottom: 1rem; padding: 1.25rem 0; }
     h2 { font-size: 1.1rem; font-weight: 700; }
     h3 { font-size: 1.1rem; font-weight: 700; margin-top: 16px; }
     p { overflow-wrap: anywhere; }

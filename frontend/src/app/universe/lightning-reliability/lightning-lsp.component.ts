@@ -31,7 +31,7 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, btc } 
   `,
   styles: [LIGHTNING_STYLES, `
     .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); list-style: none; margin: 0 auto; max-width: 960px; padding: 0; }
-    .cards > li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 14px; padding: 20px 16px; }
+    .cards > li { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: grid; gap: 14px; padding: 20px 0; }
     .can { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
     .can li { align-items: center; display: flex; gap: 10px; }
     .can li > span:first-child { color: var(--u-state-proven); font-size: 1.2rem; font-weight: 700; text-align: center; width: 24px; }

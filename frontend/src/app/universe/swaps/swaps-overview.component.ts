@@ -39,7 +39,7 @@ const WAYS = [
   `,
   styles: [`
     .ways { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-    a { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 4px; padding: 28px 16px; text-align: center; text-decoration: none; }
+    a { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 4px; padding: 28px 0; text-align: center; text-decoration: none; }
     a:hover { border-color: var(--u-brand); }
     a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     a b { font-size: 1.2rem; }
@@ -49,9 +49,9 @@ const WAYS = [
     .again { height: 60px; stroke-width: 1.8; width: 60px; }
     h2 { font-size: 1.35rem; font-weight: 700; margin: 32px 0 12px; }
     ul { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
-    li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 14px 16px; }
+    li { border-top: 1px solid var(--u-border); display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 14px 0; }
     li span:last-child { margin-left: auto; }
-    @media (max-width: 575px) { a { align-items: start; display: grid; gap: 0 16px; grid-template-columns: 124px 1fr; padding: 16px; text-align: left; } .pair { gap: 6px; grid-row: 1 / 3; height: 48px; margin: 0; } .pair img { height: 48px; width: 48px; } .pair svg { width: 20px; } .pair .again { height: 48px; width: 48px; } a b { align-self: end; } }
+    @media (max-width: 575px) { a { align-items: start; display: grid; gap: 0 16px; grid-template-columns: 124px 1fr; padding: 16px 0; text-align: left; } .pair { gap: 6px; grid-row: 1 / 3; height: 48px; margin: 0; } .pair img { height: 48px; width: 48px; } .pair svg { width: 20px; } .pair .again { height: 48px; width: 48px; } a b { align-self: end; } }
   `],
 })
 export class SwapsOverviewComponent implements OnInit, OnDestroy {

@@ -14,6 +14,7 @@ import { DataStudioApiService } from './data-studio-api.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DataLiveStreamComponent implements OnInit, OnDestroy {
+  readonly words = { waiting: $localize`:@@mempool.data.waiting:Waiting for the next snapshot`, paused: $localize`:@@mempool.data.paused:Paused` };
   private state = new BehaviorSubject<any>({ kind: 'loading', events: [], connection: 'disconnected' });
   readonly vm$ = this.state.asObservable();
   private read?: Subscription;
@@ -45,13 +46,13 @@ export class DataLiveStreamComponent implements OnInit, OnDestroy {
         if (row.kind === 'event') {
           const events = [...current.events.filter((e) => e.id !== row.event.id), row.event].slice(-20);
           this.state.next({ ...current, events, connection: 'connected' });
-        } else this.state.next({ ...current, connection: row.kind, streamError: row.message ? 'Reconnecting…' : null });
+        } else this.state.next({ ...current, connection: row.kind, streamError: row.message ? $localize`:@@mempool.data.reconnecting:Reconnecting…` : null });
       },
       error: (e) =>
         this.state.next({
           ...this.state.value,
           connection: 'disconnected',
-          streamError: 'Live data is not available right now.',
+          streamError: $localize`:@@mempool.data.live-off:Live data is not available right now.`,
         }),
     });
   }
@@ -61,11 +62,11 @@ export class DataLiveStreamComponent implements OnInit, OnDestroy {
     this.state.next({ ...this.state.value, connection: 'disconnected' });
   }
   connectionLabel(connection: string): string {
-    return ({ connected: 'Live', connecting: 'Connecting', disconnected: 'Paused' } as Record<string, string>)[connection] ?? connection;
+    return ({ connected: $localize`:@@mempool.data.live:Live`, connecting: $localize`:@@mempool.data.connecting:Connecting`, disconnected: this.words.paused } as Record<string, string>)[connection] ?? connection;
   }
   eventLabel(kind: string): string {
     const k = String(kind ?? '').replace(/_/g, ' ');
-    return k === 'snapshot' ? 'New snapshot' : k.charAt(0).toUpperCase() + k.slice(1);
+    return k === 'snapshot' ? $localize`:@@mempool.data.snapshot:New snapshot` : k.charAt(0).toUpperCase() + k.slice(1);
   }
   short(id: string): string {
     const s = String(id ?? '');

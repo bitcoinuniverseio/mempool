@@ -7,9 +7,8 @@ h3 { font-size: 1rem; font-weight: 600; margin: 1.5rem 0 0.25rem; }
 p { margin: 0.75rem 0 0; }
 .soft { color: var(--u-text-secondary); }
 
-.card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); color: var(--u-text-primary); margin-bottom: 1rem; padding: 1.25rem; }
+.card-box { border-top: 1px solid var(--u-border); color: var(--u-text-primary); margin-bottom: 1rem; padding: 1.25rem 0; }
 path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
-.live { border: 1px solid var(--u-border-strong); border-radius: 999px; padding: 6px 14px; }
 
 .hello { align-items: center; display: flex; flex-direction: column; gap: 1.25rem; padding: 3rem 1.25rem; text-align: center; }
 .hello > svg { color: var(--u-brand); height: 72px; width: 72px; }
@@ -27,13 +26,13 @@ input:not([type='radio']), select { background: var(--u-surface-raised); border:
 input::placeholder { color: var(--u-text-muted); opacity: 1; }
 input:focus-visible, select:focus-visible, summary:focus-visible, .act:focus-visible, .tiles input:focus-visible + svg { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
 
-.act { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: 999px; color: var(--u-text-primary); display: inline-flex; font-size: 1rem; justify-content: center; min-height: 44px; min-width: 88px; padding: 0 1.25rem; text-decoration: none; }
+.act { align-items: center; background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: inline-flex; font-size: 1rem; justify-content: center; min-height: 44px; min-width: 88px; padding: 0 1.25rem; text-decoration: none; }
 .act:hover:not(:disabled) { border-color: var(--u-brand); }
 .act.main { background: var(--u-brand); border-color: var(--u-brand); color: var(--u-brand-contrast); }
 .act.danger { border-color: var(--u-state-unavailable); color: var(--u-state-unavailable); }
 .act:disabled { background: var(--u-surface-inset); border-color: var(--u-border); color: var(--u-text-secondary); cursor: not-allowed; }
 
-.quiet { align-items: center; background: var(--u-surface-inset); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; margin: 0 0 1rem; padding: 0.75rem 1rem; }
+.quiet { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; margin: 0 0 1rem; padding: 0.75rem 0; }
 .problem { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 1rem; }
 
 .add { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
@@ -45,7 +44,7 @@ fieldset label, .limit { display: flex; flex: 1 1 12rem; flex-direction: column;
 .limit { flex: 1 0 100%; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 .tiles { position: relative; }
-.tiles label { align-items: center; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); cursor: pointer; gap: 8px; justify-content: center; min-height: 104px; padding: 12px 8px; position: relative; text-align: center; }
+.tiles label { align-items: center; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); cursor: pointer; gap: 8px; justify-content: center; min-height: 104px; padding: 12px 8px; position: relative; text-align: center; }
 .tiles label:hover { border-color: var(--u-brand); }
 .tiles label.on { background: var(--u-brand-subtle); border-color: var(--u-brand); box-shadow: inset 0 0 0 1px var(--u-brand); }
 .tiles svg { border-radius: 6px; color: var(--u-brand); height: 32px; width: 32px; }

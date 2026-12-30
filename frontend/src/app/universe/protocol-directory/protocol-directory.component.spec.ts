@@ -227,26 +227,30 @@ describe('ProtocolDirectoryComponent view model', () => {
     ]);
   });
 
-  it('shows one grid with the best known protocols first, and the chips narrow it', async () => {
+  it('shows the best known protocols first, and those nobody can open yet under Coming soon', async () => {
+    const live = { releaseStatus: 'VERIFIED READ ONLY', indexerAuthority: 'ord' };
     const subject = component(
       registry([
-        protocol({ id: 'chainbloom', family: 'OTHER' }),
-        protocol({ id: 'brc20', family: 'OTHER' }),
-        protocol({ id: 'runes', family: 'RUNES' }),
-        protocol({ id: 'ordinals', family: 'ORDINALS' }),
+        protocol({ id: 'chainbloom', family: 'OTHER', ...live }),
+        protocol({ id: 'brc20', family: 'OTHER', releaseStatus: 'VERIFIED READ ONLY', indexerAuthority: 'nobody' }),
+        protocol({ id: 'runes', family: 'RUNES', releaseStatus: 'VERIFIED READ ONLY', indexerAuthority: 'index-runes' }),
+        protocol({ id: 'ordinals', family: 'ORDINALS', ...live }),
       ]),
+      {
+        generatedAt: 'now',
+        sources: [
+          source({ authorityId: 'ord' }),
+          // Out of reach for now is not "Coming soon": it stays in its place.
+          source({ authorityId: 'index-runes', status: 'unreachable', checkpoint: null }),
+        ],
+      },
     );
     const vm = await settled(subject);
-    const grid = subject.filteredGroups(vm);
-    expect(grid.length).toBe(1);
-    expect(grid[0].label).toBe('');
-    expect(grid[0].protocols.map((p) => p.id)).toEqual(['ordinals', 'runes', 'brc20', 'chainbloom']);
-    subject.setStatusFilter('readable');
-    const live = subject.filteredGroups(vm);
-    subject.setStatusFilter('unavailable');
-    const rest = subject.filteredGroups(vm);
-    const count = (groups: { protocols: unknown[] }[]) => groups.reduce((n, g) => n + g.protocols.length, 0);
-    expect(count(live) + count(rest)).toBe(4);
+    const groups = subject.filteredGroups(vm);
+    expect(groups.map((g) => [g.label, g.protocols.map((p) => p.id)])).toEqual([
+      ['', ['ordinals', 'runes', 'chainbloom']],
+      ['Coming soon', ['brc20']],
+    ]);
   });
 
   it('keeps other chains out of the list but reports how many there are', async () => {

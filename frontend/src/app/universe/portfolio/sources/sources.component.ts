@@ -76,13 +76,13 @@ import type { PortfolioV2CoverageEntry } from '@app/shared/universe-portfolio-v2
   styles: [
     `
       .sources { display: flex; flex-direction: column; gap: 12px; }
-      .source-group { border: 1px solid var(--u-border, rgba(0,0,0,0.1)); border-radius: 10px; padding: 10px 12px; background: var(--u-surface-raised, transparent); }
+      .source-group { border-top: 1px solid var(--u-border); padding: 10px 0; }
       .source-group h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--u-text-primary, inherit); overflow-wrap: anywhere; }
       .provenance-disclosure summary { cursor: pointer; font-size: 12px; color: var(--u-brand, inherit); }
       .provenance-disclosure .mono { margin-top: 4px; display: flex; flex-direction: column; gap: 2px; }
       table { width: 100%; border-collapse: collapse; font-size: 13px; }
       th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--u-separator, rgba(0,0,0,0.06)); }
-      th { font-size: 11.5px; text-transform: uppercase; color: var(--u-fg-soft, inherit); }
+      th { font-size: 11.5px; color: var(--u-fg-soft, inherit); }
       .mono { font-family: monospace; font-size: 12px; }
       .soft { font-size: 12.5px; color: var(--u-fg-soft, inherit); }
       .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

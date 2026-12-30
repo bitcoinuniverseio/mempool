@@ -5,18 +5,18 @@
 h1 { font-size: 1.75rem; margin: 0; }
 h2 { font-size: 1.125rem; margin: 0; }
 
-.net { align-items: center; border: 1px solid var(--u-border); border-radius: 999px; display: flex; gap: 8px; margin: 0; padding: 6px 14px; }
+.net { align-items: center; display: flex; gap: 8px; margin: 0; }
 .net i { background: var(--u-state-proven); border-radius: 50%; height: 10px; width: 10px; }
 .net.off i { background: transparent; border: 2px solid var(--u-state-unavailable); }
 
-.panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; padding: 1.25rem; }
+.panel { align-items: center; border-top: 1px solid var(--u-border); display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; padding: 1.25rem 0; }
 .panel > svg { flex: none; height: 36px; width: 36px; }
 path { fill: none; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .what { flex: 1 1 0; min-width: 0; }
 .what p { color: var(--u-text-secondary); margin: 4px 0 0; }
 progress { accent-color: var(--u-brand); display: block; height: 10px; margin-top: 8px; width: 100%; }
 
-.action { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: 999px; color: var(--u-text-primary); cursor: pointer; display: inline-flex; font-size: 1rem; justify-content: center; min-height: 44px; min-width: 96px; padding: 0 1.25rem; text-decoration: none; }
+.action { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); cursor: pointer; display: inline-flex; font-size: 1rem; justify-content: center; min-height: 44px; min-width: 96px; padding: 0 1.25rem; text-decoration: none; }
 .action:hover { border-color: var(--u-brand); }
 .action:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
 .action.primary { background: var(--u-brand); border-color: var(--u-brand); color: var(--u-brand-contrast); }
@@ -29,6 +29,6 @@ progress { accent-color: var(--u-brand); display: block; height: 10px; margin-to
 
 .what .outcome { color: var(--u-state-proven); }
 .what .outcome.failure { color: var(--u-state-unavailable); }
-.unsupported { background: var(--u-state-unavailable-surface); border: 1px solid var(--u-state-unavailable-border); border-radius: var(--u-radius-md); padding: 1rem; }
+.unsupported { border-top: 1px solid var(--u-border); padding: 1rem 0; }
 .aside { color: var(--u-text-secondary); text-align: center; }
 .home { display: flex; }

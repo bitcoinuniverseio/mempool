@@ -17,15 +17,9 @@
   --universe-badge-color: var(--universe-protocol-fallback);
 
   display: inline-block;
-  padding: 0.15em 0.5em;
-  border-radius: 0.25rem;
-  border: 1px solid var(--universe-badge-color);
   color: var(--u-text-primary);
-  background-color: var(--u-surface-raised);
   font-size: 0.75em;
   font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
   white-space: nowrap;
   vertical-align: middle;
 

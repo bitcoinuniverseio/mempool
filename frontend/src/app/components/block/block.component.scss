@@ -372,7 +372,7 @@ h1 {
   margin: 0;
   max-width: 80%;
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   background: var(--u-surface-raised);
   box-shadow: var(--u-shadow-md);
   color: var(--u-text-primary);

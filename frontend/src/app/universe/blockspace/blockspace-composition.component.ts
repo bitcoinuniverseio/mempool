@@ -52,14 +52,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     .cons { --tone: var(--u-chart-4); }
     .l2 { --tone: var(--u-chart-2); }
     ol { display: grid; gap: 10px; }
-    a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 8px 14px; grid-template-columns: auto 1fr auto; padding: 12px 16px; text-decoration: none; }
+    a { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: grid; gap: 8px 14px; grid-template-columns: auto 1fr auto; padding: 12px 0; text-decoration: none; }
     a:hover { border-color: var(--u-brand); }
     a:focus-visible { outline: 3px solid var(--u-focus-ring); outline-offset: 2px; }
     strong { font-size: 1.1rem; }
     .time, small, .most { color: var(--u-text-secondary); font-size: 1rem; }
     .fee { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .fee small { font-weight: 400; }
-    .mix { background: var(--u-surface-inset); border-radius: 8px; display: flex; gap: 2px; grid-column: 1 / -1; height: 26px; overflow: hidden; }
+    .mix { display: flex; gap: 2px; grid-column: 1 / -1; height: 26px; overflow: hidden; }
     .mix i { background: var(--tone); display: block; height: 100%; }
     @media (max-width: 767px) { .time { grid-column: 2 / -1; text-align: right; } .most { grid-column: 1 / 3; } .fee { grid-column: 3; grid-row: 3; } }
     @media (min-width: 768px) {

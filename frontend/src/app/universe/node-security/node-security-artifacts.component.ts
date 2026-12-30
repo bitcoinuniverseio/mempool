@@ -42,9 +42,9 @@ class Told extends Error {}
     </div>
   `,
   styles: [NODE_SAFE_STYLES, `
-    img { background: var(--u-logo-plate); border-radius: 14px; }
+    img { background: var(--u-logo-plate); border-radius: var(--u-radius-sm); }
     .steps { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; width: 100%; }
-    .steps li { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: grid; gap: 12px; grid-template-columns: 40px minmax(0, 1fr) auto; padding: 12px; text-align: left; }
+    .steps li { align-items: center; display: grid; gap: 12px; grid-template-columns: 40px minmax(0, 1fr) auto; padding: 12px 0; text-align: left; }
     @media (max-width: 379px) { .steps li { grid-template-columns: 40px minmax(0, 1fr); } .steps .btn { grid-column: 1 / -1; } }
     .num { align-items: center; border: 2.5px solid var(--u-brand); border-radius: 50%; display: inline-flex; font-weight: 700; height: 40px; justify-content: center; width: 40px; }
     .done .num { border-color: var(--u-state-proven); color: var(--u-state-proven); }

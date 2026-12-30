@@ -45,7 +45,7 @@
   .panel {
     @include u.universe-surface;
 
-    padding: 1rem;
+    padding: 1rem 0;
     margin-bottom: 0.75rem;
 
     h2 {

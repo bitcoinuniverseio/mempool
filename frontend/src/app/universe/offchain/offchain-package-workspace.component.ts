@@ -59,7 +59,7 @@ export function publicOffchainPackage(text: string, kind: 'statechain' | 'coinsw
   styles: [OFFCHAIN_STYLES, `
     .answer { align-items: center; display: flex; flex-direction: column; gap: 12px; width: 100%; }
     textarea, pre { font-family: monospace; }
-    pre { background: var(--u-surface-inset); border-radius: var(--u-radius-md); margin: 8px 0 0; overflow-wrap: anywhere; padding: 12px; text-align: left; white-space: pre-wrap; }
+    pre { background: var(--u-surface-inset); border-radius: var(--u-radius-sm); margin: 8px 0 0; overflow-wrap: anywhere; padding: 12px; text-align: left; white-space: pre-wrap; }
   `],
 })
 export class OffchainPackageWorkspaceComponent implements OnDestroy {

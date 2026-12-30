@@ -79,7 +79,7 @@ export function waitFor(blocks: number): string {
     .refund { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(760px, 66.5905vw, 1026px); padding-bottom: 4rem; padding-top: 2rem; }
     h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
-    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: block; margin-bottom: 1rem; padding: 1.25rem; }
+    .card { border-top: 1px solid var(--u-border); display: block; margin-bottom: 1rem; padding: 1.25rem 0; }
     label { display: block; font-weight: 600; margin: 0 0 4px; }
     input[type=text] { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; font-size: 1.25rem; min-height: 48px; padding: 8px 12px; width: 100%; }
     #sim-where { color: var(--u-text-secondary); margin-top: 6px; }
@@ -90,9 +90,9 @@ export function waitFor(blocks: number): string {
     .verdict { align-items: center; display: flex; gap: 1rem; }
     .verdict svg { fill: none; flex: none; height: 56px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 56px; }
     .verdict.yes svg { stroke: var(--u-state-proven); }
-    .line { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: 999px; height: 20px; margin: 1.75rem 18px 1rem; position: relative; }
+    .line { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); height: 20px; margin: 1.75rem 18px 1rem; position: relative; }
     .line i { bottom: 0; position: absolute; top: 0; transition: width 150ms, left 150ms; }
-    .line .done { background: var(--u-brand); border-radius: 999px 0 0 999px; left: 0; }
+    .line .done { background: var(--u-brand); border-radius: var(--u-radius-sm); left: 0; }
     .line .lost { background: repeating-linear-gradient(45deg, var(--u-brand) 0 3px, transparent 3px 8px); }
     .line img { border-radius: 50%; box-shadow: 0 0 0 3px var(--u-surface-raised); margin-left: -18px; position: absolute; top: -9px; transition: left 150ms; }
     dl { display: flex; justify-content: space-between; margin: 0; }

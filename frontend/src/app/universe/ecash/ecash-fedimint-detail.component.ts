@@ -30,7 +30,7 @@ import { ECASH_STYLES, EcashHeadComponent, EcashOffComponent, GuardiansComponent
     </div>
   `,
   styles: [ECASH_STYLES, `
-    img { border-radius: 16px; }
+    img { border-radius: var(--u-radius-sm); }
   `],
 })
 export class EcashFedimintDetailComponent implements OnInit, OnDestroy {

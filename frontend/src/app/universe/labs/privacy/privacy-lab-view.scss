@@ -36,8 +36,7 @@ h1 { margin: 0; }
   align-items: center;
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border-strong);
-  border-radius: var(--u-radius-pill);
-  box-shadow: var(--u-shadow-md);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-secondary);
   display: flex;
   gap: var(--u-space-3);
@@ -62,7 +61,7 @@ h1 { margin: 0; }
 .go {
   background: var(--u-brand);
   border: 0;
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   color: var(--u-brand-contrast);
   font-weight: var(--u-weight-semibold);
   min-height: 44px;
@@ -95,11 +94,9 @@ h1 { margin: 0; }
 }
 
 .card {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-lg);
+  border-top: 1px solid var(--u-border);
   margin-bottom: var(--u-space-4);
-  padding: var(--u-space-4) var(--u-space-5);
+  padding: var(--u-space-4) 0;
 }
 
 .verdict {
@@ -214,14 +211,14 @@ dl {
 }
 
 .hold { display: grid; gap: var(--u-space-3); }
-.hold-graph, .hold-line { background: var(--u-surface-sunken); border-radius: var(--u-radius-md); height: 9rem; }
+.hold-graph, .hold-line { background: var(--u-surface-sunken); border-radius: 8px; height: 9rem; }
 .hold-line { height: 1.25rem; width: 40%; }
 
 .visually-hidden { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }
 
 @media (max-width: 575.98px) {
   .go { padding: 0 var(--u-space-4); }
-  .card { padding: var(--u-space-4); }
+  .card { padding: var(--u-space-4) 0; }
   .finding { gap: var(--u-space-3); }
   .badge-icon { flex-basis: 36px; height: 36px; }
   .shield { height: 36px; width: 36px; }

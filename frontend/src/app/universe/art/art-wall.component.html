@@ -1,4 +1,4 @@
-<section class="art-wall" *ngIf="available" [attr.aria-labelledby]="heading ? 'art-wall-title' : null" [attr.aria-busy]="state === 'loading'">
+<section class="art-wall" *ngIf="present" [attr.aria-labelledby]="heading ? 'art-wall-title' : null" [attr.aria-busy]="state === 'loading'">
   <div class="aw-head" *ngIf="heading">
     <h2 id="art-wall-title">
       <span class="live-dot" *ngIf="!blockHash" aria-hidden="true"></span>{{ heading }}
@@ -11,7 +11,7 @@
     <div class="aw-stats" aria-hidden="true" *ngIf="!gallery">
       <span class="skel stat-skel" *ngFor="let s of [1,2,3,4]"></span>
     </div>
-    <div class="mosaic" aria-hidden="true">
+    <div class="mosaic" aria-hidden="true" *ngIf="revealed">
       <span class="tile skel" *ngFor="let s of [1,2,3,4,5,6,7,8,9,10,11,12]"></span>
     </div>
     <span class="sr-only" i18n="@@mempool.show.loading-art">Loading fresh artwork</span>
@@ -39,7 +39,12 @@
       </li>
     </ul>
 
-    <div class="mosaic" *ngIf="visibleImages.length">
+    <div class="aw-ask" *ngIf="!revealed && images.length">
+      <p i18n="@@mempool.show.unchecked">Anyone can add images to Bitcoin and nobody checks them. Some are for adults only.</p>
+      <button type="button" class="btn-hub ghost" (click)="reveal(true)" i18n="@@mempool.show.reveal">Show new images</button>
+    </div>
+
+    <div class="mosaic" *ngIf="revealed && visibleImages.length">
       <a class="tile" *ngFor="let img of visibleImages; let i = index; trackBy: trackId"
          [routerLink]="['/inscription', img.id]"
          [class.hero]="i === 0 && !compact && !gallery"
@@ -51,8 +56,9 @@
              (load)="onLoad(img.id, $event)" (error)="onError(img.id)">
       </a>
     </div>
-    <div class="aw-more" *ngIf="moreCount > 0 && !gallery">
-      <button type="button" class="btn-hub ghost" (click)="showMore()" i18n="@@mempool.show.more">Show {{ moreCount > pageSize() ? pageSize() : moreCount }} more</button>
+    <div class="aw-more" *ngIf="revealed && images.length && !gallery">
+      <button type="button" *ngIf="moreCount > 0" class="btn-hub ghost" (click)="showMore()" i18n="@@mempool.show.more">Show {{ moreCount > pageSize() ? pageSize() : moreCount }} more</button>
+      <button type="button" class="btn-hub ghost" (click)="reveal(false)" i18n="@@mempool.show.conceal">Hide images</button>
     </div>
 
     <div class="aw-rows" *ngIf="!gallery && (!compact || summary.etchings.length)">
@@ -60,7 +66,7 @@
         <h3><img [src]="logos.runes.src" [ngClass]="'u-logo-tile-' + logos.runes.tile" alt="" width="18" height="18"><span i18n="@@mempool.show.new-runes">New runes</span></h3>
         <div class="coin-rail u-edge-fade" data-scroll-region>
           <a class="coin" *ngFor="let e of summary.etchings; trackBy: trackTx" [routerLink]="['/tx', e.txid]" [attr.title]="e.name">
-            <span class="face" [style.--h]="hue(e.name)" aria-hidden="true"><span class="glyph">{{ e.symbol || initial(e.name) }}</span><i class="new" i18n="@@mempool.show.new">New</i></span>
+            <span class="face" [style.--h]="hue(e.name)" aria-hidden="true"><span class="glyph">{{ e.symbol || initial(e.name) }}</span></span>
             <span class="coin-name">{{ e.name }}</span>
           </a>
         </div>
@@ -70,7 +76,7 @@
         <h3><img [src]="logos.runes.src" [ngClass]="'u-logo-tile-' + logos.runes.tile" alt="" width="18" height="18"><span i18n="@@mempool.show.most-minted">Most minted</span></h3>
         <div class="coin-rail u-edge-fade" data-scroll-region>
           <a class="coin" *ngFor="let m of mints; let i = index; trackBy: trackId" [routerLink]="['/rune', m.id]" [attr.title]="m.name">
-            <span class="face" [style.--h]="hue(m.name)" aria-hidden="true"><span class="glyph">{{ m.symbol || initial(m.name) }}</span><i class="rank">{{ i + 1 }}</i></span>
+            <span class="face" [style.--h]="hue(m.name)" aria-hidden="true"><span class="glyph">{{ m.symbol || initial(m.name) }}</span></span>
             <span class="coin-name">{{ m.name }}</span>
             <span class="coin-n" i18n="@@mempool.show.mints">{{ count(m.count) }} mints</span>
           </a>
@@ -98,7 +104,8 @@
             <span class="face logo-face" aria-hidden="true">
               <img [src]="(l.protocol === 'bitmap' ? logos.bitmap : logos.names).src" [class.pixel]="l.protocol === 'bitmap'" alt="" width="52" height="52">
             </span>
-            <span class="coin-name">{{ l.label }}</span>
+            <!-- A long name breaks before its dot, never inside "bitmap". -->
+            <span class="coin-name"><ng-container *ngFor="let part of l.label.split('.'); let first = first"><wbr *ngIf="!first">{{ first ? '' : '.' }}{{ part }}</ng-container></span>
           </a>
         </div>
       </div>

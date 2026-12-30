@@ -40,7 +40,7 @@ import { proposalKey } from './proposal-view';
     </svg>
   `,
   styles: [`
-    :host { background: var(--u-surface-sunken); border-radius: 12px; display: block; padding: 12px; }
+    :host { display: block; padding: 12px 0; }
     svg { display: block; height: 72px; margin: 0 auto; max-width: 100%; }
     .line, .off, .on { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
     .line { stroke: var(--u-text-secondary); }

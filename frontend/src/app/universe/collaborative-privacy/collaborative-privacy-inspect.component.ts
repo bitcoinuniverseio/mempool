@@ -61,11 +61,11 @@ export const EXAMPLE = '323df21f0b0756f98336437aa3d2fb87e02b59f1946b714a7b09df04
   styles: [`
     .mixed { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding-bottom: 4rem; padding-top: 2rem; }
     h1 { font-weight: 700; margin: 0 0 1.5rem; text-align: center; }
-    form, section, details { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); padding: 1.25rem; }
+    form, section, details { border-top: 1px solid var(--u-border); color: var(--u-text-primary); padding: 1.25rem 0; }
     form { display: grid; gap: .75rem; }
     label { font-size: 1.125rem; font-weight: 600; margin: 0; }
     input, textarea { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font-family: monospace; min-height: 52px; min-width: 0; padding: .5rem .75rem; width: 100%; }
-    button { background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); font-weight: 600; min-height: 52px; padding: .5rem 1.25rem; }
+    button { background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font-weight: 600; min-height: 52px; padding: .5rem 1.25rem; }
     .main { background: var(--u-brand); border-color: var(--u-brand); color: var(--u-brand-contrast); }
     button:disabled { background: var(--u-surface-inset); border-color: var(--u-border-strong); color: var(--u-text-secondary); }
     .problem { font-size: 1.125rem; font-weight: 600; margin: 1rem 0 0; text-align: center; }

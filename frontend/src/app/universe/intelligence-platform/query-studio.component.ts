@@ -102,14 +102,14 @@ const COLUMN: Record<string, string> = {
     h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); margin-bottom: 20px; }
     h2 { font-size: 1.2rem; font-weight: 700; margin: 24px 0 8px; }
     .asks { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); list-style: none; margin: 0 0 24px; padding: 0; }
-    .ask { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: 1.1rem; font-weight: 700; gap: 14px; height: 100%; min-height: 80px; padding: 14px 16px; text-align: left; text-decoration: none; width: 100%; }
+    .ask { align-items: center; background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: flex; font-size: 1.1rem; font-weight: 700; gap: 14px; height: 100%; min-height: 80px; padding: 14px 16px; text-align: left; text-decoration: none; width: 100%; }
     .ask:hover, .ask.on { border-color: var(--u-brand); }
     .ask.on { background: var(--u-brand-subtle); }
-    .ask svg { background: var(--u-brand-subtle); border-radius: 14px; fill: none; flex: none; height: 52px; padding: 11px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 52px; }
-    @media (min-width: 768px) { .asks { grid-template-columns: repeat(5, 1fr); } .ask { flex-direction: column; justify-content: center; padding: 22px 12px; text-align: center; } .ask svg { height: 68px; padding: 15px; width: 68px; } }
-    .wrong { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); padding: 14px 16px; }
+    .ask svg { background: var(--u-brand-subtle); border-radius: var(--u-radius-sm); fill: none; flex: none; height: 52px; padding: 11px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 52px; }
+    @media (min-width: 768px) { .asks { grid-template-columns: repeat(5, 1fr); } .ask { flex-direction: column; justify-content: center; padding: 22px 0; text-align: center; } .ask svg { height: 68px; padding: 15px; width: 68px; } }
+    .wrong { border-top: 1px solid var(--u-border); padding: 14px 0; }
     .wrong b { display: block; }
-    .result { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); margin-bottom: 16px; padding: 12px; text-align: center; }
+    .result { border-top: 1px solid var(--u-border); margin-bottom: 16px; padding: 12px 0; text-align: center; }
     .none { font-size: 1.1rem; margin: 0; padding: 32px 0; }
     table { font-variant-numeric: tabular-nums; margin: 0; }
     th, td { padding: 12px 10px; text-align: center; vertical-align: middle; white-space: nowrap; }

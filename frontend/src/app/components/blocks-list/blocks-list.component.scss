@@ -38,6 +38,10 @@ tr, td, th {
   }
 }
 
+// On the mining page the table starts and ends in line with its heading.
+.widget:first-child { padding-left: 0; }
+.widget:last-child { padding-right: 0; }
+
 .clear-link {
   color: var(--u-brand);
 
@@ -311,7 +315,6 @@ tr, td, th {
   text-align: left;
 }
 
-
 // Plain relative times ("12 minutes ago") everywhere; the exact time is the
 // cell's tooltip.
 .ts-full,
@@ -334,7 +337,7 @@ tr, td, th {
       "when fees txs";
     gap: var(--u-space-2) var(--u-space-3);
     padding: var(--u-space-3) var(--u-space-1);
-    border-radius: 10px;
+    border-radius: var(--u-radius-sm);
     transition: background-color 160ms ease;
 
     &:hover {

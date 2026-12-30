@@ -49,56 +49,27 @@
   --universe-state-neutral-border: var(--u-state-neutral-border);
 }
 
-// A raised panel. The border is a real border rather than a white wash, so it
-// is visible on a white card instead of disappearing into it.
+// A section: one rule above it, level with the page. No fill, frame or corners.
 @mixin universe-surface {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
+  border-top: 1px solid var(--u-border);
 }
 
-// A compact status chip. `kind` selects the token trio.
-//
-// Tint, border, and text move together. Setting the text colour alone would
-// leave the chip depending on whatever surface it happened to land on, which
-// is exactly how the evidence states became unreadable in the first place.
+// A status reading: a word in the ink of its state. The inks clear the body
+// contrast floor on every surface, so nothing is drawn behind them.
 @mixin universe-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
-  padding: 0.15em 0.55em;
-  border-radius: var(--u-radius-sm);
-  border: 1px solid var(--universe-state-neutral-border);
-  background: var(--universe-state-neutral-surface);
   font-size: var(--u-text-xs);
   font-weight: var(--u-weight-semibold);
   line-height: 1.5;
   white-space: nowrap;
   color: var(--universe-state-neutral);
 
-  &.state-proven {
-    background: var(--universe-state-proven-surface);
-    border-color: var(--universe-state-proven-border);
-    color: var(--universe-state-proven);
-  }
-
-  &.state-partial {
-    background: var(--universe-state-partial-surface);
-    border-color: var(--universe-state-partial-border);
-    color: var(--universe-state-partial);
-  }
-
-  &.state-pending {
-    background: var(--universe-state-pending-surface);
-    border-color: var(--universe-state-pending-border);
-    color: var(--universe-state-pending);
-  }
-
-  &.state-unavailable {
-    background: var(--universe-state-unavailable-surface);
-    border-color: var(--universe-state-unavailable-border);
-    color: var(--universe-state-unavailable);
-  }
+  &.state-proven { color: var(--universe-state-proven); }
+  &.state-partial { color: var(--universe-state-partial); }
+  &.state-pending { color: var(--universe-state-pending); }
+  &.state-unavailable { color: var(--universe-state-unavailable); }
 }
 
 // Monospace identifier treatment. Long hashes must stay selectable and must

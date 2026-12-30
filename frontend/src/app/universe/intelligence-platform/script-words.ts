@@ -31,10 +31,10 @@ export function whatIs(value: string): Pasted | null {
 /** The names people know for the output templates Bitcoin Core reports. */
 export function lockName(type: string): string {
   const names: Record<string, string> = {
-    pubkey: 'One key', pubkeyhash: 'One key, first address style (1…)', scripthash: 'A script, by its hash (3…)',
-    witness_v0_keyhash: 'One key, SegWit (bc1q…)', witness_v0_scripthash: 'A script, SegWit (bc1q…)', witness_v1_taproot: 'Taproot (bc1p…)',
-    multisig: 'Several keys', nulldata: 'A note, not a payment', nonstandard: 'An unusual script',
-    p2pkh: 'One key, first address style (1…)', p2sh: 'A script, by its hash (3…)', p2wpkh: 'One key, SegWit (bc1q…)', p2wsh: 'A script, SegWit (bc1q…)', p2tr: 'Taproot (bc1p…)',
+    pubkey: $localize`:@@mempool.code.one-key:One key`, pubkeyhash: $localize`:@@mempool.code.key-1:One key, first address style (1…)`, scripthash: $localize`:@@mempool.code.script-3:A script, by its hash (3…)`,
+    witness_v0_keyhash: $localize`:@@mempool.code.key-segwit:One key, SegWit (bc1q…)`, witness_v0_scripthash: $localize`:@@mempool.code.script-segwit:A script, SegWit (bc1q…)`, witness_v1_taproot: 'Taproot (bc1p…)',
+    multisig: $localize`:@@mempool.code.several:Several keys`, nulldata: $localize`:@@mempool.code.data-note:A note, not a payment`, nonstandard: $localize`:@@mempool.code.unusual:An unusual script`,
+    p2pkh: $localize`:@@mempool.code.key-1:One key, first address style (1…)`, p2sh: $localize`:@@mempool.code.script-3:A script, by its hash (3…)`, p2wpkh: $localize`:@@mempool.code.key-segwit:One key, SegWit (bc1q…)`, p2wsh: $localize`:@@mempool.code.script-segwit:A script, SegWit (bc1q…)`, p2tr: 'Taproot (bc1p…)',
   };
   return names[type] ?? type;
 }
@@ -43,9 +43,19 @@ export function lockName(type: string): string {
 export interface Rule { kind: 'key' | 'wait' | 'date' | 'secret' | 'all' | 'any' | 'some'; text: string; full?: string; of?: Rule[]; }
 
 const DAY = 86400;
+const READER = /^(?:es|pt|zh)/.test($localize.locale ?? '') ? $localize.locale : undefined;
+const count = (n: number): string => n.toLocaleString(READER ?? 'en-US');
 function howLong(seconds: number): string {
-  const [n, unit] = seconds >= DAY ? [Math.round(seconds / DAY), 'day'] : seconds >= 3600 ? [Math.round(seconds / 3600), 'hour'] : [Math.max(1, Math.round(seconds / 60)), 'minute'];
-  return `about ${n.toLocaleString('en-US')} ${unit}${n === 1 ? '' : 's'}`;
+  if (seconds >= DAY) {
+    const n = Math.round(seconds / DAY);
+    return n === 1 ? $localize`:@@mempool.code.day:about ${count(n)}:n: day` : $localize`:@@mempool.code.days:about ${count(n)}:n: days`;
+  }
+  if (seconds >= 3600) {
+    const n = Math.round(seconds / 3600);
+    return n === 1 ? $localize`:@@mempool.code.hour:about ${count(n)}:n: hour` : $localize`:@@mempool.code.hours:about ${count(n)}:n: hours`;
+  }
+  const n = Math.max(1, Math.round(seconds / 60));
+  return n === 1 ? $localize`:@@mempool.code.minute:about ${count(n)}:n: minute` : $localize`:@@mempool.code.minutes:about ${count(n)}:n: minutes`;
 }
 
 function split(text: string): string[] | null {
@@ -64,16 +74,16 @@ export function rulesOf(value: string): Rule | null {
   const key = (name: string): Rule => {
     if (!/^[0-9A-Za-z[\]/'*<>;_-]+$/.test(name)) { throw new Error('key'); }
     if (!keys.includes(name)) { keys.push(name); }
-    return { kind: 'key', text: 'Key ' + String.fromCharCode(65 + keys.indexOf(name) % 26), full: name };
+    return { kind: 'key', text: $localize`:@@mempool.code.key:Key ${String.fromCharCode(65 + keys.indexOf(name) % 26)}:name:`, full: name };
   };
   const number = (text: string): number => { if (!/^\d{1,10}$/.test(text)) { throw new Error('number'); } return Number(text); };
   const group = (kind: 'all' | 'any', of: Rule[]): Rule => {
     const flat = of.flatMap(rule => rule.kind === kind ? rule.of! : [rule]);
-    return flat.length === 1 ? flat[0] : { kind, text: kind === 'all' ? 'All of these' : 'Any one of these', of: flat };
+    return flat.length === 1 ? flat[0] : { kind, text: kind === 'all' ? $localize`:@@mempool.code.all:All of these` : $localize`:@@mempool.code.any:Any one of these`, of: flat };
   };
   const some = (needed: number, of: Rule[]): Rule => {
     if (needed < 1 || needed > of.length) { throw new Error('count'); }
-    return needed === of.length ? group('all', of) : needed === 1 ? group('any', of) : { kind: 'some', text: `Any ${needed} of these ${of.length}`, of };
+    return needed === of.length ? group('all', of) : needed === 1 ? group('any', of) : { kind: 'some', text: $localize`:@@mempool.code.some:Any ${needed}:needed: of these ${of.length}:total:`, of };
   };
   const read = (raw: string, depth = 0): Rule => {
     if (depth > 24) { throw new Error('depth'); }
@@ -93,13 +103,15 @@ export function rulesOf(value: string): Rule | null {
       case 'andor': { const [a, b, c] = all(args); if (args.length !== 3) { throw new Error('andor'); } return group('any', [group('all', [a, b]), c]); }
       case 'older': {
         const n = number(args[0]), low = n & 0xffff;
-        return { kind: 'wait', text: n & (1 << 22) ? `Wait ${howLong(low * 512)}` : `Wait ${low.toLocaleString('en-US')} block${low === 1 ? '' : 's'}, ${howLong(low * 600)}` };
+        return { kind: 'wait', text: n & (1 << 22) ? $localize`:@@mempool.code.wait:Wait ${howLong(low * 512)}:time:`
+          : low === 1 ? $localize`:@@mempool.code.wait-block:Wait ${count(low)}:n: block, ${howLong(low * 600)}:time:`
+            : $localize`:@@mempool.code.wait-blocks:Wait ${count(low)}:n: blocks, ${howLong(low * 600)}:time:` };
       }
       case 'after': {
         const n = number(args[0]);
-        return { kind: 'date', text: n < 500000000 ? `From block ${n.toLocaleString('en-US')}` : 'From ' + new Date(n * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) };
+        return { kind: 'date', text: n < 500000000 ? $localize`:@@mempool.code.from-block:From block ${count(n)}:n:` : $localize`:@@mempool.code.from-date:From ${new Date(n * 1000).toLocaleDateString(READER ?? 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}:date:` };
       }
-      case 'sha256': case 'hash256': case 'ripemd160': case 'hash160': return { kind: 'secret', text: 'A secret', full: args[0] };
+      case 'sha256': case 'hash256': case 'ripemd160': case 'hash160': return { kind: 'secret', text: $localize`:@@mempool.code.a-secret:A secret`, full: args[0] };
       default: throw new Error('name');
     }
   };

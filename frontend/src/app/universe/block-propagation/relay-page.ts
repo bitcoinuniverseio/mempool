@@ -53,7 +53,7 @@ export function regionWord(region: string): string { return REGION[region] ?? re
     h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); }
     nav { gap: 2px; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 12px; }
-    .off { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
+    .off { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 0; text-align: center; }
     .off h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
     .off .btn { align-items: center; display: inline-flex; min-height: 52px; padding-inline: 24px; text-decoration: none; }
     svg { color: var(--u-brand); fill: none; max-width: clamp(400px, 38.0952vw, 560px); stroke: currentColor; stroke-dasharray: 2 8; stroke-linecap: round; stroke-width: 3; width: 100%; }

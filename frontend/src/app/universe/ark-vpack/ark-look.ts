@@ -129,7 +129,7 @@ export class ArkFileComponent {
 export const ARK_STYLES = `
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
   p { margin: 0; }
-  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
+  .panel { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 0; text-align: center; }
   .btn, .btn:hover { text-decoration: none; }
   .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; }
   .btn + .btn { margin-left: 0; }
@@ -150,7 +150,7 @@ export const ARK_STYLES = `
   .facts { list-style: none; margin: 0; padding: 0; width: 100%; }
   .facts li { border-top: 1px solid var(--u-border); display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; padding: 12px 0; text-align: left; }
   .facts li > :last-child { font-weight: 700; }
-  .note { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 16px; width: 100%; }
+  .note { padding: 16px 0; width: 100%; }
   details { width: 100%; }
   summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; justify-content: center; min-height: 44px; }
   .more { margin: 8px 0 0; text-align: left; }

@@ -14,10 +14,10 @@
             <ng-template #cardBody>
               <span class="c-art">
                 <app-hub-art [src]="c.image" [name]="c.name" [eager]="i < 6"></app-hub-art>
-                <span class="c-floor" *ngIf="c.floor">{{ coin(c.floor) }} {{ look.coin }}</span>
               </span>
               <span class="c-name"><span>{{ c.name }}</span></span>
               <span class="c-meta">
+                <ng-container *ngIf="c.floor"><b>{{ coin(c.floor) }} {{ look.coin }}</b> · </ng-container>
                 <ng-container *ngIf="c.owners; else mintedMeta" i18n="@@mempool.show.owners">{{ count(c.owners) }} owners</ng-container>
                 <ng-template #mintedMeta><ng-container i18n="@@mempool.show.of-minted">{{ count(c.minted) }} of {{ count(c.supply) }} minted</ng-container></ng-template>
                 <ng-container *ngIf="c.change7d">
@@ -42,10 +42,10 @@
         <ul class="cs-art-grid">
           <li *ngFor="let a of data.art; trackBy: trackId">
             <a class="cs-art" [routerLink]="inscriptionLink(a)" [attr.aria-label]="artLabel(a)">
-              <app-hub-art [src]="a.image" [name]="artLabel(a)"></app-hub-art>
+              <span class="cs-art-frame"><app-hub-art [src]="a.image" [name]="artLabel(a)"></app-hub-art></span>
               <span class="cs-art-cap" *ngIf="a.label || a.price">
-                <span class="cs-art-name">{{ artLabel(a) }}</span>
                 <span class="cs-art-price" *ngIf="a.price">{{ coin(a.price) }} {{ look.coin }}</span>
+                <span class="cs-art-name">{{ artLabel(a) }}</span>
               </span>
             </a>
           </li>

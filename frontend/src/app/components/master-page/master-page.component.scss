@@ -119,7 +119,7 @@
   overflow: clip;
 
   &.rounded {
-    border-radius: var(--u-radius-md);
+    border-radius: 8px;
   }
   &.custom_logo {
     max-height: 44px;
@@ -149,7 +149,7 @@
   align-items: center;
   background: var(--u-surface-sunken);
   border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-secondary);
   cursor: pointer;
   display: flex;
@@ -814,7 +814,7 @@ main {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   background: var(--u-brand);
   color: var(--u-brand-contrast);
   font-size: 0.7rem;
@@ -874,7 +874,7 @@ main {
     top: 0;
     bottom: 0;
     width: 40%;
-    background: var(--u-gradient-brand);
+    background: var(--u-brand);
     animation: route-progress 1.1s ease-in-out infinite;
   }
 }
@@ -889,7 +889,7 @@ main {
 
   .sk {
     display: block;
-    border-radius: 14px;
+    border-radius: 8px;
     background: linear-gradient(90deg, var(--u-surface-sunken) 0%, var(--u-surface-hover) 50%, var(--u-surface-sunken) 100%);
     background-size: 200% 100%;
     animation: route-shimmer 1.4s ease-in-out infinite;

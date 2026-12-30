@@ -2,7 +2,7 @@
 
 :host { display: block; }
 
-.head-logo { background: #000; border-radius: 12px; flex: none; padding: 6px; }
+.head-logo { background: #000; border-radius: 8px; flex: none; padding: 6px; }
 
 .sort-chips, .tabs { margin-bottom: var(--u-space-4); }
 
@@ -10,7 +10,6 @@
 
 .t-list.wide { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .t-list.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
 
 .more-row { display: flex; justify-content: center; margin-top: var(--u-space-5); }
 .more-left { color: var(--u-text-muted); font-variant-numeric: tabular-nums; font-weight: 600; margin-left: 6px; }

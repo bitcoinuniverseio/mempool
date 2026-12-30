@@ -20,7 +20,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     </section>
   `,
   styles: [`
-    section { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: grid; gap: 1rem; grid-template-columns: 56px 1fr; padding: 1.25rem; }
+    section { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: grid; gap: 1rem; grid-template-columns: 56px 1fr; padding: 1.25rem 0; }
     svg { fill: none; height: 56px; stroke: var(--u-state-unavailable); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 56px; }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
     p { font-size: 1.125rem; margin: .25rem 0 0; }

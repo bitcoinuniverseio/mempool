@@ -129,7 +129,7 @@
                     <tbody>
                       <tr>
                         <td class="text-center coinbase">
-                          {{ job.scriptsig | hex2ascii }}
+                          {{ job.scriptsig | readableText }}
                         </td>
                         <td class="text-center clean">
                           @if (job.cleanJobs) {
@@ -219,9 +219,9 @@
             <app-time kind="since" [time]="block.timestamp" [fastRender]="true" [showTooltip]="true"></app-time>
           </td>
           <td class="coinbase">
-            <span class="badge badge-secondary scriptmessage longer">
-              {{ block.extras.coinbaseRaw | hex2ascii }}
-            </span>
+            @if (block.extras.coinbaseRaw | readableText; as note) {
+              <span class="badge badge-secondary scriptmessage longer">{{ note }}</span>
+            }
           </td>
           <td *ngIf="auditAvailable" class="health text-right">
             <a

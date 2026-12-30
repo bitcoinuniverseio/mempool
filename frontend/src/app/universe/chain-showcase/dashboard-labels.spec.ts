@@ -18,8 +18,9 @@ describe('dashboard labels', () => {
     }
   });
 
-  it('writes on the brand colour in the ink made for it, in both themes', () => {
-    expect(template('universe/art/art-wall.component.scss')).toMatch(/\.new \{[^}]*color: var\(--u-brand-contrast\)/);
+  it('leaves the art wall to the art, with no label or blur over it', () => {
+    const wall = template('universe/art/art-wall.component.scss');
+    expect(wall).not.toMatch(/\.new\b|radial-gradient\(|blur\(/);
   });
 
   it('gives the half white OP-20 mark its dark plate wherever it is shown', () => {

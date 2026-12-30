@@ -49,7 +49,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     .mixing { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding-bottom: 4rem; padding-top: 2rem; }
     h1 { font-weight: 700; margin: 0; text-align: center; }
     .lead-in { font-size: 1.125rem; margin: .5rem 0 1.5rem; text-align: center; }
-    figure { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); margin: 0; padding: 1rem; }
+    figure { border-top: 1px solid var(--u-border); color: var(--u-text-primary); margin: 0; padding: 1rem 0; }
     figure svg { display: block; margin: 0 auto; max-width: clamp(480px, 45.7143vw, 672px); width: 100%; }
     rect { fill: var(--u-surface-inset); stroke: var(--u-text-secondary); stroke-width: 2; }
     .you rect { fill: var(--u-brand-subtle); stroke: var(--u-brand); }
@@ -63,11 +63,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     .example { color: var(--u-text-secondary); margin: .75rem 0 1.5rem; text-align: center; }
     a { color: var(--u-text-primary); }
     a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
-    a.main { align-items: center; background: var(--u-brand); border-radius: var(--u-radius-md); color: var(--u-brand-contrast); display: flex; font-size: 1.125rem; font-weight: 700; gap: .625rem; justify-content: center; min-height: 56px; padding: .5rem 1rem; text-decoration: none; }
+    a.main { align-items: center; background: var(--u-brand); border-radius: 8px; color: var(--u-brand-contrast); display: flex; font-size: 1.125rem; font-weight: 700; gap: .625rem; justify-content: center; min-height: 56px; padding: .5rem 1rem; text-decoration: none; }
     a svg { fill: none; flex: none; height: 26px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 26px; }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 2rem 0 .75rem; }
     nav { display: grid; gap: .75rem; }
-    nav a, ul a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: flex; gap: .625rem; min-height: 60px; padding: .75rem 1rem; text-decoration: none; }
+    nav a, ul a { align-items: center; border-top: 1px solid var(--u-border); display: flex; gap: .625rem; min-height: 60px; padding: .75rem 0; text-decoration: none; }
     nav a:hover, ul a:hover { border-color: var(--u-brand); }
     nav strong, ul strong { flex: 1; font-size: 1.125rem; }
     nav .danger { border-color: var(--u-state-unavailable); }

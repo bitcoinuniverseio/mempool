@@ -47,7 +47,6 @@ ul.no-bull {
 }
 
 ul.no-bull.block-audit li code {
-  text-transform: uppercase;
 }
 
 ul.no-bull.block-audit li span {
@@ -217,10 +216,8 @@ h3 {
   color: var(--u-brand-contrast);
   background-color: var(--u-brand);
   font-size: 12px;
-  text-transform: uppercase;
   font-weight: 400;
   padding: 8px 10px;
-  letter-spacing: 1px;
   border-radius: 0.25rem;
   font-family: monospace;
   float: right;
@@ -353,7 +350,6 @@ h3 {
 }
 
 @media (max-width: 992px) {
-
   h3 {
     margin: 1.5rem 0 0 0;
   }
@@ -428,7 +424,6 @@ h3 {
 }
 
 @media (min-width: 992px) {
-
   .hide-on-desktop {
     display: none;
   }
@@ -469,7 +464,6 @@ dd {
     font-weight: normal;
     color: var(--u-chart-6);
     font-family: Consolas, Monaco, Lucida Console, Liberation Mono, DejaVu Sans Mono, Bitstream Vera Sans Mono, Courier New;
-    text-transform: uppercase;
 
     &:before {
       content: "";
@@ -495,7 +489,7 @@ pre {
   color: var(--u-text-primary);
   background-color: var(--u-surface-sunken);
   border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
+  border-radius: var(--u-radius-sm);
   padding: 20px 24px;
   code{
     color: inherit;
@@ -516,9 +510,7 @@ fa-icon {
   }
 
   .connection-details {
-    background-color: var(--bg);
-    padding: 20px;
-    border-radius: 0.25rem;
+    padding: 20px 0;
     margin: 20px 0;
 
     h3 {
@@ -588,7 +580,6 @@ fa-icon {
   }
 }
 
-
 // The last heading on this page sat under the bottom bar.
 //
 // The shell reserves room for the bar on the column it shares with the
@@ -602,7 +593,6 @@ fa-icon {
     padding-bottom: calc(var(--u-bottom-nav-space) + var(--u-space-4));
   }
 }
-
 
 /* FAQ accordion (desktop): questions first, answers on demand. */
 .faq-item .section-header {
@@ -660,7 +650,7 @@ fa-icon {
   padding: 0 1rem;
   min-height: 48px;
   border: 1px solid var(--u-border);
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   background: var(--u-surface-raised, var(--box-bg));
   color: var(--u-text-secondary);
 

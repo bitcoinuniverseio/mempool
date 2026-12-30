@@ -20,8 +20,8 @@ import type { PortfolioDataState } from '@app/shared/universe-portfolio-v2.types
     `
       :host { display: inline-flex; }
       .u-portfolio-state {
-        align-items: center; background: var(--u-surface-inset); border: 1px solid var(--u-border); border-radius: var(--u-radius-pill);
-        color: var(--u-text-primary); display: inline-flex; font-size: var(--u-text-sm); gap: 6px; line-height: 1.2; padding: 4px 10px;
+        align-items: center;   
+        color: var(--u-text-primary); display: inline-flex; font-size: var(--u-text-sm); gap: 6px; line-height: 1.2; 
       }
       svg { color: var(--u-text-secondary); fill: none; flex: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.4; }
       .label { font-weight: var(--u-weight-medium); }

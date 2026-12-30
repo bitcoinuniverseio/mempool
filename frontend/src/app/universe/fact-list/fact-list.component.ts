@@ -26,12 +26,10 @@ import { Fact, factsOf } from './fact-list';
   `,
   styles: [`
     :host {
-      background: var(--u-surface-raised);
-      border: 1px solid var(--u-border);
-      border-radius: var(--u-radius-lg);
+      border-top: 1px solid var(--u-border);
       display: block;
       margin-bottom: var(--u-space-4);
-      padding: var(--u-space-2) var(--u-space-4);
+      padding: var(--u-space-2) 0;
     }
 
     .facts {

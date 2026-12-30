@@ -88,12 +88,12 @@ export class SlotGridComponent {
   `,
   styles: [`
     ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); list-style: none; margin: 0; padding: 0; }
-    a { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 8px 12px; grid-template-columns: 1fr auto; padding: 16px; text-decoration: none; }
+    a { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: grid; gap: 8px 12px; grid-template-columns: 1fr auto; padding: 16px 0; text-decoration: none; }
     a:hover { border-color: var(--u-brand); }
     .id { font-weight: 700; }
     .size, .use { color: var(--u-text-secondary); }
-    .bar { background: var(--u-surface-inset); border-radius: 999px; grid-column: 1 / -1; height: 12px; overflow: hidden; }
-    .bar i { background: var(--u-state-pending); border-radius: 999px; display: block; height: 100%; min-width: 4px; }
+    .bar { background: var(--u-surface-inset); border-radius: var(--u-radius-sm); grid-column: 1 / -1; height: 12px; overflow: hidden; }
+    .bar i { background: var(--u-state-pending); border-radius: var(--u-radius-sm); display: block; height: 100%; min-width: 4px; }
     .bar i.high { background: var(--u-state-unavailable); }
     .use { grid-column: 1 / -1; }
   `],
@@ -116,7 +116,7 @@ export class ChannelRowsComponent {
     </section>
   `,
   styles: [`
-    section { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 16px; padding: 40px 16px; text-align: center; }
+    section { align-items: center; border-top: 1px solid var(--u-border); display: flex; flex-direction: column; gap: 16px; padding: 40px 0; text-align: center; }
     svg { max-width: clamp(320px, 30.4762vw, 448px); width: 100%; }
     .pipe { stroke: var(--u-border-strong); stroke-width: 26; }
     .end { fill: var(--u-brand-subtle); stroke: var(--u-brand); stroke-width: 2.5; }

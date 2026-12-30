@@ -77,8 +77,8 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b
   `,
   styles: [
     `
-      .plan { background: var(--u-brand-subtle); border: 1px solid var(--u-brand-border); border-radius: 12px; font-weight: 600; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 12px 16px; text-align: center; }
-      .design { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: grid; gap: 20px; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 16px; }
+      .plan { border-top: 1px solid var(--u-border); font-weight: 600; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 12px 0; text-align: center; }
+      .design { border-top: 1px solid var(--u-border); display: grid; gap: 20px; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 16px 0; }
       .design h2 { font-size: 20px; font-weight: 700; margin: 0; }
       .design h3 { font-size: 16px; }
       fieldset { border: 0; margin: 0; min-width: 0; padding: 0; }
@@ -87,7 +87,7 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b
       label { color: var(--u-text-secondary); display: block; margin: 12px 0 4px; }
       .form-control { min-height: 48px; }
       .waits { display: flex; flex-wrap: wrap; gap: 8px; }
-      .waits button { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-pill); color: var(--u-text-primary); font-weight: 600; min-height: 44px; padding: 0 16px; }
+      .waits button { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font-weight: 600; min-height: 44px; padding: 0 16px; }
       .waits button.on { background: var(--u-brand-subtle); border-color: var(--u-brand); }
       .waits button:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
       .actions { display: flex; flex-wrap: wrap; gap: 12px; }
