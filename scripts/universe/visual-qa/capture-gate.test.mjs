@@ -48,7 +48,7 @@ test('the route pass runs its slices side by side, one job per slice, and the re
   assert.match(routes, /slice: \[1, 2, 3\]/);
   assert.match(routes, /--viewports=375,1440\s+--shard=\$\{\{ matrix\.slice \}\}\/3/);
   assert.doesNotMatch(routes, /max-parallel/);
-  assert.match(routes, /group: universe-ci-routes-\$\{\{ matrix\.slice \}\}\n\s+cancel-in-progress: false/);
+  assert.match(routes, /group: universe-ci-line-routes-\$\{\{ matrix\.slice \}\}\n\s+cancel-in-progress: false/);
   assert.match(routes, /fail-fast: false/);
   assert.match(verdict, /name: Frontend build\n\s+needs: \[frontend-build, routes\]\n\s+if: always\(\)/);
   assert.match(verdict, /test "\$BUILD" = success && test "\$ROUTES" = success/);
