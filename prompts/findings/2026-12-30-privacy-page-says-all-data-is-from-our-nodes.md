@@ -1,7 +1,7 @@
 # Explorer: the Privacy page says all data comes from our own nodes, but some does not
 
 - **Task:** [prompts/tasks/2026-12-30-privacy-page-says-all-data-is-from-our-nodes.md](../tasks/2026-12-30-privacy-page-says-all-data-is-from-our-nodes.md)
-- **First observed:** 2026-12-30, about 03:52 UTC
+- **First observed:** 2026-12-30, about 03:48 UTC
 - **Reported by:** UNIVERSE-SOCIAL-2, while checking what we can tell Zcash readers about privacy
 - **Environment:** https://explorer.bitcoinuniverse.io, build v3.3.1 12a644d, signed out, Chrome desktop
 
