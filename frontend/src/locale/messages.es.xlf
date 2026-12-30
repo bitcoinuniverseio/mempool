@@ -35912,7 +35912,7 @@
       </trans-unit>
       <trans-unit id="address.view-trades" datatype="html">
         <source>Trades</source>
-        <target>Compras y ventas</target>
+        <target>Operaciones</target>
       </trans-unit>
       <trans-unit id="address.trades.items" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{ row.items }}"/> items</source>
