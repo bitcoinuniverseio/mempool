@@ -1,8 +1,8 @@
 # Explorer: make Live activity on protocol pages follow new transactions
 
-STATUS: pending
-OWNER: none
-UPDATED: 2026-12-29T23:45:31Z
+STATUS: active
+OWNER: UNIVERSE-CODING-FIX
+UPDATED: 2026-12-30T05:40:22Z
 DONE: SOCIAL watched the Runes page three times and the Ordinals page once, for 60 to 90 seconds each. The counter stayed at 10 or fewer transactions checked, with no matches. No diagnosis or fix started.
 NEXT: Reproduce with the finding, repair, then watch both pages on the live release on a phone and a computer.
 BLOCKER: none
