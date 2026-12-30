@@ -53,3 +53,14 @@ A collector who pastes their address can conclude that their art is gone. SOCIAL
 3. Read `/api/v1/universe/inventory/addresses/<address>?chain=bitcoin&network=mainnet` and check `coverage`.
 
 Related, and possibly the same source: [slow inscription reads](2026-12-29-inscription-reads-take-15-seconds.md). That link is not proven, and the cause has not been diagnosed. Not checked: other hours, Runes, Dogecoin and Zcash addresses.
+
+### Coin read, 30 December, 04:25 UTC
+
+The owner address of the Motocats item in the table has 11 coins. The same coin read (`outpoints/batch` with `maxLagBlocks` 2) was sent four times, six seconds apart.
+
+| Ask | Answer |
+|---|---|
+| 1, 2 and 4 | Nothing on any coin. Ordinals, Runes and rare sats say `unavailable` |
+| 3 | All 11 coins carry something: ten Ordinals and one Rune |
+
+At that time the disk of universe-indexers-1 was stalled for 65% of the time (`full avg300`), with the BRC-20 replay still running. That the two belong together is likely but not proven.
