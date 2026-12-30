@@ -35,6 +35,7 @@
           </dd>
         </div>
       </dl>
+      <p class="stats-age" *ngIf="view.floor?.age as age" i18n="@@universe.hub.floor-listings-age">Floor and listings from {{ age }}</p>
 
       <div class="actions" *ngIf="view.detail as d">
         <a class="btn-hub trade" [href]="tradeUrl(d.slug)" target="_blank" rel="noopener">

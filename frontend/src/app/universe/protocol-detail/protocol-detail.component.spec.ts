@@ -451,3 +451,41 @@ describe('Protocol detail Ordex journal objects', () => {
     expect(detail.ordexOrderDetail({ ...row, record: {} }, 'ordex')).toBeNull();
   });
 });
+
+describe('Protocol detail live box', () => {
+  /** On 29 December 2026 the Runes page stopped at "0 of the 10 transactions checked". */
+  it('asks the server for new transactions, as the Pulse page does', () => {
+    const want = vi.fn();
+    const component = new ProtocolDetailComponent(
+      { paramMap: new BehaviorSubject({ get: (): string => 'runes' }) } as never, { getProtocols$: () => of(registryOf(definition())) } as never,
+      { start: vi.fn(), stop: vi.fn(), state$: of(idlePulse) } as never, { preferences$: of({ pinnedProtocols: [] }) } as never,
+      { setTitle: vi.fn() } as never, { want } as never);
+    component.ngOnInit();
+    expect(want).toHaveBeenCalledOnce();
+    expect(want.mock.calls[0][0]).toContain('stats');
+  });
+
+  it.each([
+    [['registry', 'rune'], []],
+    [['registry', 'activity'], ['activity']],
+    [['registry', 'objects'], ['objects']],
+    [null, ['activity', 'objects']],
+  ] as const)('with the reads %j it asks for %j', (declared, asked) => {
+    const calls: string[] = [];
+    const protocol = definition({ readOperationDescriptors: declared?.map((id) => ({ id })) as never });
+    const component = new ProtocolDetailComponent(
+      { paramMap: new BehaviorSubject({ get: (): string => protocol.id }) } as never,
+      {
+        getProtocols$: () => of(registryOf(protocol)), network: 'mainnet', getSources$: () => of({ generatedAt: 'now', sources: [sourceEntry()] }),
+        getProtocolActivity$: (id: string) => { calls.push('activity'); return of(activity(id)); },
+        getProtocolObjects$: (id: string) => { calls.push('objects'); return of(objects(id)); },
+      } as never,
+      { start: vi.fn(), stop: vi.fn(), state$: of(idlePulse) } as never,
+      { preferences$: of({ pinnedProtocols: [] }), recordVisit: vi.fn() } as never, { setTitle: vi.fn() } as never);
+    component.ngOnInit();
+    component.vm$.subscribe();
+    expect(calls).toEqual(asked);
+    expect(component.activity$.value.kind).toBe(calls.includes('activity') ? 'loaded' : 'idle');
+    expect(component.objects$.value.kind).toBe(calls.includes('objects') ? 'loaded' : 'idle');
+  });
+});

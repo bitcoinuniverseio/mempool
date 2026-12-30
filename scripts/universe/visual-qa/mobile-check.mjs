@@ -1020,13 +1020,14 @@ async function run() {
             page = await gotoWithOneRetry(page, BASE + route.path);
             page.on('request', watchReloads);
             await page.waitForTimeout(2_400);
-            // On a busy machine that can still be the loading placeholders, and
-            // measuring those says nothing about the page. This only ever waits
+            // On a busy machine that can still be the loading placeholders, or
+            // nothing at all, and measuring those says nothing about the page. This only ever waits
             // longer: a page still loading afterwards is measured as it stands,
             // and named, so it is not mistaken for one that was read in full.
             // Asked from out here, because waitForFunction polls with eval, which
             // the site's own content policy refuses.
-            const loading = () => page.evaluate(() => Boolean(document.querySelector('main [aria-busy="true"]')));
+            const loading = () => page.evaluate(() => !document.querySelector('main')?.innerText.trim()
+              || Boolean(document.querySelector('main [aria-busy="true"]')));
             const patience = Date.now() + 15_000;
             while (await loading()) {
               if (Date.now() > patience) {

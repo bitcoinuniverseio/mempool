@@ -24,6 +24,9 @@ import { RankedCollection, formatBtc, formatCount } from './universe-hub.service
         <ng-container *ngIf="collection.floor?.change7d as change">
           · <span [class.up]="change > 0" [class.down]="change < 0">{{ change > 0 ? '+' : '' }}{{ change | number:'1.0-1' }}%</span>
         </ng-container>
+        <ng-container *ngIf="collection.floor?.floor && collection.floor?.age as age">
+          · <span class="c-age" i18n="@@universe.hub.floor-age">Floor from {{ age }}</span>
+        </ng-container>
       </span>
     </a>
   `,

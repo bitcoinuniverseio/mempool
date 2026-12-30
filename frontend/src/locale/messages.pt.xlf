@@ -13381,6 +13381,14 @@
         <source><x id="COUNT" equiv-text="COUNT"/> months ago</source>
         <target>há <x id="COUNT" equiv-text="COUNT"/> meses</target>
       </trans-unit>
+      <trans-unit id="universe.hub.floor-age" datatype="html">
+        <source>Floor from <x id="INTERPOLATION" equiv-text="{{ age }}"/></source>
+        <target>Preço mínimo de <x id="INTERPOLATION" equiv-text="{{ age }}"/></target>
+      </trans-unit>
+      <trans-unit id="universe.hub.floor-listings-age" datatype="html">
+        <source>Floor and listings from <x id="INTERPOLATION" equiv-text="{{ age }}"/></source>
+        <target>Preço mínimo e ofertas de <x id="INTERPOLATION" equiv-text="{{ age }}"/></target>
+      </trans-unit>
       <trans-unit id="universe.ago.years" datatype="html">
         <source><x id="COUNT" equiv-text="COUNT"/> years ago</source>
         <target>há <x id="COUNT" equiv-text="COUNT"/> anos</target>

@@ -95,6 +95,8 @@
   .by { color: rgba(255, 255, 255, 0.75); margin: 6px 0 0; overflow-wrap: anywhere; b { color: #fff; } }
 }
 
+.stats-age { color: rgba(255, 255, 255, 0.75); font-size: var(--u-text-sm); margin: var(--u-space-2) 0 0; }
+
 .stats {
   display: grid;
   gap: var(--u-space-2);

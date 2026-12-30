@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, defer, filter, map, merge, of, retry, shareReplay, switchMap, takeWhile, timeout, timer } from 'rxjs';
+import { agoText } from '@app/universe/time-ago';
 
 /**
  * Collections, tokens and artwork from the Universe hub, read through this
@@ -30,6 +31,18 @@ export interface HubFloor {
   readonly listed: number | null;
   readonly change7d: number | null;
   readonly change30d: number | null;
+  /** How old the numbers are, e.g. "9 days ago". Null while they are current. */
+  readonly age: string | null;
+}
+
+/** Past this a floor is no longer today's, and a change that ends on it misleads. */
+export const FLOOR_CURRENT_MS = 24 * 3_600_000;
+
+/** The age of a floor that is no longer current, else null. */
+export function floorAge(timestamp: unknown, now = Date.now()): string | null {
+  const at = typeof timestamp === 'string' ? Date.parse(timestamp) : NaN;
+  const old = now - at;
+  return old > FLOOR_CURRENT_MS ? agoText(Math.floor(old / 86_400_000), 'days') : null;
 }
 
 export interface HubCollectionDetail extends HubCollection {
@@ -186,12 +199,14 @@ export class UniverseHubService {
     return this.read<any, Map<string, HubFloor>>(key, url, body => {
       const out = new Map<string, HubFloor>();
       for (const row of body?.data || []) {
+        const age = floorAge(row.timestamp);
         out.set(row.slug, {
           slug: row.slug,
           floor: num(row.floor),
           listed: num(row.listedCount),
-          change7d: num(row.sevenDayChange),
-          change30d: num(row.thirtyDayChange),
+          change7d: age ? null : num(row.sevenDayChange),
+          change30d: age ? null : num(row.thirtyDayChange),
+          age,
         });
       }
       return out;

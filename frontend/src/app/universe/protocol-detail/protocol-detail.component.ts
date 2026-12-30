@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, Optional } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, Observable, Subscription, catchError, combineLatest, map, of, shareReplay, startWith, switchMap, take, tap, throwError } from 'rxjs';
 import { ChainNetworkUnavailableError } from '@app/universe/chain-network';
 import { SeoService } from '@app/services/seo.service';
+import { WebsocketService } from '@app/services/websocket.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { UniverseLocalService } from '@app/universe/universe-local.service';
 import { PulseEvent, PulseState, UniversePulseService } from '@app/universe/universe-pulse.service';
@@ -134,9 +135,13 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
     private pulse: UniversePulseService,
     private local: UniverseLocalService,
     private seo: SeoService,
+    @Optional() private websocketService?: WebsocketService,
   ) {}
 
   ngOnInit(): void {
+    // The server sends new transactions only to pages that ask for them. Without
+    // this the live box stopped at the ten it starts with.
+    this.websocketService?.want(['blocks', 'stats', 'mempool-blocks']);
     this.pulse.start();
 
     // The protocol resolves once per navigation, and again per Retry click
@@ -199,8 +204,9 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
           this.objects$.next({ kind: 'idle' });
           return;
         }
-        this.loadActivity(protocol.id);
-        this.loadObjects(protocol.id);
+        // Ask only for the lists this protocol has; the others answer 404.
+        if (declaresRead(protocol, 'activity')) {this.loadActivity(protocol.id);} else {this.activity$.next({ kind: 'idle' });}
+        if (declaresRead(protocol, 'objects')) {this.loadObjects(protocol.id);} else {this.objects$.next({ kind: 'idle' });}
       }),
       shareReplay({ bufferSize: 1, refCount: true }),
     );
@@ -554,6 +560,12 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
   trackByEvent(index: number, event: PulseEvent): string {
     return event.txid;
   }
+}
+
+/** Whether the registry lists this read. A registry without the list leaves it open, so the read is tried. */
+function declaresRead(protocol: ExplorerProtocolDefinition, id: 'activity' | 'objects'): boolean {
+  return !Array.isArray(protocol.readOperationDescriptors)
+    || protocol.readOperationDescriptors.some((operation) => operation.id === id);
 }
 
 /** Matches on id first, then on any alias, so old links keep working, then on what people type. */
