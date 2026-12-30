@@ -2,9 +2,9 @@
 
 STATUS: active
 OWNER: UNIVERSE-CODING-CREATE
-UPDATED: 2026-12-30T11:44:10Z
-DONE: Service part in [backend-apis #337](https://github.com/bitcoinuniverseio/backend-apis/pull/337). Gateway part on branch `feat/inscription-link-picture` (8d2d27582), with tests against a running gateway.
-NEXT: Merge #337 and install the overlay. Open the Explorer pull request after #289 and #302, release it, then share a live link and look at the preview.
+UPDATED: 2026-12-30T12:07:54Z
+DONE: Service part in [backend-apis #337](https://github.com/bitcoinuniverseio/backend-apis/pull/337). Gateway part on branch `feat/inscription-link-picture` (8d2d27582), with tests against a running gateway.  The picture service is live since 12:06 UTC on 30 December (backend-apis 3ad3f87e on universe-indexers-2, switched without a gap). Of 14 inscriptions asked through the public site, 12 came back as 1200 x 630 pictures in about a second, one is text and is refused as not previewable, and one failed while the inscription service was busy and worked at the second try. Six pictures were looked at and are right.
+NEXT: Open the pull request for feat/inscription-link-picture after #289 and #302 are merged, release Explorer, then share a real inscription link and look at the preview.
 BLOCKER: none
 REF: [feature branch](https://github.com/bitcoinuniverseio/mempool/tree/feat/inscription-link-picture)
 
