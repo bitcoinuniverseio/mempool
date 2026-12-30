@@ -302,6 +302,8 @@
 .showcase-sections { padding-top: var(--u-space-6); }
 
 .block + .block { margin-top: var(--u-space-7); }
+// The gallery of new art renders nothing until the visitor asks for it.
+.block:has(> app-art-wall:empty) { display: none; }
 
 // What comes late takes the exact place of its placeholder, and a message lies
 // on top of it. Otherwise the page gets shorter or taller above whatever
