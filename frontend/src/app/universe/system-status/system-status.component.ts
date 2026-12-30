@@ -30,8 +30,6 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
     .warn { background: var(--u-state-partial); }
     .bad { background: var(--u-state-unavailable); }
     .idle { background: var(--u-text-muted); }
-    .big-dot.ok { box-shadow: 0 0 0 0 color-mix(in srgb, var(--u-state-proven) 50%, transparent); animation: st-pulse 2.2s ease-out infinite; }
-    @keyframes st-pulse { 80%, 100% { box-shadow: 0 0 0 9px transparent; } }
     .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin: 0.75rem 0 0; }
     .chain-card { padding: 16px 0; border-top: 1px solid var(--u-border); display: grid; gap: 12px; }
     .chain-head { display: flex; align-items: center; gap: 10px; }
@@ -40,10 +38,10 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
     .word { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
     .tip { font-variant-numeric: tabular-nums; color: var(--u-text-secondary); font-size: 0.9rem; margin: 0; }
     .tip a { color: inherit; }
-    .checks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-    .checks li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--u-radius-sm); background: var(--u-surface-inset); font-size: 0.8rem; color: var(--u-text-secondary); }
+    .checks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
+    .checks li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--u-text-secondary); }
     .rows { list-style: none; margin: 0.75rem 0 0; padding: 0 0; border-top: 1px solid var(--u-border); overflow: hidden; }
-    .rows li { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--u-divider); min-height: 48px; }
+    .rows li { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--u-divider); min-height: 48px; }
     .rows li:first-child { border-top: 0; }
     .rows .name { flex: 1 1 auto; min-width: 0; }
     .meter { height: 8px; border-radius: 999px; background: var(--u-surface-inset); overflow: hidden; margin: 0.75rem 0 0.5rem; }
@@ -53,12 +51,12 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
     .source-table-wrap { max-width: 100%; overflow-x: auto; }
     .source-table { width: 100%; border-collapse: collapse; font-size: var(--u-text-sm); }
     .source-table th, .source-table td { text-align: left; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--u-divider); }
-    .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.75rem; }
+    .tools { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 0.75rem; }
     .tools a { min-height: 44px; display: inline-flex; align-items: center; color: var(--u-text-primary); text-decoration: none; }
     .tools a:hover { border-color: var(--u-brand); color: var(--u-brand); }
     .skeleton { height: 120px; border-radius: 8px; background: var(--u-surface-inset); animation: st-shimmer 1.4s ease-in-out infinite; }
     @keyframes st-shimmer { 50% { opacity: 0.5; } }
-    @media (prefers-reduced-motion: reduce) { .big-dot.ok, .icon-btn.spin svg, .skeleton { animation: none; } .meter > div { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .icon-btn.spin svg, .skeleton { animation: none; } .meter > div { transition: none; } }
   `],
   template: `
     <div class="container-xl product-page">

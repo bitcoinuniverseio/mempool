@@ -67,6 +67,7 @@
     margin-inline: calc(-1 * var(--u-space-3));
     overflow-x: auto;
     padding-inline: var(--u-space-3);
+    scroll-padding-inline: var(--u-space-3);
     scroll-snap-type: x proximity;
     scrollbar-width: none;
 

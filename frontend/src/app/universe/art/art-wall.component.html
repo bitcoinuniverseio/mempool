@@ -98,7 +98,8 @@
             <span class="face logo-face" aria-hidden="true">
               <img [src]="(l.protocol === 'bitmap' ? logos.bitmap : logos.names).src" [class.pixel]="l.protocol === 'bitmap'" alt="" width="52" height="52">
             </span>
-            <span class="coin-name">{{ l.label }}</span>
+            <!-- A long name breaks before its dot, never inside "bitmap". -->
+            <span class="coin-name"><ng-container *ngFor="let part of l.label.split('.'); let first = first"><wbr *ngIf="!first">{{ first ? '' : '.' }}{{ part }}</ng-container></span>
           </a>
         </div>
       </div>
