@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import playwright from 'playwright';
 
+import { CHROMIUM_ARGS } from './chromium-args.mjs';
 import { ROUTES } from './capture.mjs';
 import { resolveChangedRoutes, ALWAYS_INCLUDED_ROUTES } from './impact-map.mjs';
 import { comparePngs, validatePng } from './image-diff.mjs';
@@ -163,7 +164,7 @@ async function main() {
     const browser = await playwright[browserName].launch({
       headless: !HEADED,
       args: browserName === 'chromium'
-        ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+        ? CHROMIUM_ARGS
         : [],
     });
 
