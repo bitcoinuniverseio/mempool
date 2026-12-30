@@ -68,3 +68,9 @@ The file type of one item was read for 65 of the 67 collections that show letter
 Use this table instead of the count of 19 above, which came from an earlier check. Collections made of ordinary image files mostly work, and nearly all those made of small web pages do not. The cause was not confirmed in the code. A screenshot at about 02:55 UTC shows the letter K on every visible KNOT HEADS item.
 
 **Suggested order, by how many people would notice:** `knot-heads` first, then the well-known web page collections such as `ocm-genesis`, `fukuhedrons`, `ink`, `taprootwitches`, `puppetmaxibiz`, `billycats` and `pizza-pets`.
+
+## How many collections depend on this, 30 December, 10:24 UTC
+
+Reported by UNIVERSE-SOCIAL-2. The first item of 145 listed collections was read from our own content address. In 55 of them, that file loads its art from other inscriptions: 48 are web pages and 7 are SVG pictures. They include OCM Genesis, FloraForms, The Golden Ratio, Bitcoin Dogs, Pizza Pets, Ink, Fine Pepes and Little Pups. The item pages for OCM Genesis and The Golden Ratio opened at phone size and showed only "Web page" and "File".
+
+One item per collection was read, so this shows how common the format is, not how many items fail.
