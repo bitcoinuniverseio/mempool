@@ -13382,6 +13382,14 @@
         <source><x id="COUNT" equiv-text="COUNT"/> months ago</source>
         <target><x id="COUNT" equiv-text="COUNT"/> 个月前</target>
       </trans-unit>
+      <trans-unit id="universe.hub.floor-age" datatype="html">
+        <source>Floor from <x id="INTERPOLATION" equiv-text="{{ age }}"/></source>
+        <target>地板价更新于<x id="INTERPOLATION" equiv-text="{{ age }}"/></target>
+      </trans-unit>
+      <trans-unit id="universe.hub.floor-listings-age" datatype="html">
+        <source>Floor and listings from <x id="INTERPOLATION" equiv-text="{{ age }}"/></source>
+        <target>地板价和挂单更新于<x id="INTERPOLATION" equiv-text="{{ age }}"/></target>
+      </trans-unit>
       <trans-unit id="universe.ago.years" datatype="html">
         <source><x id="COUNT" equiv-text="COUNT"/> years ago</source>
         <target><x id="COUNT" equiv-text="COUNT"/> 年前</target>
