@@ -157,3 +157,50 @@ it('rejects malformed batch cardinality and never dispatches after an ignored ca
   await new Promise(resolve => setImmediate(resolve)); controller.abort(); release();
   await expect(pending).rejects.toMatchObject({ status: 499 }); expect(rpc).toHaveBeenCalledTimes(1);
 });
+
+describe('coins checked against the confirmed chain alone', () => {
+  const at = { blockHeight: 20, blockHash: id(20) } as any, stop = (): AbortSignal => new AbortController().signal;
+  const coin = (n: number, height = 20): any => ({ txid: id(n), vout: 0, value: 70, scriptpubkey: script, status: { confirmed: true, block_height: height, block_hash: id(height) } });
+  const live = { value: 0.0000007, confirmations: 1, bestblock: id(20), scriptPubKey: { hex: script } };
+  const node = (coinRow: (mempool: boolean) => unknown): void => { rpc.mockImplementation(async calls => calls.map(({ method, params }) => method === 'getblockhash' ? id(params[0]) : coinRow(params[2]))); };
+  const index = (row: unknown): void => { post.mockImplementation(async (_url, points) => ({ data: points.map(() => row) })); };
+  const verify = (coins: any[]): Promise<string[]> => new EsploraReconstructionSource().verifyConfirmedOutputs(coins, stop(), at);
+
+  it('asks about every coin with and without waiting transactions, twenty calls at a time, and never for the whole mempool', async () => {
+    index({ spent: false }); node(() => live);
+    expect(await verify(Array.from({ length: 100 }, (_, i) => coin(i + 100)))).toEqual([]);
+    const asked = rpc.mock.calls.flatMap(([calls]) => calls.filter(call => call.method === 'gettxout'));
+    expect(asked).toHaveLength(200); expect(rpc.mock.calls.every(([calls]) => calls.length <= 20)).toBe(true);
+    expect(asked.filter(call => call.params[2] === false)).toHaveLength(100);
+    expect(rpc.mock.calls.flatMap(([calls]) => calls).some(call => call.method === 'getrawmempool')).toBe(false);
+    expect(get).not.toHaveBeenCalled();
+  });
+  it('names a coin a waiting transaction spends when either source knows of it', async () => {
+    index({ spent: false }); node(mempool => mempool ? null : live);
+    expect(await verify([coin(1)])).toEqual([id(1) + ':0']);
+    index({ spent: true, txid: id(5), vin: 0, status: { confirmed: false } }); node(() => live);
+    expect(await verify([coin(1)])).toEqual([id(1) + ':0']);
+  });
+  it.each([
+    ['a confirmed spend in the index', { spent: true, txid: id(5), vin: 0, status: { confirmed: true } }, () => live],
+    ['a spend without a status', { spent: true }, () => live],
+    ['an empty index row', null, () => live],
+    ['a coin the chain does not hold', { spent: false }, () => null],
+    ['another block', { spent: false }, () => ({ ...live, bestblock: id(21) })],
+    ['a block that came between the two answers', { spent: false }, (mempool: boolean) => mempool ? { ...live, bestblock: id(21) } : live],
+    ['another amount', { spent: false }, () => ({ ...live, value: 0.0000008 })],
+    ['another script', { spent: false }, () => ({ ...live, scriptPubKey: { hex: '51' } })],
+    ['another age', { spent: false }, () => ({ ...live, confirmations: 2 })],
+  ])('refuses %s', async (_name, row, coinRow) => {
+    index(row); node(coinRow);
+    await expect(verify([coin(1)])).rejects.toMatchObject({ status: 409 });
+  });
+  it('refuses a missing row, a funding block that was replaced, a waiting coin and too many coins', async () => {
+    node(() => live); post.mockResolvedValue({ data: [] });
+    await expect(verify([coin(1)])).rejects.toMatchObject({ status: 409 });
+    index({ spent: false });
+    await expect(verify([{ ...coin(1), status: { confirmed: true, block_height: 20, block_hash: id(99) } }])).rejects.toMatchObject({ status: 409 });
+    await expect(verify([{ ...coin(1), status: { confirmed: false } }])).rejects.toMatchObject({ status: 422 });
+    await expect(verify(Array.from({ length: 101 }, (_, i) => coin(i)))).rejects.toMatchObject({ status: 400 });
+  });
+});

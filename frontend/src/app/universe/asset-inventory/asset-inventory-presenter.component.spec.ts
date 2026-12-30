@@ -28,7 +28,7 @@ beforeAll(async () => {
     value: () => [{ type: UniverseApiService }, { type: ChangeDetectorRef }],
   });
   const here = dirname(fileURLToPath(import.meta.url));
-  const dirs = ['.', '../protocol-badge', '../asset-flow', '../transaction-assets'].map((dir) => resolve(here, dir));
+  const dirs = ['.', '../protocol-badge', '../asset-flow', '../asset-name', '../transaction-assets'].map((dir) => resolve(here, dir));
   await resolveComponentResources((url: string) => {
     if (url.endsWith('.scss') || url.endsWith('.css')) {
       return Promise.resolve({ text: () => Promise.resolve('') } as Response);
@@ -94,6 +94,10 @@ describe('asset inventory template', () => {
     expect(text).toContain('2.5 ordi');
     expect(text).toContain('Unknown, not proven empty');
     expect(element.querySelector(`a[href="/inscription/${inscription.nativeId}"]`)).not.toBeNull();
+    // A token without a page in Explorer opens in the market.
+    const market = element.querySelector('a[href="https://bitcoinuniverse.io/trade/brc20/ordi"]');
+    expect(market?.textContent?.trim()).toBe('ordi');
+    expect(market?.getAttribute('rel')).toBe('noopener');
     expect(element.querySelector('button.refresh')).toBeNull();
   }, 30_000);
 
@@ -112,11 +116,11 @@ describe('asset inventory template', () => {
     expect(element.textContent).toContain('1 asset found');
   });
 
-  it('stays out of the way on an address when no protocol could be checked', () => {
+  it('leaves an address that holds nothing to the one line on the address page', () => {
     const unchecked = inventory('address', { complete: false });
     for (const row of unchecked.coverage) { row.state = 'unconfigured'; }
     expect(render('address', ADDRESS, unchecked).querySelector('section.asset-inventory')).toBeNull();
     TestBed.resetTestingModule();
-    expect(render('address', ADDRESS, inventory('address')).querySelector('section.asset-inventory')).not.toBeNull();
+    expect(render('address', ADDRESS, inventory('address')).querySelector('section.asset-inventory')).toBeNull();
   });
 });

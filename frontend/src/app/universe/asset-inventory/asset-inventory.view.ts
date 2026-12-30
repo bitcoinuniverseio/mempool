@@ -1,3 +1,4 @@
+import { AssetDestination, assetDestination } from '@app/universe/asset-name/asset-destination';
 import {
   PresentedQuantity,
   groupIntegerDigits,
@@ -103,7 +104,7 @@ export interface AssetRow {
   readonly kindLabel: string;
   readonly unit: string;
   readonly decimals: number | null;
-  readonly link: unknown[] | null;
+  readonly destination: AssetDestination | null;
   readonly sat: InventoryAsset['sat'];
   readonly inscription: InventoryAsset['inscription'];
   readonly classifications: readonly ClassificationRow[];
@@ -320,10 +321,13 @@ function groupSigned(value: string): string {
   return value.startsWith('-') ? '-' + groupIntegerDigits(value.slice(1)) : groupIntegerDigits(value);
 }
 
-function assetLink(asset: InventoryAsset): unknown[] | null {
-  if (asset.kind === 'inscription' && asset.protocolId === 'ordinals') {return ['/inscription', asset.nativeId];}
-  if (asset.sat) {return ['/sat', asset.sat.satAtomic];}
-  return null;
+function destinationOf(asset: InventoryAsset, scope: AssetInventory['scope']): AssetDestination | null {
+  return assetDestination({
+    protocolId: asset.protocolId,
+    assetId: asset.sat?.satAtomic ?? asset.nativeId,
+    ticker: asset.ticker,
+    assetKind: asset.sat ? 'sat' : asset.kind,
+  }, scope.chain, scope.network);
 }
 
 function classificationRow(
@@ -498,7 +502,7 @@ export function buildInventoryView(
       showKind: !title.toLowerCase().startsWith(kindText.toLowerCase()),
       unit: asset.unit,
       decimals: asset.decimals,
-      link: assetLink(asset),
+      destination: destinationOf(asset, inventory.scope),
       sat: asset.sat,
       inscription: asset.inscription,
       classifications: asset.classifications.map((facet, index) => classificationRow(facet, index, assets, names)),

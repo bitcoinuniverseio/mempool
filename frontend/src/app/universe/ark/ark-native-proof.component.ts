@@ -14,20 +14,20 @@ import { ArkNativeProofVerdict, ArkNativeProofInput, ArkNativeObservation, readA
   selector: 'app-ark-native-proof', standalone: true, imports: [CommonModule, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="panel">
-      <h2>Check an Ark proof</h2>
-      <p>Paste a proof file to check it was signed into a round.</p>
-      <label for="ark-native-proof-json">Proof file (JSON)</label>
+    <section class="panel" *ngIf="available || text || verdict">
+      <h2 i18n="@@mempool.ark-proof.check-an-ark-proof">Check an Ark proof</h2>
+      <p i18n="@@mempool.ark-proof.paste-a-proof-file-to-check-it-was">Paste a proof file to check it was signed into a round.</p>
+      <label for="ark-native-proof-json" i18n="@@mempool.ark-proof.proof-file-json">Proof file (JSON)</label>
       <textarea id="ark-native-proof-json" class="form-control" rows="8" [ngModel]="text" (ngModelChange)="edit($event)"
         [ngModelOptions]="{standalone:true}" placeholder="universe-ark-native-proof-v1"></textarea>
-      <p class="text-muted">Never paste private keys.</p>
-      <button class="btn btn-primary" (click)="verify()" [disabled]="pending || !text.trim() || !available">Check proof</button>
-      <button class="btn btn-outline-secondary ms-2" (click)="clear()" [disabled]="!text && !pending && !verdict && !error">Clear proof</button>
-      <p *ngIf="!available">Native verification is unavailable until the selected Signet provider identity is observed.</p>
-      <p *ngIf="pending" role="status" aria-live="polite">Checking…</p>
+      <p class="text-muted" i18n="@@mempool.ark-proof.never-paste-private-keys">Never paste private keys.</p>
+      <button class="btn btn-primary" (click)="verify()" [disabled]="pending || !text.trim() || !available" i18n="@@mempool.ark-proof.check-proof">Check proof</button>
+      <button class="btn btn-outline-secondary" (click)="clear()" [disabled]="!text && !pending && !verdict && !error" i18n="@@mempool.ark-proof.clear-proof">Clear proof</button>
+      <p *ngIf="!available" i18n="@@mempool.common.off">Not available right now.</p>
+      <p *ngIf="pending" role="status" aria-live="polite" i18n="@@mempool.common.checking">Checking…</p>
       <p *ngIf="error" class="alert alert-warning" role="alert">{{ error }}</p>
       <ng-container *ngIf="verdict">
-        <h3>{{ verdict.valid === true ? 'Proof verified' : verdict.valid === false ? 'Proof not valid' : 'Not available right now.' }}</h3>
+        <h3>{{ verdict.valid === true ? say.proofVerified : verdict.valid === false ? say.proofNotValid : say.off }}</h3>
         <p *ngIf="verdict.error" role="alert">{{ verdict.error }}</p>
         <p>Exit on your own: Unknown. Full protocol check: Unknown.</p>
         <p>{{ verdict.scope }}</p>
@@ -42,8 +42,21 @@ import { ArkNativeProofVerdict, ArkNativeProofInput, ArkNativeObservation, readA
         </ng-container>
       </ng-container>
     </section>`,
+  styles: [`
+    .panel { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); color: var(--u-text-primary); margin-bottom: 1rem; padding: 1.25rem; }
+    h2 { font-size: 1.1rem; font-weight: 700; }
+    h3 { font-size: 1.1rem; font-weight: 700; margin-top: 16px; }
+    p { overflow-wrap: anywhere; }
+    .btn { margin: 0 8px 8px 0; min-height: 48px; }
+  `],
 })
 export class ArkNativeProofComponent implements OnInit, OnChanges, OnDestroy {
+  /** Words the page switches between. */
+  readonly say = {
+    proofVerified: $localize`:@@mempool.ark-proof.proof-verified:Proof verified`,
+    proofNotValid: $localize`:@@mempool.ark-proof.proof-not-valid:Proof not valid`,
+    off: $localize`:@@mempool.common.off:Not available right now.`,
+  };
   @Input() operators: ArkOperator[] = [];
   text = ''; pending = false; error: string | null = null; verdict: ArkNativeProofVerdict | null = null; packageDigest = '';
   protected readonly formatAtomicAmount = formatAtomicAmount;

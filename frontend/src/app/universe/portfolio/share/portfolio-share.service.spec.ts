@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { webcrypto } from 'node:crypto';
 import { Subject, of, throwError } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { HttpErrorResponse, type HttpClient } from '@angular/common/http';
 import { PortfolioVaultService } from '../stores/vault.service';
-import { OwnedPortfolioShare, PortfolioShareService } from './portfolio-share.service';
+import { OwnedPortfolioShare, PortfolioShareService, shareFailureCopy } from './portfolio-share.service';
 
 // Real WebCrypto and service logic; the vault persistence boundary and HTTP transport are test doubles.
 describe('encrypted portfolio share owner workflow', () => {
   const createdAt = '2026-09-05T12:00:00.000Z';
   const holdings = [{ asset: 'BTC', share: '12.5%', address: 'private-address', value: '123456.789' }];
   let records: Map<string, OwnedPortfolioShare>;
-  let vault: { isUnlocked: ReturnType<typeof vi.fn>; put: ReturnType<typeof vi.fn>; get: ReturnType<typeof vi.fn>; listByType: ReturnType<typeof vi.fn> };
+  let vault: { isUnlocked: ReturnType<typeof vi.fn>; put: ReturnType<typeof vi.fn>; get: ReturnType<typeof vi.fn>; listByType: ReturnType<typeof vi.fn>; deleteRecord: ReturnType<typeof vi.fn> };
   let http: { post: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
   let service: PortfolioShareService;
 
@@ -21,6 +21,7 @@ describe('encrypted portfolio share owner workflow', () => {
       isUnlocked: vi.fn(() => true),
       put: vi.fn(async (_type: string, id: string, value: OwnedPortfolioShare) => { records.set(id, structuredClone(value)); }),
       get: vi.fn(async (id: string) => records.get(id) ?? null),
+      deleteRecord: vi.fn(async (id: string) => { records.delete(id); }),
       listByType: vi.fn(async () => [...records].map(([id, value]) => ({ id, value }))),
     };
     http = {
@@ -109,6 +110,30 @@ describe('encrypted portfolio share owner workflow', () => {
     records.get(`portfolio-share:${id}`)!.expiresAt = '2020-01-01T00:00:00.000Z';
     expect((await service.list('owner-one'))[0].state).toBe('expired');
     await expect(service.link(id, 'owner-one', 'https://example.test')).rejects.toThrow('not active');
+  });
+
+  it('discards an upload that never arrived, even while the server is out, and never a live share', async () => {
+    http.post.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 503 })));
+    await expect(service.create('owner-one', holdings, createdAt, 86400)).rejects.toMatchObject({ status: 503 });
+    const pending = (await service.list('owner-one'))[0];
+    expect(pending.state).toBe('pending');
+    await expect(service.discard(pending.shareId, 'owner-two')).rejects.toThrow('no owner capability');
+    http.delete.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 503 })));
+    await service.discard(pending.shareId, 'owner-one');
+    expect(await service.list('owner-one')).toEqual([]);
+    // The server may have it after all, so it was asked to delete it.
+    expect(http.delete).toHaveBeenCalledOnce();
+    const live = await service.create('owner-one', holdings, createdAt, 86400);
+    await expect(service.discard(live, 'owner-one')).rejects.toThrow('Only a pending share');
+    expect((await service.list('owner-one'))[0].state).toBe('active');
+  });
+
+  it('names the reason of a failure', () => {
+    const copy = (status: number) => shareFailureCopy(new HttpErrorResponse({ status }));
+    expect(copy(503)).toContain('not available right now');
+    expect(copy(429)).toContain('Retry in a minute');
+    expect(copy(410)).toContain('has ended');
+    expect(copy(0)).toContain('Check your connection');
   });
 
   it('does not upload if the vault is locked or saving the owner capability fails', async () => {

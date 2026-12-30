@@ -91,6 +91,15 @@ tr, td, th {
   white-space: nowrap;
   max-width: 160px;
 }
+// A long name ends in dots inside its cell instead of running out of it.
+.pool.widget .clear-link {
+  display: inline-flex;
+  max-width: 100%;
+
+  .pool-name {
+    min-width: 0;
+  }
+}
 
 .height {
   width: 8%;
@@ -450,6 +459,56 @@ tr, td, th {
   table.stacks-on-phone tbody tr:has(> td.height.widget) > td.txs {
     align-self: center;
     padding-left: var(--u-space-3) !important;
+  }
+
+  // The pool gets what height and payments leave free: 46px on the smallest
+  // phone. Logo and name share one clipped line. When the name has no room it
+  // drops to a second line nobody sees, but a screen reader still reads it.
+  // No container query: older iPhones close the page over one when turned.
+  table.stacks-on-phone td.pool.widget .tooltip-custom {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  table.stacks-on-phone td.pool.widget .clear-link,
+  table.stacks-on-phone td.pool.widget .tooltip-custom:not(:has(.clear-link)) {
+    align-content: flex-start;
+    align-items: center;
+    column-gap: var(--u-space-2);
+    display: flex;
+    flex-wrap: wrap;
+    height: var(--u-touch-target);
+    overflow: hidden;
+  }
+
+  // The cell clips what sticks out of it, a ring around the link included.
+  table.stacks-on-phone td.pool.widget .clear-link:focus-visible {
+    outline-offset: -2px;
+  }
+
+  table.stacks-on-phone td.pool.widget img {
+    flex: none;
+    margin-block: calc((var(--u-touch-target) - 22px) / 2);
+  }
+
+  table.stacks-on-phone td.pool.widget .pool-name {
+    flex: 1 1 3.5rem;
+    line-height: var(--u-touch-target);
+    max-width: max-content;
+    min-width: 0;
+    padding-left: 0;
+  }
+
+  // Without a logo of its own the name says more than the stand-in picture,
+  // so here the picture is what drops away.
+  table.stacks-on-phone td.pool.widget .clear-link:has(img[src$="/mining-pools/default.svg"]),
+  table.stacks-on-phone td.pool.widget .tooltip-custom:not(:has(.clear-link)):has(img[src$="/mining-pools/default.svg"]) {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+
+    img {
+      order: 1;
+    }
   }
 }
 

@@ -3,107 +3,64 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ConsensusApiService, VaultDesignTemplate } from './consensus.service';
+import { UpgradeHeadComponent } from './upgrade-head.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { VaultPathComponent } from './vault-path.component';
 
 @Component({
   selector: 'app-vaults-overview',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, VaultPathComponent, UpgradeHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Bitcoin vaults</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Vaults that delay withdrawals so theft can be stopped.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl">Proposals</a>
-          <a class="nav-link" [routerLink]="'/labs/consensus/compare' | relativeUrl">Compare</a>
-          <a class="nav-link active" [routerLink]="'/labs/vaults' | relativeUrl">Vaults</a>
-          <a class="nav-link" [routerLink]="'/labs/vaults/designer' | relativeUrl">Designer</a>
-          <a class="nav-link" [routerLink]="'/labs/vaults/simulate' | relativeUrl">Simulator</a>
-        </nav>
-      </header>
+      <app-upgrade-head on="vaults" heading="Bitcoin vaults" i18n-heading="@@mempool.vaults.bitcoin-vaults" says="Every withdrawal waits, so you can stop a thief." i18n-says="@@mempool.vaults.every-withdrawal-waits-so-you-can"></app-upgrade-head>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
+        <div i18n="@@mempool.common.loading">Loading…</div>
       </div>
 
-      <div *ngIf="error" class="text-muted my-3">
-        Not available right now.
+      <p class="plan" i18n="@@mempool.vaults.plans-only-bitcoin-cannot-enforce">Plans only. Bitcoin cannot enforce these yet, so never lock real coins.</p>
+
+      <div *ngIf="error" class="my-3">
+        <p class="text-muted" role="status" i18n="@@mempool.common.off">Not available right now.</p>
+        <button type="button" class="btn btn-primary" (click)="load()" i18n="@@mempool.common.retry">Retry</button>
       </div>
 
-      <div *ngIf="!loading && templates.length > 0" class="row g-4 mb-4">
-        <div *ngFor="let t of templates" class="col-12 col-lg-6">
-          <div class="card p-4 h-100 bg-body-tertiary border">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-              <div>
-                <h2 class="h5 m-0">{{ t.name }}</h2>
-                <span class="badge bg-secondary">Target: {{ t.proposal_target | uppercase }}</span>
-              </div>
-              
-            </div>
-
-            <p class="small text-muted mb-3">{{ t.description }}</p>
-
-            <div class="row g-2 mb-3">
-              <div class="col-6">
-                <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Wait time</div>
-                  <div class="fw-bold">{{ t.recovery_delay_blocks }} blocks (~{{ (t.recovery_delay_blocks * 10 / 60).toFixed(0) }}h)</div>
-                </div>
-              </div>
-              <div class="col-6">
-                <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Spending keys</div>
-                  <div class="fw-bold">{{ t.hot_key_threshold }} required</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
-              <span class="small text-muted">{{ t.execution_scope }}</span>
-              <a [routerLink]="'/labs/vaults/designer' | relativeUrl" [queryParams]="{proposal:t.proposal_target,delay:t.recovery_delay_blocks}" class="btn btn-sm btn-outline-primary">
-                Open design
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick Action CTA -->
-      <div class="card p-4 bg-body-tertiary border d-flex flex-row justify-content-between align-items-center">
-        <div>
-          <h2 class="h5 mb-1">Design your own vault</h2>
-          <div class="small text-muted">Pick keys, a backup key, and a wait time.</div>
-        </div>
-        <a [routerLink]="'/labs/vaults/designer' | relativeUrl" class="btn btn-primary">
-          Start
-        </a>
-      </div>
+      <ul *ngIf="!loading && templates.length > 0" class="vaults">
+        <li *ngFor="let t of templates">
+          <h2>{{ title(t) }}</h2>
+          <app-vault-path [blocks]="t.recovery_delay_blocks"></app-vault-path>
+          <dl>
+            <div><dt i18n="@@mempool.vaults.keys-to-spend">Keys to spend</dt><dd>{{ t.hot_key_threshold }}</dd></div>
+            <div><dt i18n="@@mempool.vaults.needs">Needs</dt><dd><a [routerLink]="['/labs/consensus' | relativeUrl, t.proposal_target]">{{ t.proposal_target.replace('-', ' ') | uppercase }}</a></dd></div>
+          </dl>
+          <a *ngIf="buildable(t)" [routerLink]="'/labs/vaults/designer' | relativeUrl" [queryParams]="{proposal:t.proposal_target,delay:t.recovery_delay_blocks}" class="btn btn-primary" i18n="@@mempool.vaults.design-this-vault">Design this vault</a>
+        </li>
+      </ul>
     </div>
   `,
   styles: [`
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--u-brand);
-      color: var(--u-brand-contrast);
-    }
+      .plan { background: var(--u-brand-subtle); border: 1px solid var(--u-brand-border); border-radius: 12px; font-weight: 600; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 12px 16px; text-align: center; }
+    .vaults { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); list-style: none; margin: 0; padding: 0; }
+    .vaults > li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: flex; flex-direction: column; padding: 16px; }
+    .vaults h2 { font-size: 18px; font-weight: 700; margin: 0 0 16px; }
+    .vaults dl { margin: 8px 0; }
+    .vaults dl div { align-items: center; display: flex; justify-content: space-between; min-height: 44px; }
+    .vaults dt { color: var(--u-text-secondary); font-weight: 400; }
+    .vaults dd { font-weight: 600; margin: 0; }
+    .vaults dd a { align-items: center; display: inline-flex; min-height: 44px; text-decoration: underline; }
+    .vaults .btn { align-items: center; display: flex; justify-content: center; margin-top: auto; min-height: 48px; text-decoration: none; }
   `],
 })
 export class VaultsOverviewComponent implements OnInit, OnDestroy {
   templates: VaultDesignTemplate[] = [];
   loading = true;
+  readonly title = (t: VaultDesignTemplate): string =>
+    ({ 'bip-119': $localize`:@@mempool.upg-say.simple:Simple vault`, 'bip-347': $localize`:@@mempool.upg-say.repeating:Repeating vault` } as Record<string, string>)[t.proposal_target] ?? t.name;
+  /** Only the CTV vault can be built in the designer, so only that one offers it. */
+  readonly buildable = (t: VaultDesignTemplate): boolean => t.proposal_target === 'bip-119';
   error: string | null = null;
   private sub = new Subscription();
 
@@ -113,6 +70,12 @@ export class VaultsOverviewComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.error = null;
+    this.loading = true;
     this.sub.add(
       this.api.getVaultTemplates$().subscribe({
         next: data => {
@@ -121,7 +84,7 @@ export class VaultsOverviewComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = 'Not available right now.';
+          this.error = $localize`:@@mempool.common.off:Not available right now.`;
           this.loading = false;
           this.cd.markForCheck();
         },

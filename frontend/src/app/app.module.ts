@@ -31,6 +31,7 @@ import { CapAddressPipe } from '@app/shared/pipes/cap-address-pipe/cap-address-p
 import { AppPreloadingStrategy } from '@app/app.preloading-strategy';
 import { ServicesApiServices } from '@app/services/services-api.service';
 import { DatePipe } from '@angular/common';
+import { LostPageComponent } from '@app/universe/lost-page/lost-page.component';
 
 const providers = [
   ElectrsApiService,
@@ -65,7 +66,8 @@ const providers = [
     bootstrap: [AppComponent], imports: [BrowserModule,
         AppRoutingModule,
         BrowserAnimationsModule,
-        SharedModule
+        SharedModule,
+        LostPageComponent
       ],
       providers: [
         provideHttpClient(withInterceptorsFromDi()),

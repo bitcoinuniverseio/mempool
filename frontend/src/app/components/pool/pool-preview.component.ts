@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Inject, LOCALE_ID, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { echarts, EChartsOption } from '@app/graphs/echarts';
+import type { EChartsOption } from '@app/graphs/echarts';
 import { Observable, of } from 'rxjs';
 import { map, switchMap, catchError } from 'rxjs/operators';
 import { PoolStat } from '@interfaces/node-api.interface';
@@ -9,7 +9,7 @@ import { StateService } from '@app/services/state.service';
 import { formatNumber } from '@angular/common';
 import { SeoService } from '@app/services/seo.service';
 import { OpenGraphService } from '@app/services/opengraph.service';
-import { rampStops } from '@app/shared/chart-theme';
+import { rampStops, linearGradient } from '@app/shared/chart-theme';
 
 @Component({
   selector: 'app-pool-preview',
@@ -131,7 +131,7 @@ export class PoolPreviewComponent implements OnInit {
       title: title,
       animation: false,
       color: [
-        new echarts.graphic.LinearGradient(0, 0, 0, 0.65, rampStops('scale')),
+        linearGradient(0, 0, 0, 0.65, rampStops('scale')),
         '#D81B60',
       ],
       grid: {

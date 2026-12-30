@@ -72,8 +72,9 @@ describe('receipt verification presentation', () => {
     expect(component.verdict?.httpStatus).toBe(200);
     expect(component.verificationResult?.key_id).toBe('k1');
     expect(component.requested?.['provider_fee_sats']).toBe(1200);
-    expect(component.stageTitle('verified')).toBe('Signature verified');
-    expect(component.stageExplanation(component.verdict!)).toContain('remain unverified');
+    expect(component.stageTitle('verified')).toBe('The provider signed it');
+    expect([component.wrong, component.unsure]).toEqual([false, false]);
+    expect(component.stageExplanation(component.verdict!)).toContain('does not prove the payment');
   });
 
   it.each([
@@ -97,7 +98,7 @@ describe('receipt verification presentation', () => {
     expect(component.verdict?.httpStatus).toBe(status);
     expect(component.verdict?.result.errors).toEqual(errors);
     expect(component.stageTitle(stage as any)).not.toContain('verified against');
-    expect(component.stageClass(stage as any)).not.toBe('bg-success');
+    expect(component.stageTitle(stage as any)).not.toBe(component.stageTitle('verified'));
     if (stage === 'duplicate') expect(component.verdict?.result.replay?.seen_count).toBe(2);
   });
 
@@ -164,7 +165,7 @@ describe('accelerator directory presentation', () => {
     expect(component.network).toBe('signet');
     expect(component.isExpired(provider as any)).toBe(false);
     expect(component.healthLabel(provider as any)).toContain('Not measured');
-    expect(component.healthClass('unmeasured')).toBe('bg-secondary');
+    expect(component.healthLabel({ ...provider, health_status: 'online' } as any)).toBe('It says: online');
     component.ngOnDestroy();
   });
 
@@ -178,7 +179,7 @@ describe('accelerator directory presentation', () => {
     expect(component.loaded).toBe(false);
     expect(component.loadError).toBeTruthy();
     expect(component.isExpired({ ...provider, expires_at: '2020-01-01T00:00:00.000Z' } as any)).toBe(true);
-    expect(component.healthLabel({ ...provider, expires_at: '2020-01-01T00:00:00.000Z' } as any)).toContain('EXPIRED');
+    expect(component.healthLabel({ ...provider, expires_at: '2020-01-01T00:00:00.000Z' } as any)).toBe('Expired');
     component.ngOnDestroy();
   });
 });

@@ -123,23 +123,26 @@ describe('Node security actual backend contracts and stale evidence', () => {
     expect(page.plan).toBeNull();
     page.ngOnDestroy();
   });
-  it('cannot turn unsupported HTTP200 verification into a Guix verdict and clears pending requests', () => {
-    const request = new Subject<any>(),
-      api: any = { network$: of('signet'), verifyArtifact$: () => request },
-      page = new NodeSecurityArtifactsComponent(api, {
-        markForCheck: vi.fn(),
-      } as any);
-    page.ngOnInit();
-    page.sha256 = 'ab'.repeat(32);
-    page.verify();
-    request.next({ verified: true, state: 'reproducible_build_verified' });
-    expect(page.result).toBeNull();
-    expect(page.error).toContain('Not available');
-    page.verify();
-    page.reset();
-    request.next({ verified: false, state: 'unverified' });
-    expect(page.result).toBeNull();
-    page.ngOnDestroy();
+  it('answers from the two files only, says nothing about who signed, and lets only the newest choice answer', async () => {
+    const page = new NodeSecurityArtifactsComponent({ markForCheck: vi.fn() } as any);
+    // "abc" has a well-known SHA-256.
+    const abc = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+    await page.use(new File(['abc'], 'bitcoin (1).tar.gz'), 'file');
+    expect([page.hash, page.answer]).toEqual([abc, null]);
+    await page.use(new File([abc + '  bitcoin.tar.gz\n'], 'SHA256SUMS'), 'list');
+    expect(page.answer).toEqual({ state: 'same', name: 'bitcoin.tar.gz' });
+    await page.use(new File(['abcd'], 'bitcoin.tar.gz'), 'file');
+    expect(page.answer).toEqual({ state: 'different' });
+    await page.use(new File(['abcd'], 'other.zip'), 'file');
+    expect(page.answer).toEqual({ state: 'missing' });
+    await page.use(new File(['hello'], 'notes.txt'), 'list');
+    expect(page.answer).toBeNull();
+    expect(page.error).toContain('This is not the list');
+    const slow = page.use(new File(['abc'], 'bitcoin.tar.gz'), 'file');
+    await page.use(new File([abc + '  bitcoin.tar.gz\n'], 'SHA256SUMS'), 'list');
+    await slow;
+    expect(page.answer).toEqual({ state: 'same', name: 'bitcoin.tar.gz' });
+    expect(page.loading).toBe(false);
   });
   it('has no executable shared password, fixed port, daemon or resource assumptions', () => {
     const lines = LOCAL_RPC_EXAMPLE.split('\n').filter(
@@ -195,8 +198,8 @@ describe('Node security actual backend contracts and stale evidence', () => {
         }
       );
     const html = await render(NodeSecurityReleasesComponent);
-    expect(html).toContain('Release signature: Not verified');
-    expect(html).toContain('Reproducible build: not checked');
+    expect(html).toContain('Signature not confirmed');
+    expect(html).toContain('We did not rebuild it');
     expect(html).not.toContain('100% REPRODUCED');
     const config = await render(NodeSecurityConfigurationComponent);
     expect(config).toContain('does not check your setup');

@@ -19,9 +19,7 @@ import { ChainReasonListComponent } from './chain-reason-list.component';
     <details *ngIf="capability">
       <summary><span class="summary__label" i18n="@@universe.health.service-details">Service details</span><span class="summary__state">{{ summary(capability) }}</span></summary>
 
-      <p class="note" *ngIf="!readHealth(capability)" i18n="@@universe.health.no-independent">
-        This report carries no independent health check, so the state below is not confirmed.
-      </p>
+      <p class="note" *ngIf="!readHealth(capability)" i18n="@@universe.health.no-independent">There is no separate check, so this state is not confirmed.</p>
 
       <section *ngFor="let row of diagnostics(capability); trackBy: trackById">
         <h4 class="row__name">

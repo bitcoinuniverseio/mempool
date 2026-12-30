@@ -17,10 +17,10 @@ const TOKEN_PROTOCOLS: Readonly<Record<string, TokenKind>> = { runes: 'runes', a
   standalone: true,
   imports: [CommonModule, RouterModule, CollectionCardComponent, TokenRowComponent],
   template: `
-    <section class="ps" *ngIf="collections$ | async as list" aria-label="Top collections">
+    <section class="ps" *ngIf="collections$ | async as list" aria-label="Top collections" i18n-aria-label="@@mempool.show.top-collections">
       <div class="hub-head">
-        <div class="hub-title-row"><h2>Top collections</h2></div>
-        <a class="see-all" routerLink="/collections">See all
+        <div class="hub-title-row"><h2 i18n="@@mempool.show.top-collections">Top collections</h2></div>
+        <a class="see-all" routerLink="/collections"><span i18n="@@mempool.show.see-all">See all</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
       </div>
@@ -30,10 +30,10 @@ const TOKEN_PROTOCOLS: Readonly<Record<string, TokenKind>> = { runes: 'runes', a
       <ng-template #skel><div class="c-grid" aria-hidden="true"><span *ngFor="let s of five" class="skel" style="aspect-ratio:1"></span></div></ng-template>
     </section>
 
-    <section class="ps" *ngIf="tokens$ | async as rows" aria-label="Top tokens">
+    <section class="ps" *ngIf="tokens$ | async as rows" aria-label="Top tokens" i18n-aria-label="@@mempool.show.top-tokens">
       <div class="hub-head">
-        <div class="hub-title-row"><h2>Top tokens</h2></div>
-        <a class="see-all" routerLink="/tokens" [queryParams]="kind === 'runes' ? null : { tab: kind }">See all
+        <div class="hub-title-row"><h2 i18n="@@mempool.show.top-tokens">Top tokens</h2></div>
+        <a class="see-all" routerLink="/tokens" [queryParams]="kind === 'runes' ? null : { tab: kind }"><span i18n="@@mempool.show.see-all">See all</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
       </div>

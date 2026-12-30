@@ -74,6 +74,13 @@
   color: var(--u-text-secondary);
 }
 
+// The answer to what was just searched: a sentence, so sentence case and full size.
+.said {
+  color: var(--u-text-primary);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
 .active {
   background-color: var(--active-bg);
 }
@@ -204,5 +211,6 @@
   font-weight: var(--u-weight-semibold);
   cursor: pointer;
   transition: transform 0.15s ease;
+  @media (pointer: coarse), (max-width: 991.98px) { min-height: var(--u-touch-target); }
   &:hover, &:focus-visible { transform: translateY(-1px); }
 }

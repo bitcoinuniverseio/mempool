@@ -14,9 +14,17 @@ describe('buildDeterministicTxExplanation', () => {
   it('gives plain facts for a confirmed transfer', () => {
     const exp = buildDeterministicTxExplanation({ ...base, status: { confirmed: true, block_height: 100 } }, 105)!;
     expect(exp.kind).toBe('confirmed');
-    expect(exp.amountBtc).toBe('2');
+    expect(exp).toMatchObject({ amount: '2', unit: 'BTC' });
     expect(exp).toMatchObject({ inputs: 1, outputs: 2, feeSats: 1000, blockHeight: 100 });
     expect(exp.headline).toBe('Moved 2 BTC from 1 source to 2 destinations. Confirmed.');
+  });
+
+  it('speaks in sats everywhere when the reader has chosen sats', () => {
+    const tx = { txid: 'aa', fee: 322, weight: 400, size: 100, vin: [{ sequence: 0xffffffff }], vout: [{ value: 9678 }], status: { confirmed: false } } as never;
+    const exp = buildDeterministicTxExplanation(tx, null, null, 'sats')!;
+    expect(exp).toMatchObject({ amount: '9,678', unit: 'sats' });
+    expect(exp.headline).toContain('Moving 9,678 sats from 1 source');
+    expect(exp.plainText).not.toContain('BTC');
   });
 
   it('marks a waiting transaction as pending', () => {

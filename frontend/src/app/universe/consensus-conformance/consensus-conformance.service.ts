@@ -44,7 +44,7 @@ export class ConsensusConformanceApiService {
         this.http.get(this.base + path).pipe(
           map((value) => ({ loading: false, value, error: null })),
           catchError(() =>
-            of({ loading: false, value: null, error: 'Not available right now.' })
+            of({ loading: false, value: null, error: $localize`:@@mempool.common.off:Not available right now.` })
           ),
           startWith({ loading: true, value: null, error: null })
         )

@@ -115,6 +115,16 @@ export function inscriptionArt(inscriptionId: string): string {
   return `${HUB}/ordinals/content/${inscriptionId}`;
 }
 
+/**
+ * A rune's picture, read from its etching by our own node: the transaction's
+ * first inscription when that is an image. The market list names only the
+ * etching, and not every etching has a picture, so the server decides.
+ */
+export function etchingArt(etchingTxid: string | null | undefined): string | null {
+  const txid = etchingTxid?.trim() || '';
+  return /^[0-9a-f]{64}$/.test(txid) && !/^0+$/.test(txid) ? `/api/v1/art/etching/${txid}` : null;
+}
+
 /** Fewer pieces than this and a collection's floor says little about it. */
 const SMALL_COLLECTION = 100;
 
@@ -302,7 +312,7 @@ export class UniverseHubService {
         id: String(row.runeId),
         name: String(row.name || row.ticker),
         symbol: row.symbol || null,
-        image: row.etchingTxid && /^[0-9a-f]{64}$/.test(row.etchingTxid) && !/^0+$/.test(row.etchingTxid) ? inscriptionArt(row.etchingTxid + 'i0') : null,
+        image: etchingArt(row.etchingTxid),
         price: num(row.floorSats),
         volume: num(row.volumeSats),
         holders: num(row.holders),
@@ -357,7 +367,7 @@ export class UniverseHubService {
             trades: null,
             change: null,
             progress: supply && minted !== null ? Math.min(1, minted / supply) : num(row.progress),
-            link: 'https://bitcoinuniverse.io/index/op20?tick=' + encodeURIComponent(String(row.ticker)),
+            link: 'https://bitcoinuniverse.io/trade/op_return/' + encodeURIComponent(String(row.ticker)),
             external: true,
           };
         });
@@ -379,7 +389,7 @@ export class UniverseHubService {
 
 /** Sats as a short BTC string: 0.0272, 1.28, 12.4. */
 export function formatBtc(sats: number | null | undefined): string {
-  if (sats === null || sats === undefined || !Number.isFinite(sats)) {return '–';}
+  if (sats === null || sats === undefined || !Number.isFinite(sats)) {return '?';}
   const btc = sats / 1e8;
   if (btc === 0) {return '0';}
   if (btc >= 100) {return btc.toFixed(0);}
@@ -390,7 +400,7 @@ export function formatBtc(sats: number | null | undefined): string {
 
 /** Compact count: 1.2k, 34k, 1.1M. */
 export function formatCount(value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) {return '–';}
+  if (value === null || value === undefined || !Number.isFinite(value)) {return '?';}
   if (value >= 1e9) {return (value / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';}
   if (value >= 1e6) {return (value / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';}
   if (value >= 1e4) {return Math.round(value / 1e3) + 'k';}
@@ -401,10 +411,10 @@ export function formatCount(value: number | null | undefined): string {
 /**
  * Sats as a short unit price: 51k sats, 2.25 sats, 0.63 sats. A price too
  * small to show at two decimals reads "<0.01 sats" rather than a false zero,
- * and no price at all reads as a dash.
+ * and a price nobody gave us reads "Not known".
  */
 export function formatSats(value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value) || value <= 0) {return '–';}
+  if (value === null || value === undefined || !Number.isFinite(value) || value <= 0) {return 'Not known';}
   if (value < 0.01) {return '<0.01 sats';}
   if (value >= 1e8) {return formatBtc(value) + ' BTC';}
   if (value >= 1000) {return formatCount(value) + ' sats';}

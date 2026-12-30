@@ -36,7 +36,7 @@
     </div>
   </app-chain-showcase>
   <ng-template #statDash>
-    <strong *ngIf="s.vm; else statLoading" aria-label="Not available">–</strong>
+    <strong *ngIf="s.vm; else statLoading" aria-label="Not available">?</strong>
     <ng-template #statLoading><strong class="cd-skel" aria-label="Loading"></strong></ng-template>
   </ng-template>
 

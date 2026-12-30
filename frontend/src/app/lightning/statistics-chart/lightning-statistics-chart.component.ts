@@ -1,7 +1,7 @@
 import { Subject as ScopeSubject } from 'rxjs';
 import { lightningReadScope } from '../lightning-read-scope';
 import { Component, Inject, Input, LOCALE_ID, OnInit, HostBinding, OnChanges, SimpleChanges , OnDestroy } from '@angular/core';
-import { echarts, EChartsOption } from '@app/graphs/echarts';
+import type { EChartsOption } from '@app/graphs/echarts';
 import { Observable } from 'rxjs';
 import { map, startWith, tap } from 'rxjs/operators';
 import { SeoService } from '@app/services/seo.service';
@@ -14,7 +14,7 @@ import { LightningApiService } from '@app/lightning/lightning-api.service';
 import { AmountShortenerPipe } from '@app/shared/pipes/amount-shortener.pipe';
 import { isMobile } from '@app/shared/common.utils';
 import { StateService } from '@app/services/state.service';
-import { chartChrome, chartDataZoomStyle, rampStops } from '@app/shared/chart-theme';
+import { chartChrome, chartDataZoomStyle, rampStops, linearGradient } from '@app/shared/chart-theme';
 
 @Component({
   selector: 'app-lightning-statistics-chart',
@@ -153,7 +153,7 @@ export class LightningStatisticsChartComponent implements OnDestroy, OnInit, OnC
       animation: false,
       color: [
         chartChrome().series[3],
-        new echarts.graphic.LinearGradient(0, 0.75, 0, 1, rampStops('a', 'AA')),
+        linearGradient(0, 0.75, 0, 1, rampStops('a', 'AA')),
       ],
       grid: {
         height: this.widget ? ((this.height || 120) - 60) : undefined,

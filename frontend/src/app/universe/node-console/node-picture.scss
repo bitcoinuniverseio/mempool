@@ -1,0 +1,291 @@
+:host { display: block; }
+
+.np-page { padding-block: var(--u-space-5) var(--u-space-7); }
+
+.np-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--u-space-3);
+  justify-content: space-between;
+  margin-bottom: var(--u-space-4);
+
+  h1 { margin: 0; }
+}
+
+.np-card {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-lg);
+  margin-bottom: var(--u-space-4);
+  padding: var(--u-space-5);
+}
+
+.np-button {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--u-border-strong);
+  border-radius: var(--u-radius-pill);
+  color: var(--u-text-primary);
+  display: inline-flex;
+  font-weight: 600;
+  gap: var(--u-space-2);
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 var(--u-space-4);
+  text-decoration: none;
+
+  &:hover { background: var(--u-surface-hover); color: var(--u-text-primary); }
+
+  &.main { background: var(--u-brand); border-color: var(--u-brand); color: var(--u-brand-contrast); }
+  &.main:hover { background: var(--u-brand-hover); }
+  &:disabled { opacity: 0.7; }
+}
+
+.np-wait {
+  align-items: center;
+  color: var(--u-text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--u-space-3);
+  justify-content: center;
+  min-height: 14rem;
+  text-align: center;
+
+  img { opacity: 0.6; }
+}
+
+.np-ring {
+  animation: np-turn 1s linear infinite;
+  border: 3px solid var(--u-border-strong);
+  border-radius: 50%;
+  border-top-color: var(--u-brand);
+  height: 2rem;
+  width: 2rem;
+}
+
+@keyframes np-turn { to { transform: rotate(360deg); } }
+
+.np-stale { align-items: center; display: flex; flex-wrap: wrap; gap: var(--u-space-3); justify-content: space-between; }
+
+// The node: Bitcoin in the middle, one dot for each connection.
+.np-now { align-items: center; display: flex; flex-wrap: wrap; gap: var(--u-space-5); }
+
+.np-net {
+  flex: 0 0 auto;
+  height: 13rem;
+  position: relative;
+  width: 13rem;
+
+  svg { display: block; height: 100%; width: 100%; }
+  line { stroke: var(--u-border-strong); stroke-width: 1.5; }
+  circle { fill: var(--u-chart-1); }
+  circle.in { fill: var(--u-chart-2); }
+
+  img {
+    border-radius: 50%;
+    inset: 0;
+    margin: auto;
+    outline: 4px solid var(--np-tone, var(--u-border-strong));
+    outline-offset: 4px;
+    position: absolute;
+  }
+}
+
+.np-tone-ready { --np-tone: var(--success); }
+.np-tone-behind { --np-tone: var(--u-state-pending); }
+.np-tone-silent { --np-tone: var(--u-state-unavailable); }
+
+.np-say { flex: 1 1 14rem; min-width: 0; }
+
+.np-verdict {
+  align-items: center;
+  color: var(--np-tone);
+  display: flex;
+  font-weight: 600;
+  gap: var(--u-space-2);
+  margin: 0;
+}
+
+.np-height { font-size: clamp(1.75rem, 8vw, 2.75rem); font-weight: 700; line-height: 1.2; margin: 0; }
+.np-sub { color: var(--u-text-secondary); margin: 0 0 var(--u-space-4); }
+
+.np-tiles {
+  display: grid;
+  gap: var(--u-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  list-style: none;
+  margin: 0 0 var(--u-space-4);
+  padding: 0;
+}
+
+.np-tile {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-lg);
+  padding: var(--u-space-4);
+
+  fa-icon { color: var(--u-chart-1); font-size: 1.25rem; }
+  strong { display: block; font-size: 1.5rem; }
+  span { color: var(--u-text-secondary); }
+}
+
+.np-fill {
+  background: var(--u-surface-sunken);
+  border: 1px solid var(--u-border-strong);
+  border-radius: var(--u-radius-pill);
+  height: 0.75rem;
+  margin-top: var(--u-space-3);
+  overflow: hidden;
+
+  i { background: var(--u-chart-1); display: block; height: 100%; }
+}
+
+.np-fold {
+  border-top: 1px solid var(--u-border);
+
+  summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; padding: 0.75rem 0; }
+  h2 { font-size: 1rem; margin: var(--u-space-4) 0 var(--u-space-2); }
+}
+
+.np-list {
+  display: grid;
+  gap: 0 var(--u-space-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  margin: 0;
+
+  div {
+    border-bottom: 1px solid var(--u-divider);
+    display: flex;
+    gap: var(--u-space-4);
+    justify-content: space-between;
+    padding: var(--u-space-2) 0;
+  }
+
+  dt { color: var(--u-text-secondary); font-weight: 400; }
+  dd { margin: 0; overflow-wrap: anywhere; text-align: right; }
+}
+
+.np-rules { margin: 0; padding-left: 1.25rem; }
+
+// Questions.
+.np-search {
+  max-width: 24rem;
+  position: relative;
+  width: 100%;
+
+  fa-icon { color: var(--u-text-secondary); left: 1rem; position: absolute; top: 0.6rem; }
+
+  input { border-radius: var(--u-radius-pill); padding: 0 1rem 0 2.75rem; }
+}
+
+// The browser's own hint colour is too faint on the dark page.
+.np-search input::placeholder { color: var(--u-text-secondary); opacity: 1; }
+
+.np-search input,
+.np-box input,
+.np-box select {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border-strong);
+  color: var(--u-text-primary);
+  font-size: 1rem;
+  min-height: 2.75rem;
+  width: 100%;
+}
+
+.np-group { font-size: 1rem; margin: var(--u-space-5) 0 var(--u-space-3); }
+
+.np-asks {
+  display: grid;
+  gap: var(--u-space-3);
+  grid-auto-flow: dense;
+  grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - var(--u-space-3)), 13rem), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  > li { display: grid; min-width: 0; }
+  > .np-open { grid-column: 1 / -1; }
+}
+
+.np-ask {
+  align-content: start;
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-lg);
+  color: var(--u-text-primary);
+  display: grid;
+  gap: var(--u-space-2);
+  min-height: 7rem;
+  padding: var(--u-space-4);
+  text-align: left;
+
+  fa-icon { color: var(--u-chart-1); font-size: 1.25rem; }
+  strong { font-size: 1.25rem; line-height: 1.2; overflow-wrap: anywhere; }
+
+  &:hover { background: var(--u-surface-hover); }
+  &[aria-expanded='true'] { border-color: var(--u-brand); box-shadow: inset 0 0 0 1px var(--u-brand); }
+}
+
+.np-open {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-brand);
+  border-radius: var(--u-radius-lg);
+  padding: var(--u-space-4);
+
+  h3 { font-size: 1.125rem; margin: 0; }
+  p { margin: 0; }
+  form { display: grid; gap: var(--u-space-3); margin: 0; }
+}
+
+.np-panel { display: grid; gap: var(--u-space-3); justify-items: start; min-width: 0; }
+.np-panel > * { max-width: 100%; }
+.np-panel form { width: min(100%, 32rem); }
+.np-panel details { width: 100%; }
+.np-panel summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; padding: 0.75rem 0; }
+
+.np-top { align-items: start; display: flex; gap: var(--u-space-3); justify-content: space-between; width: 100%; }
+
+.np-close {
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: var(--u-text-primary);
+  flex: 0 0 auto;
+  height: 2.75rem;
+  margin: -0.5rem -0.5rem 0 0;
+  width: 2.75rem;
+
+  &:hover { background: var(--u-surface-hover); }
+}
+
+.np-ways { display: flex; flex-wrap: wrap; gap: var(--u-space-3); }
+
+.np-answer { font-size: 1.5rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.np-soft { color: var(--u-text-secondary); }
+.np-bad { color: var(--u-state-unavailable); }
+.np-box label { display: block; font-weight: 600; margin-bottom: var(--u-space-1); }
+.np-box input, .np-box select { border-radius: var(--u-radius-md); padding: 0 var(--u-space-3); }
+.np-box [aria-invalid='true'] { border-color: var(--u-state-unavailable); }
+
+.np-json {
+  background: var(--u-surface-sunken);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-md);
+  color: var(--u-text-primary);
+  font-size: var(--u-text-sm);
+  margin: 0;
+  max-height: 24rem;
+  overflow: auto;
+  padding: var(--u-space-3);
+  width: 100%;
+}
+
+@media (max-width: 575.98px) {
+  .np-net { margin-inline: auto; }
+  .np-say { text-align: center; }
+  .np-verdict { justify-content: center; }
+  .np-ask { padding: var(--u-space-3); }
+}
+
+@media (prefers-reduced-motion: reduce) { .np-ring { animation-duration: 4s; } }

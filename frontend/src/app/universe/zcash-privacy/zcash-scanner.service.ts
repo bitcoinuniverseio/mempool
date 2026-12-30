@@ -21,7 +21,7 @@ export class ZcashScannerService {
   return {promise,cancel:()=>{cleanup();rejectPending?.(new Error('Scanning cancelled.'));}};
  }
  async publicBlocks(network:string,start:number,end:number,previous:string|undefined,signal:AbortSignal):Promise<any> {
-  if(!['mainnet','testnet'].includes(network)||!Number.isInteger(start)||!Number.isInteger(end)||start<1||end<start||end-start>=10)throw new Error('Choose an interval of 1–10 positive block heights.');
+  if(!['mainnet','testnet'].includes(network)||!Number.isInteger(start)||!Number.isInteger(end)||start<1||end<start||end-start>=10)throw new Error('Choose an interval of 1 to 10 positive block heights.');
   const query=new URLSearchParams({network,start:String(start),end:String(end)});if(previous)query.set('previous',previous);
   const response=await fetch(new URL('api/v1/zcash/privacy/blocks?'+query,document.baseURI),{signal,cache:'no-store'});
   if(!response.ok){let message='Owned Zcash public block source unavailable.';try{const error=await response.json();if(typeof error.error==='string')message=error.error;}catch{}throw new Error(message);}

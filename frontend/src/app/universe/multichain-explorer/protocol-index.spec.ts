@@ -26,7 +26,7 @@ describe('the chain protocols index, read as a designed page', () => {
     expect(blocked.releaseLabel).toBe('Not yet verified');
     expect(blocked.releaseTone).toBe('unavailable');
     expect(blocked.authorityId).toBe('ord-dogecoin');
-    expect(blocked.coverageLabel).toBe('Coverage not established');
+    expect(blocked.coverageLabel).toBe('History unknown');
   });
 
   it('turns each authority record into a verdict with its evidence beside it', () => {
@@ -45,7 +45,7 @@ describe('the chain protocols index, read as a designed page', () => {
     expect(confirmed?.failureCode).toBe('blockbook-unconfigured');
 
     const mempool = byKey.get('mempool');
-    expect(mempool?.stateLabel).toBe('Configured, not polling');
+    expect(mempool?.stateLabel).toBe('Set up, not running');
     expect(mempool?.checkpointHeight?.exact).toBe('6351906');
 
     const protocol = byKey.get('protocolAuthority');

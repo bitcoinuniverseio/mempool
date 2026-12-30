@@ -62,14 +62,14 @@ describe('protocol row state', () => {
 
   it('reads a reachable but unqualified protocol as Unqualified, never Ready or Not stated', () => {
     const row = rowFor('drc20', envelope([protocol({ qualification: 'unqualified', degradedReasons: ['protocol-history-partial'] })]));
-    expect(row.stateLabel).toBe('Unqualified');
+    expect(row.stateLabel).toBe('Not verified');
     expect(row.tone).toBe('partial');
     expect(row.reasons.map(r => r.code)).toEqual(['protocol-unqualified', 'protocol-history-partial']);
   });
 
   it('reads a previously ready row whose observation aged out as Stale', () => {
     const row = rowFor('drc20', envelope([protocol({ observedAt: OLD })]));
-    expect(row.stateLabel).toBe('Stale');
+    expect(row.stateLabel).toBe('Not up to date');
     expect(row.tone).toBe('partial');
     expect(row.reasons.map(r => r.code)).toEqual(['authority-observation-stale']);
     expect(protocolRowState(protocol({ stale: true }), NOW).state).toBe('stale');
@@ -77,13 +77,13 @@ describe('protocol row state', () => {
 
   it('reads a ready row whose latest refresh failed as Degraded, not Ready', () => {
     const row = rowFor('drc20', envelope([protocol({ lastFailureKind: 'timeout' })]));
-    expect(row.stateLabel).toBe('Degraded');
+    expect(row.stateLabel).toBe('Partly working');
     expect(row.reasons.map(r => r.code)).toEqual(['latest-refresh-failed:timeout']);
   });
 
   it('reads pending qualification as Degraded with the pending reason', () => {
     const row = rowFor('drc20', envelope([protocol({ qualification: 'unknown' })]));
-    expect(row.stateLabel).toBe('Degraded');
+    expect(row.stateLabel).toBe('Partly working');
     expect(row.reasons.map(r => r.code)).toEqual(['protocol-qualification-pending']);
   });
 
@@ -91,7 +91,7 @@ describe('protocol row state', () => {
     const rows = readProtocolCoverage(envelope([protocol()], 'invalid'), DOGE, NOW);
     expect(rows.every(r => r.stateLabel === 'Not stated' && r.tone === 'neutral')).toBe(true);
     expect(rows[0].reasons.map(r => r.code)).toEqual(['health-contract-invalid']);
-    expect(rows[0].reasons[0].text).toContain('validation');
+    expect(rows[0].reasons[0].text).toContain('could not be checked');
   });
 
   it('keeps the four Dogecoin tabs and gives each its own verdict in a mixed result', () => {
@@ -102,13 +102,13 @@ describe('protocol row state', () => {
       protocol({ protocolId: 'dunes', availability: 'unavailable', qualification: 'unknown', degradedReasons: ['authority-capability-disabled'] }),
     ]), DOGE, NOW);
     expect(rows.map(r => [r.routeId, r.stateLabel])).toEqual([
-      ['doginals', 'Ready'], ['drc20', 'Degraded'], ['doge-tap', 'Ready'], ['dunes', 'Unavailable'],
+      ['doginals', 'Ready'], ['drc20', 'Partly working'], ['doge-tap', 'Ready'], ['dunes', 'Unavailable'],
     ]);
     expect(rows[2].reasons.map(r => r.kind)).toEqual(['limit']);
   });
 
   it('attributes an aggregate reason to its protocol and reads a bucket failure class', () => {
-    expect(describeChainReason('dunes:authority-capability-disabled').text).toMatch(/^Dunes: The running index/);
+    expect(describeChainReason('dunes:authority-capability-disabled').text).toMatch(/^Dunes: This protocol is not switched on/);
     expect(describeChainReason('dunes:authority-capability-disabled').kind).toBe('fault');
     expect(describeChainReason('bucket-view-timeout').text).toBe('The pending buckets could not be read: timeout.');
     expect(describeChainReason('latest-refresh-failed:invalid-response').text).toBe('The latest refresh failed: invalid response.');

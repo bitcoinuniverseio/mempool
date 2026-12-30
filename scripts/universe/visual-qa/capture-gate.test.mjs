@@ -71,7 +71,9 @@ async function ask(state, path) {
   return { answer, sent, unmatched: context._unmatchedFixtureErrors };
 }
 
-test('a page whose socket is late gets the same first answer over HTTP', async () => {
+test('a page whose socket is late gets the same first answer over HTTP', async (t) => {
+  // Each answer is stamped when it is made. With a running clock the two could differ by a millisecond.
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   const { answer, sent, unmatched } = await ask('populated', '/api/v1/init-data');
   assert.deepEqual(unmatched, []);
   assert.deepEqual(JSON.parse(JSON.stringify(answer.json)), sent[0]);

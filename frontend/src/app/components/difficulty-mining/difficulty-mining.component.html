@@ -5,7 +5,7 @@
       <app-load-status *ngIf="state.status !== 'data'" [state]="state" label="difficulty adjustment" minHeight="76px" (retry)="onRetry()"></app-load-status>
       <div class="difficulty-adjustment-container" *ngIf="(state.status === 'data' || state.status === 'stale') && state.value as epochData">
         <div class="item">
-          <h5 class="card-title" i18n="difficulty-box.remaining">Remaining</h5>
+          <h3 class="card-title" i18n="difficulty-box.remaining">Remaining</h3>
           <div class="card-text">
             <ng-container *ngTemplateOutlet="epochData.remainingBlocks === 1 ? blocksSingular : blocksPlural; context: {$implicit: epochData.remainingBlocks }"></ng-container>
             <ng-template #blocksPlural let-i i18n="shared.blocks">{{ i }} <span class="shared-block">blocks</span></ng-template>
@@ -14,7 +14,7 @@
           <div class="symbol"><app-time kind="until" [time]="epochData.estimatedRetargetDate" [fastRender]="true" [precision]="1"></app-time></div>
         </div>
         <div class="item">
-          <h5 class="card-title" i18n="difficulty-box.estimate">Next change</h5>
+          <h3 class="card-title" i18n="difficulty-box.estimate">Next change</h3>
           <div class="card-text" [ngStyle]="{'color': epochData.colorAdjustments}">
             <span *ngIf="epochData.change > 0; else arrowDownDifficulty" >
               <fa-icon class="retarget-sign" [icon]="['fas', 'caret-up']" [fixedWidth]="true"></fa-icon>
@@ -38,14 +38,14 @@
           </div>
         </div>
         <div class="item" *ngIf="showProgress">
-          <h5 class="card-title" i18n="difficulty-box.current-period">Current Period</h5>
+          <h3 class="card-title" i18n="difficulty-box.current-period">Current Period</h3>
           <div class="card-text">{{ epochData.progress | number: '1.2-2' }} <span class="symbol">%</span></div>
           <div class="progress small-bar">
             <div class="progress-bar" role="progressbar" style="width: 15%; background-color: var(--primary)" [ngStyle]="{'width': epochData.base}">&nbsp;</div>
           </div>
         </div>
         <div class="item" *ngIf="showHalving">
-          <h5 class="card-title" i18n="universe.difficulty.next-halving">Next halving</h5>
+          <h3 class="card-title" i18n="universe.difficulty.next-halving">Next halving</h3>
           <div class="card-text" i18n-ngbTooltip="mining.average-fee" [ngbTooltip]="halvingBlocksLeft" [tooltipContext]="{ epochData: epochData }" placement="bottom">
             <span>{{ timeUntilHalving | date }}</span>
             <div class="symbol" *ngIf="blocksUntilHalving === 1; else approxTime">

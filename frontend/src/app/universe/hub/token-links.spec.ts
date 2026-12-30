@@ -30,6 +30,14 @@ describe('token links', () => {
     expect(router.parseUrl(address).root.children['primary'].segments.map(s => s.path)).toEqual(['rune', '840000:41']);
   });
 
+  it('opens the token itself in the market, not a list that forgets which one was asked for', async () => {
+    const row = { ticker: 'A/B 50%', id: '2:0', name: 'DIESEL' };
+    const hub = new UniverseHubService({ get: () => of({ data: [row] }) } as never);
+    // The market reads the token from the path. It has no `tick` parameter.
+    expect((await firstValueFrom(hub.op20$()))![0].link).toBe('https://bitcoinuniverse.io/trade/op_return/A%2FB%2050%25');
+    expect((await firstValueFrom(hub.alkanes$()))![0].link).toBe('https://bitcoinuniverse.io/trade/alkanes/2%3A0');
+  });
+
   it('keeps a Zcash name of any characters whole', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const router = TestBed.inject(Router);

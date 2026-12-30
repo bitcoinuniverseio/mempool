@@ -1,0 +1,27 @@
+/* On a wide screen the heading stands over its card. */
+.page-head, .nav-tabs { margin-inline: auto; max-width: clamp(720px, 63.0857vw, 972px); }
+@media (min-width: 768px) { .page-head { text-align: center; } .page-head .summary { margin-inline: auto; } }
+.panel { align-items: center; border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); margin-inline: auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
+.panel h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+.panel p { margin: 0; overflow-wrap: anywhere; }
+.drop.over { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+.picture { color: var(--u-text-secondary); fill: none; max-width: clamp(400px, 38.0952vw, 560px); stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+.picture .hot { stroke: var(--u-brand); }
+.btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; }
+label.btn { cursor: pointer; }
+label.btn:focus-within { outline: 3px solid var(--u-focus-ring); outline-offset: 2px; }
+.help { align-items: flex-start; color: var(--u-text-secondary); display: flex; gap: 8px; text-align: left; }
+.help svg { fill: none; flex: none; height: 22px; stroke: currentColor; stroke-linecap: round; stroke-width: 2; width: 22px; }
+details { width: 100%; }
+summary { align-items: center; color: var(--u-text-primary); cursor: pointer; display: flex; font-weight: 600; justify-content: center; min-height: 44px; }
+form { display: grid; gap: 12px; margin-top: 8px; text-align: left; }
+form label { color: var(--u-text-primary); font-weight: 700; margin: 0 0 -6px; }
+textarea.form-control { font-family: var(--font-family-monospace, monospace); overflow-wrap: anywhere; resize: vertical; }
+.mark { color: var(--u-text-secondary); fill: none; height: 72px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; width: 72px; }
+.valid .mark { color: var(--u-state-proven); }
+.warnings .mark { color: var(--u-state-pending); }
+.invalid .mark { color: var(--u-state-unavailable); }
+.go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+app-fact-list { text-align: left; }
+.answer:focus-visible { outline: 3px solid var(--u-focus-ring); outline-offset: 2px; }
+.answer:focus:not(:focus-visible) { outline: 0; }

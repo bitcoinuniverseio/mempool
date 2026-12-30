@@ -280,29 +280,7 @@ h1 {
     .recon-why p { margin: 0.25rem 0 0; }
   }
 
-  ::ng-deep .recon-status {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.75rem;
-    margin-bottom: 0.5rem;
-  }
-
-  ::ng-deep .recon-chip {
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 0.15rem 0.6rem;
-    border-radius: var(--u-radius-pill);
-    background: var(--u-state-neutral-surface);
-    color: var(--u-state-neutral);
-    border: 1px solid var(--u-state-neutral-border);
-
-    &[data-state='COMPLETE_AT_OBSERVED_TIP'] { background: var(--u-state-proven-surface); color: var(--u-state-proven); border-color: var(--u-state-proven-border); }
-    &[data-state='PARTIAL'] { background: var(--u-state-partial-surface); color: var(--u-state-partial); border-color: var(--u-state-partial-border); }
-    &[data-state='INVALIDATED'], &[data-state='BLOCKED'] { background: var(--u-state-unavailable-surface); color: var(--u-state-unavailable); border-color: var(--u-state-unavailable-border); }
-  }
-
-  ::ng-deep .recon-step { color: var(--u-text-secondary, inherit); font-size: 0.9rem; }
+  ::ng-deep .recon-step { margin-bottom: 0.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
   ::ng-deep .recon-bar {
     height: 0.4rem;
@@ -315,28 +293,55 @@ h1 {
   ::ng-deep .recon-hint { color: var(--u-text-secondary, inherit); font-size: 0.85rem; margin-bottom: 0.75rem; }
 
   ::ng-deep .recon-total {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--u-space-2);
     margin-bottom: 0.75rem;
   }
 
-  ::ng-deep .recon-total-n { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  ::ng-deep .recon-tile {
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--u-border);
+    border-radius: var(--u-radius-lg, 14px);
+  }
+
+  ::ng-deep .recon-held { background: var(--u-surface-sunken); }
+
+  ::ng-deep .recon-total-n { font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; small { font-size: 0.875rem; font-weight: 600; } }
   ::ng-deep .recon-total-l { color: var(--u-text-secondary, inherit); font-size: 0.85rem; }
 
-  ::ng-deep .recon-table {
-    font-size: 0.9rem;
-    font-variant-numeric: tabular-nums;
-    td, th { vertical-align: middle; }
-    th { font-size: 0.75rem; font-weight: 600; color: var(--u-text-secondary, inherit); border-top: 0; }
+  ::ng-deep .recon-list {
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.25rem 1rem;
+      padding: 0.75rem 0;
+      border-top: 1px solid var(--u-border);
+    }
+
+    small { display: block; color: var(--u-text-secondary, inherit); font-size: 0.85rem; }
   }
 
   ::ng-deep .recon-coin a { font-family: var(--u-font-data); white-space: nowrap; }
+  ::ng-deep .recon-amount { margin-left: auto; font-variant-numeric: tabular-nums; text-align: right; }
+
+  ::ng-deep .recon-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0.75rem 0;
+    dt { color: var(--u-text-secondary, inherit); font-weight: 400; }
+    dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  }
+  ::ng-deep .recon-raw { margin: 0.5rem 0 0; max-height: 20rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 
   ::ng-deep .recon-proof {
     margin-top: 0.75rem;
     color: var(--u-text-secondary, inherit);
-    > summary { cursor: pointer; font-weight: 600; margin-bottom: 0.5rem; }
+    > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; }
     p { margin-bottom: 0.5rem; }
   }
 }
@@ -356,7 +361,7 @@ h1 {
   box-shadow: var(--u-shadow-sm);
 
   @media (min-width: 768px) {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(max-content, 1fr) fit-content(27rem) auto;
     padding: 1.5rem 1.75rem;
   }
 }
@@ -387,6 +392,14 @@ h1 {
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+
+  // Keeps the unit beside the amount on the smallest phones.
+  @media (max-width: 359.98px) { font-size: 1.25rem; }
+}
+
+.address-hero-fiat {
+  color: var(--u-text-secondary, var(--transparent-fg));
+  font-weight: 600;
 }
 
 .address-hero-pending {
@@ -398,7 +411,7 @@ h1 {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 2rem;
+  gap: 0.5rem 1.5rem;
   margin: 0;
 
   dd {
@@ -481,6 +494,7 @@ h1 {
   button {
     min-height: 38px;
     padding: 0 1rem;
+    @media (pointer: coarse), (max-width: 991.98px) { min-height: var(--u-touch-target); }
     border: 0;
     border-radius: 999px;
     background: transparent;
@@ -583,4 +597,17 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
   .address-insights li { animation: none; }
+}
+
+.activity-missing {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--u-text-secondary);
+
+  p { margin: 0 0 1rem; }
+
+  a.btn {
+    display: inline-flex;
+    align-items: center;
+  }
 }

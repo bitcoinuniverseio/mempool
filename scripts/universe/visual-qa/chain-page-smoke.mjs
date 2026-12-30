@@ -35,14 +35,10 @@ import {
   auditRelease,
   auditSectionPage,
 } from './chain-page-audit.mjs';
+import { readArgs } from './qa-args.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const args = Object.fromEntries(
-  process.argv.slice(2).map((a) => {
-    const [k, v] = a.replace(/^--/, '').split('=');
-    return [k, v ?? true];
-  }),
-);
+const args = readArgs(import.meta.url, ['origin', 'out', 'release']);
 
 const ORIGIN = String(args.origin || 'https://explorer.bitcoinuniverse.io').replace(/\/$/, '');
 const EXPECTED_RELEASE = typeof args.release === 'string' ? args.release : null;
@@ -198,8 +194,16 @@ async function visitAndCollect(context, path, screenshotName, reader) {
       .waitForSelector('main h1, .chain-page h1, .title-block h1', { timeout: 15_000 })
       .catch(() => {});
     if (path === '/dogecoin' || path === '/zcash') {
+      // The grey placeholder has a row too. Waiting for any row read the page
+      // before its blocks had arrived and reported a full strip as empty.
       await page
-        .waitForSelector('.timeline-panel .timeline-row, .timeline-panel .notice.empty', { timeout: 15_000 })
+        .waitForSelector('.timeline-panel .timeline-shell:not(.loading) .timeline-row, .timeline-panel .notice.empty', { timeout: 15_000 })
+        .catch(() => {});
+    }
+    if (path.endsWith('/mining')) {
+      // Same here: the heading comes first, the blocks a few seconds later.
+      await page
+        .waitForFunction(() => document.querySelector('.chain-page') && !document.querySelector('.chain-page[aria-busy="true"], .chain-page .timeline-shell.loading'), null, { timeout: 15_000 })
         .catch(() => {});
     }
     const facts = await page.evaluate(reader);

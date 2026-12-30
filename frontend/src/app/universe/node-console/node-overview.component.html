@@ -1,243 +1,107 @@
-<div class="container-xl node-console">
-  <header class="page-head">
-    <h1 i18n="node.overview.heading">This node</h1>
-    <p class="lede" i18n="node.overview.lede">
-      What our node runs, how far it has synced, and its rules.
-    </p>
-    <nav class="crumbs">
-      <a [routerLink]="'/node/rpc' | relativeUrl" i18n="node.overview.to-rpc">Ask it something</a>
-    </nav>
+<div class="container-xl np-page">
+  <header class="np-head">
+    <h1 i18n="node.overview.heading2">Our Bitcoin node</h1>
+    <a class="np-button" [routerLink]="'/node/rpc' | relativeUrl"><fa-icon [icon]="icons.ask" aria-hidden="true"></fa-icon><span i18n="node.overview.to-rpc2">Ask it</span></a>
   </header>
 
-  <p class="error" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="loading" role="status" *ngIf="loading && !overview" i18n="node.overview.loading">
-    Loading…
-  </p>
+  <div class="np-card np-wait" role="status" *ngIf="loading && !overview">
+    <span class="np-ring" aria-hidden="true"></span>
+    <span i18n="node.overview.loading2">Asking the node…</span>
+  </div>
+
+  <div class="np-card np-wait" *ngIf="error && !overview">
+    <img src="/resources/bitcoin-logo.png" width="64" height="64" alt="">
+    <strong role="alert">{{ error }}</strong>
+    <button type="button" class="np-button" (click)="start()" i18n="node.overview.again">Try again</button>
+  </div>
 
   <ng-container *ngIf="overview as node">
-    <p class="headline" *ngIf="health as line" [attr.data-health]="line.health" role="status">
-      {{ line.text }}
-    </p>
+    <div class="np-card np-stale" *ngIf="error">
+      <span role="alert" i18n="node.overview.stale">Could not refresh. These are the last numbers.</span>
+      <button type="button" class="np-button" (click)="start()" i18n="node.overview.again">Try again</button>
+    </div>
 
-    <p class="answered" *ngIf="answered.ready < answered.total" i18n="node.overview.partial">
-      {{ answered.ready }} of {{ answered.total }} sections loaded.
-    </p>
-
-    <section class="identity" *ngIf="node.network as network">
-      <h2 i18n="node.overview.identity-heading">What it is</h2>
-      <p class="section-down" *ngIf="network.state !== 'ready'">Not available right now.</p>
-      <dl class="facts" *ngIf="network.data as info">
-        <div>
-          <dt i18n="node.overview.fact-client">Client</dt>
-          <dd><code>{{ info.subversion }}</code></dd>
-        </div>
-        <div>
-          <dt i18n="node.overview.fact-version">Version</dt>
-          <dd>{{ info.version }}</dd>
-        </div>
-        <div>
-          <dt i18n="node.overview.fact-protocol">Protocol</dt>
-          <dd>{{ info.protocolVersion }}</dd>
-        </div>
-        <div>
-          <dt i18n="node.overview.fact-reachable">Reachable networks</dt>
-          <dd>
-            <span *ngIf="info.reachable.length">{{ info.reachable.join(', ') }}</span>
-            <span *ngIf="!info.reachable.length" class="unnamed" i18n="node.overview.none-reachable">none</span>
-          </dd>
-        </div>
-      </dl>
+    <section class="np-card np-now" [ngClass]="tone">
+      <div class="np-net">
+        <svg viewBox="0 0 200 200" role="img" [attr.aria-label]="netLabel">
+          <line *ngFor="let spoke of ring" x1="100" y1="100" [attr.x2]="spoke.x" [attr.y2]="spoke.y"></line>
+          <circle *ngFor="let spoke of ring" [attr.cx]="spoke.x" [attr.cy]="spoke.y" r="6" [class.in]="spoke.inbound"></circle>
+        </svg>
+        <img src="/resources/bitcoin-logo.png" width="72" height="72" alt="">
+      </div>
+      <div class="np-say">
+        <p class="np-verdict"><fa-icon [icon]="health?.health === 'ready' ? icons.good : icons.wait" aria-hidden="true"></fa-icon>{{ verdict }}</p>
+        <ng-container *ngIf="node.chain.data as chain">
+          <p class="np-height">{{ chain.blocks | number }}</p>
+          <p class="np-sub">
+            <ng-container *ngIf="chain.chain === 'main'" i18n="node.overview.newest">Newest block</ng-container>
+            <ng-container *ngIf="chain.chain !== 'main'" i18n="node.overview.newest-on">Newest block on {{ chain.chain }}</ng-container>
+          </p>
+          <p class="np-sub" *ngIf="health?.health !== 'ready'">{{ health?.text }}</p>
+          <p class="np-sub np-bad" *ngIf="balance?.noOutbound" role="alert" i18n="node.overview.cut-off">It has no outgoing connections, so it may be cut off from Bitcoin.</p>
+          <a class="np-button" [routerLink]="['/block' | relativeUrl, chain.blocks]" i18n="node.overview.see-block">See this block</a>
+        </ng-container>
+      </div>
     </section>
 
-    <section class="chain" *ngIf="node.chain as chainSection">
-      <h2 i18n="node.overview.chain-heading">Where it has got to</h2>
-      <p class="section-down" *ngIf="chainSection.state !== 'ready'">Not available right now.</p>
-      <dl class="facts" *ngIf="chainSection.data as info">
-        <div>
-          <dt i18n="node.overview.fact-chain">Chain</dt>
-          <dd>{{ info.chain }}</dd>
-        </div>
-        <div>
-          <dt i18n="node.overview.fact-blocks">Validated to</dt>
-          <dd>{{ info.blocks }}</dd>
-        </div>
-        <div>
-          <dt i18n="node.overview.fact-headers">Headers seen</dt>
-          <dd>
-            {{ info.headers }}
-            <span class="note" *ngIf="info.blocksBehindHeaders > 0" i18n="node.overview.behind-note">
-              {{ info.blocksBehindHeaders }} ahead of what it has checked
-            </span>
-          </dd>
-        </div>
-        <div>
-          <dt i18n="node.overview.fact-verified">Verified</dt>
-          <dd>{{ ratio(info.verificationProgress) }}</dd>
-        </div>
-        <div>
-          <dt i18n="node.overview.fact-storage">On disk</dt>
-          <dd>
-            {{ size(info.sizeOnDiskBytes) }}
-            <span class="note" *ngIf="info.pruned" i18n="node.overview.pruned">
-              pruned, so it does not hold every historic block
-            </span>
-          </dd>
-        </div>
-      </dl>
-    </section>
-
-    <section class="indexes" *ngIf="node.indexes as indexSection">
-      <h2 i18n="node.overview.indexes-heading">What it indexes</h2>
-      <p class="section-down" *ngIf="indexSection.state !== 'ready'">Not available right now.</p>
-      <ng-container *ngIf="indexSection.data as indexes">
-        <p *ngIf="!indexes.length" class="unnamed" i18n="node.overview.no-indexes">
-          It keeps no optional index. Anything that needs one is served from
-          elsewhere in this deployment.
-        </p>
-        <table class="table table-sm record-table" *ngIf="indexes.length">
-          <caption class="sr-only" i18n="node.overview.indexes-caption">
-            Each optional index this node keeps and how far it has got.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" i18n="node.overview.col-index">Index</th>
-              <th scope="col" i18n="node.overview.col-state">State</th>
-              <th scope="col" class="numeric" i18n="node.overview.col-height">Height</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let index of indexes; trackBy: trackByName" [attr.data-synced]="index.synced">
-              <th scope="row"><code>{{ index.name }}</code></th>
-              <td>
-                <ng-container *ngIf="index.synced" i18n="node.overview.index-synced">caught up</ng-container>
-                <ng-container *ngIf="!index.synced" i18n="node.overview.index-behind">still building</ng-container>
-              </td>
-              <td class="numeric">{{ index.bestBlockHeight }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </ng-container>
-    </section>
-
-    <section class="policy" *ngIf="node.mempool as mempoolSection">
-      <h2 i18n="node.overview.policy-heading">What it will accept</h2>
-      <p class="section-down" *ngIf="mempoolSection.state !== 'ready'">Not available right now.</p>
-      <ng-container *ngIf="mempoolSection.data as info">
-        <ul class="policy-lines">
-          <li *ngFor="let line of policy; trackBy: trackByIndex">{{ line }}</li>
-        </ul>
-        <dl class="facts">
-          <div>
-            <dt i18n="node.overview.fact-mempool-count">Transactions held</dt>
-            <dd>{{ info.transactionCount }}</dd>
-          </div>
-          <div>
-            <dt i18n="node.overview.fact-mempool-usage">Memory in use</dt>
-            <dd>
-              {{ size(info.usageBytes) }}
-              <span class="note" *ngIf="fullness !== null" i18n="node.overview.of-limit">
-                {{ ratio(fullness) }} of the {{ size(info.maxMempoolBytes) }} limit
-              </span>
-            </dd>
-          </div>
-        </dl>
-      </ng-container>
-    </section>
-
-    <section class="peers" *ngIf="node.peers as peerSection">
-      <h2 i18n="node.overview.peers-heading">How it is connected</h2>
-      <p class="section-down" *ngIf="peerSection.state !== 'ready'">Not available right now.</p>
-      <ng-container *ngIf="peerSection.data as info">
-        <p class="warning" *ngIf="balance?.noOutbound" role="alert" i18n="node.overview.no-outbound">
-          This node has no outbound connections. Whatever its inbound count
-          says, it is isolated from the network it believes it is on.
-        </p>
-        <dl class="facts">
-          <div>
-            <dt i18n="node.overview.fact-peers">Peers</dt>
-            <dd>{{ info.total }}</dd>
-          </div>
-          <div>
-            <dt i18n="node.overview.fact-out">Outbound</dt>
-            <dd>{{ balance?.outbound }}</dd>
-          </div>
-          <div>
-            <dt i18n="node.overview.fact-in">Inbound</dt>
-            <dd>
-              {{ balance?.inbound }}
-              <span class="note" *ngIf="balance && !balance.acceptsInbound" i18n="node.overview.no-inbound">
-                nothing has connected in, which is normal for a node behind a tunnel
-              </span>
-            </dd>
-          </div>
-          <div>
-            <dt i18n="node.overview.fact-oldest">Oldest connection</dt>
-            <dd>{{ ago(info.oldestConnectionSeconds) }}</dd>
-          </div>
-        </dl>
-
-        <table class="table table-sm record-table" *ngIf="info.byNetwork.length">
-          <caption class="sr-only" i18n="node.overview.networks-caption">
-            Peers by network, with how many connect in, out, and relay transactions.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" i18n="node.overview.col-network">Network</th>
-              <th scope="col" class="numeric" i18n="node.overview.col-out">Out</th>
-              <th scope="col" class="numeric" i18n="node.overview.col-in">In</th>
-              <th scope="col" class="numeric" i18n="node.overview.col-relaying">Relaying</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let entry of info.byNetwork; trackBy: trackByNetwork">
-              <th scope="row">{{ entry.network }}</th>
-              <td class="numeric">{{ entry.outbound }}</td>
-              <td class="numeric">{{ entry.inbound }}</td>
-              <td class="numeric">{{ entry.relaying }}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <table class="table table-sm record-table" *ngIf="info.versions.length">
-          <caption class="sr-only" i18n="node.overview.versions-caption">
-            The client versions this node is connected to, and how many of each.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" i18n="node.overview.col-client">Peer client</th>
-              <th scope="col" class="numeric" i18n="node.overview.col-count">Count</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let entry of info.versions; trackBy: trackBySubversion">
-              <th scope="row"><code>{{ entry.subversion }}</code></th>
-              <td class="numeric">{{ entry.count }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </ng-container>
-    </section>
-
-    <p class="observed" i18n="node.overview.observed">
-      Updated {{ node.observedAt }}. Refreshes every 15 seconds.
-    </p>
-  </ng-container>
-
-  <section class="boundary">
-    <h2 i18n="node.overview.boundary-heading">What this page will not show</h2>
-    <ul>
-      <li i18n="node.overview.boundary-peers">
-        No peer addresses.
+    <ul class="np-tiles">
+      <li class="np-tile" *ngIf="node.mempool.data as pool">
+        <fa-icon [icon]="icons.waiting" aria-hidden="true"></fa-icon>
+        <strong>{{ pool.transactionCount | number }}</strong>
+        <span i18n="node.overview.waiting">payments waiting</span>
+        <div class="np-fill" *ngIf="fullness !== null" role="img" [attr.aria-label]="fullLabel"><i [style.width.%]="fullness * 100"></i></div>
+        <span *ngIf="fullness !== null">{{ fullLabel }}</span>
       </li>
-      <li i18n="node.overview.boundary-local">
-        None of the node's own addresses.
+      <li class="np-tile" *ngIf="node.network.data as net">
+        <fa-icon [icon]="icons.links" aria-hidden="true"></fa-icon>
+        <strong>{{ net.connections | number }}</strong>
+        <span i18n="node.overview.links">connections</span>
       </li>
-      <li i18n="node.overview.boundary-process">
-        Nothing about how the node is set up.
+      <li class="np-tile" *ngIf="node.mempool.data as pool">
+        <fa-icon [icon]="icons.fee" aria-hidden="true"></fa-icon>
+        <strong>{{ floor(pool) | number:'1.0-2' }} sat/vB</strong>
+        <span i18n="node.overview.floor">lowest fee it takes</span>
       </li>
-      <li i18n="node.overview.boundary-control">
-        No controls that could change the node.
+      <li class="np-tile" *ngIf="node.chain.data as chain">
+        <fa-icon [icon]="icons.disk" aria-hidden="true"></fa-icon>
+        <strong>{{ size(chain.sizeOnDiskBytes) }}</strong>
+        <span *ngIf="!chain.pruned" i18n="node.overview.whole">the whole blockchain</span>
+        <span *ngIf="chain.pruned" i18n="node.overview.part">recent blocks only</span>
       </li>
     </ul>
-  </section>
+
+    <details class="np-fold">
+      <summary i18n="node.overview.more">More about it</summary>
+      <dl class="np-list">
+        <ng-container *ngIf="node.network.data as net">
+          <div><dt i18n="node.overview.software">Software</dt><dd>{{ named(net.subversion) }}</dd></div>
+          <div><dt i18n="node.overview.fact-protocol">Protocol</dt><dd>{{ net.protocolVersion }}</dd></div>
+          <div><dt i18n="node.overview.reaches">Reaches</dt><dd *ngIf="net.reachable.length">{{ net.reachable.join(', ') }}</dd><dd *ngIf="!net.reachable.length" i18n="node.overview.reaches-unknown">Not reported</dd></div>
+          <div><dt i18n="node.overview.out-in">Connections out / in</dt><dd>{{ net.connectionsOut }} / {{ net.connectionsIn }}</dd></div>
+        </ng-container>
+        <div *ngIf="node.chain.data as chain"><dt i18n="node.overview.fact-verified2">Checked</dt><dd>{{ ratio(chain.verificationProgress) }}</dd></div>
+        <div *ngFor="let index of node.indexes.data ?? []; trackBy: trackByName">
+          <dt>{{ index.name }}</dt>
+          <dd><ng-container *ngIf="index.synced" i18n="node.overview.index-ready">Ready</ng-container><ng-container *ngIf="!index.synced" i18n="node.overview.index-at">Building, at {{ index.bestBlockHeight | number }}</ng-container></dd>
+        </div>
+        <div *ngIf="node.peers.data as peers"><dt i18n="node.overview.fact-oldest">Oldest connection</dt><dd>{{ ago(peers.oldestConnectionSeconds) }}</dd></div>
+      </dl>
+      <ng-container *ngIf="policy.length">
+        <h2 i18n="node.overview.rules">Its rules</h2>
+        <ul class="np-rules"><li *ngFor="let line of policy; trackBy: trackByIndex">{{ line }}</li></ul>
+      </ng-container>
+      <ng-container *ngIf="node.peers.data as peers">
+        <ng-container *ngIf="peers.byNetwork.length">
+          <h2 i18n="node.overview.by-network">Connections by network (out / in)</h2>
+          <dl class="np-list"><div *ngFor="let entry of peers.byNetwork; trackBy: trackByNetwork"><dt>{{ entry.network }}</dt><dd>{{ entry.outbound }} / {{ entry.inbound }}</dd></div></dl>
+        </ng-container>
+        <ng-container *ngIf="peers.versions.length">
+          <h2 i18n="node.overview.their-software">Their software</h2>
+          <dl class="np-list"><div *ngFor="let entry of peers.versions; trackBy: trackBySubversion"><dt>{{ named(entry.subversion) }}</dt><dd>{{ entry.count }}</dd></div></dl>
+        </ng-container>
+      </ng-container>
+      <p class="np-sub mt-3" *ngIf="answered.ready < answered.total" i18n="node.overview.partial2">Some details are not available right now.</p>
+      <p class="np-sub mt-3" i18n="node.overview.private">Addresses stay private. Updated {{ node.observedAt | date:'HH:mm:ss' }}.</p>
+    </details>
+  </ng-container>
 </div>

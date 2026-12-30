@@ -1,71 +1,31 @@
 <div class="container-xl source-page">
   <h1 i18n="source.title">Source and licenses</h1>
+  <p class="lead" i18n="source.lead">This site is free software. Read it, copy it, run your own.</p>
 
-  <p i18n="source.intro">
-    Universe Explorer is free software built on the Mempool Open Source
-    Project. The complete corresponding source for the running deployment is
-    publicly available.
-  </p>
+  <ul class="cards">
+    <li>
+      <a [href]="(backendInfo$ | async)?.gitCommit ? releaseUrl((backendInfo$ | async)?.gitCommit) : forkRepository" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" /></svg>
+        <strong i18n="source.repository">The code of this site</strong>
+        <span *ngIf="backendInfo$ | async as info">{{ info.version }} · <code>{{ info.gitCommit?.slice(0, 9) }}</code></span>
+      </a>
+    </li>
+    <li>
+      <a [href]="upstream.repository" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5" /></svg>
+        <strong i18n="source.upstream">Built on mempool/mempool</strong>
+        <span>{{ upstream.release }} · <code>{{ upstream.commit.slice(0, 9) }}</code></span>
+      </a>
+    </li>
+    <li>
+      <a [href]="forkRepository + '/blob/main/LICENSE'" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M5 7l-3 7a3.2 3.2 0 0 0 6 0L5 7ZM19 7l-3 7a3.2 3.2 0 0 0 6 0l-3-7Z" /></svg>
+        <strong i18n="source.license">License</strong>
+        <span>GNU Affero General Public License v3.0</span>
+      </a>
+    </li>
+  </ul>
 
-  <h2 i18n="source.release">This site</h2>
-  <ng-container *ngIf="backendInfo$ | async as info; else infoUnavailable">
-    <table class="table table-borderless table-sm source-table">
-      <tbody>
-        <tr>
-          <td i18n="source.universe-release">Universe release</td>
-          <td>
-            <a [href]="releaseUrl(info.gitCommit)" target="_blank" rel="noopener"
-              i18n-aria-label="source.open-release|Open this release" aria-label="Open this release on the source host">
-              <code>{{ info.gitCommit }}</code>
-            </a>
-            (v{{ info.version }})
-          </td>
-        </tr>
-        <tr>
-          <td i18n="source.backend">Backend</td>
-          <td>{{ info.backend }} / {{ info.coreVersion }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </ng-container>
-  <ng-template #infoUnavailable>
-    <p role="status" i18n="source.info-unavailable">
-      Release details are not available right now.
-    </p>
-  </ng-template>
-
-  <table class="table table-borderless table-sm source-table">
-    <tbody>
-      <tr>
-        <td i18n="source.repository">Source repository</td>
-        <td><a [href]="forkRepository" target="_blank" rel="noopener">{{ forkRepository }}</a></td>
-      </tr>
-      <tr>
-        <td i18n="source.upstream">Upstream base</td>
-        <td>
-          <a [href]="upstream.repository" target="_blank" rel="noopener">mempool/mempool</a>
-          {{ upstream.release }}
-          (<code>{{ upstream.commit.slice(0, 10) }}</code>)
-        </td>
-      </tr>
-      <tr>
-        <td i18n="source.license">License</td>
-        <td>
-          GNU Affero General Public License v3.0. The license text ships in
-          the repository root.
-        </td>
-      </tr>
-      <tr>
-        <td i18n="source.notices">Third-party notices</td>
-        <td i18n="source.notices-text">
-          Dependency licenses are preserved unchanged in the repository and
-          its package manifests.
-        </td>
-      </tr>
-    </tbody>
-  </table>
-
-  <p class="trademark-note" i18n="source.trademark-note">
-    An independent product. Not affiliated with or endorsed by Mempool Holdings.
-  </p>
+  <p class="note" i18n="source.notices-text">The licenses of the parts we use ship unchanged with the code.</p>
+  <p class="note" i18n="source.trademark-note">An independent product. Not affiliated with or endorsed by Mempool Holdings.</p>
 </div>

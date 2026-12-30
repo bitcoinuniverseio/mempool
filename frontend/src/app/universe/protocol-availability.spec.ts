@@ -50,6 +50,23 @@ function sourceEntry(overrides: Partial<SourceEntry> = {}): SourceEntry {
 const unreachable = sourceEntry({ ready: false, status: 'unreachable', checkpoint: null });
 const stale = sourceEntry({ status: 'stale', lagBlocks: '653560' });
 
+/** The Bitcoin tip in the same snapshot; 99% of it is block 990000. */
+const tip = sourceEntry({
+  authorityId: 'mempool-backend',
+  protocols: ['bitcoin'],
+  checkpoint: { heightAtomic: '1000000', blockHash: 'b'.repeat(64), observedAt: 'now' },
+});
+
+function syncing(heightAtomic: string, overrides: Partial<SourceEntry> = {}): SourceEntry {
+  return sourceEntry({
+    ready: false,
+    status: 'degraded',
+    statusReason: 'authority-not-ready',
+    checkpoint: { heightAtomic, blockHash: 'a'.repeat(64), observedAt: 'now' },
+    ...overrides,
+  });
+}
+
 const variants: [string, ExplorerProtocolDefinition, SourceEntry[] | null, string][] = [
   ['registry-verified reader, authority unreachable', definition(), [unreachable], 'unreachable'],
   ['production-verified reader, authority unreachable', definition({ releaseStatus: 'PRODUCTION VERIFIED' }), [unreachable], 'unreachable'],
@@ -61,6 +78,18 @@ const variants: [string, ExplorerProtocolDefinition, SourceEntry[] | null, strin
   ['release status unknown', definition({ releaseStatus: '' as never }), [sourceEntry()], 'unknown'],
   ['stale authority', definition(), [stale], 'catching-up'],
   ['ready authority', definition(), [sourceEntry()], 'available'],
+  ['not ready at 99% of the chain', definition(), [tip, syncing('990000')], 'available'],
+  ['behind the chain at 99%', definition(), [tip, syncing('990000', { status: 'stale', statusReason: 'behind-chain', lagBlocks: '10000' })], 'available'],
+  ['not ready one block short of 99%', definition(), [tip, syncing('989999')], 'degraded'],
+  ['behind the chain one block short of 99%', definition(), [tip, syncing('989999', { status: 'stale', statusReason: 'behind-chain' })], 'catching-up'],
+  ['not ready with no block', definition(), [tip, syncing('1', { checkpoint: null })], 'degraded'],
+  ['at 99% with no chain tip to compare', definition(), [syncing('990000')], 'degraded'],
+  ['at 99% of a chain tip that is itself stale', definition(), [sourceEntry({ ...tip, status: 'stale' }), syncing('990000')], 'degraded'],
+  ['a block ahead of the chain', definition(), [tip, syncing('1000001')], 'degraded'],
+  ['a block that disagrees with the chain', definition(), [tip, syncing('990000', { statusReason: 'checkpoint-ahead-of-reference' })], 'degraded'],
+  ['a block last seen long ago', definition(), [tip, syncing('990000', { status: 'stale', statusReason: 'checkpoint-observation-stale' })], 'catching-up'],
+  ['no response after reaching 99%', definition(), [tip, syncing('990000', { status: 'unreachable', statusReason: 'no-response' })], 'unreachable'],
+  ['disabled protocol at 99%', definition({ releaseStatus: 'INTENTIONALLY DISABLED' }), [tip, syncing('990000')], 'disabled'],
 ];
 
 function snapshot(sources: SourceEntry[] | null): () => ReturnType<UniverseApiService['getSources$']> {

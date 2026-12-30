@@ -21,4 +21,4 @@ const observe = (pool: string) => (method: string, stages: RpcStages, bytes: num
 // Interactive address reads must not wait behind bulk indexing batches.
 // Both pools use the same owned endpoint and existing reader credentials.
 export const addressBitcoinClient = new bitcoin.Client({ ...nodeRpcCredentials, maxSockets: limits.address, observe: observe('address') });
-export default new bitcoin.Client({ ...nodeRpcCredentials, maxSockets: limits.bulk, observe: observe('bulk') });
+export default new bitcoin.Client({ ...nodeRpcCredentials, maxSockets: limits.bulk, keepOneForTip: true, observe: observe('bulk') });

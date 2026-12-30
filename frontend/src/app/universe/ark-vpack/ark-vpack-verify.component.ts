@@ -6,51 +6,56 @@ import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy } from
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { ARK_STYLES, ArkHeadComponent, sats } from './ark-look';
 
 @Component({
   selector: 'app-ark-vpack-verify',
   standalone: true,
-  imports: [FormsModule, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [FormsModule, RelativeUrlPipe, CommonModule, RouterModule, ArkHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <h1>Check an Ark backup</h1>
-        <p class="text-muted">Check whether an Ark anchor output is still on chain.</p>
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Convert</a>
-          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Backups</a>
-          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Exit</a>
-          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit cost</a>
-          <a class="nav-link" [routerLink]="'/ark/providers' | relativeUrl">Providers</a>
-        </nav>
-      </header>
-
-      <div class="card p-4 bg-body-tertiary border">
-        <h5 class="mb-3">Anchor output</h5>
-        <label for="ark-anchor">Anchor outpoint</label>
-        <input id="ark-anchor" type="text" class="form-control font-monospace mb-3" placeholder="txid:vout" [(ngModel)]="outpoint" (ngModelChange)="invalidate()">
-        <label for="ark-descriptor">Expected descriptor (optional)</label>
-        <textarea id="ark-descriptor" class="form-control font-monospace mb-3" [(ngModel)]="descriptor" (ngModelChange)="invalidate()" placeholder="tr(public-key,...) or wsh(...)"></textarea>
-        <button class="btn btn-primary" [disabled]="loading || !outpoint.trim()" (click)="verify()">{{ loading ? 'Checking…' : 'Check on chain' }}</button>
-        <div *ngIf="error" class="text-muted mt-3" role="alert">{{ error }}</div>
-        <section *ngIf="result" class="mt-3" aria-live="polite">
-          <h6>Observed output: {{ result.spend_status }}</h6>
-          <p>Confirmed on-chain: {{ result.exists_onchain === null ? 'Unknown' : result.exists_onchain ? 'Yes' : 'No' }} · Confirmations: {{ result.confirmations ?? 'Unknown' }}</p>
-          <p>Descriptor commitment: {{ result.commitment_matches === null ? 'Not established' : result.commitment_matches ? 'Matches output' : 'Does not match' }}</p>
-          <p>Ark protocol proof: Not established · CSV exit delay: Not established</p>
-          <p class="text-break font-monospace">Output script: {{ result.script_pub_key ?? 'Unknown' }}</p>
-          <p class="text-break">Source: {{ result.source.network }} / {{ result.source.block_hash }} · {{ result.source.observed_at }}</p>
-          <p>{{ result.verification_scope }}</p>
-          <p *ngFor="let issue of result.errors" class="text-warning">{{ issue }}</p>
+    <div class="container-xl py-4">
+      <app-ark-head heading="Is my coin still there?" i18n-heading="@@mempool.ark.still"></app-ark-head>
+      <section class="panel">
+        <div class="field"><label for="ark-anchor" i18n="@@mempool.ark.coin-id">Coin ID from your Ark wallet</label><input id="ark-anchor" type="text" class="form-control" placeholder="Code, colon, number" i18n-placeholder="@@mempool.ark.shape" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="outpoint" (ngModelChange)="invalidate()"></div>
+        <button type="button" class="btn btn-primary wide" [disabled]="loading || !outpoint.trim()" (click)="verify()">{{ loading ? say.busy : say.check }}</button>
+        <details><summary i18n="@@mempool.ark.compare">Compare with an address rule</summary><div class="field"><label for="ark-descriptor" i18n="@@mempool.ark.rule">Rule from your wallet</label><textarea id="ark-descriptor" class="form-control" rows="3" autocomplete="off" spellcheck="false" placeholder="tr(...) or wsh(...)" [(ngModel)]="descriptor" (ngModelChange)="invalidate()"></textarea></div></details>
+        <p *ngIf="error" role="alert"><b>{{ error }}</b></p>
+      </section>
+      <div aria-live="polite">
+        <section *ngIf="result as r" class="panel">
+          <span class="mark" [class.good]="r.spend_status === 'unspent'" [class.bad]="r.spend_status === 'spent' || r.spend_status === 'invalid-output'" aria-hidden="true">{{ r.spend_status === 'unspent' ? '✓' : r.spend_status === 'unknown' ? '?' : '×' }}</span>
+          <h2>{{ says[r.spend_status] }}</h2>
+          <p *ngIf="r.amount_sats !== null && r.amount_sats !== undefined" class="big">{{ sats(r.amount_sats) }}</p>
+          <p *ngIf="r.spend_status === 'unspent' && r.exists_onchain === false" i18n="@@mempool.ark.no-block">It is not in a block yet.</p>
+          <p *ngIf="r.commitment_matches !== null" [class.good]="r.commitment_matches" [class.bad]="!r.commitment_matches">{{ r.commitment_matches ? say.fits : say.fitsNot }}</p>
+          <p class="note">{{ note[r.spend_status] }}</p>
+          <a *ngIf="r.exists_onchain !== null" class="btn btn-outline-primary" [routerLink]="['/tx' | relativeUrl, r.anchor_outpoint.split(':')[0]]" i18n="@@mempool.ark.see-payment">See the payment</a>
+          <details><summary i18n="@@mempool.common.details">Details</summary><dl class="more"><dt i18n="@@mempool.ark.on-top">Blocks on top</dt><dd>{{ r.confirmations ?? say.unknown }}</dd><dt>Script</dt><dd>{{ r.script_pub_key ?? say.unknown }}</dd><dt i18n="@@mempool.ark.at-block">Seen at block</dt><dd>{{ r.source.block_hash }}</dd><dt i18n="@@mempool.ark.at">Seen at</dt><dd>{{ r.source.observed_at | date:'medium' }}</dd><dt i18n="@@mempool.ark.checked">What was checked</dt><dd>{{ r.verification_scope }}</dd><ng-container *ngFor="let issue of r.errors"><dt i18n="@@mempool.ark.note">Note</dt><dd>{{ issue }}</dd></ng-container></dl></details>
         </section>
       </div>
     </div>
   `,
+  styles: [ARK_STYLES, `
+    .mark { align-items: center; background: var(--u-surface-inset); border: 3px solid currentColor; border-radius: 50%; display: flex; font-size: 2rem; font-weight: 700; height: 72px; justify-content: center; line-height: 1; padding: 0; width: 72px; }
+    .panel p { overflow-wrap: anywhere; }
+  `],
 })
 export class ArkVpackVerifyComponent implements OnDestroy {
+  /** Words the template chooses between. */
+  readonly say = {
+    fits: $localize`:@@mempool.ark.fits:It fits your rule`,
+    fitsNot: $localize`:@@mempool.ark.fits-not:It does not fit your rule`,
+    unknown: $localize`:@@mempool.ark.unknown:Not known`,
+    busy: $localize`:@@mempool.real.busy:Checking…`,
+    check: $localize`:@@mempool.common.check:Check`,
+  };
+  readonly sats = sats;
+  readonly note: Record<string, string> = {
+    unspent: $localize`:@@mempool.ark.n-unspent:This does not prove that the coin is yours or that you can leave Ark.`, spent: $localize`:@@mempool.ark.n-spent:This shows that it moved, not who moved it.`,
+    unknown: $localize`:@@mempool.ark.n-unknown:That does not mean it is gone. Check the ID and try again.`, 'invalid-output': $localize`:@@mempool.ark.n-output:Check the number after the colon.`,
+  };
+  readonly says: Record<string, string> = { unspent: $localize`:@@mempool.ark.s-unspent:Yes, it is still there`, spent: $localize`:@@mempool.ark.s-spent:No, it was already moved`, unknown: $localize`:@@mempool.ark.s-unknown:We cannot find this coin`, 'invalid-output': $localize`:@@mempool.ark.s-output:That payment has no such coin` };
   outpoint = '';
   descriptor = '';
   loading = false;
@@ -82,12 +87,12 @@ export class ArkVpackVerifyComponent implements OnDestroy {
       if (!current()) { return; }
       if (result?.source?.network !== network || result?.anchor_outpoint?.toLowerCase() !== outpoint.toLowerCase() || !/^[0-9a-f]{64}$/.test(result?.source?.block_hash || '') || !['unspent', 'spent', 'unknown', 'invalid-output'].includes(result.spend_status)
         || !Array.isArray(result.errors) || typeof result.verification_scope !== 'string') {
-        this.error = 'Not available right now.';
+        this.error = $localize`:@@mempool.common.off:Not available right now.`;
       } else { this.result = result; }
       this.loading = false; this.cd.markForCheck();
     }, error: response => {
       if (!current()) { return; }
-      this.error = 'Not available right now.';
+      this.error = response?.status === 400 ? $localize`:@@mempool.ark.bad-coin:This is not a coin ID. It is a long code, a colon and a number.` : $localize`:@@mempool.common.off:Not available right now.`;
       this.loading = false; this.cd.markForCheck();
     } });
   }

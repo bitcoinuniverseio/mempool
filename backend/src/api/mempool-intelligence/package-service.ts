@@ -1,8 +1,8 @@
 import bitcoinClient from '../bitcoin/bitcoin-client';
-import bitcoinApi from '../bitcoin/bitcoin-api-factory';
 import mempool from '../mempool';
 import { MempoolTransactionExtended } from '../../mempool.interfaces';
 import intelligence from './mempool-intelligence';
+import { SimulationNode, simulationNode } from './simulation-node';
 import { incrementalFeeFrom, MempoolSourceUnavailable } from './source-unavailable';
 import {
   simulatePackage,
@@ -27,6 +27,9 @@ import {
 export const MAX_PACKAGE_SIZE = 25;
 /** Largest total hex a caller may submit, so one request cannot be a payload. */
 export const MAX_TOTAL_HEX_LENGTH = 4_000_000;
+/** Packages judged at once, so this route never queues work on the node. */
+export const MAX_ACTIVE_SIMULATIONS = 2;
+let activeSimulations = 0;
 
 const NON_HEX = /[^0-9a-f]/i;
 
@@ -181,8 +184,21 @@ export async function $incrementalRelayFeeSatPerVb(): Promise<number> {
  * saying nothing, which is the wrong answer to a caller's malformed input.
  */
 export async function $simulate(rawTxs: string[]): Promise<PackageSimulation> {
+  if (activeSimulations >= MAX_ACTIVE_SIMULATIONS) {
+    throw new MempoolSourceUnavailable('Other packages are being checked. Try again in a moment.');
+  }
+  activeSimulations++;
+  try {
+    return await $simulateWith(simulationNode(), rawTxs);
+  } finally {
+    activeSimulations--;
+  }
+}
+
+/** @asyncUnsafe See $simulate. */
+async function $simulateWith(node: SimulationNode, rawTxs: string[]): Promise<PackageSimulation> {
   const decoded = await Promise.all(rawTxs.map(async (hex) => {
-    try { return await bitcoinClient.decodeRawTransaction(hex); }
+    try { return await node.decode(hex); }
     catch (error: any) {
       if (error?.code === -22) throw error;
       throw new MempoolSourceUnavailable('The node decoder is unavailable; transaction validity is unknown.');
@@ -215,7 +231,7 @@ export async function $simulate(rawTxs: string[]): Promise<PackageSimulation> {
   // explicit node verdict for each decoded transaction before deriving results.
   let verdicts: NodeVerdict[];
   try {
-    const results = await bitcoinApi.$testMempoolAccept(rawTxs);
+    const results = await node.testAccept(rawTxs);
     const expected = new Set(candidates.map(tx => tx.txid));
     if (!Array.isArray(results) || results.length !== candidates.length || expected.size !== candidates.length
       || new Set(results.map(result => result?.txid)).size !== candidates.length

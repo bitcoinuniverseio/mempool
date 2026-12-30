@@ -1,0 +1,114 @@
+<div class="clock-wrapper" [style]="wrapperStyle">
+  <div class="clockchain-bar" [style.height]="chainHeight + 'px'">
+    <div class="clockchain">
+      <app-clockchain
+        [width]="chainWidth"
+        [height]="chainHeight"
+        [mode]="mode"
+        [index]="blockIndex"
+      ></app-clockchain>
+    </div>
+  </div>
+  <div class="clock-face">
+    <app-clock-face [size]="clockSize">
+      <div class="block-wrapper">
+        <ng-container *ngIf="selectedBlock as block; else blockUnavailable">
+          <ng-container *ngIf="mode === 'mined'; else mempoolMode;">
+            <div class="block-cube">
+              <div class="side top"></div>
+              <div class="side bottom"></div>
+              <div class="side right" [style]="blockStyle"></div>
+              <div class="side left" [style]="blockStyle"></div>
+              <div class="side front" [style]="blockStyle"></div>
+              <div class="side back" [style]="blockStyle"></div>
+            </div>
+          </ng-container>
+          <ng-template #mempoolMode>
+            <div class="block-sizer" [style]="blockSizerStyle">
+              <app-mempool-block-overview [index]="blockIndex"></app-mempool-block-overview>
+            </div>
+          </ng-template>
+          <div class="fader"></div>
+          <div class="title-wrapper">
+            <h1 class="block-height">{{ block.height }}</h1>
+          </div>
+        </ng-container>
+        <ng-template #blockUnavailable>
+          <p class="label" role="status" *ngIf="blocks.length" i18n="clock.block-unavailable">The requested block is outside the available Clock window.</p>
+        </ng-template>
+      </div>
+    </app-clock-face>
+  </div>
+  <nav *ngIf="!hideControls" class="kiosk-bar" [class.idle]="idle" aria-label="Clock controls" i18n-aria-label="clock.controls">
+    <a class="kiosk-btn" [routerLink]="kioskUrls.home" aria-label="Back to explorer" title="Back to explorer" i18n-aria-label="clock.exit" i18n-title="clock.exit">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="kiosk-seg" role="group" aria-label="Clock mode" i18n-aria-label="clock.mode">
+      <a [routerLink]="kioskUrls.mempool" [class.active]="mode === 'mempool'" [attr.aria-current]="mode === 'mempool' ? 'page' : null" i18n="clock.mode.next">Next</a>
+      <a [routerLink]="kioskUrls.mined" [class.active]="mode === 'mined'" [attr.aria-current]="mode === 'mined' ? 'page' : null" i18n="clock.mode.mined">Mined</a>
+    </div>
+    <button *ngIf="canFullscreen" type="button" class="kiosk-btn" (click)="toggleFullscreen()" [attr.aria-label]="isFullscreen ? 'Exit full screen' : 'Full screen'" [attr.title]="isFullscreen ? 'Exit full screen' : 'Full screen'">
+      <svg *ngIf="!isFullscreen" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <svg *ngIf="isFullscreen" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    </button>
+    <button type="button" class="kiosk-btn" (click)="cycleTheme()" aria-label="Change theme" title="Change theme" i18n-aria-label="clock.theme" i18n-title="clock.theme">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
+  </nav>
+  <ng-container *ngIf="!hideStats">
+    <div class="stats top left" *ngIf="priceAvailable$ | async">
+      <p class="label" i18n>Price</p>
+      <p>
+        <app-fiat [value]="100000000" digitsInfo="1.2-2" colorClass="white-color" unavailableLabel="Unavailable" i18n-unavailableLabel="clock.price-unavailable"></app-fiat>
+      </p>
+    </div>
+    <div class="stats top right">
+      <p class="label" i18n="fees-box.high-priority">High Priority</p>
+      <!--
+        IMPLEMENTATION-HANDOFF [API-05] API-05-CLOCK-TEMPLATE | F-FE-001 | FAIL.
+        1. Read ClockComponent's repaired feeEstimate view state here; retain
+           the clock geometry/units and show source age plus stale/unavailable
+           state instead of presenting an old fastestFee as current.
+        2. Add the clock cases from API-05-FEES-CLOCK, including wrong-network
+           cache, disconnect and fresh recovery; run the proposed component
+           tests and actual Signet rendering at phone and desktop sizes.
+        Dependencies API-01..API-04 and API-05 producer/state/view contract.
+        Source proof: this naked replay shares the FeesBox failure; UI-specific
+        acceptance remains NOT TESTED. Roll back both fee consumers together.
+      -->
+      <ng-container *ngIf="feeEstimate$ | async as estimate">
+        <p *ngIf="estimate.values as fees"><app-fee-rate [fee]="fees.fastestFee" unitClass="" rounding="1.0-2"></app-fee-rate></p>
+        <p class="label fee-status" role="status" *ngIf="estimate.status !== 'ready'">
+          @if (estimate.status === 'stale') {
+            <span i18n="clock.fees-stale">Stale</span>&ngsp;<time>{{ estimate.observedAt | date:'short' }}</time>
+          } @else if (estimate.status === 'syncing') {
+            <span i18n="clock.fees-syncing">Syncing</span>
+          } @else {
+            <span i18n="clock.fees-unavailable">Unavailable</span>
+          }
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="retryFees()" [disabled]="estimate.status === 'syncing'" i18n="clock.fees-retry">Retry</button>
+        </p>
+      </ng-container>
+    </div>
+    <div *ngIf="mode !== 'mempool' && selectedBlock as block" class="stats bottom left">
+      <p [innerHTML]="block.size | bytes: 2"></p>
+      <p class="label" i18n="block.size">Size</p>
+    </div>
+    <div *ngIf="mode !== 'mempool' && selectedBlock as block" class="stats bottom right">
+      <p class="force-wrap">
+        {{ block.tx_count | number }}
+        <span class="label" i18n="dashboard.txs">Transactions</span>
+      </p>
+    </div>
+    <ng-container *ngIf="mempoolInfo$ | async as mempoolInfo;">
+      <div *ngIf="mode === 'mempool'" class="stats bottom left">
+        <p [innerHTML]="mempoolInfo.usage | bytes: 0"></p>
+        <p class="label" i18n="dashboard.memory-usage|Memory usage">Memory Usage</p>
+      </div>
+      <div *ngIf="mode === 'mempool'" class="stats bottom right">
+        <p>{{ mempoolInfo.size | number }}</p>
+        <p class="label" i18n="dashboard.unconfirmed|Unconfirmed count">Unconfirmed</p>
+      </div>
+    </ng-container>
+  </ng-container>
+</div>

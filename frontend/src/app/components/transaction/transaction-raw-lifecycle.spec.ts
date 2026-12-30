@@ -29,14 +29,20 @@ describe('raw transaction async lifecycle', () => {
     c.graphContainer = { nativeElement: { clientWidth: 777 } }; vi.runAllTimers();
     expect(c.graphWidth).toBe(777); expect(vi.getTimerCount()).toBe(0);
   });
-  it('handles broadcast failure once, retains transaction for retry and cancels pending retry on destroy', () => {
-    const c = component(); const first = new Subject<string>(), retry = new Subject<string>();
-    c.apiService = { postTransaction$: vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(retry) };
+  it('never broadcasts again without a clear answer, and does after a clear refusal', () => {
+    const c = component(); const first = new Subject<string>();
+    c.apiService = { postTransaction$: vi.fn().mockReturnValueOnce(first) };
     c.postTx(); c.postTx(); expect(c.apiService.postTransaction$).toHaveBeenCalledOnce();
     first.error({ error: 'controlled transport unavailable' });
     expect(c.broadcastOutcome).toMatchObject({ kind: 'unknown', txids: ['original'] }); expect(c.isLoadingBroadcast).toBe(false);
     expect(c.transaction.txid).toBe('original'); expect(c.router.navigate).not.toHaveBeenCalled();
-    c.postTx(); c.ngOnDestroy(); expect(retry.observed).toBe(false);
-    c.postTx(); expect(c.apiService.postTransaction$).toHaveBeenCalledTimes(2);
+    c.broadcastOutcome = null; c.postTx();
+    expect(c.apiService.postTransaction$).toHaveBeenCalledOnce(); expect(c.broadcastOutcome.kind).toBe('unknown');
+
+    const d = component(); d.rawHexTransaction = 'another'; const refused = new Subject<string>(), retry = new Subject<string>();
+    d.apiService = { postTransaction$: vi.fn().mockReturnValueOnce(refused).mockReturnValueOnce(retry) };
+    d.postTx(); refused.error({ status: 429 }); expect(d.broadcastOutcome.kind).toBe('not-sent');
+    d.postTx(); d.ngOnDestroy(); expect(retry.observed).toBe(false);
+    d.postTx(); expect(d.apiService.postTransaction$).toHaveBeenCalledTimes(2);
   });
 });

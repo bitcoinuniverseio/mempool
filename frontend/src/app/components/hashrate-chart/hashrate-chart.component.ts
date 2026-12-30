@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, Input, LOCALE_ID, OnDestroy, OnInit, HostBinding } from '@angular/core';
-import { echarts, EChartsOption } from '@app/graphs/echarts';
+import type { EChartsOption } from '@app/graphs/echarts';
 import { BehaviorSubject, Subscription, combineLatest, fromEvent } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map, startWith } from 'rxjs/operators';
 import { ApiService } from '@app/services/api.service';
@@ -14,7 +14,7 @@ import { ActivatedRoute } from '@angular/router';
 import { StateService } from '@app/services/state.service';
 import { seoDescriptionNetwork } from '@app/shared/common.utils';
 import { AmountShortenerPipe } from '@app/shared/pipes/amount-shortener.pipe';
-import { chartChrome, chartDataZoomStyle, rampStops } from '@app/shared/chart-theme';
+import { chartChrome, chartDataZoomStyle, rampStops, linearGradient } from '@app/shared/chart-theme';
 import { LoadState, trackedLoadState } from '@app/shared/load-state';
 
 interface HashrateSummary {
@@ -268,9 +268,9 @@ export class HashrateChartComponent implements OnInit, OnDestroy {
       title: title,
       animation: false,
       color: [
-        new echarts.graphic.LinearGradient(0, 0, 0, 0.65, rampStops('scale', '99')),
+        linearGradient(0, 0, 0, 0.65, rampStops('scale', '99')),
         chartChrome().series[3],
-        new echarts.graphic.LinearGradient(0, 0, 0, 0.65, rampStops('scale')),
+        linearGradient(0, 0, 0, 0.65, rampStops('scale')),
       ],
       grid: {
         height: (this.widget && this.height) ? this.height - 30 : undefined,

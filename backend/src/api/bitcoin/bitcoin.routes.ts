@@ -6,6 +6,7 @@ import websocketHandler from '../websocket-handler';
 import mempool from '../mempool';
 import feeApi from '../fee-api';
 import mempoolBlocks from '../mempool-blocks';
+import { FeeHistogramCache } from '../fee-histogram';
 import bitcoinApi, { bitcoinCoreApi } from './bitcoin-api-factory';
 import { Common } from '../common';
 import backendInfo from '../backend-info';
@@ -25,6 +26,7 @@ import { calculateMempoolTxCpfp } from '../cpfp';
 import { describeSendFailure, SendCall } from './send-outcome';
 import { handleError } from '../../utils/api';
 import { classifyAddressError, sendAddressError } from './address-errors';
+import { KnownBlock, LastKnownAddressReader } from './address-last-known';
 import { addressReadAdmission } from './address-read-admission';
 import poolsUpdater from '../../tasks/pools-updater';
 import chainTips from '../chain-tips';
@@ -35,26 +37,33 @@ import { ConfirmedReads, liveOrProven } from './confirmed-reads';
 import { OperatedIndex } from './operated-index';
 import { initUtxoReconstructionRoutes } from './utxo-reconstruction.routes';
 import { initChainSourceIdentityRoutes } from './chain-source-identity.routes';
+import { SpvProofReader } from '../intelligence/verification/spv-proof';
+import { VerificationEvidenceError } from '../intelligence/verification/verification-errors';
 
 const TXID_REGEX = /^[a-f0-9]{64}$/i;
 const BLOCK_HASH_REGEX = /^[a-f0-9]{64}$/i;
 const ADDRESS_REGEX = /^[a-z0-9]{2,120}$/i;
 const SCRIPT_HASH_REGEX = /^[a-f0-9]{64}$/i;
+const mempoolFeeHistogram = new FeeHistogramCache();
 
 /** Cancel optional native address reads on disconnect; completed responses are harmless. */
-let confirmedIndex: ConfirmedReads | null | undefined;
+type IndexReaders = { confirmed: ConfirmedReads; lastKnown: LastKnownAddressReader };
+let indexReaders: IndexReaders | null | undefined;
 /** Built on first use. A mistake in this optional setting must not stop the backend. */
-function confirmedReads(): ConfirmedReads | null {
-  if (confirmedIndex === undefined) {
-    confirmedIndex = null;
+function operatedIndexReaders(): IndexReaders | null {
+  if (indexReaders === undefined) {
+    indexReaders = null;
     try {
       const url = config.ELECTRUM.INDEX_HTTP_URL;
-      if (url) { confirmedIndex = new ConfirmedReads(new OperatedIndex(url, config.MEMPOOL.NETWORK, () => blocks.getBlocks())); }
+      if (url) {
+        const index = new OperatedIndex<KnownBlock>(url, config.MEMPOOL.NETWORK, () => blocks.getBlocks());
+        indexReaders = { confirmed: new ConfirmedReads(index), lastKnown: new LastKnownAddressReader(index) };
+      }
     } catch (e) {
-      logger.err('Confirmed reads from the index are off: ' + (e instanceof Error ? e.message : e));
+      logger.err('Reads from the index are off: ' + (e instanceof Error ? e.message : e));
     }
   }
-  return confirmedIndex;
+  return indexReaders;
 }
 
 function addressRequestSignal(req: Request, res: Response): { signal: AbortSignal; release: () => void } {
@@ -139,6 +148,7 @@ class BitcoinRoutes {
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)
           .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)
           .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)
           .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)
@@ -151,7 +161,11 @@ class BitcoinRoutes {
           .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/chain/:lastTxId?', this.getAddressChainTransactions)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/last-known', this.getLastKnownAddress)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/last-known/txs', this.getLastKnownAddress)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/utxo', this.getScriptHashUtxo)
@@ -336,7 +350,7 @@ class BitcoinRoutes {
 
   /** Marks an answer that came from the index, so that a check can tell the two apart. @asyncUnsafe */
   private static async $liveOrProven<T>(res: Response, live: () => Promise<T>, proven: (index: ConfirmedReads) => Promise<T>): Promise<T> {
-    const index = confirmedReads();
+    const index = operatedIndexReaders()?.confirmed ?? null;
     const answer = await liveOrProven(live, index && (() => proven(index)), BitcoinRoutes.isMissing);
     if (answer.proven) { res.setHeader('X-Universe-Source', 'confirmed-index'); }
     return answer.value;
@@ -787,7 +801,7 @@ class BitcoinRoutes {
     const height = readUnsignedInteger(req.params.height);
     if (height === null) { handleError(req, res, 400, 'Invalid block height'); return; }
     try {
-      const answer = await BitcoinRoutes.blockHashes.read(height, confirmedReads());
+      const answer = await BitcoinRoutes.blockHashes.read(height, operatedIndexReaders()?.confirmed ?? null);
       if (answer.proven) { res.setHeader('X-Universe-Source', 'confirmed-index'); }
       res.send(answer.value);
     } catch (e) {
@@ -810,6 +824,39 @@ class BitcoinRoutes {
     try {
       const addressData = await addressReadAdmission.run(() => bitcoinApi.$getAddress(req.params.address, request.signal));
       res.json(addressData);
+    } catch (e) {
+      sendAddressError(req, res, classifyAddressError(e));
+    } finally {
+      request.release();
+    }
+  }
+
+  private getAddressChainTransactions(req: Request, res: Response): Promise<void> {
+    return BitcoinRoutes.$sendAddressTransactionsPart(req, res, 'chain');
+  }
+
+  private getAddressMempoolTransactions(req: Request, res: Response): Promise<void> {
+    return BitcoinRoutes.$sendAddressTransactionsPart(req, res, 'mempool');
+  }
+
+  /** @asyncSafe */
+  private static async $sendAddressTransactionsPart(req: Request, res: Response, part: 'chain' | 'mempool'): Promise<void> {
+    if (!bitcoinApi.$getAddressTransactionsPart) {
+      sendAddressError(req, res, 'address-backend-unavailable');
+      return;
+    }
+    if (!ADDRESS_REGEX.test(req.params.address)) {
+      sendAddressError(req, res, 'invalid-address');
+      return;
+    }
+    const lastTxId = req.params.lastTxId ?? '';
+    if (lastTxId && !TXID_REGEX.test(lastTxId)) {
+      handleError(req, res, 400, 'Invalid transaction ID');
+      return;
+    }
+    const request = addressRequestSignal(req, res);
+    try {
+      res.json(await addressReadAdmission.run(() => bitcoinApi.$getAddressTransactionsPart!(req.params.address, part, lastTxId.toLowerCase(), request.signal)));
     } catch (e) {
       sendAddressError(req, res, classifyAddressError(e));
     } finally {
@@ -858,6 +905,35 @@ class BitcoinRoutes {
       res.json(addressData);
     } catch (e) {
       sendAddressError(req, res, classifyAddressError(e));
+    } finally {
+      request.release();
+    }
+  }
+
+  /** Labelled fallback only. The live routes never answer with it, because their readers take an answer as current. */
+  private async getLastKnownAddress(req: Request, res: Response): Promise<void> {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!ADDRESS_REGEX.test(req.params.address)) {
+      sendAddressError(req, res, 'invalid-address');
+      return;
+    }
+    const reader = operatedIndexReaders()?.lastKnown;
+    if (!reader) {
+      sendAddressError(req, res, 'address-backend-unavailable', 'No last known address source is configured.');
+      return;
+    }
+    const request = addressRequestSignal(req, res);
+    try {
+      const cursor = typeof req.query.after_txid === 'string' ? req.query.after_txid : '';
+      res.json(await addressReadAdmission.run<object>(() => req.path.endsWith('/txs')
+        ? reader.history(req.params.address, cursor, request.signal)
+        : reader.summary(req.params.address, request.signal)));
+    } catch (e) {
+      if ((e as { code?: string } | null)?.code === 'EADDRESSCURSOR') {
+        handleError(req, res, 404, 'Transaction not found in this address history');
+      } else {
+        sendAddressError(req, res, classifyAddressError(e));
+      }
     } finally {
       request.release();
     }
@@ -1001,8 +1077,8 @@ class BitcoinRoutes {
     res.json({
       count: info.size,
       vsize: info.bytes,
-      total_fee: info.total_fee * 1e8,
-      fee_histogram: []
+      total_fee: Math.round(info.total_fee * 1e8),
+      fee_histogram: mempoolFeeHistogram.get(mempool),
     });
   }
 
@@ -1272,7 +1348,7 @@ class BitcoinRoutes {
 
   /** One output of `outspends`. An output the transaction does not have is not found, never spent or unspent. */
   private async getTransactionOutspend(req: Request, res: Response): Promise<void> {
-    const vout = readUnsignedInteger(req.params.vout, 0xffffffff);
+    const vout = /^(?:0|[1-9][0-9]*)$/.test(req.params.vout) ? readUnsignedInteger(req.params.vout, 0xffffffff) : null;
     if (!TXID_REGEX.test(req.params.txId) || vout === null) {
       handleError(req, res, 400, vout === null ? 'Invalid output index' : 'Invalid transaction ID');
       return;
@@ -1283,6 +1359,7 @@ class BitcoinRoutes {
         handleError(req, res, 404, 'The transaction has no output at that index');
         return;
       }
+      res.setHeader('Cache-Control', 'no-store');
       res.json(outspends[vout]);
     } catch (e) {
       BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
@@ -1312,6 +1389,35 @@ class BitcoinRoutes {
       res.json(result);
     } catch (e) {
       handleError(req, res, 500, e instanceof Error ? e.message : 'Failed to get transaction merkle proof');
+    }
+  }
+
+  /** The proof as the node writes it, handed out only after it was checked against the node's own chain. */
+  private async getTransactionMerkleBlockProof(req: Request, res: Response): Promise<void> {
+    if (!TXID_REGEX.test(req.params.txId)) {
+      handleError(req, res, 400, 'Invalid transaction ID');
+      return;
+    }
+    const txid = req.params.txId.toLowerCase();
+    try {
+      const { status } = await transactionUtils.$getTransactionExtended(txid, true);
+      if (!status?.confirmed || !status.block_hash) {
+        handleError(req, res, 404, 'Transaction is not confirmed yet, so there is no proof');
+        return;
+      }
+      const proof = await new SpvProofReader().generate({ txid, block_hash: status.block_hash });
+      if (!('proof_hex' in proof) || proof.is_valid !== true) {
+        handleError(req, res, 503, 'The proof could not be checked. Try again.');
+        return;
+      }
+      res.setHeader('content-type', 'text/plain');
+      res.send(proof.proof_hex);
+    } catch (e) {
+      if (e instanceof VerificationEvidenceError) {
+        handleError(req, res, 503, 'The proof is not available right now. Try again.');
+        return;
+      }
+      BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
     }
   }
 

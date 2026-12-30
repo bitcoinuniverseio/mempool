@@ -2,8 +2,8 @@
   "schemaVersion": "universe-explorer-protocol-manifest-v1",
   "registryVersion": "1.1.0",
   "sourceRepository": "bitcoinuniverseio/backend-apis",
-  "sourceSha": "8c5577e705687782c188d5f63389352983a3f4f6",
-  "generatedAt": "2026-10-18T19:20:18.802Z",
+  "sourceSha": "e5c1e6926c3e64a21df729359723e254ebe36d86",
+  "generatedAt": "2026-12-26T21:17:26.416Z",
   "primaryStrip": [
     "ORDINALS",
     "RUNES",
@@ -1828,57 +1828,6 @@
     },
     {
       "schemaVersion": "universe-explorer-protocol-v1",
-      "id": "patina",
-      "aliases": [],
-      "displayName": "Patina",
-      "shortName": "Patina",
-      "family": "OTHER",
-      "chain": "bitcoin",
-      "networks": [
-        "mainnet"
-      ],
-      "icon": "protocol-patina",
-      "visualToken": "protocol-patina",
-      "implementedReadOperations": [
-        "registry",
-        "objects"
-      ],
-      "readOperationDescriptors": [
-        {
-          "id": "registry",
-          "method": "GET",
-          "route": "/api/v1/universe/protocols",
-          "authorityPath": null,
-          "evidence": "source-contract",
-          "evidencePolicy": {
-            "version": 2,
-            "checkpoint": "not-required"
-          },
-          "acceptance": "NOT TESTED"
-        },
-        {
-          "id": "objects",
-          "method": "GET",
-          "route": "/api/v1/universe/protocols/patina/objects",
-          "authorityPath": "/patina/artifacts",
-          "evidence": "source-contract",
-          "evidencePolicy": {
-            "version": 2,
-            "checkpoint": "required"
-          },
-          "acceptance": "NOT TESTED"
-        }
-      ],
-      "authorizedReadOperations": [
-        "registry",
-        "objects"
-      ],
-      "releaseStatus": "BLOCKED",
-      "indexerAuthority": "index-patina",
-      "coverage": "unknown"
-    },
-    {
-      "schemaVersion": "universe-explorer-protocol-v1",
       "id": "witness_circles",
       "aliases": [
         "witness-circles"
@@ -1928,57 +1877,6 @@
       ],
       "releaseStatus": "BLOCKED",
       "indexerAuthority": "index-witness-circles",
-      "coverage": "unknown"
-    },
-    {
-      "schemaVersion": "universe-explorer-protocol-v1",
-      "id": "tandem",
-      "aliases": [],
-      "displayName": "Tandem",
-      "shortName": "Tandem",
-      "family": "OTHER",
-      "chain": "bitcoin",
-      "networks": [
-        "mainnet"
-      ],
-      "icon": "protocol-tandem",
-      "visualToken": "protocol-tandem",
-      "implementedReadOperations": [
-        "registry",
-        "objects"
-      ],
-      "readOperationDescriptors": [
-        {
-          "id": "registry",
-          "method": "GET",
-          "route": "/api/v1/universe/protocols",
-          "authorityPath": null,
-          "evidence": "source-contract",
-          "evidencePolicy": {
-            "version": 2,
-            "checkpoint": "not-required"
-          },
-          "acceptance": "NOT TESTED"
-        },
-        {
-          "id": "objects",
-          "method": "GET",
-          "route": "/api/v1/universe/protocols/tandem/objects",
-          "authorityPath": "/tandem/verified/objects",
-          "evidence": "source-contract",
-          "evidencePolicy": {
-            "version": 2,
-            "checkpoint": "required"
-          },
-          "acceptance": "NOT TESTED"
-        }
-      ],
-      "authorizedReadOperations": [
-        "registry",
-        "objects"
-      ],
-      "releaseStatus": "BLOCKED",
-      "indexerAuthority": "index-tandem",
       "coverage": "unknown"
     },
     {
@@ -2087,127 +1985,6 @@
       ],
       "releaseStatus": "BLOCKED",
       "indexerAuthority": "ordex-journal",
-      "coverage": "unknown"
-    },
-    {
-      "schemaVersion": "universe-explorer-protocol-v1",
-      "id": "anima",
-      "aliases": [],
-      "displayName": "ANIMA",
-      "shortName": "ANIMA",
-      "family": "OTHER",
-      "chain": "bitcoin",
-      "networks": [
-        "mainnet"
-      ],
-      "icon": "protocol-anima",
-      "visualToken": "protocol-anima",
-      "implementedReadOperations": [
-        "registry",
-        "status",
-        "transitions",
-        "transition",
-        "items",
-        "item",
-        "item-history"
-      ],
-      "readOperationDescriptors": [
-        {
-          "id": "registry",
-          "method": "GET",
-          "route": "/api/v1/universe/protocols",
-          "authorityPath": null,
-          "evidence": "source-contract",
-          "evidencePolicy": {
-            "version": 2,
-            "checkpoint": "not-required"
-          },
-          "acceptance": "NOT TESTED"
-        },
-        {
-          "id": "status",
-          "method": "GET",
-          "route": "/api/v1/anima/status",
-          "authorityPath": "/anima/status",
-          "evidence": "source-contract",
-          "evidencePolicy": {
-            "version": 2,
-            "checkpoint": "required"
-          },
-          "acceptance": "NOT TESTED"
-        },
-        {
-          "id": "transitions",
-          "method": "GET",
-          "route": "/api/v1/anima/events",
-          "authorityPath": "/anima/events",
-          "evidence": "source-contract",
-          "evidencePolicy": {
-            "version": 2,
-            "checkpoint": "required"
-          },
-          "acceptance": "NOT TESTED"
-        },
-        {
-          "id": "transition",
-          "method": "GET",
-          "route": "/api/v1/anima/events/:eventId",
-          "authorityPath": "/anima/events",
-          "evidence": "source-contract",
-          "evidencePolicy": {
-            "version": 2,
-            "checkpoint": "required"
-          },
-          "acceptance": "NOT TESTED"
-        },
-        {
-          "id": "items",
-          "method": "GET",
-          "route": "/api/v1/anima/organisms",
-          "authorityPath": "/anima/organisms",
-          "evidence": "source-contract",
-          "evidencePolicy": {
-            "version": 2,
-            "checkpoint": "required"
-          },
-          "acceptance": "NOT TESTED"
-        },
-        {
-          "id": "item",
-          "method": "GET",
-          "route": "/api/v1/anima/organisms/:organismId",
-          "authorityPath": "/anima/organism/:organismId",
-          "evidence": "source-contract",
-          "evidencePolicy": {
-            "version": 2,
-            "checkpoint": "required"
-          },
-          "acceptance": "NOT TESTED"
-        },
-        {
-          "id": "item-history",
-          "method": "GET",
-          "route": "/api/v1/anima/organisms/:organismId/history",
-          "authorityPath": "/anima/lineage/:organismId",
-          "evidence": "source-contract",
-          "evidencePolicy": {
-            "version": 2,
-            "checkpoint": "required"
-          },
-          "acceptance": "NOT TESTED"
-        }
-      ],
-      "authorizedReadOperations": [
-        "registry",
-        "status",
-        "transitions",
-        "transition",
-        "items",
-        "item",
-        "item-history"
-      ],
-      "releaseStatus": "BLOCKED",
-      "indexerAuthority": "index-anima",
       "coverage": "unknown"
     },
     {
@@ -2584,7 +2361,8 @@
             "version": 2,
             "checkpoint": "required"
           },
-          "acceptance": "NOT TESTED"
+          "acceptance": "NOT TESTED",
+          "pagination": "cursor"
         },
         {
           "id": "chain-detail",
@@ -2741,12 +2519,12 @@
     }
   ],
   "acceptance": {
-    "declared": 124,
+    "declared": 113,
     "passed": 0,
     "failed": 0,
     "blocked": 0,
     "notApplicable": 0,
-    "notTested": 124,
+    "notTested": 113,
     "rejected": 0
   }
 }

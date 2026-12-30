@@ -295,7 +295,7 @@
       </trans-unit>
       <trans-unit id="8a4411dcb4da0aa489ec367bf2a3ec289e07a86e" datatype="html">
         <source>Our mempool and blockchain explorer for the Bitcoin community, focusing on the transaction fee market and multi-layer ecosystem, completely self-hosted without any trusted third-parties.</source>
-        <target>Unser selbstgehosteter Mempool- und Blockchain-Explorer für die Bitcoin-Gemeinschaft bietet einen umfassenden Einblick in den Markt der Transaktionsgebühren und das Multi-Layer-Ökosystem – ganz ohne Abhängigkeit von Drittanbietern.</target>
+        <target>Unser selbstgehosteter Mempool- und Blockchain-Explorer für die Bitcoin-Gemeinschaft bietet einen umfassenden Einblick in den Markt der Transaktionsgebühren und das Multi-Layer-Ökosystem, ganz ohne Abhängigkeit von Drittanbietern.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/about/about.component.html</context>
           <context context-type="linenumber">14</context>

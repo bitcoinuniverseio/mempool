@@ -1,7 +1,8 @@
 import { AddressSourceCheckpoint, verifyAddressSource } from './address-source-checkpoint';
+import { HistoryProbe } from './address-history-proof';
 import { AddressSummaryReads, HISTORY_READS_AT_ONCE, HISTORY_READ_TURN_MS, INDEX_READ_MAX_MS, NativeIndex, OVERDUE_READS, nativeIndex, nativeIndexSockets } from './address-summary-reads';
 import { SharedAddressSource } from './shared-address-source';
-import { addressHistoryProblems, addressSummaryProblems } from './esplora-contract';
+import { addressHistoryProblems, addressSummaryProblems, transactionSummaryProblems } from './esplora-contract';
 import { IEsploraApi } from './esplora-api.interface';
 import { AddressReadDiagnosticOptions, AddressReadFailure, AddressReadPhase, AddressReadTrace, addressReadFailure } from './address-read-diagnostic';
 
@@ -10,6 +11,11 @@ type BalanceReader = (signal: AbortSignal) => Promise<{ confirmed: number; uncon
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
 const cancelled = (): Error => Object.assign(new Error('Address HTTP timeout or cancellation'), { code: 'ETIMEDOUT' });
 const mismatch = (): Error => Object.assign(new Error('Address source disagreement'), { code: 'EADDRESSSOURCE' });
+/** A block or a transaction arrived while we were reading. The answer is not used, but nothing is wrong either. */
+class MovedDuringRead extends Error {
+  readonly code = 'EADDRESSSOURCE';
+  constructor() { super('Address source disagreement'); }
+}
 
 /** Bound lag using the Core observations already made by the existing proof. */
 export function verifyAddressHttpSource(height: number, readHash: (height: number, signal?: AbortSignal) => Promise<unknown>,
@@ -26,6 +32,17 @@ export function verifyAddressHttpSource(height: number, readHash: (height: numbe
 
 /** Nobody waited for this source check any more, so it was ended. */
 class SourceCheckGivenUp extends Error {}
+
+/** Part of an address's history: both, only what is in blocks, or only what is waiting. */
+export type AddressHistoryPart = 'all' | 'chain' | 'mempool';
+/** Transactions per page, as the API documentation promises for each call. */
+const HISTORY_PAGE: Readonly<Record<AddressHistoryPart, number>> = { all: 10, chain: 25, mempool: 50 };
+
+function historyPath(address: string, part: AddressHistoryPart, cursor: string): string {
+  const base = '/address/' + encodeURIComponent(address) + '/txs', size = '?max_txs=' + HISTORY_PAGE[part];
+  if (part === 'all') {return base + size + (cursor ? '&after_txid=' + cursor : '');}
+  return base + '/' + part + (cursor ? '/' + cursor : '') + size;
+}
 
 /** Explicit operated native HTTP reader. No fallback, timer, full-history read or UTXO path. */
 export class AddressHttpReader {
@@ -135,15 +152,23 @@ export class AddressHttpReader {
       if (controller.signal.aborted) {fail();} else {controller.signal.addEventListener('abort', fail, { once: true });}
     });
     try {
-      return await Promise.race([aborted, Promise.resolve().then(async () => {
+      const checkedRead = async (): Promise<T> => {
         if (controller.signal.aborted) {throw new Error('Address HTTP timeout or cancellation');}
         trace?.mark('checkpoint-before');
         const before = await this.sharedCheckpoint(controller.signal);
         const value = await read(controller.signal, before, phase => trace?.mark(phase));
         trace?.mark('checkpoint-after');
         const after = await this.sharedCheckpoint(controller.signal, Date.now());
-        if (controller.signal.aborted || ['network', 'genesisHash', 'blockHeight', 'blockHash', 'signetChallenge'].some(key => before[key] !== after[key])) {throw mismatch();}
+        if (controller.signal.aborted || ['network', 'genesisHash', 'signetChallenge'].some(key => before[key] !== after[key])) {throw mismatch();}
+        if (after.blockHeight > before.blockHeight) {throw new MovedDuringRead();}
+        if (after.blockHeight !== before.blockHeight || after.blockHash !== before.blockHash) {throw mismatch();}
         return value;
+      };
+      // Once more, with every check from the start and within the same deadline.
+      // Whoever still disagrees then is refused as before.
+      return await Promise.race([aborted, Promise.resolve().then(checkedRead).catch(/** @asyncUnsafe */ error => {
+        if (!(error instanceof MovedDuringRead) || controller.signal.aborted) {throw error;}
+        return checkedRead();
       })]);
     } catch (error) {
       trace?.failure(cancellation ?? addressReadFailure(error));
@@ -169,17 +194,21 @@ export class AddressHttpReader {
       phase('http-summary-first');
       // The repeat must be asked for after this answer, never shared with it.
       const { value: first, answered } = await this.readSummary(path, active);
-      if (addressSummaryProblems(first, address).length) {throw mismatch();}
-      const value = first as IEsploraApi.Address;
-      if (value.chain_stats.funded_txo_count < value.chain_stats.spent_txo_count
-        || value.chain_stats.funded_txo_sum < value.chain_stats.spent_txo_sum) {throw mismatch();}
+      const checked = (candidate: unknown): IEsploraApi.Address => {
+        if (addressSummaryProblems(candidate, address).length) {throw mismatch();}
+        const value = candidate as IEsploraApi.Address;
+        if (value.chain_stats.funded_txo_count < value.chain_stats.spent_txo_count
+          || value.chain_stats.funded_txo_sum < value.chain_stats.spent_txo_sum) {throw mismatch();}
+        return value;
+      };
+      const value = checked(first);
       for (let round = 0; round < 2; round++) {
         if (!Number.isSafeInteger(observed?.confirmed) || observed.confirmed < 0 || !Number.isSafeInteger(observed?.unconfirmed)
           || BigInt(value.chain_stats.funded_txo_sum) - BigInt(value.chain_stats.spent_txo_sum) !== BigInt(observed.confirmed)
           || BigInt(value.mempool_stats.funded_txo_sum) - BigInt(value.mempool_stats.spent_txo_sum) !== BigInt(observed.unconfirmed)) {throw mismatch();}
         if (round === 0) {
           phase('http-summary-repeat');
-          if (JSON.stringify((await this.readSummary(path, active, answered)).value) !== JSON.stringify(first)) {throw mismatch();}
+          if (JSON.stringify(checked((await this.readSummary(path, active, answered)).value)) !== JSON.stringify(first)) {throw new MovedDuringRead();}
           phase('balance-repeat');
           observed = await balance(active);
         }
@@ -188,25 +217,44 @@ export class AddressHttpReader {
     }, signal, trace);
   }
 
-  history(address: string, cursor: string, signal?: AbortSignal, validate?: (signal: AbortSignal) => Promise<void>): Promise<IEsploraApi.Transaction[]> {
-    if (cursor && !hash(cursor)) {return Promise.reject(new Error('Invalid address transaction cursor'));}
-    const path = '/address/' + encodeURIComponent(address) + '/txs?max_txs=10' + (cursor ? '&after_txid=' + cursor : '');
+  /**
+   * Compact rows hold confirmed transactions only, and never need the node: an
+   * electrs in light mode asks it for every whole transaction. The caller has
+   * already tied the block at this height to its hash. @asyncUnsafe
+   */
+  async hasConfirmed(probe: HistoryProbe, signal: AbortSignal): Promise<boolean> {
+    const rows = await this.read('/address/' + encodeURIComponent(probe.address) + '/txs/summary?max_txs=50', signal);
+    if (transactionSummaryProblems(rows).length) {throw mismatch();}
+    return (rows as { txid: string; height: number }[]).some(row => row.txid === probe.txid && row.height === probe.height);
+  }
+
+  history(address: string, cursor: string, signal?: AbortSignal, validate?: (signal: AbortSignal) => Promise<void>,
+    part: AddressHistoryPart = 'all'): Promise<IEsploraApi.Transaction[]> {
+    if (cursor && (!hash(cursor) || part === 'mempool')) {return Promise.reject(new Error('Invalid address transaction cursor'));}
+    const path = historyPath(address, part, cursor);
     return this.run(/** @asyncUnsafe */ async (active, checkpoint) => {
       if (validate) {await validate(active);}
       // The repeat must be asked for after this answer, never shared with it.
       const { text, answered } = await this.histories.read(path, active), first = JSON.parse(text) as unknown;
-      if (addressHistoryProblems(first, 10).length) {throw mismatch();}
-      const rows = first as IEsploraApi.Transaction[];
-      if (new Set(rows.map(row => row.txid)).size !== rows.length || rows.some(row => row.txid === cursor
-        || row.status.confirmed && (row.status.block_height ?? Infinity) > checkpoint.blockHeight
-        || !Number.isSafeInteger(row.fee) || row.fee < 0 || !Number.isSafeInteger(row.weight) || row.weight < 1
-        || row.vout.some(output => !Number.isSafeInteger(output.value) || output.value < 0 || output.value > 21000000 * 100000000)
-        || row.vin.some(input => input.prevout && (!Number.isSafeInteger(input.prevout.value) || input.prevout.value < 0 || input.prevout.value > 21000000 * 100000000)))) {throw mismatch();}
-      for (let index = 1; index < rows.length; index++) {
-        const previous = rows[index - 1].status, current = rows[index].status;
-        if (previous.confirmed && (!current.confirmed || (current.block_height ?? Infinity) > (previous.block_height ?? -Infinity))) {throw mismatch();}
-      }
-      if (JSON.stringify(JSON.parse((await this.histories.read(path, active, answered)).text)) !== JSON.stringify(first)) {throw mismatch();}
+      const checked = (candidate: unknown): IEsploraApi.Transaction[] => {
+        if (addressHistoryProblems(candidate, HISTORY_PAGE[part]).length) {throw mismatch();}
+        const rows = candidate as IEsploraApi.Transaction[];
+        if (new Set(rows.map(row => row.txid)).size !== rows.length || rows.some(row => row.txid === cursor
+          || part !== 'all' && row.status.confirmed !== (part === 'chain')
+          || row.status.confirmed && !Number.isSafeInteger(row.status.block_height)
+          || !Number.isSafeInteger(row.fee) || row.fee < 0 || !Number.isSafeInteger(row.weight) || row.weight < 1
+          || row.vout.some(output => !Number.isSafeInteger(output.value) || output.value < 0 || output.value > 21000000 * 100000000)
+          || row.vin.some(input => input.prevout && (!Number.isSafeInteger(input.prevout.value) || input.prevout.value < 0 || input.prevout.value > 21000000 * 100000000)))) {throw mismatch();}
+        for (let index = 1; index < rows.length; index++) {
+          const previous = rows[index - 1].status, current = rows[index].status;
+          if (previous.confirmed && (!current.confirmed || (current.block_height ?? Infinity) > (previous.block_height ?? -Infinity))) {throw mismatch();}
+        }
+        return rows;
+      };
+      const rows = checked(first);
+      // A sound page that holds a block above the one just checked: that block is newer than the check.
+      if (rows.some(row => row.status.confirmed && (row.status.block_height ?? Infinity) > checkpoint.blockHeight)) {throw new MovedDuringRead();}
+      if (JSON.stringify(checked(JSON.parse((await this.histories.read(path, active, answered)).text))) !== JSON.stringify(first)) {throw new MovedDuringRead();}
       return rows;
     }, signal);
   }

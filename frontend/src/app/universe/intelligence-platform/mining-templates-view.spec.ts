@@ -27,6 +27,17 @@ describe('Mining template actual consumer view', () => {
     TestBed.configureTestingModule({ providers: [{ provide: IntelligenceApiService, useValue: { getTemplateOverview$: () => unavailable ? throwError(() => new Error('Owned source unavailable')) : of(value), diffTemplates$ } }, { provide: StateService, useValue: { network: '', env: { ROOT_NETWORK: 'signet' }, networkChanged$: new Subject<string>() } }] });
     const fixture = TestBed.createComponent(MiningTemplatesComponent); fixture.detectChanges(); return { fixture, diffTemplates$ };
   }
+  function open(fixture: any, row: number) { (fixture.nativeElement.querySelectorAll('.tmpl-more button')[row] as HTMLButtonElement).click(); fixture.detectChanges(); }
+  it('opens the details of one template in a row of their own and leaves the button where it was', () => {
+    const { fixture } = render(); const element = fixture.nativeElement as HTMLElement; const buttons = () => [...element.querySelectorAll<HTMLButtonElement>('.tmpl-more button')];
+    const state = () => buttons().map(button => button.getAttribute('aria-expanded'));
+    expect(state()).toEqual(['false', 'false']); expect(element.querySelector('#template-facts')).toBeNull();
+    open(fixture, 0);
+    const facts = element.querySelector('#template-facts'); expect(state()).toEqual(['true', 'false']); expect(buttons()[0].getAttribute('aria-controls')).toBe('template-facts');
+    expect(facts.querySelector('.tmpl-more')).toBeNull(); expect(facts.previousElementSibling.contains(buttons()[0])).toBe(true); expect(facts.textContent).toContain(observed().latest_templates[0].template_id);
+    open(fixture, 1); expect(state()).toEqual(['false', 'true']); expect(element.querySelectorAll('#template-facts')).toHaveLength(1);
+    open(fixture, 1); expect(state()).toEqual(['false', 'false']);
+  });
   it('renders exact one-satoshi fees, reported WU and observed offline status without inventing active software', () => {
     const { fixture } = render(); const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('0 of 1 live'); expect(element.textContent).toContain('0.00000001 BTC'); expect(element.textContent).toContain('1 WU'); expect(element.textContent).not.toContain('Software version not reported');
@@ -47,7 +58,7 @@ describe('Mining template actual consumer view', () => {
   it('renders nullable projection weight as an explicit estimate and missing Core association as not reported', () => {
     const value: any = observed(); const source = { ...value.sources[0], source_id: 'src-projection', name: 'Backend projection', source_type: 'mempool_projection' }; value.sources.push(source); value.sources_count++;
     Object.assign(value.latest_templates[1], { source_id: source.source_id, source_name: source.name, source_type: source.source_type, total_weight: null, estimated_weight: 4, weight_basis: 'vsize-derived-estimate', observation_context: { ...value.current_observation_context, provenance: 'backend-mempool-projection', input_core_template_id: null } });
-    const { fixture } = render(false,value); const text = fixture.nativeElement.textContent; expect(text).toContain('4 WU (estimated)'); expect(text).toContain('Core template input'); expect(text).toContain('Not reported'); expect(text).toContain('Weight');
+    const { fixture } = render(false,value); open(fixture, 1); const text = fixture.nativeElement.textContent; expect(text).toContain('4 WU (estimated)'); expect(text).toContain('Core template input'); expect(text).toContain('Not reported'); expect(text).toContain('Weight');
   });
   it('retains historical templates while current chain identity is unavailable without labeling them current', () => {
     const value: any = observed(); value.current_observation_context = null; const { fixture } = render(false,value); const text = fixture.nativeElement.textContent;
@@ -60,4 +71,32 @@ describe('Mining template actual consumer view', () => {
     expect(fixture.nativeElement.textContent).toContain('Only part of each template could be checked here.');
   });
 
+  it('says live only for a recent moment, also when the source still calls itself active', () => {
+    const at = Date.parse('2026-10-04T19:00:00Z'), clock = vi.spyOn(Date, 'now');
+    const value: any = observed(); value.sources[0].status = 'active'; for (const t of value.latest_templates) { t.observed_at_utc = '2026-10-04T19:00:00Z'; }
+    clock.mockReturnValue(at + 60_000); const { fixture } = render(false, value); const when = () => (fixture.nativeElement as HTMLElement).querySelector('.nb-when')?.textContent;
+    expect(when()).toContain('Live, 1 min ago');
+    clock.mockReturnValue(at + 20 * 3_600_000); expect(fixture.componentInstance.frameLive).toBe(false);
+    clock.mockRestore();
+  });
+
+  it.each([
+    ['offline', 'Core template observation unavailable'],
+    ['not_collected', 'The connection to the node does not allow this request'],
+  ])('calls the projection our guess when the node gives no template (%s)', (status, last_error) => {
+    const value: any = observed(); const core = { ...value.sources[0], status, last_template_at: null, last_error };
+    const ours = { ...value.sources[0], source_id: 'src-projection', name: 'Our projection', source_type: 'mempool_projection', status: 'active' }; value.sources = [core, ours]; value.sources_count = 2;
+    for (const t of value.latest_templates) { Object.assign(t, { source_id: ours.source_id, source_name: ours.name, source_type: ours.source_type, total_weight: null, estimated_weight: 4, weight_basis: 'vsize-derived-estimate', observation_context: { ...t.observation_context, provenance: 'backend-mempool-projection', input_core_template_id: null } }); }
+    const page = render(false, value).fixture.nativeElement as HTMLElement, cards = [...page.querySelectorAll('.col-md-4 .card')].map(card => card.textContent?.replace(/\s+/g, ' '));
+    expect(page.querySelector('.nb-facts')?.textContent).toContain('Our best guess. The miner decides.');
+    expect(cards[0]).toContain('Not available right now.'); expect(cards[0]).not.toContain('No recent template'); expect(cards[0]).toContain('Off'); expect(cards[0]).not.toMatch(/Starting|Not collected yet/); expect(cards[1]).toContain('Mempool estimate');
+    expect(page.textContent).toContain('1 of 2 live'); expect(page.textContent).not.toContain('B minus A');
+  });
+  it('says starting when a source has not been asked yet', () => {
+    const page = render().fixture.componentInstance;
+    expect(page.stopped({ status: 'not_collected', last_error: null })).toBe(false);
+  });
+  it('does not call a real template a guess', () => {
+    expect((render().fixture.nativeElement as HTMLElement).textContent).not.toContain('Our best guess');
+  });
 });

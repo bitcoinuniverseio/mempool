@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig",
+  "compilerOptions": {
+    "isolatedModules": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "testSetup.ts"
+  ]
+}

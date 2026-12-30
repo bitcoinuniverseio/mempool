@@ -23,7 +23,7 @@ export class WatchlistLiveService {
         let cursor: string | undefined;
         const connect = () => {
           let ready = false;
-          observer.next({ status: 'Connecting…' });
+          observer.next({ status: $localize`:@@mempool.watch.connecting:Connecting…` });
           socket = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}${prefix}/api/v1/ws`);
           socket.addEventListener('open', () => socket?.send(JSON.stringify({ action: 'watchlist-subscribe', api_key: key, ...(cursor ? { cursor } : {}) })));
           socket.addEventListener('message', event => {
@@ -34,22 +34,22 @@ export class WatchlistLiveService {
             if (value['watchlist-ready']?.network === network) {
               ready = true;
               attempts = 0;
-              observer.next({ status: 'Live alerts on' });
+              observer.next({ status: $localize`:@@mempool.watch.live-on:Live alerts on` });
             }
             const notification = value['watchlist-notification'];
             if (ready && notification && typeof notification.notification_id === 'string') {
               cursor = notification.notification_id;
-              observer.next({ status: 'Live alerts on', notification });
+              observer.next({ status: $localize`:@@mempool.watch.live-on:Live alerts on`, notification });
             }
             if (value['watchlist-error']) {
-              observer.next({ status: 'Live alerts not available right now.' });
+              observer.next({ status: $localize`:@@mempool.watch.live-off:Live alerts off` });
               stopped = true;
               socket?.close();
             }
           });
           socket.addEventListener('close', () => {
             if (stopped) return;
-            observer.next({ status: 'Reconnecting…' });
+            observer.next({ status: $localize`:@@mempool.watch.connecting:Connecting…` });
             timer = setTimeout(connect, Math.min(15000, 500 * 2 ** Math.min(attempts++, 5)));
           });
           socket.addEventListener('error', () => socket?.close());

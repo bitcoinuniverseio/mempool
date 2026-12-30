@@ -15,7 +15,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
 <ul><li *ngFor="let row of rows"><button class="btn btn-link" (click)="load.emit(row.sql)">{{ row.title }}</button></li></ul>
 <button *ngIf="cursor" class="btn btn-outline-secondary" (click)="read(true)" [disabled]="busy">Show more</button>
 <p *ngIf="complete">No more saved queries.</p>
-</div></section>`})
+</div></section>`,styles:[`.btn, .form-control { min-height: 48px; } .btn { margin-right: 8px; }`]})
 export class SavedQueryPanelComponent implements OnInit,OnDestroy,OnChanges {
  @Input() sql='';@Output() load=new EventEmitter<string>();title='';rows:any[]=[];cursor:string|null=null;complete=false;busy=false;error:string|null=null;notice:string|null=null;
  private request?:Subscription;private saving?:Subscription;private context=new Subscription();private version=0;private destroyed=false;
@@ -31,9 +31,9 @@ export class SavedQueryPanelComponent implements OnInit,OnDestroy,OnChanges {
   this.request=this.api.getSavedQueryPage$(cursor??undefined).subscribe({next:page=>{
    if(this.destroyed||version!==this.version)return;
    const id=/^[0-9a-f-]{36}$/i;
-   if(!Array.isArray(page?.saved_queries)||page.saved_queries.length>100||typeof page.complete!=='boolean'||page.next_cursor!==null&&(typeof page.next_cursor!=='string'||!id.test(page.next_cursor))||page.complete!==(page.next_cursor===null)||page.saved_queries.some((row:any)=>!row||typeof row.sql!=='string'||typeof row.title!=='string'||typeof row.query_id!=='string'||!id.test(row.query_id))){this.error='Not available right now.';this.busy=false;this.cdr.markForCheck();return;}
+   if(!Array.isArray(page?.saved_queries)||page.saved_queries.length>100||typeof page.complete!=='boolean'||page.next_cursor!==null&&(typeof page.next_cursor!=='string'||!id.test(page.next_cursor))||page.complete!==(page.next_cursor===null)||page.saved_queries.some((row:any)=>!row||typeof row.sql!=='string'||typeof row.title!=='string'||typeof row.query_id!=='string'||!id.test(row.query_id))){this.error=$localize`:@@mempool.common.off:Not available right now.`;this.busy=false;this.cdr.markForCheck();return;}
    this.rows=more?[...this.rows,...page.saved_queries]:page.saved_queries;this.cursor=page.next_cursor;this.complete=page.complete;this.busy=false;this.cdr.markForCheck();
-  },error:()=>{this.error='Not available right now.';this.busy=false;this.cdr.markForCheck();}});
+  },error:()=>{this.error=$localize`:@@mempool.common.off:Not available right now.`;this.busy=false;this.cdr.markForCheck();}});
  }
  save():void {
   if(!this.authorized())return;const title=this.title.trim(),sql=this.sql,version=this.version;if(!title||!sql.trim())return;this.request?.unsubscribe();this.saving?.unsubscribe();this.busy=true;this.error=null;this.notice=null;

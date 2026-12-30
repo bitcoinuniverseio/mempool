@@ -14,7 +14,7 @@
     Some numbers are not available right now.
   </p>
 
-  <section class="panel timeline-panel" aria-labelledby="mining-timeline-heading">
+  <section class="panel timeline-panel" aria-labelledby="mining-timeline-heading" *ngIf="vm.timeline || !vm.viewError">
     <h2 id="mining-timeline-heading" class="visually-hidden" i18n="universe.mining.timeline-title">Block timeline</h2>
     <app-chain-timeline
       [chain]="chain"
@@ -27,19 +27,19 @@
   <dl class="tiles">
     <div class="tile">
       <dt i18n="universe.mining.subsidy">Block reward</dt>
-      <dd [attr.title]="vm.subsidy?.exact">{{ vm.subsidy?.display ?? '–' }} <small *ngIf="vm.subsidy">{{ profile.ticker }}</small></dd>
+      <dd [attr.title]="vm.subsidy?.exact">{{ vm.subsidy?.display ?? 'Not known' }} <small *ngIf="vm.subsidy">{{ profile.ticker }}</small></dd>
     </div>
     <div class="tile">
       <dt i18n="universe.mining.mean-fees">Fees per block</dt>
-      <dd [attr.title]="vm.meanFees?.exact">{{ vm.meanFees?.display ?? '–' }} <small *ngIf="vm.meanFees">{{ profile.ticker }}</small></dd>
+      <dd [attr.title]="vm.meanFees?.exact">{{ vm.meanFees?.display ?? 'Not known' }} <small *ngIf="vm.meanFees">{{ profile.ticker }}</small></dd>
     </div>
     <div class="tile">
       <dt i18n="universe.mining.rate">Mining power</dt>
-      <dd [attr.title]="vm.networkRate?.exact">{{ vm.networkRate?.display ?? '–' }}</dd>
+      <dd [attr.title]="vm.networkRate?.exact">{{ vm.networkRate?.display ?? 'Not known' }}</dd>
     </div>
     <div class="tile">
       <dt i18n="universe.mining.observed">Time between blocks</dt>
-      <dd [attr.title]="vm.observed?.exact">{{ vm.observed?.display ?? '–' }} <small *ngIf="vm.target" i18n="universe.mining.target">of {{ vm.target.display }}</small></dd>
+      <dd [attr.title]="vm.observed?.exact">{{ vm.observed?.display ?? 'Not known' }} <small *ngIf="vm.target" i18n="universe.mining.target">of {{ vm.target.display }}</small></dd>
     </div>
   </dl>
 
@@ -59,18 +59,18 @@
             <span class="secondary"><ng-container *ngIf="block.miner.name; else minerUnknown">{{ block.miner.name }}</ng-container><ng-template #minerUnknown><ng-container i18n="universe.mining.miner-unknown">Unknown miner</ng-container></ng-template></span>
           </span>
           <span class="block-count">
-            <strong [attr.title]="txCountFormatted(block)?.exact">{{ txCountFormatted(block)?.display ?? '–' }}</strong>
+            <strong [attr.title]="txCountFormatted(block)?.exact">{{ txCountFormatted(block)?.display ?? '?' }}</strong>
             <span class="secondary"><ng-container *ngIf="block.txCountAtomic === '1'; else manyTxs" i18n="universe.mining.col-tx">transaction</ng-container><ng-template #manyTxs i18n="universe.mining.col-txs">transactions</ng-template></span>
           </span>
           <span class="block-reward">
-            <strong [attr.title]="rewardFormatted(block)?.exact">{{ rewardFormatted(block)?.display ?? '–' }} <small *ngIf="rewardFormatted(block)">{{ profile.ticker }}</small></strong>
+            <strong [attr.title]="rewardFormatted(block)?.exact">{{ rewardFormatted(block)?.display ?? '?' }} <small *ngIf="rewardFormatted(block)">{{ profile.ticker }}</small></strong>
             <span class="secondary">{{ ago(block) }}</span>
           </span>
         </a>
       </li>
     </ul>
     <ng-template #blocksUnavailable>
-      <p class="secondary none" i18n="universe.mining.blocks-unavailable">No blocks to show yet.</p>
+      <p class="secondary none" i18n="universe.mining.blocks-unavailable">Not available right now.</p>
     </ng-template>
   </section>
 </div>

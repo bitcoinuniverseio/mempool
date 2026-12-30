@@ -21,6 +21,7 @@ import { monogramFor } from '../protocol-strip/protocol-strip.component';
 import {
   ProtocolAvailability,
   availabilityLabel,
+  isLiveWhileSyncing,
   normalizeReleaseStatus,
   protocolAvailability,
   sourceForProtocol,
@@ -515,7 +516,9 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
     }
     switch (vm.availability) {
       case 'available':
-        return null;
+        return isLiveWhileSyncing(vm.protocol, vm.sourcesByAuthority)
+          ? $localize`:@@universe.detail.authority-catching-up:Syncing with the latest blocks. Recent activity may be missing.`
+          : null;
       case 'disabled':
         return $localize`:@@universe.detail.disabled:Turned off in this explorer.`;
       case 'unconfigured':
@@ -553,7 +556,7 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
   }
 }
 
-/** Matches on id first, then on any alias, so old links keep working. */
+/** Matches on id first, then on any alias, so old links keep working, then on what people type. */
 export function findProtocol(
   protocols: readonly ExplorerProtocolDefinition[],
   id: string,
@@ -561,5 +564,11 @@ export function findProtocol(
   if (!id) {return null;}
   const exact = protocols.find((protocol) => protocol.id === id);
   if (exact) {return exact;}
-  return protocols.find((protocol) => (protocol.aliases || []).includes(id)) ?? null;
+  const alias = protocols.find((protocol) => (protocol.aliases || []).includes(id));
+  if (alias) {return alias;}
+  // People type BRC-20 as they write it, and Atomicals without its suffix. Only one answer counts as one.
+  const plain = (value: string): string => value.replace(/[-_ .]/g, '');
+  const written = protocols.filter((protocol) => plain(protocol.id) === plain(id));
+  const family = protocols.filter((protocol) => protocol.id.startsWith(id + '_'));
+  return written.length === 1 ? written[0] : !written.length && family.length === 1 ? family[0] : null;
 }

@@ -38,17 +38,22 @@ export function requestedWidth(url) {
   return match ? mediaWidthFor(match[1]) : null;
 }
 
-/** Runs at most `limit` jobs at once; people waiting go before warm-up reads. */
+/** Runs at most `limit` jobs at once; people go before warm-up reads, which never take every place. */
 export function createQueue(limit) {
+  const idleLimit = Math.max(1, Math.ceil(limit * 0.6));
   let running = 0;
+  let idling = 0;
   const urgent = [];
   const idle = [];
   const next = () => {
     if (running >= limit) return;
-    const job = urgent.shift() || idle.shift();
+    const warm = !urgent.length;
+    if (warm && idling >= idleLimit) return;
+    const job = warm ? idle.shift() : urgent.shift();
     if (!job) return;
     running++;
-    Promise.resolve().then(job.run).then(job.resolve, job.reject).finally(() => { running--; next(); });
+    if (warm) idling++;
+    Promise.resolve().then(job.run).then(job.resolve, job.reject).finally(() => { running--; if (warm) idling--; next(); });
   };
   return {
     add(run, background = false) {
@@ -205,7 +210,14 @@ export function createMediaCache({ dir = null, shrinker = null, memoryBytes = 96
     if (hit) return hit;
     const miss = missing.get(key);
     if (miss && miss.until > now()) throw failure(miss.status, 'missing');
-    return once(key, () => reads.add(async () => {
+    // A person never waits for a warm-up read that is still in the queue, so
+    // the two have their own flights. A warm-up read joins a person's.
+    const flight = background && !flights.has(key) ? `${key} warm` : key;
+    return once(flight, () => reads.add(async () => {
+      if (background) {
+        const read = await known(key);
+        if (read) return read;
+      }
       try {
         const found = await load();
         if (!found?.body?.length || found.body.length > BODY_MAX) throw failure(404, 'empty or oversized');

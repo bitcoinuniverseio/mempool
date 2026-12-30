@@ -361,10 +361,16 @@ class Mining {
   }
 
   /**
-   * Get miner reward stats
+   * Rewards of the last `blockCount` blocks, or null when a block of that range
+   * is not indexed. The rows are read newest first, so a gap would otherwise be
+   * filled with older blocks and the total would belong to no range at all.
    */
-  public async $getRewardStats(blockCount: number): Promise<RewardStats> {
-    return await BlocksRepository.$getBlockStats(blockCount);
+  public async $getRewardStats(blockCount: number): Promise<RewardStats | null> {
+    const { blockCount: found, ...stats } = await BlocksRepository.$getBlockStats(blockCount);
+    if (stats.startBlock === null || stats.endBlock === null) { return null; }
+    const complete = Number(stats.endBlock) - Number(stats.startBlock) + 1 === Number(found)
+      && Number(found) === Math.min(blockCount, Number(stats.endBlock) + 1);
+    return complete ? stats : null;
   }
 
   /**

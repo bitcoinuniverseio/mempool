@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import {describe,it,expect,vi} from 'vitest';
 import {BehaviorSubject,Subject,of,throwError} from 'rxjs';
 import {WatchlistsComponent} from './watchlists.component';

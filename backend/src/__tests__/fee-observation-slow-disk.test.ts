@@ -3,6 +3,7 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { defaultMock, isolatedBackend, quietLogger } from '../../test-support/isolated-backend-helper';
 import { BlockHashReads } from '../api/bitcoin/block-hash-reads';
+import { FeeHistogramCache } from '../api/fee-histogram';
 import { bitcoinObservationMatches } from '../api/bitcoin/bitcoin-source-observation';
 import { readRbfHistoryManifest } from '../api/rbf-history-manifest';
 jest.mock('../api/bitcoin/bitcoin-api-factory', () => ({ __esModule: true, default: {
@@ -66,7 +67,7 @@ describe('fees while a stage after the mempool read stalls', () => {
     mempool.setObservedPollCallback((_added: unknown, _removed: unknown, complete: boolean, poll: any) => websocket.handleMempoolObservation(complete, poll));
     mempool.setAsyncMempoolChangedCallback(websocket.$handleMempoolChange.bind(websocket));
     const routes = isolatedBackend('api/bitcoin/bitcoin.routes.ts', { '../../config': defaultMock(config), '../mempool': defaultMock(mempool), '../fee-api': defaultMock(fees), '../rbf-snapshot': { rbfRestoreState: state },
-      './block-hash-reads': { BlockHashReads } }).default;
+      './block-hash-reads': { BlockHashReads }, '../fee-histogram': { FeeHistogramCache } }).default;
     /** The fee state as each way out of this process tells it. */
     const seen = () => {
       const res: any = { statusCode: 200, setHeader: jest.fn(), send: jest.fn(), json: jest.fn() }; res.status = (code: number) => { res.statusCode = code; return res; };

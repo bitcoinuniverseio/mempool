@@ -88,8 +88,11 @@ describe('Ark native operator evidence rendering', () => {
     fixture.detectChanges();
     const text=fixture.nativeElement.textContent;
     expect(text).toContain('90,071,992.54740993 BTC (9007199254740993 sats)');
-    expect(text).toContain('Root hash: Unknown. Bitcoin confirmation: Unknown');
-    expect(text).toContain('Expiry: Unknown');
+    const fact=(name: string): string => Array.from(fixture.nativeElement.querySelectorAll('dl.more dt') as NodeListOf<HTMLElement>)
+      .find(term => term.textContent === name)?.nextElementSibling?.textContent ?? 'missing';
+    expect(fact('Fingerprint')).toBe('Unknown');
+    expect(fact('In a Bitcoin block')).toBe('Unknown');
+    expect(fact('Expires')).toBe('Unknown');
     expect(text).not.toContain('NaN');
   });
 });

@@ -447,7 +447,8 @@
     <div class="clearfix"></div>
     <br>
   </ng-template>
-  <ng-template [ngIf]="error">
+  <app-block-to-come *ngIf="error && toCome != null" [height]="toCome" [tip]="stateService.latestBlockHeight"></app-block-to-come>
+  <ng-template [ngIf]="error && toCome == null">
     <app-http-error [error]="error" missingTitle="We can't find this block." i18n-missingTitle="universe.block.missing">
       <span i18n="universe.block.error-loading">We couldn't load this block.</span>
     </app-http-error>

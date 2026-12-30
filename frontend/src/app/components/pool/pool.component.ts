@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Inject, Input, LOCALE_ID, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { echarts, EChartsOption } from '@app/graphs/echarts';
+import type { EChartsOption } from '@app/graphs/echarts';
 import { BehaviorSubject, Observable, Subscription, combineLatest, of } from 'rxjs';
 import { catchError, distinctUntilChanged, filter, map, share, switchMap, tap } from 'rxjs/operators';
 import { BlockExtended, PoolStat } from '@interfaces/node-api.interface';
@@ -13,7 +13,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { StratumJob } from '@interfaces/websocket.interface';
 import { WebsocketService } from '@app/services/websocket.service';
 import { MiningService } from '@app/services/mining.service';
-import { chartChrome, chartDataZoomStyle } from '@app/shared/chart-theme';
+import { chartChrome, chartDataZoomStyle, linearGradient } from '@app/shared/chart-theme';
 
 interface AccelerationTotal {
   cost: number,
@@ -305,7 +305,7 @@ export class PoolComponent implements OnInit {
             width: 2,
           },
           areaStyle: {
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            color: linearGradient(0, 0, 0, 1, [
               { offset: 0, color: chartChrome().series[1] + '38' },
               { offset: 1, color: chartChrome().series[1] + '00' },
             ]),

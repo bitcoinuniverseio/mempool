@@ -12,7 +12,10 @@
  * upstream has no concept of.
  */
 
+import { abspMatch } from '@app/universe/absp/absp-search';
+
 export type UniverseIdentifierKind =
+  | 'absp'
   | 'outpoint'
   | 'inscription-id'
   | 'inscription-number'
@@ -217,6 +220,7 @@ export function classifyUniverseQuery(
     if (identifier) {candidates.push(identifier);}
   };
 
+  push(abspMatch(query));
   push(outpointOf(lower));
   push(inscriptionIdOf(lower));
   push(inscriptionNumberOf(query));
@@ -237,6 +241,8 @@ export function classifyUniverseQuery(
 /** Short human label for a candidate, used in the result list. */
 export function identifierKindLabel(kind: UniverseIdentifierKind): string {
   switch (kind) {
+    case 'absp':
+      return $localize`:@@universe.search.kind-absp:BNB Smart Chain`;
     case 'outpoint':
       return $localize`:@@universe.search.kind-outpoint:Outpoint`;
     case 'inscription-id':
@@ -282,7 +288,7 @@ export function detectChainAddressHint(rawQuery: string): ChainAddressHint | nul
     return {
       kind: 'zcash-shielded',
       value: query,
-      notice: 'Zcash shielded addresses (zs1/u1/zc) are private and cannot be looked up on-chain. Universe Explorer supports transparent Zcash addresses (t1/t3) only.',
+      notice: 'This Zcash address is private, so nobody can look it up. Addresses that start with t1 or t3 are public.',
     };
   }
   if (ZCASH_TRANSPARENT.test(query)) {

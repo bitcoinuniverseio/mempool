@@ -96,6 +96,7 @@ export function classifyAddressError(e: unknown): AddressErrorCode {
   if (code === 'EADDRESSBUSY') return 'address-backend-busy';
   if (code === 'EADDRESSSOURCE') return 'address-source-disagreement';
   if (code === 'EADDRESSSIZE') return 'address-history-too-large';
+  if (code === 'EADDRESSBEHIND') return 'address-backend-syncing';
   if (response?.status === 400 && typeof response.data === 'string' && /^Too many unspent transaction outputs \(>\d+\)\./.test(response.data)) {
     return 'address-history-too-large';
   }

@@ -1,5 +1,6 @@
 // Source-only acceptance expansion. Never starts services or applies a source-derived PASS.
 // node scripts/universe/acceptance-matrix.mjs [--check] [--evidence path.json]
+import { REMOVED_PROTOCOL_IDS } from './protocol-contract.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -337,7 +338,10 @@ export function buildMatrix({ evidencePath } = {}) {
     }
   }
   const protocolIds = uniqueIds(protocolManifest.protocols, 'protocol manifest');
-  assert.deepEqual([...protocolIds].sort(), inventory.protocols.map(row => row.protocol).sort(), 'Protocol identities were lost or invented');
+  // Protocols removed from the product for good keep their inventory row, and
+  // are owed neither a manifest entry nor an operation.
+  const removed = protocol => REMOVED_PROTOCOL_IDS.has(protocol);
+  assert.deepEqual([...protocolIds].sort(), inventory.protocols.map(row => row.protocol).filter(id => !removed(id)).sort(), 'Protocol identities were lost or invented');
   sourceGroups['protocol-operation'] = [];
   protocolManifest.protocols.forEach((protocol, index) => {
     const identity = inventory.protocols.find(row => row.protocol === protocol.id);
@@ -358,18 +362,20 @@ export function buildMatrix({ evidencePath } = {}) {
   });
   const descriptorByKey = new Map(protocolManifest.protocols.flatMap(protocol =>
     protocol.readOperationDescriptors.map(operation => [`${protocol.id}/${operation.id}`, { protocol, operation }])));
-  const historicalOperationKeys = new Set(healthHandoff.protocolOperationRows.map(row => `${row.protocol}/${row.operation}`));
+  const historicalOperationKeys = new Set(healthHandoff.protocolOperationRows.filter(row => !removed(row.protocol)).map(row => `${row.protocol}/${row.operation}`));
   const currentOperationKeys = new Set(protocolManifest.protocols.flatMap(protocol =>
     protocol.readOperationDescriptors.map(operation => `${protocol.id}/${operation.id}`)));
-  assert.equal(healthReconciliation.currentOperationCount, currentOperationKeys.size);
-  assert.equal(healthReconciliation.added.length, currentOperationKeys.size - historicalOperationKeys.size);
+  const added = healthReconciliation.added.filter(row => !removed(row.protocol));
+  const removedOperations = [...healthHandoff.protocolOperationRows, ...healthReconciliation.added].filter(row => removed(row.protocol)).length;
+  assert.equal(healthReconciliation.currentOperationCount, currentOperationKeys.size + removedOperations);
+  assert.equal(added.length, currentOperationKeys.size - historicalOperationKeys.size);
   assert.deepEqual(healthReconciliation.removed, []);
-  assert.deepEqual(healthReconciliation.added.map(row => row.key).sort(),
+  assert.deepEqual(added.map(row => row.key).sort(),
     [...currentOperationKeys].filter(key => !historicalOperationKeys.has(key)).sort(),
     'Reconciliation additions must be exactly the current stable-key delta');
-  assert.equal(new Set(healthReconciliation.added.map(row => row.key)).size, healthReconciliation.added.length,
+  assert.equal(new Set(added.map(row => row.key)).size, added.length,
     'Reconciliation additions must be unique');
-  for (const addition of healthReconciliation.added) {
+  for (const addition of added) {
     const found = descriptorByKey.get(addition.key);
     assert(found, `Reconciliation names an unknown descriptor ${addition.key}`);
     assert.equal(found.operation.method, addition.method, `${addition.key} method changed`);
@@ -384,7 +390,7 @@ export function buildMatrix({ evidencePath } = {}) {
   assert.equal(authorityTransitions.schemaVersion, 'explorer-authority-source-transitions-v1');
   assert.equal(new Set(authorityTransitions.transitions.map(row => row.protocol)).size,
     authorityTransitions.transitions.length, 'Authority transitions repeat');
-  const reconciledCatalogue = healthHandoff.protocolCatalogue.map(original => {
+  const reconciledCatalogue = healthHandoff.protocolCatalogue.filter(row => !removed(row.protocol)).map(original => {
     const update = catalogueUpdates.get(original.id);
     return update ? { ...original, declaredOperations: update.declaredOperations } : original;
   });
@@ -414,6 +420,7 @@ export function buildMatrix({ evidencePath } = {}) {
   }
   const reconciledProtocolOperationRows = [...healthHandoff.protocolOperationRows,
     ...healthReconciliation.added.map(addition => {
+      if (removed(addition.protocol)) return addition;
       const found = descriptorByKey.get(addition.key);
       const catalogue = reconciledCatalogue.find(entry => entry.protocol === addition.protocol);
       return {
@@ -438,7 +445,7 @@ export function buildMatrix({ evidencePath } = {}) {
         endToEndPass: false,
       };
     })];
-  const handoffOperationIds = uniqueIds(reconciledProtocolOperationRows.map(row => ({ id: row.coverageId })), 'health handoff protocol operations');
+  const handoffOperationIds = uniqueIds(reconciledProtocolOperationRows.filter(row => !removed(row.protocol)).map(row => ({ id: row.coverageId })), 'health handoff protocol operations');
   assert.equal(handoffOperationIds.length, sourceGroups['protocol-operation'].length, 'Reconcile changed handoff operation coverage');
   sourceGroups['transaction-summary-variant'] = [];
   for (const context of healthReconciliation.summaryContexts) for (const variant of healthReconciliation.summaryVariants) {
@@ -460,6 +467,7 @@ export function buildMatrix({ evidencePath } = {}) {
     sourceGroups['transaction-summary-variant'].push(id);
   }
   reconciledProtocolOperationRows.forEach((original, index) => {
+    if (removed(original.protocol)) return;
     const identity = inventory.protocols.find(row => row.protocol === original.protocol);
     const row = records.get(`${identity?.id}/${original.operation}`);
     assert(row && original.coverageId === `${identity.id}.${original.operation}` && row.chain === original.chain &&
@@ -636,6 +644,9 @@ export function buildMatrix({ evidencePath } = {}) {
     assert.equal(overlay.schemaVersion, 'universe-operation-evidence-v1');
     uniqueIds(overlay.rows, 'current evidence overlay');
     for (const item of overlay.rows) {
+      // Evidence of a removed protocol stays in the file and proves nothing here.
+      const [identityId, operation] = item.id.split('/');
+      if (operation && removed(inventory.protocols.find(row => row.id === identityId)?.protocol)) continue;
       const row = records.get(item.id); assert(row, `Evidence references unknown ID ${item.id}`);
       assert(['PASS LOCAL', 'PASS SIGNET', 'PASS NETWORK', 'FAIL', 'BLOCKED', 'NOT TESTED', 'NOT APPLICABLE'].includes(item.status), `Unknown current status ${item.status}`);
       assert(typeof item.scope === 'string' && item.scope.length, `${item.id} needs an explicit acceptance scope`);

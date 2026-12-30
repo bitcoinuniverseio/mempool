@@ -28,7 +28,7 @@ function setup(): Fixture {
 describe('replacement list honest failure and recovery', () => {
   it('keeps unavailable distinct from successful empty and retries after error', () => {
     const { c, api } = setup(); api.getRbfList$.mockReturnValueOnce(throwError(() => ({ status: 503 }))).mockReturnValueOnce(of([]));
-    c.ngOnInit(); const rows: RbfTree[][] = []; const sub = c.rbfTrees$.subscribe(r => rows.push(r)); expect(c.loadError).toContain('unavailable'); expect(c.isLoading).toBe(false);
+    c.ngOnInit(); const rows: RbfTree[][] = []; const sub = c.rbfTrees$.subscribe(r => rows.push(r)); expect(c.loadError).toContain('could not be loaded'); expect(c.isLoading).toBe(false);
     c.retryLoad(); expect(c.loadError).toBeNull(); expect(rows).toEqual([[], [], [], []]); expect(api.getRbfList$).toHaveBeenCalledTimes(2); c.ngOnDestroy(); sub.unsubscribe();
   });
   it('cancels old HTTP on mode change and stops fragment/socket after destroy', () => {

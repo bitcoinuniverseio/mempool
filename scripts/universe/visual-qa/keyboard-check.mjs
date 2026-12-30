@@ -21,14 +21,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as playwright from 'playwright';
 import { addressFixtures, detailFixtures, fixtures } from './fixtures.mjs';
+import { readArgs } from './qa-args.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const args = Object.fromEntries(
-  process.argv.slice(2).map((a) => {
-    const [k, v] = a.replace(/^--/, '').split('=');
-    return [k, v ?? true];
-  }),
-);
+const args = readArgs(import.meta.url, ['base', 'route', 'stops']);
 const BASE = args.base || 'http://localhost:4300';
 const ROUTES = String(args.route || '/,/protocols,/source').split(',');
 const STOPS = Number(args.stops || 28);

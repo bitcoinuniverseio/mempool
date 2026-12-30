@@ -6,7 +6,7 @@
         All <span class="pill-count">{{ vm.totalCount }}</span>
       </button>
       <button type="button" class="filter-pill" [class.active]="statusFilter === 'readable'" (click)="setStatusFilter('readable')">
-        <span class="dot dot-live" aria-hidden="true"></span> Live <span class="pill-count">{{ vm.liveCount ?? '–' }}</span>
+        <span class="dot dot-live" aria-hidden="true"></span> Live <span class="pill-count">{{ vm.liveCount ?? '?' }}</span>
       </button>
       <button type="button" class="filter-pill" [class.active]="statusFilter === 'unavailable'" (click)="setStatusFilter('unavailable')">
         <span class="dot dot-idle" aria-hidden="true"></span> Not live yet <span class="pill-count">{{ (vm.totalCount || 0) - (vm.liveCount || 0) }}</span>
