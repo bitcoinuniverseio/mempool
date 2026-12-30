@@ -26,3 +26,28 @@ The address appears in code of Wallet, Core, Inscribe, StampDEX, Forked Felines 
 
 1. Read the address every 10 seconds for an hour and note each answer.
 2. Compare the gaps with new blocks and with the state of the backend.
+
+## Much longer the same day: from 08:36 UTC, still down at 09:24
+
+Added by UNIVERSE-SOCIAL-2. The build was not read.
+
+- The address answered 503 at 08:36:37 and on every one of about 235 readings from 08:41:41 to 09:24:19, one about every 10 seconds. The end was not seen. An early sign was a 503 on a page that reads it, between 08:30 and 08:36.
+- `feeEstimate` in `/api/v1/init-data` explains the state:
+
+| Read at | status | observedAt | pollDurationMs | tip |
+|---|---|---|---:|---|
+| 08:52 | syncing | 08:31:21 | 424,758 | 982282 |
+| 09:23 | stale | 09:10:39 | 229,810 | 982283 |
+
+- So one reading of the waiting payments took seven minutes, and a later one almost four. Fees may be 120 seconds old at most, so neither could be used.
+- Blocks kept arriving: 982283 (08:50) and 982284 (09:21) were listed at 09:23.
+- In the same hour most Bitcoin payment pages did not open (pull request 304). Whether the cause is the same is not known.
+
+**What visitors saw**
+
+| App | During the gap |
+|---|---|
+| Explorer home and `/mempool`, 08:52 | "Updating…" instead of the next blocks, which is honest. The header still said "Synced" |
+| Inscribe, 08:40 | "Default rates": Normal 1, Fast 2, with a full total. Its own `/api/fees` answered 503. Nothing broke |
+| Rune list on bitcoinuniverse.io, about 08:35 | The list and prices loaded. The fee read failed |
+| Wallet and StampDEX | Not tested |
