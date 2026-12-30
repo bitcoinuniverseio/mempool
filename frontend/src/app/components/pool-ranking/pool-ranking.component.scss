@@ -1,3 +1,5 @@
+@use '../mining-dashboard/mining-figures' as figures;
+
 .card-header {
   border-bottom: 0;
   font-size: 18px;
@@ -66,60 +68,7 @@
   z-index: 99;
 }
 
-.pool-distribution {
-  min-height: 56px;
-  display: block;
-  @media (min-width: 485px) {
-    align-items: flex-end;
-    display: flex;
-    flex-direction: row;
-  }
-  h5 {
-    margin-bottom: 5px;
-  }
-  .item {
-    max-width: 160px;
-    width: 50%;
-    display: inline-block;
-    margin: 0px auto 20px;
-    &:nth-child(2) {
-      order: 2;
-      @media (min-width: 485px) {
-        order: 3;
-      }
-    }
-    &:nth-child(3) {
-      width: 50%;
-      order: 3;
-      @media (min-width: 485px) {
-        order: 2;
-        display: block;
-      }
-      @media (min-width: 768px) {
-        display: none;
-      }
-      @media (min-width: 992px) {
-        display: block;
-      }
-    }
-    .card-title {
-      font-size: 0.875rem;
-      color: var(--title-fg);
-      max-width: 100%;
-      // Longer languages wrap instead of losing words.
-      line-height: 1.25;
-      overflow-wrap: break-word;
-      text-wrap: balance;
-    }
-    .card-text {
-      font-size: 18px;
-      span {
-        color: var(--transparent-fg);
-        font-size: 12px;
-      }
-    }
-  }
-}
+@include figures.row('.pool-distribution');
 
 .skeleton-loader {
   width: 100%;

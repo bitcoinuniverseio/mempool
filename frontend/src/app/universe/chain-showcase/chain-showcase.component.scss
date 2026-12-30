@@ -53,60 +53,54 @@
 
 .cs-art-grid > .skel { aspect-ratio: 1; border-radius: 8px; }
 
+// The caption has its place from the start, so the page does not move.
+.cs-art-grid.captioned > .skel { margin-bottom: 2.6rem; }
+
 .cs-art {
-  aspect-ratio: 1;
-  background: var(--u-surface-sunken);
-  border-radius: 8px;
-  box-shadow: 0 0 0 1px var(--u-border);
-  color: #fff;
+  color: var(--u-text-primary);
   display: block;
-  overflow: hidden;
-  position: relative;
   text-decoration: none;
-  transition: transform var(--u-duration-fast) ease, box-shadow var(--u-duration-fast) ease;
 
   &:hover, &:focus-visible {
-    box-shadow: 0 0 0 2px var(--stage-accent), var(--u-shadow-md);
-    color: #fff;
+    color: var(--u-text-primary);
     text-decoration: none;
+    .cs-art-frame { box-shadow: 0 0 0 2px var(--stage-accent); }
   }
 
   &:focus-visible { outline: none; }
 }
 
-.cs-art-cap {
-  align-items: flex-end;
-  background: rgba(0, 0, 0, 0.74);
-  bottom: 0;
-  display: flex;
-  font-size: 12px;
-  gap: 6px;
-  justify-content: space-between;
-  left: 0;
-  opacity: 0;
-  padding: 6px 8px;
-  position: absolute;
-  right: 0;
-  transition: opacity var(--u-duration-fast) ease;
+.cs-art-frame {
+  aspect-ratio: 1;
+  background: var(--u-surface-sunken);
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--u-border);
+  display: block;
+  overflow: hidden;
+  position: relative;
 }
 
-.cs-art:hover .cs-art-cap, .cs-art:focus-visible .cs-art-cap { opacity: 1; }
+// Price and name sit under the picture, never on it.
+.cs-art-cap {
+  display: block;
+  height: 2.6rem;
+  line-height: 1.3;
+  padding-top: 0.35rem;
+}
 
-// Touch screens have no hover: the caption stays.
-@media (hover: none) { .cs-art-cap { opacity: 1; } }
-
-.cs-art-name {
-  font-weight: 700;
-  min-width: 0;
+.cs-art-name, .cs-art-price {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.cs-art-name { color: var(--u-text-secondary); font-size: 0.75rem; }
+
 .cs-art-price {
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  white-space: nowrap;
+  font-weight: 700;
 }
 
 // A protocol with no published mark: the network's accent on the dark tile,
@@ -120,11 +114,6 @@
   height: 100%;
   justify-content: center;
   width: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cs-art { transition: none; }
-  .cs-art:hover { transform: none; }
 }
 
 // Token rows are rendered inline here (not via app-token-row), so they need

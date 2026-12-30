@@ -312,9 +312,7 @@
 }
 
 .tile {
-  background: var(--u-surface-sunken);
-  border-radius: 8px;
-  padding: var(--u-space-3);
+  min-width: 0;
 
   dt {
     color: var(--u-text-secondary);
@@ -397,6 +395,5 @@
   .chart { --plot: 140px; }
 
   .tiles { gap: var(--u-space-2); grid-template-columns: repeat(3, 1fr); }
-  .tile { padding: var(--u-space-3) var(--u-space-2); text-align: center; }
   .tile dd { font-size: var(--u-text-base); }
 }

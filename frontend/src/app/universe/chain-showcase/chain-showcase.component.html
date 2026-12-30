@@ -179,10 +179,10 @@
         <ul class="cs-art-grid" *ngIf="data.art.length; else artEmpty">
           <li *ngFor="let a of data.art.slice(0, artSkeleton.length); let i = index; trackBy: trackId">
             <a class="cs-art" [routerLink]="inscriptionLink(a)" [attr.aria-label]="artLabel(a)">
-              <app-hub-art [src]="a.image" [name]="artLabel(a)" [eager]="i < 6"></app-hub-art>
+              <span class="cs-art-frame"><app-hub-art [src]="a.image" [name]="artLabel(a)" [eager]="i < 6"></app-hub-art></span>
               <span class="cs-art-cap" *ngIf="a.label || a.price">
-                <span class="cs-art-name">{{ artLabel(a) }}</span>
                 <span class="cs-art-price" *ngIf="a.price">{{ coin(a.price) }} {{ look.coin }}</span>
+                <span class="cs-art-name">{{ artLabel(a) }}</span>
               </span>
             </a>
           </li>
@@ -200,7 +200,7 @@
         <div class="hub-state" role="status"><p i18n="@@mempool.show.no-art">No artwork yet.</p></div>
       </ng-template>
       <ng-template #artPlaces let-still="still">
-        <div class="cs-art-grid pending" [class.still]="still" aria-hidden="true"><span *ngFor="let s of artSkeleton" class="skel"></span></div>
+        <div class="cs-art-grid pending" [class.captioned]="chain === 'dogecoin'" [class.still]="still" aria-hidden="true"><span *ngFor="let s of artSkeleton" class="skel"></span></div>
       </ng-template>
     </div>
   </section>

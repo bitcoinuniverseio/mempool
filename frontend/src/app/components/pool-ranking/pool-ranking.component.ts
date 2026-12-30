@@ -171,7 +171,7 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
       if (parseFloat(pool.share) < poolShareThreshold) {
         totalShareOther += parseFloat(pool.share);
         totalBlockOther += pool.blockCount;
-        totalEstimatedHashrateOther += pool.lastEstimatedHashrate;
+        totalEstimatedHashrateOther += this.hashrate(pool) ?? 0;
         return;
       }
       data.push({
@@ -197,10 +197,8 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
           borderColor: chartChrome().markBorder,
           formatter: () => {
             const i = pool.blockCount.toString();
-            if (['24h', '3d', '1w'].includes(this.miningWindowPreference)) {
-              let hashrate = pool.lastEstimatedHashrate;
-              if ('3d' === this.miningWindowPreference) { hashrate = pool.lastEstimatedHashrate3d; }
-              if ('1w' === this.miningWindowPreference) { hashrate = pool.lastEstimatedHashrate1w; }
+            const hashrate = this.hashrate(pool);
+            if (hashrate) {
               return `<b style="color: var(--u-text-primary)">${pool.name} (${pool.share}%)</b><br>` +
                 hashrate.toFixed(2) + ' ' + miningStats.miningUnits.hashrateUnit +
                 `<br>` + $localize`${ i }:INTERPOLATION: blocks`;
@@ -239,7 +237,7 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
         borderColor: chartChrome().markBorder,
         formatter: () => {
           const i = totalBlockOther.toString();
-          if (['24h', '3d', '1w'].includes(this.miningWindowPreference)) {
+          if (totalEstimatedHashrateOther > 0) {
             return `<b style="color: var(--u-text-primary)">` + $localize`Other (${percentage})` + `</b><br>` + totalEstimatedHashrateOther.toFixed(2) + ' ' + miningStats.miningUnits.hashrateUnit + `<br>` + $localize`${ i }:INTERPOLATION: blocks`;
           } else {
             return `<b style="color: var(--u-text-primary)">` + $localize`Other (${percentage})` + `</b><br>` + $localize`${ i }:INTERPOLATION: blocks`;
@@ -250,6 +248,19 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
     } as PieSeriesOption);
 
     return data;
+  }
+
+  /**
+   * Hashrate over the chosen window, or null when there is none to show: longer
+   * windows have none, and the server leaves it out when the node is too slow.
+   */
+  hashrate(stats: Pick<MiningStats, 'lastEstimatedHashrate' | 'lastEstimatedHashrate3d' | 'lastEstimatedHashrate1w'>): number | null {
+    const value = {
+      '24h': stats.lastEstimatedHashrate,
+      '3d': stats.lastEstimatedHashrate3d,
+      '1w': stats.lastEstimatedHashrate1w,
+    }[this.miningWindowPreference];
+    return value > 0 ? value : null;
   }
 
   /** Phones in the dashboard card: a clean donut plus a logo legend, no leader lines. */

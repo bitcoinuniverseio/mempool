@@ -10,9 +10,6 @@
   <p class="notice empty" role="status" *ngIf="vm.viewError === 'network-not-offered'" i18n="universe.mining.network-not-offered">
     Not offered on {{ profile.name }} {{ networkLabel }}.
   </p>
-  <p class="notice failure" role="alert" *ngIf="vm.viewError && vm.viewError !== 'network-not-offered' && vm.viewError !== 'network-config-invalid'" i18n="universe.mining.view-error">
-    Some numbers are not available right now.
-  </p>
 
   <section class="panel timeline-panel" aria-labelledby="mining-timeline-heading" *ngIf="vm.timeline || !vm.viewError">
     <h2 id="mining-timeline-heading" class="visually-hidden" i18n="universe.mining.timeline-title">Block timeline</h2>
@@ -25,21 +22,21 @@
   </section>
 
   <dl class="tiles">
-    <div class="tile">
+    <div class="tile" *ngIf="vm.subsidy">
       <dt i18n="universe.mining.subsidy">Block reward</dt>
-      <dd [attr.title]="vm.subsidy?.exact">{{ vm.subsidy?.display ?? 'Not known' }} <small *ngIf="vm.subsidy">{{ profile.ticker }}</small></dd>
+      <dd [attr.title]="vm.subsidy?.exact">{{ vm.subsidy.display }} <small>{{ profile.ticker }}</small></dd>
     </div>
-    <div class="tile">
+    <div class="tile" *ngIf="vm.meanFees">
       <dt i18n="universe.mining.mean-fees">Fees per block</dt>
-      <dd [attr.title]="vm.meanFees?.exact">{{ vm.meanFees?.display ?? 'Not known' }} <small *ngIf="vm.meanFees">{{ profile.ticker }}</small></dd>
+      <dd [attr.title]="vm.meanFees?.exact">{{ vm.meanFees.display }} <small>{{ profile.ticker }}</small></dd>
     </div>
-    <div class="tile">
+    <div class="tile" *ngIf="vm.networkRate">
       <dt i18n="universe.mining.rate">Mining power</dt>
-      <dd [attr.title]="vm.networkRate?.exact">{{ vm.networkRate?.display ?? 'Not known' }}</dd>
+      <dd [attr.title]="vm.networkRate?.exact">{{ vm.networkRate.display }}</dd>
     </div>
-    <div class="tile">
+    <div class="tile" *ngIf="vm.observed">
       <dt i18n="universe.mining.observed">Time between blocks</dt>
-      <dd [attr.title]="vm.observed?.exact">{{ vm.observed?.display ?? 'Not known' }} <small *ngIf="vm.target" i18n="universe.mining.target">of {{ vm.target.display }}</small></dd>
+      <dd [attr.title]="vm.observed?.exact">{{ vm.observed.display }} <small *ngIf="vm.target" i18n="universe.mining.target">of {{ vm.target.display }}</small></dd>
     </div>
   </dl>
 
@@ -58,12 +55,12 @@
             <strong>{{ heightFormatted(block)?.display }}</strong>
             <span class="secondary"><ng-container *ngIf="block.miner.name; else minerUnknown">{{ block.miner.name }}</ng-container><ng-template #minerUnknown><ng-container i18n="universe.mining.miner-unknown">Unknown miner</ng-container></ng-template></span>
           </span>
-          <span class="block-count">
-            <strong [attr.title]="txCountFormatted(block)?.exact">{{ txCountFormatted(block)?.display ?? '?' }}</strong>
+          <span class="block-count" [class.unknown]="!txCountFormatted(block)">
+            <strong [attr.title]="txCountFormatted(block)?.exact">{{ txCountFormatted(block)?.display }}</strong>
             <span class="secondary"><ng-container *ngIf="block.txCountAtomic === '1'; else manyTxs" i18n="universe.mining.col-tx">transaction</ng-container><ng-template #manyTxs i18n="universe.mining.col-txs">transactions</ng-template></span>
           </span>
           <span class="block-reward">
-            <strong [attr.title]="rewardFormatted(block)?.exact">{{ rewardFormatted(block)?.display ?? '?' }} <small *ngIf="rewardFormatted(block)">{{ profile.ticker }}</small></strong>
+            <strong *ngIf="rewardFormatted(block) as reward" [attr.title]="reward.exact">{{ reward.display }} <small>{{ profile.ticker }}</small></strong>
             <span class="secondary">{{ ago(block) }}</span>
           </span>
         </a>

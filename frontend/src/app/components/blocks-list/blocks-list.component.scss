@@ -38,10 +38,9 @@ tr, td, th {
   }
 }
 
-// Small enough that longer languages keep the whole column name.
-th.widget {
-  font-size: 0.875rem;
-}
+// On the mining page the table starts and ends in line with its heading.
+.widget:first-child { padding-left: 0; }
+.widget:last-child { padding-right: 0; }
 
 .clear-link {
   color: var(--u-brand);

@@ -42,10 +42,10 @@
         <ul class="cs-art-grid">
           <li *ngFor="let a of data.art; trackBy: trackId">
             <a class="cs-art" [routerLink]="inscriptionLink(a)" [attr.aria-label]="artLabel(a)">
-              <app-hub-art [src]="a.image" [name]="artLabel(a)"></app-hub-art>
+              <span class="cs-art-frame"><app-hub-art [src]="a.image" [name]="artLabel(a)"></app-hub-art></span>
               <span class="cs-art-cap" *ngIf="a.label || a.price">
-                <span class="cs-art-name">{{ artLabel(a) }}</span>
                 <span class="cs-art-price" *ngIf="a.price">{{ coin(a.price) }} {{ look.coin }}</span>
+                <span class="cs-art-name">{{ artLabel(a) }}</span>
               </span>
             </a>
           </li>

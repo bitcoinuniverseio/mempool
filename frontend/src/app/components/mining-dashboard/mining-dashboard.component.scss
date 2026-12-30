@@ -1,47 +1,50 @@
-.dashboard-container {
-  text-align: center;
-  margin-top: 0.5rem;
-  .col {
-    margin-bottom: 1.5rem;
+.page-h1 {
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 1.25rem 0 0.75rem;
+}
+
+// Every section has the same shape: a heading with its link on one line, the
+// figures on a shared three-column grid under it, then the chart or table.
+.mining-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem 3rem;
+  margin-bottom: 2rem;
+
+  @media (min-width: 768px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--u-border);
+
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--u-text-primary);
   }
 }
 
-.card,
-:host ::ng-deep app-difficulty-mining .card {
-  border-top: 1px solid var(--u-border);
-}
-
-.main-title {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  margin: 0 0 0.6rem;
-  text-align: left;
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--u-text-primary);
-}
-
-.main-title-note {
+.section-note {
   font-size: 0.85rem;
-  font-weight: 500;
   color: var(--u-text-secondary);
 }
 
 .see-all {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   min-height: 44px;
+  margin-left: auto;
+  font-size: 0.9rem;
   font-weight: 600;
-}
-
-.graph-card {
-  height: 100%;
-  @media (min-width: 992px) {
-    height: 385px;
-  }
 }
 
 .fixed-mempool-graph {
@@ -49,106 +52,6 @@
 }
 
 .mempool-graph, .fixed-mempool-graph {
-  @media (min-width: 768px) {
-    height: 345px;
-  }
-  @media (min-width: 992px) {
-    height: 440px;
-  }
-}
-
-.card-title {
-  font-size: 1rem;
-  margin-bottom: 0.5rem;
-  color: var(--title-fg);
-}
-.card-title > a {
-  color: var(--title-fg);
-}
-
-.card-body.pool-ranking {
-  padding: 1.25rem 0.25rem 0.75rem 0.25rem;
-}
-.card-text {
-  font-size: 22px;
-}
-
-#blockchain-container {
-  position: relative;
-  overflow-x: scroll;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-#blockchain-container::-webkit-scrollbar {
-  display: none;
-}
-
-.fade-border {
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 80%, transparent 100%)
-}
-
-.more-padding {
-  padding: 24px 20px !important;
-}
-
-.card-wrapper {
-  .card {
-    height: auto !important;
-  }
-  .card-body {
-    display: flex;
-    flex: inherit;
-    text-align: center;
-    flex-direction: column;
-    justify-content: space-around;
-    padding: 22px 20px;
-  }
-}
-
-.skeleton-loader {
-  width: 100%;
-  display: block;
-  &:first-child {
-    max-width: 90px;
-    margin: 15px auto 3px;
-  }
-  &:last-child {
-    margin: 10px auto 3px;
-    max-width: 55px;
-  }
-}
-
-.card-text {
-  font-size: 22px;
-}
-
-.title-link, .title-link:hover, .title-link:focus, .title-link:active {
-  display: block;
-  margin-bottom: 10px;
-  text-decoration: none;
-  color: inherit;
-}
-
-// The mining dashboard's own links.
-//
-// A card's heading doubles as the link into that card's full page, and each
-// card ends with a "View more" out of it. Both are the point of the card and
-// both came out around 21 to 24 pixels tall on a phone.
-@media (pointer: coarse), (max-width: 991.98px) {
-  .title-link,
-  .card-body .mt-1 > a {
-    align-items: center;
-    display: flex;
-    min-height: var(--u-touch-target);
-  }
-}
-
-.page-h1 {
-  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  margin: 1.25rem 0 0.75rem;
-  text-align: left;
+  @media (min-width: 768px) { height: 345px; }
+  @media (min-width: 992px) { height: 440px; }
 }

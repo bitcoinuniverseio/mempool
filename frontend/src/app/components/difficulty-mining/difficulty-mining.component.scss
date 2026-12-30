@@ -1,124 +1,17 @@
-.difficulty-adjustment-container {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-around;
-  min-height: 76px;
-  .shared-block {
-    color: var(--transparent-fg);
-    font-size: 12px;
-  }
-  .item {
-    padding: 0 5px;
-    width: 100%;
-    max-width: 150px;
-    .symbol { white-space: normal; }
-    &:nth-child(1) {
-      display: none;
-      @media (min-width: 485px) {
-        display: table-cell;
-      }
-      @media (min-width: 768px) {
-        display: none;
-      }
-      @media (min-width: 992px) {
-        display: table-cell;
-      }
-    }
-  }
-  .card-text {
-    font-size: 22px;
-    @media (max-width: 430px) { font-size: 18px; }
-    margin-top: -9px;
-    position: relative;
-  }
+@use '../mining-dashboard/mining-figures' as figures;
+
+@include figures.row('.difficulty-adjustment-container');
+
+.shared-block,
+.symbol {
+  color: var(--u-text-secondary);
+  font-size: 0.8125rem;
 }
 
-
-.difficulty-skeleton {
-  display: flex;
-  justify-content: space-between;
-  @media (min-width: 376px) {
-    flex-direction: row;
-  }
-  .item {
-    min-width: 120px;
-    max-width: 150px;
-    margin: 0;
-    width: -webkit-fill-available;
-    @media (min-width: 376px) {
-      margin: 0 auto 0px;
-    }
-    &:first-child{
-      display: none;
-      @media (min-width: 485px) {
-        display: block;
-      }
-      @media (min-width: 768px) {
-        display: none;
-      }
-      @media (min-width: 992px) {
-        display: block;
-      }
-    }
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-  .card-text {
-    .skeleton-loader {
-      width: 100%;
-      display: block;
-      &:first-child {
-        margin: 14px auto 0;
-        max-width: 80px;
-      }
-      &:last-child {
-        margin: 10px auto 0;
-        max-width: 120px;
-      }
-    }
-  }
-}
-
-.card {
-  background-color: var(--bg);
-  height: 100%;
-}
-
-.card-title {
-  color: var(--title-fg);
-  font-size: 0.875rem;
-  margin-bottom: 0.5rem;
-  // Longer languages wrap instead of losing words.
-  line-height: 1.25;
-  overflow-wrap: break-word;
-  text-wrap: balance;
-}
-
-.progress {
-  display: inline-flex;
-  width: 100%;
-  background-color: var(--secondary);
-  height: 1.1rem;
-  max-width: 180px;
-}
-
-.skeleton-loader {
-  max-width: 100%;
-}
-
-.more-padding {
-  padding: 18px;
-}
-
-.small-bar {
-  height: 8px;
-  top: -4px;
-  max-width: 120px;
-}
-
-.loading-container {
-  min-height: 76px;
+.retarget-sign,
+.previous-retarget-sign {
+  font-size: 0.75em;
+  margin-left: -0.2em;
 }
 
 .main-title {
@@ -135,33 +28,16 @@
   padding-bottom: 3px;
 }
 
-.card-wrapper {
-  .card {
-    height: auto !important;
-  }
-  .card-body {
-    display: flex;
-    flex: inherit;
-    text-align: center;
-    flex-direction: column;
-    justify-content: space-around;
-    padding: 24px 20px;
-  }
+.progress {
+  display: inline-flex;
+  width: 100%;
+  background-color: var(--secondary);
+  height: 1.1rem;
+  max-width: 180px;
 }
 
-.retarget-sign {
-  margin-right: -3px;
-  font-size: 14px;
-  top: -2px;
-  position: relative;
-}
-
-.previous-retarget-sign {
-  margin-right: -2px;
-  font-size: 10px;
-}
-
-.symbol {
-  font-size: 13px;
-  white-space: nowrap;
+.small-bar {
+  height: 8px;
+  top: -4px;
+  max-width: 120px;
 }

@@ -89,23 +89,13 @@
 
       </div>
 
-      <section class="panel live" *ngIf="vm.live && vm.onThisChain" aria-labelledby="detail-live-heading">
+      <section class="panel live" *ngIf="vm.live && vm.onThisChain && vm.events?.length" aria-labelledby="detail-live-heading">
         <h2 id="detail-live-heading" i18n="universe.detail.live-title">Live activity</h2>
-        <p class="live-count" *ngIf="vm.pulse.checked > 0" i18n="universe.detail.live-count">
-          Seen in {{ liveCount(vm) }} of the {{ vm.pulse.checked }} transactions checked since this page opened.
-        </p>
-
-        <ul class="event-list" *ngIf="vm.events?.length; else noEvents">
+        <ul class="event-list">
           <li *ngFor="let event of vm.events; trackBy: trackByEvent">
             <a class="identifier" [routerLink]="['/tx' | relativeUrl, event.txid]">{{ shorten(event.txid, 10) }}</a>
           </li>
         </ul>
-        <ng-template #noEvents>
-          <p class="empty" i18n="universe.detail.no-events">
-            Watching new transactions. Matches appear here as they arrive.
-          </p>
-        </ng-template>
-
         <a [routerLink]="['/pulse' | relativeUrl]" i18n="universe.detail.open-pulse">Open live feed</a>
       </section>
 

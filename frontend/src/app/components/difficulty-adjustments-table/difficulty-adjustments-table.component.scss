@@ -2,6 +2,8 @@
   width: 100%;
   text-align: left;
   table-layout:fixed;
+  th:first-child, td:first-child { padding-left: 0; }
+  th:last-child, td:last-child { padding-right: 0; }
   tr, th {
     border: 0px;
     padding-top: 0.65rem !important;
