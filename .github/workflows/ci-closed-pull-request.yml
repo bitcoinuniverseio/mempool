@@ -1,0 +1,31 @@
+name: Stop CI of a closed pull request
+
+# After a merge the same code is tested again by the run on the target branch,
+# and nobody reads the result of a pull request that was closed. Its CI run
+# would still hold runners for hours: the run of #289 used 2.4 runner hours
+# after the merge. This run joins the concurrency group of that CI run, which
+# cancels it. A reopened pull request starts CI again.
+on:
+  pull_request:
+    types: [closed]
+    branches: [develop, main]
+
+permissions: {}
+
+concurrency:
+  # Must equal the group universe-ci.yml uses for this pull request. It is
+  # written with the number: after a merge `github.ref` is the target branch,
+  # and using it here would cancel the run of that branch.
+  group: universe-ci-refs/pull/${{ github.event.pull_request.number }}/merge
+  cancel-in-progress: true
+
+jobs:
+  stop:
+    name: stop CI of the closed pull request
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, Linux, X64, universe]
+    timeout-minutes: 5
+    steps:
+      - name: Report
+        shell: bash
+        run: echo "CI of this closed pull request is stopped."

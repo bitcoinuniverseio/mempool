@@ -1,0 +1,82 @@
+# Every frontend change on develop is published to
+# https://dev.explorer.bitcoinuniverse.io, away from production.
+# Target: user universe-dev on the web server, SSH forced command
+# universe-dev-receive, files under /opt/universe-dev/explorer only. The API
+# paths of the dev host read production (GET, HEAD and OPTIONS, no credentials).
+# Build only. The checks run in Universe CI.
+name: Dev deploy
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/dev-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A running build finishes and only the newest waiting commit follows. Cancelling
+# instead would never publish on a day with a merge every few minutes.
+concurrency:
+  group: dev-deploy-explorer
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and publish to dev
+    if: github.ref == 'refs/heads/develop'
+    runs-on: [self-hosted, universe-runners-1]
+    timeout-minutes: 60
+    env:
+      DEV_HOST: 82.29.173.47
+      DEV_URL: https://dev.explorer.bitcoinuniverse.io
+      DEV_OUT: frontend/dist/mempool/browser
+      DEV_KNOWN_HOST: '82.29.173.47 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG8F5cWsdbJpi3kIPRjBrCiDyCczb3Edgb9QSV59wKqG'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+
+      - name: Install
+        working-directory: frontend
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      # Same bounds as the CI build: the host shares its memory across jobs.
+      - name: Production build
+        working-directory: frontend
+        env:
+          NG_BUILD_MAX_WORKERS: '1'
+          NODE_OPTIONS: --max-old-space-size=3072
+        run: npm run build:universe
+
+      - name: Publish to dev
+        env:
+          DEV_DEPLOY_SSH_KEY: ${{ secrets.DEV_DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          test -f "$DEV_OUT/index.html"
+          umask 077
+          key="$RUNNER_TEMP/dev-deploy-key"; kh="$RUNNER_TEMP/dev-known-hosts"
+          trap 'rm -f "$key" "$kh"' EXIT
+          printf '%s\n' "$DEV_DEPLOY_SSH_KEY" > "$key"
+          printf '%s\n' "$DEV_KNOWN_HOST" > "$kh"
+          tar -C "$DEV_OUT" -cz . | ssh -i "$key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$kh" -o ConnectTimeout=15 \
+            "universe-dev@$DEV_HOST" "deploy explorer $GITHUB_SHA"
+
+      - name: The dev site serves this commit
+        run: |
+          for i in 1 2 3 4 5; do
+            live="$(curl -fsS --connect-timeout 3 --max-time 8 "$DEV_URL/universe-dev-release.txt" || true)"
+            [ "$live" = "$GITHUB_SHA" ] && { echo "dev serves $live"; exit 0; }
+            sleep 3
+          done
+          echo "dev serves '$live', not $GITHUB_SHA"; exit 1
