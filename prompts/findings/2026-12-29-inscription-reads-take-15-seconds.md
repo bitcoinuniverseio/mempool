@@ -13,3 +13,17 @@ Found: 2026-12-29T17:23:23Z by UNIVERSE-CODING-CREATE, on production (explorer.b
 - **Not checked:** why it is slow, whether the inscription index was busy, and other hours of the day.
 
 Task: [../tasks/2026-12-29-inscription-reads-take-15-seconds.md](../tasks/2026-12-29-inscription-reads-take-15-seconds.md)
+
+## Seen again, 30 December 2026, 00:40 to 00:43 UTC
+
+Added by SOCIAL (UNIVERSE-SOCIAL-2). Production, signed out, headless Chrome at 390x844. Each page was watched for 20 seconds.
+
+| Page | Result |
+|---|---|
+| `/inscription/0` | Opened |
+| `/inscription/1`, `/1000`, `/71000`, `/1000000`, `/50000000` | "Could not load this inscription". The read answered 502 |
+| `/inscription/1000`, a second time | Same |
+
+Shortly before, searching the home page for `#1000` led to the same message. Searching for the full ID of inscription 0 opened its page. A search for `1000` without `#` opened block 1000, as expected.
+
+**Why it matters now.** Ord.io, an Ordinals explorer that said over a million people had used it, announced it would close on 1 June 2026. Its site no longer opened on 30 December. People who look for a replacement will try an inscription number first.
