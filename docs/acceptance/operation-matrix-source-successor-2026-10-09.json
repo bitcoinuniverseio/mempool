@@ -2506,9 +2506,9 @@
     },
     {
       "path": "frontend/src/app/components/block/block.component.ts",
-      "sha256": "41a149d8ffd0b4df47b7ecde9c4271fa55dcb724723af6b20fc32b26097a88d4",
+      "sha256": "36a217f5006f71cc36869c81c03ea66c40e9dcf6cbbc69fbd606f5aad72399af",
       "sha256Encoding": "utf8-lf",
-      "bytes": 39076
+      "bytes": 39556
     },
     {
       "path": "frontend/src/app/components/blocks-list/blocks-list.component.ts",
@@ -24478,7 +24478,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/block/block.component.ts",
-          "sha256": "41a149d8ffd0b4df47b7ecde9c4271fa55dcb724723af6b20fc32b26097a88d4",
+          "sha256": "36a217f5006f71cc36869c81c03ea66c40e9dcf6cbbc69fbd606f5aad72399af",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -84735,7 +84735,7 @@
         },
         {
           "artifact": "frontend/src/app/components/block/block.component.ts",
-          "sha256": "41a149d8ffd0b4df47b7ecde9c4271fa55dcb724723af6b20fc32b26097a88d4",
+          "sha256": "36a217f5006f71cc36869c81c03ea66c40e9dcf6cbbc69fbd606f5aad72399af",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -85127,7 +85127,7 @@
         },
         {
           "artifact": "frontend/src/app/components/block/block.component.ts",
-          "sha256": "41a149d8ffd0b4df47b7ecde9c4271fa55dcb724723af6b20fc32b26097a88d4",
+          "sha256": "36a217f5006f71cc36869c81c03ea66c40e9dcf6cbbc69fbd606f5aad72399af",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -85519,7 +85519,7 @@
         },
         {
           "artifact": "frontend/src/app/components/block/block.component.ts",
-          "sha256": "41a149d8ffd0b4df47b7ecde9c4271fa55dcb724723af6b20fc32b26097a88d4",
+          "sha256": "36a217f5006f71cc36869c81c03ea66c40e9dcf6cbbc69fbd606f5aad72399af",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -85911,7 +85911,7 @@
         },
         {
           "artifact": "frontend/src/app/components/block/block.component.ts",
-          "sha256": "41a149d8ffd0b4df47b7ecde9c4271fa55dcb724723af6b20fc32b26097a88d4",
+          "sha256": "36a217f5006f71cc36869c81c03ea66c40e9dcf6cbbc69fbd606f5aad72399af",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -86303,7 +86303,7 @@
         },
         {
           "artifact": "frontend/src/app/components/block/block.component.ts",
-          "sha256": "41a149d8ffd0b4df47b7ecde9c4271fa55dcb724723af6b20fc32b26097a88d4",
+          "sha256": "36a217f5006f71cc36869c81c03ea66c40e9dcf6cbbc69fbd606f5aad72399af",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -86695,7 +86695,7 @@
         },
         {
           "artifact": "frontend/src/app/components/block/block.component.ts",
-          "sha256": "41a149d8ffd0b4df47b7ecde9c4271fa55dcb724723af6b20fc32b26097a88d4",
+          "sha256": "36a217f5006f71cc36869c81c03ea66c40e9dcf6cbbc69fbd606f5aad72399af",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -87087,7 +87087,7 @@
         },
         {
           "artifact": "frontend/src/app/components/block/block.component.ts",
-          "sha256": "41a149d8ffd0b4df47b7ecde9c4271fa55dcb724723af6b20fc32b26097a88d4",
+          "sha256": "36a217f5006f71cc36869c81c03ea66c40e9dcf6cbbc69fbd606f5aad72399af",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -87479,7 +87479,7 @@
         },
         {
           "artifact": "frontend/src/app/components/block/block.component.ts",
-          "sha256": "41a149d8ffd0b4df47b7ecde9c4271fa55dcb724723af6b20fc32b26097a88d4",
+          "sha256": "36a217f5006f71cc36869c81c03ea66c40e9dcf6cbbc69fbd606f5aad72399af",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -87871,7 +87871,7 @@
         },
         {
           "artifact": "frontend/src/app/components/block/block.component.ts",
-          "sha256": "41a149d8ffd0b4df47b7ecde9c4271fa55dcb724723af6b20fc32b26097a88d4",
+          "sha256": "36a217f5006f71cc36869c81c03ea66c40e9dcf6cbbc69fbd606f5aad72399af",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -88263,7 +88263,7 @@
         },
         {
           "artifact": "frontend/src/app/components/block/block.component.ts",
-          "sha256": "41a149d8ffd0b4df47b7ecde9c4271fa55dcb724723af6b20fc32b26097a88d4",
+          "sha256": "36a217f5006f71cc36869c81c03ea66c40e9dcf6cbbc69fbd606f5aad72399af",
           "sha256Encoding": "utf8-lf"
         }
       ],
