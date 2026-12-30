@@ -1,14 +1,52 @@
 import { Component, Inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, ActivatedRoute } from '@angular/router';
-import { Subscription, of } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 import { LightningResilienceApiService } from './lightning-resilience.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
-@Component({selector:'app-lightning-resilience-overview',standalone:true,imports:[CommonModule,RouterModule,RelativeUrlPipe],template:`<div class="container-xl py-4"><h1 class="h2">Lightning health</h1><nav class="nav nav-pills gap-2 mb-4" aria-label="Lightning health pages"><a class="nav-link active" aria-current="page" [routerLink]="'/lightning/resilience' | relativeUrl">Overview</a><a class="nav-link" [routerLink]="'/lightning/resilience/htlcs' | relativeUrl">Slots</a><a class="nav-link" [routerLink]="'/lightning/resilience/onion-messages' | relativeUrl">Messages</a><a class="nav-link" [routerLink]="'/lightning/resilience/simulate' | relativeUrl">Test</a><a class="nav-link" [routerLink]="'/lightning/resilience/mitigations' | relativeUrl">Fixes</a></nav><p *ngIf="loading" role="status">Loading…</p><p *ngIf="loadError" role="status" class="text-muted">{{ loadError }}</p><section *ngIf="overview"><p class="text-muted">{{ overview.scope }}</p><p>Status: {{ overview.source.status }}</p><p>Updated: {{ overview.source.observed_at_utc ?? 'Unknown' }}</p><dl><dt>Channels</dt><dd>{{ overview.total_channels_monitored ?? 'Unknown' }}</dd><dt>Slot use</dt><dd>{{ overview.average_slot_utilization_pct === null ? 'Unknown' : (overview.average_slot_utilization_pct | number:'1.0-2') + '%' }}</dd><dt>Health check</dt><dd>Not evaluated</dd></dl><h2 class="h5">Busiest channels</h2><div class="table-responsive" tabindex="0"><table class="table"><thead><tr><th>Channel</th><th>Capacity (sats)</th><th>Slots used</th><th>Use</th><th>Status</th></tr></thead><tbody><tr *ngFor="let c of overview.top_congested_channels"><td><a [routerLink]="['/lightning/resilience/channel' | relativeUrl,c.short_channel_id]">{{ c.short_channel_id }}</a></td><td>{{ c.capacity_sats | number }}</td><td>{{ c.htlc_slots_in_use }} / {{ c.htlc_slot_capacity ?? 'Unknown' }}</td><td>{{ c.htlc_slot_utilization_pct === null ? 'Unknown' : (c.htlc_slot_utilization_pct | number:'1.0-2') + '%' }}</td><td>{{ c.resilience_band }}</td></tr></tbody></table></div><p *ngIf="!overview.top_congested_channels.length">No channels to show.</p></section></div>`})
-export class LightningResilienceOverviewComponent implements OnInit,OnDestroy {
- overview:any=null;loadError:string|null=null;loading=false;private subscription?:Subscription;
- constructor(@Inject(LightningResilienceApiService) private api:LightningResilienceApiService,@Inject(ChangeDetectorRef) private cdr:ChangeDetectorRef){}
- ngOnInit(){this.subscription=this.api.watch$(()=>this.api.getOverview$(),null).subscribe(s=>{this.overview=s.value;this.loadError=s.error;this.loading=s.loading;this.cdr.markForCheck();});}
- ngOnDestroy(){this.subscription?.unsubscribe();}
+import { ChannelRowsComponent, LightningEmptyComponent, LightningHeadComponent } from './lightning-health';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+
+@Component({
+  selector: 'app-lightning-resilience-overview',
+  standalone: true,
+  imports: [CommonModule, PageStateComponent, LightningHeadComponent, LightningEmptyComponent, ChannelRowsComponent],
+  template: `
+    <div class="container-xl py-4">
+      <app-lightning-head></app-lightning-head>
+      <app-page-state [loading]="loading" [error]="loadError" (retry)="load()"></app-page-state>
+      <ng-container *ngIf="overview">
+        <app-lightning-empty *ngIf="!overview.total_channels_monitored"></app-lightning-empty>
+        <ng-container *ngIf="overview.total_channels_monitored">
+          <dl>
+            <div><dt>Channels</dt><dd>{{ overview.total_channels_monitored | number }}</dd></div>
+            <div *ngIf="overview.average_slot_utilization_pct !== null"><dt>Slots taken</dt><dd>{{ overview.average_slot_utilization_pct | number:'1.0-1' }}%</dd></div>
+            <div *ngIf="overview.source?.observed_at_utc as seen"><dt>Seen</dt><dd>{{ seen | date:'MMM d, HH:mm' }}</dd></div>
+          </dl>
+          <h2>Busiest channels</h2>
+          <app-channel-rows [channels]="overview.top_congested_channels"></app-channel-rows>
+        </ng-container>
+      </ng-container>
+    </div>
+  `,
+  styles: [`
+    dl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin: 0 0 24px; }
+    dl div { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); padding: 16px; }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { font-size: 1.75rem; font-weight: 700; margin: 0; }
+    h2 { font-size: 1.35rem; font-weight: 700; }
+  `],
+})
+export class LightningResilienceOverviewComponent implements OnInit, OnDestroy {
+  overview: any = null;
+  loadError: string | null = null;
+  loading = false;
+  private subscription?: Subscription;
+  constructor(@Inject(LightningResilienceApiService) private api: LightningResilienceApiService, @Inject(ChangeDetectorRef) private cdr: ChangeDetectorRef) {}
+  ngOnInit(): void { this.load(); }
+  load(): void {
+    this.subscription?.unsubscribe();
+    this.subscription = this.api.watch$<any>(() => this.api.getOverview$(), null).subscribe(state => {
+      this.overview = state.value; this.loadError = state.error; this.loading = state.loading; this.cdr.markForCheck();
+    });
+  }
+  ngOnDestroy(): void { this.subscription?.unsubscribe(); }
 }

@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ProtocolBadgeComponent } from '@app/universe/protocol-badge/protocol-badge.component';
+import { AssetNameComponent } from '@app/universe/asset-name/asset-name.component';
 import { AssetFlowComponent } from '@app/universe/asset-flow/asset-flow.component';
 import { TransactionAssetsComponent } from '@app/universe/transaction-assets/transaction-assets.component';
 
@@ -18,8 +19,10 @@ import { TransactionAssetsComponent } from '@app/universe/transaction-assets/tra
   imports: [
     CommonModule,
     RouterModule,
+    AssetNameComponent,
   ],
   exports: [
+    AssetNameComponent,
     ProtocolBadgeComponent,
     AssetFlowComponent,
     TransactionAssetsComponent,

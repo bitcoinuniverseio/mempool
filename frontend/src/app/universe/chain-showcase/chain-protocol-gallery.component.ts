@@ -35,6 +35,7 @@ export function galleryKind(chain: string, protocol: string): GalleryKind | null
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChainProtocolGalleryComponent extends ChainShowcaseComponent {
+  readonly newTab = $localize`:@@mempool.show.new-tab: (opens a new tab)`;
   @Input({ required: true }) protocol!: string;
 
   get kind(): GalleryKind | null { return galleryKind(this.chain, this.protocol); }

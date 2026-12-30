@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { REMOVED_PROTOCOL_IDS } from "./protocol-contract.mjs";
 
 const root = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -195,6 +196,11 @@ export function buildTraceability({
     sourceRegisterByAuthority.set(authority, entries);
   }
 
+  // The snapshot keeps every row it was taken with. Protocols removed from the
+  // product for good are owed no manifest entry and no operation.
+  const currentRows = inputs.traceabilityRows.filter(
+    (row) => !REMOVED_PROTOCOL_IDS.has(row.protocol),
+  );
   const protocolIds = manifest.protocols.map((protocol) => protocol.id);
   assert.equal(
     new Set(protocolIds).size,
@@ -202,22 +208,22 @@ export function buildTraceability({
     "Manifest protocol IDs are duplicated",
   );
   assert.equal(
-    inputs.traceabilityRows.length,
+    currentRows.length,
     protocolIds.length,
     "Traceability protocol count differs from manifest",
   );
   assert.deepEqual(
-    [...traceabilityByProtocol.keys()].sort(),
+    currentRows.map((row) => row.protocol).sort(),
     [...protocolIds].sort(),
     "Traceability protocols do not match the current manifest",
   );
   assert.equal(
-    new Set(inputs.traceabilityRows.flatMap((row) => row.operations)).size,
-    inputs.traceabilityRows.flatMap((row) => row.operations).length,
+    new Set(currentRows.flatMap((row) => row.operations)).size,
+    currentRows.flatMap((row) => row.operations).length,
     "Traceability operation IDs are duplicated",
   );
   assert.equal(
-    inputs.traceabilityRows.reduce(
+    currentRows.reduce(
       (count, row) => count + row.operations.length,
       0,
     ),
@@ -336,11 +342,11 @@ export function validateTraceability(document, currentManifestBytes) {
     document.inputDigests?.authorityFiles?.sha256?.match(/^[0-9a-f]{64}$/),
   );
   assert.equal(document.currentManifest.sha256, sha256(currentManifestBytes));
-  assert.equal(document.summary.protocolCount, 39);
-  assert.equal(document.summary.operationCount, 124);
+  assert.equal(document.summary.protocolCount, 36);
+  assert.equal(document.summary.operationCount, 113);
   assert.equal(document.summary.qualifiedProtocols, 0);
-  assert.equal(document.summary.blockedProtocols, 39);
-  assert.equal(document.protocols.length, 39);
+  assert.equal(document.summary.blockedProtocols, 36);
+  assert.equal(document.protocols.length, 36);
   assert.equal(document.inputSnapshots.traceabilityRows.length, 39);
   assert.equal(document.inputSnapshots.authorityInventoryEntries.length, 29);
   const protocolIds = document.protocols.map((protocol) => protocol.id);
@@ -348,7 +354,7 @@ export function validateTraceability(document, currentManifestBytes) {
   const operationIds = document.protocols.flatMap((protocol) =>
     protocol.operations.map((operation) => `${protocol.id}/${operation.id}`),
   );
-  assert.equal(operationIds.length, 124);
+  assert.equal(operationIds.length, 113);
   assert.equal(new Set(operationIds).size, operationIds.length);
   for (const protocol of document.protocols) {
     assert.equal(protocol.status, "BLOCKED");

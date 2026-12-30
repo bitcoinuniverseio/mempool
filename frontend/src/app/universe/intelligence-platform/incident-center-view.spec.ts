@@ -6,6 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { of, Subject, throwError } from 'rxjs';
+import { provideRouter } from '@angular/router';
 import { StateService } from '@app/services/state.service';
 import { IntelligenceApiService } from './intelligence-api.service';
 import { IncidentCenterComponent } from './incident-center.component';
@@ -27,12 +28,12 @@ describe('Incident Center actual template with controlled observations',()=>{
   afterEach(()=>TestBed.resetTestingModule());
   function render(failure=false, observations=response()){const state:any={network:'',env:{ROOT_NETWORK:'signet'},networkChanged$:new Subject<string>()};
     const getIncidents$=vi.fn(()=>failure?throwError(()=>({status:503})):of(observations));
-    TestBed.configureTestingModule({providers:[{provide:IntelligenceApiService,useValue:{getIncidents$}},{provide:StateService,useValue:state}]});
+    TestBed.configureTestingModule({providers:[{provide:IntelligenceApiService,useValue:{getIncidents$}},{provide:StateService,useValue:state},provideRouter([])]});
     const fixture=TestBed.createComponent(IncidentCenterComponent);fixture.detectChanges();return {fixture,state,getIncidents$};}
   it('renders source identities, checkpoint and restart gap without claiming consensus validation',()=>{
     const {fixture}=render();const text=fixture.nativeElement.textContent;
-    expect(text).toContain('Sources and coverage');expect(text).toContain('Profile SHA256');expect(text).toContain('Checkpoint 2');expect(text).toContain('restart');
-    expect(text).toContain('node_tip_divergence');expect(text).toContain('Chain reorganizations and stale blocks');expect(text).toContain('Not resolved');
+    expect(text).toContain('Where this comes from');expect(text).toContain('Profile SHA256');expect(text).toContain('Checkpoint 2');expect(text).toContain('restart');
+    expect(text).toContain('node_tip_divergence');expect(text).toContain('Our nodes saw different blocks');expect(text).toContain('We can miss some.');expect(text).toContain('We did not check which chain is right');expect(text).toContain('Not resolved');
     expect(text).not.toContain('Consensus Rules Aligned');expect(text).not.toContain('Source identity and monitoring coverage are not reported');
   });
   it('renders unavailable source with an actionable retry without projecting empty records',()=>{
@@ -49,6 +50,7 @@ describe('Incident Center actual template with controlled observations',()=>{
     const {fixture}=render(false,observations);const text=fixture.nativeElement.textContent;
     expect(text).toContain('Observed selected chain replacement');
     expect(text).toContain('The chain rolled back to an earlier block. No replacement branch was seen.');
+    expect(text).toContain('A block was taken back');expect(fixture.nativeElement.querySelector('app-split-picture .kept')).toBeNull();
     expect(fixture.componentInstance.incidents[0].title).toBe('Observed selected chain replacement');
   });
 });

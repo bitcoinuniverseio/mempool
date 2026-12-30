@@ -95,7 +95,7 @@ const ZCASH: ChainProfile = {
   atomicUnit: 'zatoshi',
   precision: 8,
   protocols: [
-    { id: 'zerdinals', label: 'Zerdinals', registryIds: ['zerdinals', 'universe-zerdinals'] },
+    { id: 'zerdinals', label: 'Zordinals', registryIds: ['zerdinals', 'universe-zerdinals'] },
     { id: 'zrunes', label: 'ZRunes', registryIds: ['zrunes'] },
     { id: 'zrc20', label: 'ZRC-20', registryIds: ['zrc20'] },
   ],
@@ -571,13 +571,13 @@ export function availabilityLabel(state: string | null | undefined): string {
     case 'ready':
       return $localize`:@@universe.chain.state-ready:Ready`;
     case 'degraded':
-      return $localize`:@@universe.chain.state-degraded:Degraded`;
+      return $localize`:@@universe.chain.state-degraded:Partly working`;
     case 'unavailable':
       return $localize`:@@universe.chain.state-unavailable:Unavailable`;
     case 'stale':
-      return $localize`:@@universe.chain.state-stale:Stale`;
+      return $localize`:@@universe.chain.state-stale:Not up to date`;
     case 'unqualified':
-      return $localize`:@@universe.chain.state-unqualified:Unqualified`;
+      return $localize`:@@universe.chain.state-unqualified:Not verified`;
     default:
       return $localize`:@@universe.chain.state-unknown:Not stated`;
   }
@@ -694,17 +694,17 @@ const COVERAGE_LABELS: readonly {
   {
     id: 'confirmedHistory',
     label: $localize`:@@universe.chain.coverage-confirmed:Confirmed history`,
-    detail: $localize`:@@universe.chain.coverage-confirmed-detail:Blocks and transactions the chain has already confirmed.`,
+    detail: $localize`:@@universe.chain.coverage-confirmed-detail:Blocks and transactions already on the chain.`,
   },
   {
     id: 'addressHistory',
     label: $localize`:@@universe.chain.coverage-address:Address history`,
-    detail: $localize`:@@universe.chain.coverage-address-detail:What an address received and spent over that confirmed history.`,
+    detail: $localize`:@@universe.chain.coverage-address-detail:What an address received and spent.`,
   },
   {
     id: 'protocolHistory',
     label: $localize`:@@universe.chain.coverage-protocol:Protocol history`,
-    detail: $localize`:@@universe.chain.coverage-protocol-detail:Assets carried on this chain, as the protocol indexers below read them.`,
+    detail: $localize`:@@universe.chain.coverage-protocol-detail:Tokens and collectibles on this chain.`,
   },
 ];
 
@@ -767,7 +767,7 @@ export function readSourceDetails(
   const details: SourceDetail[] = [
     {
       id: 'observed',
-      label: $localize`:@@universe.chain.source-observed:Observed at`,
+      label: $localize`:@@universe.chain.source-observed:Read at`,
       display: capability.updatedAt,
       exact: capability.updatedAt,
       truncated: false,
@@ -779,11 +779,11 @@ export function readSourceDetails(
   if (snapshotId) {
     details.push({
       id: 'snapshot',
-      label: $localize`:@@universe.chain.source-snapshot:Pending snapshot`,
+      label: $localize`:@@universe.chain.source-snapshot:Waiting list version`,
       display: shortenIdentifier(snapshotId, 10),
       exact: snapshotId,
       truncated: shortenIdentifier(snapshotId, 10) !== snapshotId,
-      note: $localize`:@@universe.chain.source-snapshot-note:Which reading of the pending set the figures above came from.`,
+      note: $localize`:@@universe.chain.source-snapshot-note:The numbers above come from this version.`,
     });
   }
 
@@ -791,7 +791,7 @@ export function readSourceDetails(
   if (sequence) {
     details.push({
       id: 'sequence',
-      label: $localize`:@@universe.chain.source-sequence:Snapshot sequence`,
+      label: $localize`:@@universe.chain.source-sequence:Version number`,
       display: sequence.display,
       exact: sequence.exact,
       truncated: false,
@@ -801,7 +801,7 @@ export function readSourceDetails(
 
   details.push({
     id: 'schema',
-    label: $localize`:@@universe.chain.source-schema:Document schema`,
+    label: $localize`:@@universe.chain.source-schema:Data format`,
     display: capability.schemaVersion,
     exact: capability.schemaVersion,
     truncated: false,
@@ -812,14 +812,14 @@ export function readSourceDetails(
   if (releaseSha) {
     details.push({
       id: 'release',
-      label: $localize`:@@universe.chain.source-release:Overlay release`,
+      label: $localize`:@@universe.chain.source-release:Data service version`,
       display: releaseSha,
       exact: releaseSha,
       truncated: false,
       // Three components carry their own commit, and this is one of them. An
       // unqualified "Release" here reads as the version of the site, which it
       // has never been.
-      note: $localize`:@@universe.chain.source-release-note:The commit of the protocol overlay that produced this document. The site and the explorer backend publish their own on the source page.`,
+      note: $localize`:@@universe.chain.source-release-note:The version of our data service, not of this site.`,
     });
   }
 
@@ -1130,8 +1130,8 @@ export interface OutpointAssetsReading {
 const ASSET_COVERAGE_LABEL: Record<string, string> = {
   partial: $localize`:@@universe.chain.assets-partial:Partially checked`,
   unscanned: $localize`:@@universe.chain.assets-unscanned:Not scanned yet`,
-  'out-of-coverage': $localize`:@@universe.chain.assets-out-of-coverage:Outside the authority's coverage`,
-  unavailable: $localize`:@@universe.chain.assets-unavailable:Asset authority unavailable`,
+  'out-of-coverage': $localize`:@@universe.chain.assets-out-of-coverage:Not checked`,
+  unavailable: $localize`:@@universe.chain.assets-unavailable:Not available right now`,
 };
 
 const ASSET_COVERAGE_TONE: Record<string, EvidenceTone> = {
@@ -1308,9 +1308,9 @@ export interface TransactionReading {
  * itself, because an unfamiliar label beats a silently dropped claim.
  */
 const FEE_SOURCE_LABEL: Record<string, string> = {
-  'node-and-value-pool': $localize`:@@universe.fee.src-both:our node and the value pool arithmetic, in agreement`,
+  'node-and-value-pool': $localize`:@@universe.fee.src-both:our node and our own sum, which agree`,
   'node-mempool-verbose': $localize`:@@universe.fee.src-node:our node's own pending set`,
-  'value-pool': $localize`:@@universe.fee.src-pool:the transparent value pool arithmetic`,
+  'value-pool': $localize`:@@universe.fee.src-pool:our own sum of what goes in and out`,
   'node-reported': $localize`:@@universe.fee.src-reported:our node`,
 };
 
@@ -1319,29 +1319,29 @@ const FEE_SOURCE_LABEL: Record<string, string> = {
  * None of them is about privacy, and none of them may become about privacy.
  */
 const FEE_UNAVAILABLE_LABEL: Record<string, string> = {
-  'sources-disagree': $localize`:@@universe.fee.un-disagree:our node and the value pool arithmetic disagreed, so neither figure is shown`,
-  'transparent-input-value': $localize`:@@universe.fee.un-prevout:a transparent input this transaction spends could not be read`,
-  'transparent-output-value': $localize`:@@universe.fee.un-output:a transparent output value could not be read`,
-  'sapling-value-balance': $localize`:@@universe.fee.un-sapling:the Sapling value balance could not be read`,
-  'orchard-value-balance': $localize`:@@universe.fee.un-orchard:the Orchard value balance could not be read`,
-  'ironwood-value-balance': $localize`:@@universe.fee.un-ironwood:the Ironwood value balance could not be read`,
-  'joinsplit-public-value': $localize`:@@universe.fee.un-joinsplit:a JoinSplit public value could not be read`,
-  'negative-value-pool': $localize`:@@universe.fee.un-negative:the value pool did not balance, so no fee is claimed`,
-  coinbase: $localize`:@@universe.fee.un-coinbase:a coinbase transaction collects fees rather than paying one`,
+  'sources-disagree': $localize`:@@universe.fee.un-disagree:our node and our own sum did not agree, so we show neither`,
+  'transparent-input-value': $localize`:@@universe.fee.un-prevout:one of the coins it spends could not be read`,
+  'transparent-output-value': $localize`:@@universe.fee.un-output:one of the amounts it sends could not be read`,
+  'sapling-value-balance': $localize`:@@universe.fee.un-sapling:the Sapling amount could not be read`,
+  'orchard-value-balance': $localize`:@@universe.fee.un-orchard:the Orchard amount could not be read`,
+  'ironwood-value-balance': $localize`:@@universe.fee.un-ironwood:the Ironwood amount could not be read`,
+  'joinsplit-public-value': $localize`:@@universe.fee.un-joinsplit:the Sprout amount could not be read`,
+  'negative-value-pool': $localize`:@@universe.fee.un-negative:the amounts do not add up, so we show no fee`,
+  coinbase: $localize`:@@universe.fee.un-coinbase:a miner's payment collects fees, it pays none`,
   'fee-unreadable': $localize`:@@universe.fee.un-generic:no source could read this fee`,
 };
 
 const FEE_RULE_UNSUPPORTED_LABEL: Record<string, string> = {
-  'zip317-not-in-force-at-this-height': $localize`:@@universe.fee.rule-pre317:the ZIP-317 fee mechanism was not in force at this height`,
-  'unrecognised-consensus-branch': $localize`:@@universe.fee.rule-unknown:this release does not recognise the network upgrade in force here`,
+  'zip317-not-in-force-at-this-height': $localize`:@@universe.fee.rule-pre317:today's fee rule did not exist yet`,
+  'unrecognised-consensus-branch': $localize`:@@universe.fee.rule-unknown:we do not know the fee rule used here`,
 };
 
 const FEE_ACTIVATION_BASIS_LABEL: Record<string, string> = {
-  'block-height': $localize`:@@universe.fee.basis-height:the upgrade in force at this transaction's own block`,
-  'next-block': $localize`:@@universe.fee.basis-next:the upgrade the next block will be mined under`,
-  'pre-overwinter': $localize`:@@universe.fee.basis-pre:a height before the first network upgrade`,
-  unknown: $localize`:@@universe.fee.basis-unknown:not stated by the authority`,
-  unstated: $localize`:@@universe.fee.basis-unstated:not stated by the authority`,
+  'block-height': $localize`:@@universe.fee.basis-height:the rules of its own block`,
+  'next-block': $localize`:@@universe.fee.basis-next:the rules of the next block`,
+  'pre-overwinter': $localize`:@@universe.fee.basis-pre:the first rules of the network`,
+  unknown: $localize`:@@universe.fee.basis-unknown:not stated`,
+  unstated: $localize`:@@universe.fee.basis-unstated:not stated`,
 };
 
 function feeEvidenceReading(
@@ -1432,13 +1432,13 @@ const PROTOCOL_STATE_TONE: Record<string, EvidenceTone> = {
 
 const PROTOCOL_STATE_LABEL: Record<string, string> = {
   'confirmed-accepted': $localize`:@@universe.chain.action-accepted:Accepted`,
-  'confirmed-rejected': $localize`:@@universe.chain.action-rejected:Rejected by the protocol rules`,
-  candidate: $localize`:@@universe.chain.action-candidate:Candidate, not yet evaluated`,
-  unevaluated: $localize`:@@universe.chain.action-unevaluated:Not yet evaluated`,
-  'outside-coverage': $localize`:@@universe.chain.action-outside:Outside the indexer's coverage`,
-  evicted: $localize`:@@universe.chain.action-evicted:Dropped before evaluation`,
-  expired: $localize`:@@universe.chain.action-expired:Expired before evaluation`,
-  reorged: $localize`:@@universe.chain.action-reorged:Removed by a chain reorganisation`,
+  'confirmed-rejected': $localize`:@@universe.chain.action-rejected:Not valid`,
+  candidate: $localize`:@@universe.chain.action-candidate:Waiting`,
+  unevaluated: $localize`:@@universe.chain.action-unevaluated:Not checked yet`,
+  'outside-coverage': $localize`:@@universe.chain.action-outside:Not checked`,
+  evicted: $localize`:@@universe.chain.action-evicted:Dropped`,
+  expired: $localize`:@@universe.chain.action-expired:Expired`,
+  reorged: $localize`:@@universe.chain.action-reorged:Undone`,
 };
 
 function sumAtomic(
@@ -1547,11 +1547,11 @@ function shieldedReading(value: unknown, profile: ChainProfile): ShieldedReading
     return null;
   }
   const components = [
-    { label: $localize`:@@universe.chain.shielded-sprout:Sprout joinsplits`, count: formatExactInteger(text(value.sproutJoinSplitsAtomic)) },
-    { label: $localize`:@@universe.chain.shielded-sapling-spends:Sapling spends`, count: formatExactInteger(text(value.saplingSpendsAtomic)) },
-    { label: $localize`:@@universe.chain.shielded-sapling-outputs:Sapling outputs`, count: formatExactInteger(text(value.saplingOutputsAtomic)) },
-    { label: $localize`:@@universe.chain.shielded-orchard:Orchard actions`, count: formatExactInteger(text(value.orchardActionsAtomic)) },
-    { label: $localize`:@@universe.chain.shielded-ironwood:Ironwood actions`, count: formatExactInteger(text(value.ironwoodActionsAtomic)) },
+    { label: $localize`:@@universe.chain.shielded-sprout:Sprout transfers`, count: formatExactInteger(text(value.sproutJoinSplitsAtomic)) },
+    { label: $localize`:@@universe.chain.shielded-sapling-spends:Sapling, in`, count: formatExactInteger(text(value.saplingSpendsAtomic)) },
+    { label: $localize`:@@universe.chain.shielded-sapling-outputs:Sapling, out`, count: formatExactInteger(text(value.saplingOutputsAtomic)) },
+    { label: $localize`:@@universe.chain.shielded-orchard:Orchard transfers`, count: formatExactInteger(text(value.orchardActionsAtomic)) },
+    { label: $localize`:@@universe.chain.shielded-ironwood:Ironwood transfers`, count: formatExactInteger(text(value.ironwoodActionsAtomic)) },
   ];
   return {
     components,
@@ -1643,7 +1643,7 @@ export interface BlockReading {
   /**
    * Lists this payload carries that this page has no reading for yet, with
    * how many entries each holds. The generic fact reader drops every array
-   * without a word, so a Zcash block carrying Zerdinals inscriptions or ZRune
+   * without a word, so a Zcash block carrying Zordinals or ZRune
    * events showed nothing about them, which is the false zero this product
    * exists to avoid.
    */
@@ -2053,7 +2053,7 @@ export function readAddressHoldings(
   let completenessNote: string | null = null;
   if (!complete && privacy?.publiclyObservable !== false) {
     if (Number.isSafeInteger(unknownCount) && unknownCount > 0) {
-      completenessNote = $localize`:@@universe.chain.holdings-unknown:Some outputs could not be checked against every protocol authority.`;
+      completenessNote = $localize`:@@universe.chain.holdings-unknown:Some tokens could not be checked.`;
     } else if (Number.isSafeInteger(outOfCoverageCount) && outOfCoverageCount > 0) {
       completenessNote = $localize`:@@universe.chain.holdings-out-of-coverage:Some outputs are outside the protocol authorities' coverage.`;
     } else {

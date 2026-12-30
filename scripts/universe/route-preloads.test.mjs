@@ -16,7 +16,7 @@ function build() {
   put('main.0123456789abcdef.js', 'x=[{path:"",pathMatch:"full",loadChildren:()=>Promise.all([c.e(1),c.e(76)]).then(c.bind(c,9)).then(K=>K.BitcoinGraphsModule),data:{}},'
     + '{path:"",loadChildren:()=>Promise.all([c.e(3),c.e(76)]).then(c.bind(c,8)).then(K=>K.MasterPageModule)}]');
   put(`1.${H(1)}.js`, 'r=[{path:"",component:a,loadChildren:()=>c.e(2).then(c.bind(c,7)).then(t=>t.GraphsModule)}]');
-  put(`2.${H(2)}.js`, 'r=[{path:"mining",component:m}]');
+  put(`2.${H(2)}.js`, 'r=[{path:"mining",component:m}];o={echarts:()=>c.e(5).then(c.bind(c,5)).then(t=>t.fittedEcharts)}');
   put(`3.${H(3)}.js`, 'r=[{path:"plain",component:q},{path:"tokens",loadComponent:()=>t.e(4).then(t.bind(t,4)).then(o=>o.TokensPage)},'
     + '{path:"rune/:id",loadComponent:()=>t.e(5).then(t.bind(t,5)).then(o=>o.RunePage)},{path:"gone",loadComponent:()=>t.e(6).then(t.bind(t,6)).then(o=>o.Gone)}]');
   put(`4.${H(4)}.js`, ''); put(`5.${H(5)}.js`, ''); put(`common.${H(76)}.js`, '');
@@ -37,7 +37,8 @@ test('each page lists its own scripts, and only ones the build carries', async (
     assert.deepEqual(scriptsFor(map, '/tokens'), [`3.${H(3)}.js`, `common.${H(76)}.js`, `4.${H(4)}.js`]);
     assert.deepEqual(scriptsFor(map, '/rune/840000:3').at(-1), `5.${H(5)}.js`);
     assert.ok(!scriptsFor(map, '/gone').some(name => name.startsWith('6.')));
-    assert.deepEqual(scriptsFor(map, '/mining'), scriptsFor(map, '/'));
+    // A chart page asks for the charting library as well. The home page has no chart.
+    assert.deepEqual(scriptsFor(map, '/mining'), [...scriptsFor(map, '/'), `5.${H(5)}.js`]);
     assert.deepEqual(scriptsFor(map, '/unknown/page'), []);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

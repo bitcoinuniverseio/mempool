@@ -53,6 +53,12 @@ import { rootedProofReader } from './reconciled-operations.mjs';
 export const MANIFEST_SCHEMA_VERSION = 'universe-explorer-protocol-manifest-v1';
 export const PROTOCOL_SCHEMA_VERSION = 'universe-explorer-protocol-v1';
 export const SOURCE_REPOSITORY = 'bitcoinuniverseio/backend-apis';
+/**
+ * Removed from Bitcoin Universe for good on 2026-12-18. The same ids as
+ * frontend/src/app/universe/removed-protocols.ts, held equal by a test. A pin
+ * recorded before that day may still name them. A deployment must not.
+ */
+export const REMOVED_PROTOCOL_IDS = new Set(['anima', 'patina', 'tandem']);
 
 const REPOSITORY_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -617,12 +623,14 @@ export function diffManifests(pinned, served, report = new Report()) {
   const servedById = new Map((served.protocols ?? []).map((p) => [p.id, p]));
 
   for (const id of servedById.keys()) {
-    if (!pinnedById.has(id)) {
+    if (REMOVED_PROTOCOL_IDS.has(id)) {
+      report.fail(`${id} was removed from Bitcoin Universe and is still served.`);
+    } else if (!pinnedById.has(id)) {
       report.fail(`${id} is served but is not in the pinned manifest.`);
     }
   }
   for (const id of pinnedById.keys()) {
-    if (!servedById.has(id)) {
+    if (!servedById.has(id) && !REMOVED_PROTOCOL_IDS.has(id)) {
       report.fail(`${id} is pinned but is not served.`);
     }
   }
@@ -642,7 +650,7 @@ export function diffManifests(pinned, served, report = new Report()) {
     }
   }
 
-  const order = (document) => (document.protocols ?? []).map((p) => p.id);
+  const order = (document) => (document.protocols ?? []).map((p) => p.id).filter((id) => !REMOVED_PROTOCOL_IDS.has(id));
   if (
     report.problems.length === 0 &&
     JSON.stringify(order(pinned)) !== JSON.stringify(order(served))

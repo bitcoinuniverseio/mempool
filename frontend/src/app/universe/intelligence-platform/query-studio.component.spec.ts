@@ -5,7 +5,7 @@ import { StateService } from '@app/services/state.service';
 import { DeveloperPlatformComponent } from './developer-platform.component';
 import { DeveloperUsageResult, IntelligenceApiService, QueryExecutionResult, QuerySchemaResult } from './intelligence-api.service';
 import { OwnerKeyService } from './owner-key.service';
-import { QueryStudioComponent, classifyQueryFailure } from './query-studio.component';
+import { QueryStudioComponent, READY_QUESTIONS, classifyQueryFailure } from './query-studio.component';
 
 const schema: QuerySchemaResult = {
   network: 'signet',
@@ -48,7 +48,26 @@ describe('Query Studio schema discovery', () => {
     expect(c.schema).toEqual([]);
     expect(c.schemaError?.kind).toBe('engine');
     expect(c.schemaError?.reason).toBe('unconfigured');
-    expect(c.failureTitle(c.schemaError!)).toContain('No analytics replica');
+    expect(c.failureTitle(c.schemaError!)).toContain('Not available');
+    expect(c.questions).toBe(READY_QUESTIONS);
+  });
+});
+
+describe('Query Studio ready questions', () => {
+  it('asks only what this server has a table for, and runs exactly that query', () => {
+    const executeDevQuery$ = vi.fn(() => of(page({})));
+    const c = studio({ executeDevQuery$, getQuerySchema$: () => of({ ...schema, tables: [{ ...schema.tables[0], table_name: 'prices' }] }) });
+    expect(c.questions.map(q => q.table)).toEqual(['prices']);
+    c.ask(c.questions[0]);
+    expect(executeDevQuery$).toHaveBeenCalledWith(c.questions[0].sql, 100, undefined);
+  });
+
+  it('groups digits without rounding and leaves other text alone', () => {
+    const c = studio({});
+    expect(c.show('9007199254740993')).toBe('9,007,199,254,740,993');
+    expect(c.show('0.5')).toBe('0.5');
+    expect(c.show(null)).toBe('NULL');
+    expect(c.show('ab'.repeat(32))).toBe('ab'.repeat(32));
   });
 });
 
@@ -93,10 +112,10 @@ describe('Query Studio execution', () => {
   });
 
   it.each([
-    [400, { stage: 'rejected-by-grammar', error: 'Security policy violation: joins are not allowed.', position: 12 }, 'grammar', 'grammar'],
-    [503, { stage: 'unavailable-query-engine', reason: 'unconfigured', error: 'Query Studio results are unavailable.' }, 'engine', 'No analytics replica'],
-    [503, { stage: 'unavailable-query-engine', reason: 'invalid-dsn', error: 'The DSN is malformed.' }, 'engine', 'unavailable'],
-    [504, { stage: 'unavailable-query-engine', reason: 'deadline', error: 'The query exceeded 5000 ms.' }, 'deadline', 'deadline'],
+    [400, { stage: 'rejected-by-grammar', error: 'Security policy violation: joins are not allowed.', position: 12 }, 'grammar', 'cannot run'],
+    [503, { stage: 'unavailable-query-engine', reason: 'unconfigured', error: 'Query Studio results are unavailable.' }, 'engine', 'Not available'],
+    [503, { stage: 'unavailable-query-engine', reason: 'invalid-dsn', error: 'The DSN is malformed.' }, 'engine', 'Not available'],
+    [504, { stage: 'unavailable-query-engine', reason: 'deadline', error: 'The query exceeded 5000 ms.' }, 'deadline', 'too long'],
   ])('classifies the %s failure', (status, body, kind, title) => {
     const c = studio({ executeDevQuery$: () => throwError(() => ({ status, error: body })) });
     c.sqlQuery = 'SELECT 1';

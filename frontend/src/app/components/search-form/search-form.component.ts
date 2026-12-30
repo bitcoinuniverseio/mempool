@@ -1,5 +1,6 @@
 import { searchTypingHint } from './search-hint';
 import { LiveSnapshot, liveAnswerFor } from './live-answer';
+import { abspMatch } from '@app/universe/absp/absp-search';
 import { Component, OnInit, ChangeDetectionStrategy, EventEmitter, Output, ViewChild, HostListener, ElementRef, Input } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { EventType, NavigationStart, Router } from '@angular/router';
@@ -22,6 +23,12 @@ import {
   matchExplorerIntent,
 } from '@app/universe/universe-identifier';
 import { ExplorerChain, ExplorerProtocolDefinition, UniverseSearchResponse } from '@app/universe/universe.types';
+import { shownProtocolName } from '@app/universe/protocol-names';
+import { chainProtocolMatches, protocolRoute } from '@components/search-form/chain-protocols';
+import { isKeyMaterial, mayBecomeKeyMaterial } from '@app/shared/secret-detection';
+
+/** Said in the box itself, because nothing is sent and no page opens. */
+const KEY_NOTICE = $localize`:@@universe.search.key-notice:This looks like a private key or a recovery phrase. It was not sent. Never enter it on a website.`;
 
 @Component({
   selector: 'app-search-form',
@@ -230,7 +237,7 @@ export class SearchFormComponent implements OnInit {
     const searchResults$ = combineLatest([searchText$, this.searchAllChains$]).pipe(
       debounceTime(200),
       switchMap(([text, allChains]) => {
-        if (!text.length) {
+        if (!text.length || mayBecomeKeyMaterial(text)) {
           return of([
             [],
             { nodes: [], channels: [] },
@@ -285,9 +292,9 @@ export class SearchFormComponent implements OnInit {
       ).pipe(
         map((latestData) => {
           this.pools = latestData[1][2] || [];
-          const feedbackMessage = latestData[2] || '';
-
           let searchText = latestData[0];
+          const feedbackMessage = latestData[2] || (isKeyMaterial(searchText) ? KEY_NOTICE : '');
+
           if (!searchText.length) {
             return {
               searchText: '',
@@ -410,8 +417,9 @@ export class SearchFormComponent implements OnInit {
     return classifyUniverseQuery(searchText, this.universeProtocols)
       .slice(0, 6)
       .map((identifier: UniverseIdentifier) => ({
-        universeRoute: identifier.route,
+        universeRoute: identifier.kind === 'protocol' ? protocolRoute(identifier.value, this.universeProtocols) : identifier.route,
         kind: identifier.kind,
+        exactProtocol: identifier.kind === 'protocol' && identifier.rank === 1,
         kindLabel: identifierKindLabel(identifier.kind),
         label: this.universeLabel(identifier),
         verified: false,
@@ -431,6 +439,12 @@ export class SearchFormComponent implements OnInit {
     }
     if (this.activeChain === 'bitcoin' || this.searchAllChains) {
       out.push(...this.universeMatches(searchText));
+    } else {
+      out.push(...chainProtocolMatches(searchText, this.activeChain, this.universeProtocols));
+      const absp = abspMatch(searchText);
+      if (absp) {
+        out.push({ universeRoute: absp.route, kind: absp.kind, kindLabel: identifierKindLabel(absp.kind), label: absp.value, verified: false });
+      }
     }
     for (const intent of matchExplorerIntent(searchText)) {
       out.push({
@@ -508,7 +522,7 @@ export class SearchFormComponent implements OnInit {
       universeRoute: [entry.path],
       kind: entry.kind,
       kindLabel: `${entry.chain} ${entry.kind}`,
-      label: entry.label,
+      label: entry.kind === 'protocol' ? shownProtocolName(entry.reference, entry.label) : entry.label,
     })));
   }
 
@@ -598,6 +612,12 @@ export class SearchFormComponent implements OnInit {
   search(result?: string): void {
     const searchText = result || this.searchForm.value.searchText.trim();
     if (searchText) {
+      if (isKeyMaterial(searchText)) {
+        this.dropdownHidden = false;
+        this.isSearching = false;
+        this.searchFeedback$.next(KEY_NOTICE);
+        return;
+      }
       this.isSearching = true;
       this.dropdownHidden = false;
       this.searchFeedback$.next('');
@@ -608,9 +628,16 @@ export class SearchFormComponent implements OnInit {
         return;
       }
 
+      // DBTC and 0x references mean the same on every chain's page.
+      const absp = abspMatch(searchText);
+      if (absp?.rank === 0) {
+        this.navigateUniverse([...absp.route]);
+        return;
+      }
+
       const chainHint = detectChainAddressHint(searchText);
       if (chainHint?.kind === 'zcash-shielded') {
-        this.searchFeedback$.next(chainHint.notice || 'Shielded Zcash addresses cannot be queried.');
+        this.searchFeedback$.next(chainHint.notice || 'This Zcash address is private.');
         this.isSearching = false;
         return;
       }
@@ -619,7 +646,7 @@ export class SearchFormComponent implements OnInit {
         return;
       }
 
-      if (this.activeChain !== 'bitcoin' || this.searchAllChains) {
+      if ((this.activeChain !== 'bitcoin' || this.searchAllChains) && !mayBecomeKeyMaterial(searchText)) {
         this.universeApiService.search$(searchText, this.activeChain, this.searchAllChains)
           .pipe(catchError(() => of(null)))
           .subscribe((response) => {
@@ -667,9 +694,10 @@ export class SearchFormComponent implements OnInit {
 
       // Universe identifiers that no base Bitcoin pattern can match are
       // resolved first, so submitting an outpoint or a rune name from the
-      // keyboard lands on the right page without a round trip.
+      // keyboard lands on the right page without a round trip. A protocol leads
+      // only by its full name; the start of one could also be a rune.
       const universe = this.universeMatches(searchText);
-      const exact = universe.find((candidate) => candidate.kind !== 'protocol');
+      const exact = universe.find((candidate) => candidate.kind !== 'protocol' || candidate.exactProtocol);
       if (exact) {
         this.navigateUniverse(exact.universeRoute);
         return;
@@ -688,14 +716,8 @@ export class SearchFormComponent implements OnInit {
       } else if (this.regexBlockhash.test(searchText)) {
         this.navigate('/block/', searchText);
       } else if (this.regexBlockheight.test(searchText)) {
-        const parsedHeight = parseInt(searchText, 10);
-        const knownTip = this.stateService.latestBlockHeight;
-        if (knownTip < 0 || parsedHeight <= knownTip) {
-          this.navigate('/block/', searchText);
-        } else {
-          this.searchFeedback$.next(`Block height ${searchText} is above the current chain tip (${knownTip.toLocaleString()}).`);
-          this.isSearching = false;
-        }
+        // The block page also says when a block that is not there yet is expected.
+        this.navigate('/block/', searchText);
       } else if (this.regexTransaction.test(searchText)) {
         const matches = this.regexTransaction.exec(searchText);
         if (this.network === 'liquid' || this.network === 'liquidtestnet') {
@@ -736,6 +758,11 @@ export class SearchFormComponent implements OnInit {
         const intent = matchExplorerIntent(searchText)[0];
         if (intent) {
           this.navigateUniverse([...intent.route]);
+          return;
+        }
+        if (universe.length) {
+          // Nothing else fits, so the button opens what the list shows first.
+          this.navigateUniverse(universe[0].universeRoute);
           return;
         }
         this.searchFeedback$.next(`Nothing found for "${searchText}". Try a transaction ID, block number, address or asset name.`);

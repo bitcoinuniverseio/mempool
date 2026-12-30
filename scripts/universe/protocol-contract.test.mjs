@@ -6,6 +6,7 @@ import test from 'node:test';
 
 import {
   PATHS,
+  REMOVED_PROTOCOL_IDS,
   apiAllowlist,
   assertRosterResolvesUniquely,
   checkRoster,
@@ -30,6 +31,9 @@ import {
  */
 
 const pinned = JSON.parse(await readFile(PATHS.manifest, 'utf8'));
+
+/** What a deployment serves today: the pin without what was removed for good. */
+const live = { ...pinned, protocols: pinned.protocols.filter((p) => !REMOVED_PROTOCOL_IDS.has(p.id)) };
 
 /** A copy with one thing changed, so a case says exactly what it varied. */
 function withProtocol(manifest, id, changes) {
@@ -254,6 +258,19 @@ test('a served roster that dropped a protocol is named', () => {
   );
 });
 
+test('a protocol removed for good is missed by nobody and refused when it comes back', () => {
+  const source = readFileSync(new URL('../../frontend/src/app/universe/removed-protocols.ts', import.meta.url), 'utf8');
+  const listed = source.match(/REMOVED_PROTOCOL_IDS[^\n]*\[([^\]]*)\]/)[1].match(/[a-z0-9_]+/g);
+  assert.deepEqual([...REMOVED_PROTOCOL_IDS].sort(), listed.sort());
+
+  const kept = pinned.protocols.filter((p) => !REMOVED_PROTOCOL_IDS.has(p.id));
+  assert.equal(problems(diffManifests(comparable(pinned), comparable({ ...pinned, protocols: kept }))), '');
+  assert.match(
+    problems(diffManifests(comparable(pinned), comparable({ ...pinned, protocols: [...kept, { ...kept[0], id: 'patina', aliases: [] }] }))),
+    /patina was removed from Bitcoin Universe and is still served/,
+  );
+});
+
 test('a served roster that changed one field of one protocol is named', () => {
   const served = withProtocol(pinned, 'doginals', {
     releaseStatus: 'VERIFIED READ ONLY',
@@ -277,7 +294,7 @@ test('a served roster that changed an authority is named', () => {
 test('a served roster in a different order is named', () => {
   const served = {
     ...pinned,
-    protocols: [...pinned.protocols].reverse(),
+    protocols: [...live.protocols].reverse(),
   };
   assert.match(
     problems(diffManifests(comparable(pinned), comparable(served))),
@@ -306,7 +323,7 @@ test('a value carrying a pipe or a backslash cannot split a table row', () => {
 
 test('a served roster identical to the pin reports nothing', () => {
   assert.deepEqual(
-    diffManifests(comparable(pinned), comparable(pinned)).problems,
+    diffManifests(comparable(pinned), comparable(live)).problems,
     [],
   );
 });

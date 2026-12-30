@@ -15,6 +15,7 @@
  * itself.
  */
 
+import { shownProtocolName } from '@app/universe/protocol-names';
 import type { ChainProfile } from './multichain-view';
 import {
   ExactNumber,
@@ -84,7 +85,7 @@ function releaseReading(status: string | null): { label: string; tone: IndexTone
   }
   if (normalized === 'INTENTIONALLY DISABLED') {
     return {
-      label: $localize`:@@universe.protoindex.release-disabled:Disabled on purpose`,
+      label: $localize`:@@universe.protoindex.release-disabled:Switched off`,
       tone: 'neutral',
     };
   }
@@ -106,7 +107,7 @@ function stateReading(record: Record<string, unknown>): {
     case 'ready':
       return { label: $localize`:@@universe.protoindex.state-ready:Answering`, tone: 'proven' };
     case 'degraded':
-      return { label: $localize`:@@universe.protoindex.state-degraded:Degraded`, tone: 'partial' };
+      return { label: $localize`:@@universe.protoindex.state-degraded:Partly working`, tone: 'partial' };
     case 'unavailable':
       return { label: $localize`:@@universe.protoindex.state-unavailable:Not answering`, tone: 'unavailable' };
   }
@@ -115,7 +116,7 @@ function stateReading(record: Record<string, unknown>): {
     return { label: state, tone: 'neutral' };
   }
   if (record.running === false) {
-    return { label: $localize`:@@universe.protoindex.state-idle:Configured, not polling`, tone: 'partial' };
+    return { label: $localize`:@@universe.protoindex.state-idle:Set up, not running`, tone: 'partial' };
   }
   return { label: $localize`:@@universe.protoindex.state-configured:Configured`, tone: 'neutral' };
 }
@@ -166,14 +167,14 @@ export function readProtocolIndex(
     const coverage = text(item.coverage);
     return {
       id,
-      displayName: text(item.displayName) ?? id,
+      displayName: shownProtocolName(id, text(item.displayName) ?? id),
       routeId: tab?.id ?? null,
       releaseLabel: release.label,
       releaseTone: release.tone,
       authorityId: text(item.indexerAuthority),
       coverageLabel:
         coverage === 'unknown'
-          ? $localize`:@@universe.protoindex.coverage-unknown:Coverage not established`
+          ? $localize`:@@universe.protoindex.coverage-unknown:History unknown`
           : coverage,
     };
   });

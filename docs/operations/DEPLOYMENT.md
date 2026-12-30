@@ -428,6 +428,11 @@ suite can see that.
    the blocks the backend already holds. Such an answer carries the header
    `X-Universe-Source: confirmed-index`. It never says that a transaction is
    missing or unconfirmed, or that a coin is unspent; those stay a 503.
+
+   The same origin serves `/api/v1/address/:address/last-known` and
+   `/last-known/txs`, for when the live address read is down. Each answer names
+   the block it is complete to. The live address routes never use it and keep
+   failing, and it has no route for unspent outputs.
 5. `universe-explorer-release cutover <sha>` runs the gates again, swaps the
    `current` symlink atomically, restarts what has to restart, and verifies.
 

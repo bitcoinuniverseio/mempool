@@ -36,8 +36,8 @@ describe('describeChainReason', () => {
   it('says the index cannot serve a protocol at all, not that it is merely behind', () => {
     // The flag is fixed when the index is created, so this is not something
     // that heals by waiting, and the wording has to say so.
-    expect(describeChainReason('authority-capability-disabled').text).toContain('rebuilt');
-    expect(describeChainReason('protocol-authority-stale').text).toContain('behind the chain tip');
+    expect(describeChainReason('authority-capability-disabled').text).toContain('not switched on');
+    expect(describeChainReason('protocol-authority-stale').text).toContain('behind');
   });
 
   it('reads a list in the order it was given', () => {

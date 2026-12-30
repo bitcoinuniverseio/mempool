@@ -7,6 +7,7 @@ import { Address, NETWORK, TEST_NETWORK } from '@scure/btc-signer';
 import { SeoService } from '@app/services/seo.service';
 import { StateService } from '@app/services/state.service';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { SAMPLE_ADDRESS } from '@app/universe/track-address/track-address';
 import { Bip353VerifierService } from './bip353-verifier.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
@@ -25,7 +26,7 @@ interface Bip21Parsed {
 export function parseBip21Uri(input: string, network: string): Bip21Parsed {
   const raw = input.trim();
   if (raw.length > 8192 || !/^bitcoin:/i.test(raw) || /[\s#]/.test(raw)) {
-    throw new Error('Enter a bitcoin: payment URI with valid URI encoding.');
+    throw new Error($localize`:@@mempool.paylink.full-link:Paste a full link that starts with bitcoin`);
   }
   const payload = raw.slice(8);
   const separator = payload.indexOf('?');
@@ -34,11 +35,11 @@ export function parseBip21Uri(input: string, network: string): Bip21Parsed {
   const addressNetwork = network === '' || network === 'mainnet' ? NETWORK
     : ['signet', 'testnet', 'testnet4'].includes(network) ? TEST_NETWORK
       : network === 'regtest' ? { ...TEST_NETWORK, bech32: 'bcrt' } : null;
-  if (!addressNetwork) throw new Error('Select a Bitcoin network to inspect this payment URI.');
+  if (!addressNetwork) throw new Error($localize`:@@mempool.paylink.not-supported:This link asks for something we do not support.`);
   try {
     Address(addressNetwork).decode(address);
   } catch {
-    throw new Error('The payment address is missing, invalid, or belongs to another network.');
+    throw new Error($localize`:@@mempool.paylink.bad-address:The address in this link is wrong, or belongs to another network.`);
   }
 
   const params = new Map<string, string>();
@@ -50,7 +51,7 @@ export function parseBip21Uri(input: string, network: string): Bip21Parsed {
     // BIP21 qchar excludes raw '=' and '&'; '+' is a literal plus, not a space.
     if (!/^(?:[A-Za-z0-9\-._~!$'()*+,;:@/?]|%[0-9A-Fa-f]{2})+$/.test(keyRaw)
       || !/^(?:[A-Za-z0-9\-._~!$'()*+,;:@/?]|%[0-9A-Fa-f]{2})*$/.test(valueRaw)) {
-      throw new Error('A payment parameter contains invalid URI encoding.');
+      throw new Error($localize`:@@mempool.paylink.bad-link:This link is not complete. Copy it again.`);
     }
     let key: string;
     let value: string;
@@ -58,10 +59,10 @@ export function parseBip21Uri(input: string, network: string): Bip21Parsed {
       key = decodeURIComponent(keyRaw);
       value = decodeURIComponent(valueRaw);
     } catch {
-      throw new Error('A payment parameter contains invalid UTF-8 encoding.');
+      throw new Error($localize`:@@mempool.paylink.bad-link:This link is not complete. Copy it again.`);
     }
-    if (params.has(key)) throw new Error('Duplicate payment parameters are not supported.');
-    if (key.startsWith('req-')) throw new Error('This URI requires an unsupported payment parameter.');
+    if (params.has(key)) throw new Error($localize`:@@mempool.paylink.bad-link:This link is not complete. Copy it again.`);
+    if (key.startsWith('req-')) throw new Error($localize`:@@mempool.paylink.not-supported:This link asks for something we do not support.`);
     params.set(key, value);
   }
 
@@ -69,11 +70,11 @@ export function parseBip21Uri(input: string, network: string): Bip21Parsed {
   let amountSats: string | undefined;
   if (amountBtc !== undefined) {
     if (!/^(?:\d+(?:\.\d{0,8})?|\.\d{1,8})$/.test(amountBtc)) {
-      throw new Error('The amount must be nonnegative decimal BTC with at most eight decimal places.');
+      throw new Error($localize`:@@mempool.paylink.bad-amount:The amount in this link is wrong.`);
     }
     const [whole, fraction = ''] = amountBtc.split('.');
     const sats = BigInt(whole || '0') * 100000000n + BigInt(fraction.padEnd(8, '0'));
-    if (sats > 2100000000000000n) throw new Error('The amount exceeds the Bitcoin supply limit.');
+    if (sats > 2100000000000000n) throw new Error($localize`:@@mempool.paylink.bad-amount:The amount in this link is wrong.`);
     amountSats = sats.toString();
   }
   return {
@@ -91,15 +92,25 @@ interface Bip353Result {
   readonly paymentMethods: readonly string[];
 }
 
+/** The first Bitcoin block's address and reward. Shown labelled as an example. */
+const EXAMPLE = `bitcoin:${SAMPLE_ADDRESS}?amount=50&label=First%20Bitcoin%20block`;
+
 @Component({
   selector: 'app-payment-studio',
   templateUrl: './payment-studio.component.html',
-  styleUrls: ['../product-page.scss'],
+  styleUrls: ['../product-page.scss', './payment-studio.component.scss'],
   standalone: true,
   imports: [RelativeUrlPipe, CommonModule, FormsModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaymentStudioComponent implements OnDestroy {
+  /** Words the page switches between. */
+  readonly txt = {
+    check: $localize`:@@mempool.common.check:Check`,
+  };
+  /** What is in the one box. A name has an @; anything else is a link. */
+  entry = '';
+  isExample = false;
   bip21Uri = '';
   bip21Error: string | null = null;
   private readonly networkSubscription: Subscription;
@@ -131,6 +142,40 @@ export class PaymentStudioComponent implements OnDestroy {
     this.clearBip353();
   }
 
+  get isName(): boolean {
+    return !/^bitcoin:/i.test(this.entry.trim()) && this.entry.includes('@');
+  }
+
+  /** The example is a mainnet address, so it is only offered there. */
+  get canTryExample(): boolean {
+    return this.state.network === '' || this.state.network === 'mainnet';
+  }
+
+  edit(value: string): void {
+    this.entry = value;
+    this.isExample = false;
+    this.clearBip21();
+    this.clearBip353();
+  }
+
+  tryExample(): void {
+    this.edit(EXAMPLE);
+    this.read();
+    this.isExample = true;
+  }
+
+  read(): void {
+    this.clearBip21();
+    this.clearBip353();
+    if (this.isName) {
+      this.bip353Name = this.entry;
+      this.resolveBip353();
+      return;
+    }
+    this.bip21Uri = this.entry;
+    this.parseBip21();
+  }
+
   clearBip21(): void {
     this.parsedBip21Subject.next(null);
     this.bip21Error = null;
@@ -141,7 +186,7 @@ export class PaymentStudioComponent implements OnDestroy {
     try {
       this.parsedBip21Subject.next(parseBip21Uri(this.bip21Uri, this.state.network));
     } catch (error) {
-      this.bip21Error = error instanceof Error ? error.message : 'The payment URI could not be parsed.';
+      this.bip21Error = error instanceof Error ? error.message : $localize`:@@mempool.paylink.bad-link:This link is not complete. Copy it again.`;
     }
   }
 
@@ -152,7 +197,7 @@ export class PaymentStudioComponent implements OnDestroy {
     const validLabels = (text: string): boolean => text.split('.').every(label => /^[a-z0-9_-]{1,63}$/.test(label));
     const queryName = `${parts[0]}.user._bitcoin-payment.${parts[1]}.`;
     if (parts.length !== 2 || !validLabels(parts[0]) || !validLabels(parts[1]) || queryName.length > 254) {
-      this.bip353Error = 'Enter an ASCII BIP353 user@domain name.';
+      this.bip353Error = $localize`:@@mempool.paylink.name-like:Enter a name like you@example.com`;
       return;
     }
     const attempt = this.resolutionAttempt;
@@ -172,28 +217,28 @@ export class PaymentStudioComponent implements OnDestroy {
       next: async response => {
         try {
           if (response.name !== queryName || response.network !== apiNetwork || !Number.isSafeInteger(response.ttl) || response.ttl < 0) {
-            throw new Error('The resolver response does not match this name and network.');
+            throw new Error($localize`:@@mempool.paylink.no-name:We found no verified payment details for this name on this network.`);
           }
           const verified = await this.verifier.verify(response.proof, queryName, network);
           if (attempt !== this.resolutionAttempt || this.state.network !== network) return;
-          if (!verified.instructions) throw new Error('The authenticated payment instructions could not be inspected.');
+          if (!verified.instructions) throw new Error($localize`:@@mempool.paylink.no-name:We found no verified payment details for this name on this network.`);
           const addresses = verified.instructions.addresses;
           const now = Math.floor(Date.now() / 1000);
           const remaining = Math.min(response.ttl, verified.maxCacheTtl, verified.expires - now,
             verified.instructions.expires === null ? Infinity : verified.instructions.expires - now);
-          if (remaining <= 0) throw new Error('The authenticated payment record has expired.');
+          if (remaining <= 0) throw new Error($localize`:@@mempool.paylink.name-old:These details expired. Look up the name again.`);
           this.bip353Subject.next({ humanName: `₿${name}`, resolvedAddress: addresses.join(', '),
             dnssecValid: true, txtRecord: verified.uri, paymentMethods: verified.instructions.methods });
           this.resolving = false;
           this.expiryTimer = setTimeout(() => {
             this.clearBip353();
-            this.bip353Error = 'The authenticated payment record has expired. Resolve the name again.';
+            this.bip353Error = $localize`:@@mempool.paylink.name-old:These details expired. Look up the name again.`;
             this.cdr.markForCheck();
           }, Math.min(remaining * 1000, 2147483647));
           this.cdr.markForCheck();
-        } catch (error) { fail(error instanceof Error ? error.message : 'DNSSEC proof verification failed.'); }
+        } catch (error) { fail(error instanceof Error ? error.message : $localize`:@@mempool.paylink.no-name:We found no verified payment details for this name on this network.`); }
       },
-      error: () => fail('No authenticated payment record could be resolved. The name may be absent, unsigned, invalid, or the owned resolver unavailable.'),
+      error: () => fail($localize`:@@mempool.paylink.no-name:We found no verified payment details for this name on this network.`),
     });
   }
 

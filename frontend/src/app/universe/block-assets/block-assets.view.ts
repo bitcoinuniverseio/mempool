@@ -115,33 +115,33 @@ export function coverageNotices(summary: BlockAssetActivitySummary): BlockCovera
   if (failing > 0) {
     notices.push({
       tone: 'warning',
-      text: $localize`:@@universe.block-assets.unavailable-sources:Asset activity is partially indexed. ${failing}:count: protocol sources are currently unavailable.`,
+      text: $localize`:@@universe.block-assets.unavailable-sources:Protocols not read: ${failing}:count:`,
     });
   }
   const pending = summary.protocols.filter((p) => p.state === 'pending').length;
   if (pending > 0) {
     notices.push({
       tone: 'info',
-      text: $localize`:@@universe.block-assets.pending-sources:${pending}:count: protocol sources have not indexed this block yet.`,
+      text: $localize`:@@universe.block-assets.pending-sources:Protocols still reading this block: ${pending}:count:`,
     });
   }
   const unreadable = summary.protocols.filter((p) => p.state === 'not-block-readable').length;
   if (unreadable > 0) {
     notices.push({
       tone: 'info',
-      text: $localize`:@@universe.block-assets.unreadable:${unreadable}:count: supported protocols cannot be read by block yet, so their activity in this block is not shown. This is a coverage limit, not an absence of assets.`,
+      text: $localize`:@@universe.block-assets.unreadable:Protocols not shown by block yet: ${unreadable}:count:`,
     });
   }
   if (summary.unresolvedOutputsAtomic !== '0') {
     notices.push({
       tone: 'warning',
-      text: $localize`:@@universe.block-assets.unresolved:${formatAtomicAmount(summary.unresolvedOutputsAtomic)}:count: outputs of this block could not be checked because an asset authority did not answer. Assets on them may be missing from this page.`,
+      text: $localize`:@@universe.block-assets.unresolved:Coins not checked: ${formatAtomicAmount(summary.unresolvedOutputsAtomic)}:count:. They may carry assets.`,
     });
   }
   if (summary.outOfCoverageOutputsAtomic !== '0') {
     notices.push({
       tone: 'info',
-      text: $localize`:@@universe.block-assets.spent:${summary.outOfCoverageOutputsAtomic}:count: outputs of this block have since been spent, and the asset authority no longer keeps their contents.`,
+      text: $localize`:@@universe.block-assets.spent:Coins already spent, so not shown: ${summary.outOfCoverageOutputsAtomic}:count:`,
     });
   }
   return notices;

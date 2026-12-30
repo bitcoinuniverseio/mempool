@@ -5,9 +5,9 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   selector: 'app-protocols-home',
   standalone: false,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<nav class="container-xl ab-home" aria-label="Tokens on BNB Smart Chain">
+  template: `<nav class="container-xl ab-home" aria-label="Tokens on BNB Smart Chain" i18n-aria-label="@@mempool.absp.home">
       <a class="ab-button" routerLink="/protocols/absp/dbtc"><img src="/resources/universe/protocols/dbtc.png" alt="" width="32" height="32">DBTC</a>
-      <a class="ab-button" routerLink="/protocols/absp"><img src="/resources/universe/protocols/absp.png" alt="" width="32" height="32">All ABSP tokens</a>
+      <a class="ab-button" routerLink="/protocols/absp"><img src="/resources/universe/protocols/absp.png" alt="" width="32" height="32"><ng-container i18n="@@mempool.absp.all">All ABSP tokens</ng-container></a>
     </nav>
     <app-protocol-directory />`,
   styleUrls: ['./absp.scss'],

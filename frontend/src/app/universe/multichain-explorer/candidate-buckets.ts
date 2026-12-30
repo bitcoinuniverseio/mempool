@@ -88,13 +88,13 @@ const TIER_TONES: Record<string, CandidateCubeReading['tierTone']> = {
  * shown as itself: an unreadable sentence beats a silently dropped claim.
  */
 const DISCLOSURE_COPY: Record<string, string> = {
-  'ordered-not-a-forecast': $localize`:@@universe.buckets.d-ordered:Ordered by the fee policy nodes relay by. This is not a forecast of the next mined block.`,
-  'packs-consensus-limit': $localize`:@@universe.buckets.d-consensus:Buckets pack against the consensus block size limit. Miners commonly build against a smaller soft cap this explorer does not claim to know.`,
-  'unknown-fees-not-placed': $localize`:@@universe.buckets.d-unknown-fees:Transactions whose fee could not be read are placed in no bucket. Not knowing a fee must neither promote nor demote a transaction.`,
-  'zip317-random-selection': $localize`:@@universe.buckets.d-zip317:Zcash block producers select transactions by weighted random sampling under ZIP-317. These are eligibility tiers, not a queue, and no order is implied.`,
-  'shielded-fee-unknown': $localize`:@@universe.buckets.d-fee-unreadable:A transaction whose fee the authority could not read sits in the fee-not-readable tier, never assumed paid or unpaid. Shielding is not a cause of this: a Zcash fee is public whatever shielded structure a transaction has.`,
-  'expiry-drops-candidates': $localize`:@@universe.buckets.d-expiry:An expiring transaction may never confirm at all. Zcash transactions carry an expiry height; past it they leave the pending set without a block.`,
-  'unpaid-admission-not-modeled': $localize`:@@universe.buckets.d-unpaid:Whether an underpaying transaction is admitted depends on each block producer's unpaid budget, which this explorer does not model. The tier states eligibility only.`,
+  'ordered-not-a-forecast': $localize`:@@universe.buckets.d-ordered:Highest fee first. The next block may differ.`,
+  'packs-consensus-limit': $localize`:@@universe.buckets.d-consensus:Uses the full block size. Miners often fill less.`,
+  'unknown-fees-not-placed': $localize`:@@universe.buckets.d-unknown-fees:A transaction with an unknown fee is in no block.`,
+  'zip317-random-selection': $localize`:@@universe.buckets.d-zip317:Zcash miners pick at random, by weight. These are groups, not a queue.`,
+  'shielded-fee-unknown': $localize`:@@universe.buckets.d-fee-unreadable:If we cannot read a fee, we say so. We never guess it.`,
+  'expiry-drops-candidates': $localize`:@@universe.buckets.d-expiry:A Zcash payment can expire. Then it leaves the list without a block.`,
+  'unpaid-admission-not-modeled': $localize`:@@universe.buckets.d-unpaid:Each miner decides how many low-fee payments to take.`,
 };
 
 /**
@@ -213,8 +213,8 @@ export function readCandidateBuckets(
     const marginal = text(model.marginalFeeAtomic);
     if (marginal) {
       facts.push({
-        label: $localize`:@@universe.buckets.fact-marginal:ZIP-317 marginal fee`,
-        value: $localize`:@@universe.buckets.fact-marginal-value:${marginal}:FEE: zatoshis per logical action`,
+        label: $localize`:@@universe.buckets.fact-marginal:Fee per action`,
+        value: $localize`:@@universe.buckets.fact-marginal-value:${marginal}:FEE: zatoshis`,
       });
     }
   }
@@ -223,7 +223,7 @@ export function readCandidateBuckets(
   return {
     semanticsNotice:
       semantics === 'zip317-eligibility-tiers'
-        ? $localize`:@@universe.buckets.semantics-tiers:Waiting, by ZIP-317 tier. Unordered.`
+        ? $localize`:@@universe.buckets.semantics-tiers:Waiting, grouped by fee, in no order`
         : $localize`:@@universe.buckets.semantics-ordered:Waiting, by fee. Not a block forecast.`,
     unit,
     cadenceNotice: targetSeconds

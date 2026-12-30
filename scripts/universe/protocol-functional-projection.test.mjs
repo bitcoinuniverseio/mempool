@@ -19,7 +19,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 // actual functional receipts or another operated/native acceptance run.
 import { controlled } from './protocol-functional-fixture.mjs';
 
-test('the same validators project full39/123 plus632 controlled application receipts', () => {
+test('the same validators project 36 served protocols, 113 operations and 632 controlled application receipts', () => {
   const f = controlled();
   try {
     assert.deepEqual(releaseGate(f.manifest, f.expected).problems, []);
@@ -28,8 +28,11 @@ test('the same validators project full39/123 plus632 controlled application rece
     assert.equal(validateRequiredApplicationCoverage(f.roster, app.readProof).mappingReviewComplete, true);
     const value = projectProtocolFunctionalAcceptance(f.manifest, f.expected);
     assert.ok(value);
-    assert.equal(value.protocols.length, 39);
-    assert.equal(value.protocols.reduce((n, p) => n + p.passed, 0), 123);
+    const roster = readFileSync(new URL('../../docs/protocols/PROTOCOL-ROSTER.lock', import.meta.url), 'utf8')
+      .split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+    assert.equal(roster.length, 36);
+    assert.deepEqual(value.protocols.map(p => p.protocol).sort(), roster.sort());
+    assert.equal(value.protocols.reduce((n, p) => n + p.passed, 0), 113);
     assert.equal(value.applicationQualification.operationDenominator, 632);
     assert.equal(value.applicationQualification.requiredCoverageCount, 632);
     assert.equal(value.acceptanceNetwork, 'testnet'); assert.equal(value.deploymentNetwork, 'mainnet');

@@ -39,6 +39,7 @@ import { CanonicalChange, CanonicalRecoveryRequest } from './intelligence/observ
 import { btcToSats } from './intelligence/utxo/utxo-evidence';
 import { getBlockFirstSeenFromLogs, getOldestLogTimestampFromLogs, scanLogsForBlocksFirstSeen } from '../utils/file-read';
 import { TaskDrain } from './task-drain';
+import { withoutTipPriority } from '../rpc-api/rpc-priority';
 import { IndexingStopped, throwIfIndexingStopped } from './indexing-stop';
 
 /**
@@ -1298,7 +1299,8 @@ class Blocks {
       }
 
       if (this.newBlockCallbacks.length) {
-        this.newBlockCallbacks.forEach((cb) => cb(blockExtended, txIds, transactions));
+        // Nobody waits for these, so their reads of the node must not go before the next block's.
+        withoutTipPriority(() => this.newBlockCallbacks.forEach((cb) => cb(blockExtended, txIds, transactions)));
       }
       if (config.MEMPOOL.CACHE_ENABLED && !memPool.hasPriority() && (block.height % config.MEMPOOL.DISK_CACHE_BLOCK_INTERVAL === 0)) {
         this.detachedWork.track(diskCache.$saveCacheToDisk()).catch(error => logger.err(`Disk cache persistence failed: ${error}`));

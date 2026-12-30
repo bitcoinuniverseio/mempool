@@ -132,7 +132,7 @@ describe('headlineFor', () => {
   it('says what a replacement would evict when it would be accepted', () => {
     const headline = headlineFor(simulation({ replacement: replacement() }));
     expect(headline.kind).toBe('accepted');
-    expect(headline.text).toContain('replacing 1 transaction');
+    expect(headline.text).toContain('it replaces: 1.');
   });
 
   it('states the shortfall and the total, not merely that it is short', () => {
@@ -141,7 +141,7 @@ describe('headlineFor', () => {
       replacement: replacement({ shortfallSats: 400, requiredFeeSats: 1400, satisfiesFeeRules: false }),
     }));
     expect(headline.kind).toBe('replacement-short');
-    expect(headline.text).toContain('400 satoshis less');
+    expect(headline.text).toContain('400 sats short');
     expect(headline.text).toContain('1400');
   });
 
@@ -197,7 +197,7 @@ describe('headlineFor', () => {
     const headline = headlineFor(simulation({
       replacement: replacement({ evictedTxids: ['b'.repeat(64), 'c'.repeat(64)] }),
     }));
-    expect(headline.text).toContain('2 transactions');
+    expect(headline.text).toContain('it replaces: 2.');
   });
 });
 

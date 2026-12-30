@@ -25,7 +25,7 @@ describe('offered insight dismissal and restoration', () => {
     const row = fixture.nativeElement.querySelector('li') as HTMLLIElement;
     expect(row).not.toBeNull();
     const title = row.querySelector('h2')?.textContent;
-    expect(row.querySelector('button')?.textContent).toContain('Dismiss');
+    expect(row.querySelector('button')?.getAttribute('aria-label')).toBe('Dismiss');
     row.querySelector('button')?.click();
     fixture.detectChanges();
     expect(row.classList.contains('dismissed')).toBe(true);
@@ -36,7 +36,7 @@ describe('offered insight dismissal and restoration', () => {
     fixture.detectChanges();
     expect(row.classList.contains('dismissed')).toBe(false);
     expect(row.textContent).not.toContain('Dismissed on this page');
-    expect(row.querySelector('button')?.textContent).toContain('Dismiss');
+    expect(row.querySelector('button')?.getAttribute('aria-label')).toBe('Dismiss');
     expect(fixture.componentInstance.dismissed()).toEqual([]);
   });
   it('uses the actual completed observation and source contexts without fabricating backup absence', () => {
@@ -49,6 +49,8 @@ describe('offered insight dismissal and restoration', () => {
     const insights=fixture.componentInstance.insights();
     expect(insights).toHaveLength(1); expect(insights[0]).toMatchObject({ruleId:'sources.degraded',createdAt:'2026-10-04T00:00:00Z',evidenceRefs:['authority:bitcoin:signet:owned-index']});
     expect(fixture.nativeElement.textContent).not.toContain('No encrypted backup exists');
-    expect(fixture.nativeElement.textContent).toContain('backup history');
+    // What was not checked is said, never turned into a finding.
+    expect(fixture.nativeElement.textContent).toContain('Not checked here: small coins and backups');
+    expect(fixture.nativeElement.textContent).toContain('You may hold more than the total shows');
   });
 });

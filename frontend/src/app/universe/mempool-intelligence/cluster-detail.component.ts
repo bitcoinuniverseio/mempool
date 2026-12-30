@@ -42,6 +42,11 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClusterDetailComponent implements OnInit, OnDestroy {
+  lede(count: number): string { return count === 1 ? $localize`:@@mempool.group.alone:This payment stands alone. Nothing else is waiting on it.` : $localize`:@@mempool.group.many:${count}:n: waiting payments that depend on each other.`; }
+  turn(count: number, groups: number, index: number): string {
+    return count === 1 ? $localize`:@@mempool.group.rate:Fee rate` : groups === 1 ? $localize`:@@mempool.group.together:Mined together` : index === 0 ? $localize`:@@mempool.group.first:1. Goes first` : $localize`:@@mempool.group.then:${index + 1}:n:. Then`;
+  }
+  numbers(count: number): string { return count > 4 ? $localize`:@@mempool.group.all:All ${count}:n: payments and numbers` : $localize`:@@mempool.group.numbers:Numbers`; }
   cluster: ClusterView | null = null;
   freshness: FreshnessView | null = null;
   layout: GraphLayout | null = null;

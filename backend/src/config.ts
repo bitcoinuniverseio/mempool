@@ -81,7 +81,7 @@ interface IConfig {
   };
   ELECTRUM: {
     ADDRESS_HTTP_URL?: string;
-    /** Operated loopback electrs HTTP origin for confirmed facts while the node is unreachable. Unset: none. */
+    /** Operated loopback electrs HTTP origin for confirmed facts and labelled last-known addresses while the node is unreachable. Unset: none. */
     INDEX_HTTP_URL?: string;
     HOST: string;
     PORT: number;

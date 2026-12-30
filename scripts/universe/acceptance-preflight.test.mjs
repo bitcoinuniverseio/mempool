@@ -49,18 +49,24 @@ function source(overrides = {}) {
     return { status: 200, type: "application/json", text };
   };
 }
-test("stable genesis/checkpoint assertions retain11historical transport probes without source-body leakage", async () => {
+test("stable genesis/checkpoint assertions retain the five active transport probes without source-body leakage", async () => {
   const report = await preflight(
     { origin: "http://127.0.0.1:1", network: "signet" },
     source(),
   );
   assert.equal(report.apiAssertionsPassed, true);
   assert.equal(report.go, false);
-  assert.equal(
-    report.probes.filter(
-      (p) => p.acceptance === "TRANSPORT_ONLY_NOT_OPERATION_PASS",
-    ).length,
-    11,
+  assert.deepEqual(
+    report.probes
+      .filter((p) => p.acceptance === "TRANSPORT_ONLY_NOT_OPERATION_PASS")
+      .map((p) => p.path),
+    [
+      "/__gateway/health",
+      "/signet/api/v1/__acceptance",
+      "/signet/api/v1/backend-info",
+      "/signet/api/v1/capabilities",
+      "/signet/api/v1/universe/status",
+    ],
   );
   assert.equal(JSON.stringify(report).includes("NEVER_SERIALIZE_ME"), false);
   assert.equal(report.prerequisites, "NOT_EVALUATED");

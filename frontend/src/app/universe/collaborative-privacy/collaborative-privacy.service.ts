@@ -3,13 +3,28 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map, startWith, distinctUntilChanged } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 
+/** The shapes below repeat what the server sends, with the network it answers for. */
+export interface CollaborativeRound {
+  round_id: string;
+  network: string;
+  protocol: string;
+  phase: 'input_registration' | 'connection_confirmation' | 'output_registration' | 'signing' | 'ended';
+  input_count: number;
+  output_count: number;
+  registered_amount_sats: number;
+  mining_fee_sats: number;
+  coordinator_fee_sats: number;
+  effective_anonymity_set_min: number;
+  final_txid?: string;
+  classification: string;
+  started_at_utc: string;
+  completed_at_utc?: string;
+}
+
 export interface CollaborativeOverview {
-  total_collaborative_txs_24h: number;
-  total_volume_btc_24h: number;
   active_coordinators_count: number;
-  average_anonymity_set: number;
-  active_fidelity_bonds_btc: number;
-  recent_rounds: any[];
+  observed_rounds_24h: number;
+  recent_rounds: CollaborativeRound[];
 }
 
 /**
@@ -47,8 +62,8 @@ export class CollaborativePrivacyApiService {
     return this.rows('rounds');
   }
 
-  public getRound$(roundId: string): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}/rounds/${encodeURIComponent(roundId)}`);
+  public getRound$(roundId: string): Observable<CollaborativeRound> {
+    return this.http.get<CollaborativeRound>(`${this.baseUrl}/rounds/${encodeURIComponent(roundId)}`);
   }
 
   public getFidelityBonds$(): Observable<any[]> {

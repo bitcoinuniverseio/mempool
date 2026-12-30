@@ -1,6 +1,6 @@
 import { spawn } from 'child_process';
 import { once } from 'events';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync, realpathSync } from 'fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync, realpathSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, dirname, basename } from 'path';
 import { HistoryStore, historyPathForRole } from './history-store';
@@ -23,6 +23,23 @@ describe('durable observed history', () => {
     expect(gunzipSync(readFileSync(path)).toString()).toBe(JSON.stringify({ schema: 'mempool-history-v1',
       network: 'signet', sha256: createHash('sha256').update(expected).digest('hex'), body: expected }));
     expect(store.read()).toEqual(JSON.parse(expected)); store.close();
+  });
+  it('closes without a refusal when the history could not be opened, and leaves file and foreign lock as they were', async () => {
+    const damaged = join(directory, 'damaged.gz'); writeFileSync(damaged, 'not a history');
+    const service = create(new HistoryStore(damaged, 'signet'));
+    expect(service.getCoverage().persistence.error).toContain('preserved');
+    service.observeBlock(block(1), [tx('c')], 1000);
+    await expect(service.flushHistory()).rejects.toThrow('preserved');
+    await expect(service.closeHistory()).resolves.toBeUndefined();
+    expect(readFileSync(damaged, 'utf8')).toBe('not a history');
+    // The lock this process took is given back, so the next start can look at the file again.
+    expect(existsSync(damaged + '.writer-lock')).toBe(false);
+
+    const shared = join(directory, 'shared.gz'), owner = create(new HistoryStore(shared, 'signet')), second = create(new HistoryStore(shared, 'signet'));
+    expect(second.getCoverage().persistence.error).toContain('locked by another writer');
+    await expect(second.closeHistory()).resolves.toBeUndefined();
+    expect(existsSync(shared + '.writer-lock')).toBe(true);
+    await owner.closeHistory();
   });
   it('preserves the last durable history when capture rejects an invalid cyclic observation', async () => {
     const path = join(directory, 'preserved.gz'); const store = new HistoryStore(path, 'signet');

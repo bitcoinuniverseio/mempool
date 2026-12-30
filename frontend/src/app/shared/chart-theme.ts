@@ -185,6 +185,32 @@ export function rampStops(
   return stops.map((color, i) => ({ offset: last === 0 ? 0 : i / last, color: color + alpha }));
 }
 
+/** A chart gradient from (x, y) to (x2, y2), each from 0 to 1 across the shape it fills. */
+export interface LinearGradient {
+  type: 'linear';
+  x: number;
+  y: number;
+  x2: number;
+  y2: number;
+  colorStops: { offset: number; color: string }[];
+  global: boolean;
+}
+
+/**
+ * The plain form of the charting library's gradient. The library reads both the
+ * same way, and this one does not make every page that can show a chart
+ * download the library before it has a chart to draw.
+ */
+export function linearGradient(
+  x: number,
+  y: number,
+  x2: number,
+  y2: number,
+  colorStops: { offset: number; color: string }[],
+): LinearGradient {
+  return { type: 'linear', x, y, x2, y2, colorStops, global: false };
+}
+
 /**
  * The zoom slider every chart shares.
  *

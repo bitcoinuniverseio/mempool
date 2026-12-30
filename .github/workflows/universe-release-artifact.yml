@@ -84,6 +84,9 @@ jobs:
       # The same gates the CI run applies to a build, applied to the build that
       # is about to be shipped. A green CI run on the same commit does not prove
       # this output is sound, because this is a different build.
+      - name: Every built component carries its own styles
+        run: node scripts/universe/check-component-styles.mjs frontend/src/app frontend/dist
+
       - name: Built bundle carries no upstream marks
         run: node scripts/universe/check-branding.mjs frontend/dist
 
@@ -98,6 +101,10 @@ jobs:
 
       - name: The component identity check can still fail
         run: node --test scripts/universe/release-manifest.test.mjs
+
+      # After the text gates above, which read the plain files.
+      - name: Compress the hash-named build files once
+        run: node scripts/universe/precompress.mjs frontend/dist/mempool/browser
 
       # A roster check or an HTTP smoke probe is not functional acceptance.
       # Keep this before packing so an artifact cannot be published without

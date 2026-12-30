@@ -12,7 +12,7 @@ import { combineLatest, map } from 'rxjs';
 import { PortfolioDataService } from '../data/portfolio-data.service';
 import { PortfolioSessionService } from '../stores/session.service';
 import { atomicToDisplay, formatExact, truncateIdentifier } from '../shared/exact';
-import { PortfolioShareService, PortfolioShareSummary } from '../share/portfolio-share.service';
+import { PortfolioShareService, PortfolioShareSummary, shareFailureCopy } from '../share/portfolio-share.service';
 import { PortfoliosStore } from '../stores/portfolios.store';
 import { manualPositionValue } from '../manual/manual-positions';
 
@@ -140,8 +140,9 @@ type ValueMode = 'absolute' | 'percentages';
               }
               @if (share.state === 'pending') {
                 <button type="button" (click)="retryShare(share.shareId)" [disabled]="shareBusy()">Retry upload</button>
+                <button type="button" (click)="discardShare(share.shareId)" [disabled]="shareBusy()">Discard</button>
               }
-              @if (share.state === 'active' || share.state === 'pending') {
+              @if (share.state === 'active') {
                 <button type="button" (click)="revokeShare(share.shareId)" [disabled]="shareBusy()">Revoke</button>
               }
             </div>
@@ -228,7 +229,7 @@ export class ReportBuilderComponent {
     this.shareLink.set('');
     this.shareMessage.set('Working…');
     try { await action(); if (this.portfolioId() === portfolioId) { this.shareMessage.set(success); } }
-    catch { if (this.portfolioId() === portfolioId) { this.shareMessage.set('The share could not be updated. Check that the vault is unlocked and sharing storage is available, then retry. Pending uploads remain saved.'); } }
+    catch (error) { if (this.portfolioId() === portfolioId) { this.shareMessage.set(shareFailureCopy(error)); } }
     finally { this.shareBusy.set(false); await this.refreshShares(); }
   }
 
@@ -256,6 +257,10 @@ export class ReportBuilderComponent {
 
   async revokeShare(shareId: string): Promise<void> {
     await this.shareAction(() => this.shares.revoke(shareId, this.portfolioId()), 'Share revoked. Existing downloaded copies cannot be recalled.');
+  }
+
+  async discardShare(shareId: string): Promise<void> {
+    await this.shareAction(() => this.shares.discard(shareId, this.portfolioId()), 'Share discarded. Its link was never shown to anyone.');
   }
 
   async showShareLink(shareId: string): Promise<void> {

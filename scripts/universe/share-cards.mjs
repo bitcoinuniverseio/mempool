@@ -125,7 +125,8 @@ async function protocols() {
   }
   return (body?.protocols || []).map((row) => ({
     id: row.id,
-    name: row.displayName || row.shortName || row.id,
+    // The registry still sends the first name; the site shows Zordinals (protocol-names.ts).
+    name: row.id === 'zerdinals' ? 'Zordinals' : row.displayName || row.shortName || row.id,
     chain: row.chain,
     logo: logos[row.id] ? { src: ORIGIN + logos[row.id].src, tile: logos[row.id].tile } : null,
   }));

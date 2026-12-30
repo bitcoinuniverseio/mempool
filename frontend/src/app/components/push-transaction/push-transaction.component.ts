@@ -10,6 +10,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 import { firstValueFrom, Subject, Subscription, takeUntil } from 'rxjs';
 import { TxResult } from '@interfaces/node-api.interface';
 import { idsOf, sendOutcome, SendOutcome } from '@app/shared/components/send-outcome/send-outcome';
+import { isUnclear, markSending, settleSending } from '@app/shared/components/send-outcome/unclear-sends';
 
 @Component({
   selector: 'app-push-transaction',
@@ -83,6 +84,10 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
     this.destroyed = true; this.cancelRequests(); this.subscriptions.unsubscribe(); this.cancelled$.complete();
   }
 
+  /** A payment without a clear answer is looked up, never sent again. Off only while the page says why. */
+  get locked(): boolean { return this.outcome?.kind === 'unknown' && isUnclear(this.network, [String(this.pushTxForm.get('txHash')?.value ?? '')]); }
+  get packageLocked(): boolean { return this.packageOutcome?.kind === 'unknown' && isUnclear(this.network, String(this.submitTxsForm.get('txs')?.value ?? '').split(',')); }
+
   async postTx(hex?: string): Promise<string | null> {
     if (this.destroyed || this.isLoading || this.isLoadingPackage) { return null; }
     const rawHex = String(hex ?? this.pushTxForm.get('txHash')?.value ?? '').trim();
@@ -90,15 +95,24 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
       this.error = 'Enter a valid serialized raw transaction in even-length hexadecimal.';
       return null;
     }
-    const revision = this.revision;
+    const revision = this.revision, network = this.network;
+    if (isUnclear(network, [rawHex])) {
+      const known = await idsOf([rawHex], this.stateService.network);
+      if (!this.destroyed && revision === this.revision) { this.error = ''; this.outcome = sendOutcome(undefined, known); }
+      return null;
+    }
     this.isLoading = true; this.error = ''; this.outcome = null; this.txId = '';
+    markSending(network, [rawHex]);
     try {
       const txid = await firstValueFrom(this.apiService.postTransaction$(rawHex).pipe(takeUntil(this.cancelled$)));
+      settleSending(network, [rawHex]);
       if (this.destroyed || revision !== this.revision) { return null; }
       this.txId = txid; this.pushTxForm.reset(); return txid;
     } catch (error) {
       const known = await idsOf([rawHex], this.stateService.network);
-      if (!this.destroyed && revision === this.revision) { this.outcome = sendOutcome(error, known); }
+      const outcome = sendOutcome(error, known);
+      if (outcome.kind !== 'unknown') { settleSending(network, [rawHex]); }
+      if (!this.destroyed && revision === this.revision) { this.outcome = outcome; }
       return null;
     } finally { if (revision === this.revision) { this.isLoading = false; } }
   }
@@ -106,11 +120,11 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
   private amount(value: unknown, precision: number): number | null {
     if (value == null || value === '') { return null; }
     const text = String(value).trim();
-    if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(text)) { throw new Error('Use a nonnegative decimal amount'); }
+    if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(text)) { throw new Error('use a number like 10'); }
     const [whole, fraction = ''] = text.split('.');
-    if (fraction.length > precision) { throw new Error('Amount has unsupported fractional precision'); }
+    if (fraction.length > precision) { throw new Error('too many decimals'); }
     const atomic = BigInt(whole) * 10n ** BigInt(precision) + BigInt(fraction.padEnd(precision, '0') || '0');
-    if (atomic > BigInt(Number.MAX_SAFE_INTEGER)) { throw new Error('Amount exceeds exact supported range'); }
+    if (atomic > BigInt(Number.MAX_SAFE_INTEGER)) { throw new Error('this number is too large'); }
     return Number(atomic) / 100_000_000;
   }
 
@@ -119,8 +133,8 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
     let txs: string[] = [];
     try {
       txs = (this.submitTxsForm.get('txs')?.value as string).split(',').map(hex => hex.trim());
-      if (!txs.length || txs.some(tx => !tx || !/^(?:[a-fA-F0-9]{2})+$/.test(tx))) { this.errorPackage = 'Enter complete transaction hex values'; return; }
-      if (txs.length > 25) { this.errorPackage = 'Exceeded maximum of 25 transactions'; return; }
+      if (!txs.length || txs.some(tx => !tx || !/^(?:[a-fA-F0-9]{2})+$/.test(tx))) { this.errorPackage = 'Paste complete signed transactions, with a comma between them.'; return; }
+      if (txs.length > 25) { this.errorPackage = 'You can send up to 25 at once.'; return; }
       if (txs?.length === 1 && [this.submitTxsForm.get('maxfeerate')?.value, this.submitTxsForm.get('maxburnamount')?.value].every(value => value == null || value === '')) {
         this.pushTxForm.get('txHash').setValue(txs[0]);
         this.submitTxsForm.get('txs').setValue('');
@@ -138,13 +152,21 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
     catch (error) { this.invalidMaxfeerate = true; this.errorPackage = 'Maximum fee rate: ' + error.message; return; }
     try { maxburnamount = this.amount(this.submitTxsForm.get('maxburnamount')?.value, 0); }
     catch (error) { this.invalidMaxburnamount = true; this.errorPackage = 'Maximum burn amount: ' + error.message; return; }
-    const revision = this.revision;
-    this.isLoadingPackage = true;
+    const revision = this.revision, network = this.network;
     this.errorPackage = '';
+    if (isUnclear(network, txs)) {
+      void idsOf(txs, this.stateService.network).then(known => {
+        if (!this.destroyed && revision === this.revision) { this.packageOutcome = sendOutcome(undefined, known); }
+      });
+      return;
+    }
+    this.isLoadingPackage = true;
     this.packageOutcome = null;
     this.results = [];
+    markSending(network, txs);
     this.apiService.submitPackage$(txs, maxfeerate, maxburnamount).pipe(takeUntil(this.cancelled$))
       .subscribe((result) => {
+        settleSending(network, txs);
         if (this.destroyed || revision !== this.revision) { return; }
         this.isLoadingPackage = false;
 
@@ -157,8 +179,10 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
       },
       async (error) => {
         const known = await idsOf(txs, this.stateService.network);
+        const outcome = sendOutcome(error, known);
+        if (outcome.kind !== 'unknown') { settleSending(network, txs); }
         if (this.destroyed || revision !== this.revision) { return; }
-        this.packageOutcome = sendOutcome(error, known);
+        this.packageOutcome = outcome;
         this.isLoadingPackage = false;
       });
   }

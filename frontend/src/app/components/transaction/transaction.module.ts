@@ -14,6 +14,7 @@ import { UniverseSharedModule } from '@app/universe/universe-shared.module';
 import { AssetInventoryComponent } from '@app/universe/asset-inventory/asset-inventory.component';
 import { BookmarkButtonComponent } from '@app/universe/bookmark-button/bookmark-button.component';
 import { TxExplainerComponent } from '@app/universe/tx-explainer/tx-explainer.component';
+import { SaleReceiptComponent } from '@app/universe/sale-receipt/sale-receipt.component';
 import { SendOutcomeComponent } from '@app/shared/components/send-outcome/send-outcome.component';
 import { TransactionRawComponent } from '@components/transaction/transaction-raw.component';
 import { CpfpInfoComponent } from '@components/transaction/cpfp-info.component';
@@ -62,6 +63,7 @@ export class TransactionRoutingModule { }
     AssetInventoryComponent,
     BookmarkButtonComponent,
     TxExplainerComponent,
+    SaleReceiptComponent,
     TxArtComponent,
     TrailComponent,
     TxBowtieModule,

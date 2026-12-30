@@ -39,11 +39,8 @@ describe('statechain operator detail response contract', () => {
     expect(page.textContent).toContain('https://operator.example.test');
     expect(page.textContent).toContain('http://example.onion');
     expect(page.textContent).toContain('v1, v2');
-    for (const label of ['Fee', 'Min deposit', 'Max deposit']) {
-      const value = [...page.querySelectorAll('.p-3')].find(card => card.textContent?.includes(label));
-      expect(value?.textContent).toContain('Not reported');
-      expect(value?.textContent).not.toMatch(/NaN|0%|0 sat/);
-    }
+    expect(page.textContent).toContain('We do not know its fee or limits');
+    expect(page.querySelector('.panel')?.textContent).not.toMatch(/NaN|0%|0 sat/);
   });
 
   it.each([{}, { endpoints: null, supported_versions: null }, { endpoints: ['https://legacy.example'], supported_versions: 'v1' }])(

@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "universe-source-successor-review-v1",
+  "reviewedOn": "2026-12-27",
+  "scope": "What changed in the reviewed files since 9 October 2026 and what that means for the ten reviewed statements. Reading and tests only: no functional acceptance and no result of a live network.",
+  "functionalAcceptance": false,
+  "previousRoster": {
+    "path": "docs/acceptance/source-proof/reconciled-operations-2026-10-09.json.gz",
+    "sha256": "2497a1709673ed5a5e30cf65e5fa56125f9a2fd0b66c5f54cf9fff60a407c74b",
+    "decompressedSha256": "a05aa3950b33989bfffd6560df93148e7887303d2b520dcf1d5d34e5f86c599e",
+    "reviewedDefinitionCount": 10
+  },
+  "files": [
+    {
+      "path": "frontend/src/app/bitcoin-clock-routes.ts",
+      "previousSnapshot": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/bitcoin-clock-routes.ts",
+      "previousSha256": "973d0ceb939491ca39d141ac37df0368325f60f168eeec3427896bb7b63e6fd9",
+      "sha256": "7af2f2a1a2f0b83422cb3db46bec9d03cda35335156c823289390ce83578b353",
+      "change": "The page is loaded when it is opened instead of with the first download (eeae2fa0d).",
+      "effect": "Paths, redirects and their order are the same. Mode and index still come from the link, on the main network and on every test network.",
+      "tests": [
+        {
+          "file": "frontend/src/app/services/bitcoin-clock-routing.spec.ts",
+          "title": "loads the Clock only when its page opens"
+        },
+        {
+          "file": "frontend/src/app/services/bitcoin-clock-routing.spec.ts",
+          "title": "only redirects a bare Clock link, never a complete one"
+        },
+        {
+          "file": "frontend/src/app/components/clock/clock-real-history.spec.ts",
+          "title": "describe.each(['signet','testnet','testnet4','regtest','mainnet'])"
+        }
+      ]
+    },
+    {
+      "path": "frontend/src/app/app-routing.module.ts",
+      "previousSnapshot": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/app-routing.module.ts",
+      "previousSha256": "66eb7953b99ead9f77ee0e6e26199ce9c729ea7944b21e900d18a450fbfbab5b",
+      "sha256": "b488707cec44948651667ad8a53ed4a533785b030ce7e0def7772bccab92d509",
+      "change": "Seldom used pages load on opening, unknown addresses open a page that says so instead of the start page, and the root Clock links use the shared list.",
+      "effect": "Every offered network parent still includes the Clock links. The root links now come from the same list, so they cannot differ from the others.",
+      "tests": [
+        {
+          "file": "frontend/src/app/services/bitcoin-clock-routing.spec.ts",
+          "title": "retains the existing root Clock routes and redirects"
+        },
+        {
+          "file": "frontend/src/app/services/bitcoin-clock-routing.spec.ts",
+          "title": "never pairs a lazy page with an empty child list, which would open blank"
+        }
+      ]
+    },
+    {
+      "path": "frontend/src/app/components/clock/clock.component.ts",
+      "previousSnapshot": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.ts",
+      "previousSha256": "62d899921c13902b6d56fe9b8da3a8a645aa5b595a4db1621a96ff74f1c7ee3e",
+      "sha256": "3bce5c6cee116478382a0b9159460d22f0c104684dcb4de48ae7890009526442",
+      "change": "Controls for full screen, theme and mode, the price corner only with a price, and one place that ends every subscription.",
+      "effect": "How a link chooses mode and index is unchanged line by line, and a missing block is still never shown as block zero. Leaving the page now also ends the query and idle subscriptions.",
+      "tests": [
+        {
+          "file": "frontend/src/app/components/clock/clock.component.spec.ts",
+          "title": "releases every route/feed observer when leaving Clock and permits a clean reentry"
+        },
+        {
+          "file": "frontend/src/app/components/clock/clock.component.spec.ts",
+          "title": "shares validated fee state, original stale timestamp and synchronous network clearing"
+        },
+        {
+          "file": "frontend/src/app/components/clock/clock-routing-history.spec.ts",
+          "title": "retains supported indices and states positive out-of-window requests without inventing block zero"
+        }
+      ]
+    },
+    {
+      "path": "frontend/src/app/components/clock/clock.component.html",
+      "previousSnapshot": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock.component.html",
+      "previousSha256": "ab17531fd17d8eb031cb0cf9aa2dc1ad191c537495f2c5c9f8e9c8b3167cd086",
+      "sha256": "a9f67a776e0efc493242811f648b222ef31ac3474ffb54e6c6abefdb4e89fc88",
+      "change": "A bar with the controls, the price corner behind its condition, a space before the date of old fees and the colour of the retry button.",
+      "effect": "Fee status, the date of old fees, the disabled retry while syncing and the message for an unavailable block are shown under the same conditions as before.",
+      "tests": [
+        {
+          "file": "frontend/src/app/components/clock/clock.component.spec.ts",
+          "title": "shares validated fee state, original stale timestamp and synchronous network clearing"
+        },
+        {
+          "file": "frontend/src/app/components/clock/clock-routing-history.spec.ts",
+          "title": "retains supported indices and states positive out-of-window requests without inventing block zero"
+        }
+      ]
+    },
+    {
+      "path": "frontend/src/app/components/clock/clock-routing-history.spec.ts",
+      "previousSnapshot": "docs/acceptance/source-proof/clock-history-ac8ec2a64-2026-10-09/frontend/src/app/components/clock/clock-routing-history.spec.ts",
+      "previousSha256": "798d62b1332732aac99acfe0f20e83a7d78fe6745c56dbec9c095e354eb5d905",
+      "sha256": "31204ee0c125ee11c3d21b2a35e23d29deba7c429815518f963d0fb2e9b90026",
+      "change": "Longer time limits for the two cases that compile everything first, and the clean-up of the page itself instead of a copy of it.",
+      "effect": "Every expectation is the same as in October. The same cases now also run through the real lazy page on all five networks in a file of their own.",
+      "tests": [
+        {
+          "file": "frontend/src/app/components/clock/clock-routing-history.spec.ts",
+          "title": "replaces the offered block alias while preserving Signet/query/fragment and forward entries"
+        },
+        {
+          "file": "frontend/src/app/components/clock/clock-real-history.spec.ts",
+          "title": "expect(mod.name).toBe('ClockModule')"
+        }
+      ]
+    },
+    {
+      "path": "frontend/src/app/services/state.service.ts",
+      "previousSnapshot": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/services/state.service.ts",
+      "previousSha256": "87504db9f9cbc8e5c48f6ca85bf8977a2f800e65a07a533fa7010ff362b53868",
+      "sha256": "5167ccf4c866b30779c2bdfb0183e7bc6801ed7d725a7cb630d8062b77f82f80",
+      "change": "Replacement history keeps its own state, a failed navigation returns to the last accepted network, stored display settings are checked, and data read over HTTP is not ended by a failed reconnect.",
+      "effect": "The network change still clears fees at once, and only ready fees reach the older fee value. A lost connection still ends currency, except while the page data demonstrably comes over HTTP, where its own date ends it.",
+      "tests": [
+        {
+          "file": "frontend/src/app/services/websocket-response-scope.spec.ts",
+          "title": "reads the page data once over HTTP while the socket is refused, dated by the server and not by the read"
+        },
+        {
+          "file": "frontend/src/app/services/websocket-response-scope.spec.ts",
+          "title": "ends currency with the next lost connection once the socket has answered again"
+        },
+        {
+          "file": "frontend/src/app/services/fee-estimate.spec.ts",
+          "title": "clears network state synchronously and ignores a late old-scope observation"
+        }
+      ]
+    },
+    {
+      "path": "frontend/src/app/services/websocket.service.ts",
+      "previousSnapshot": "docs/acceptance/source-proof/mempool-reviewed-2026-10-09/frontend/src/app/services/websocket.service.ts",
+      "previousSha256": "3dca7697ec4ac3dc9873374dc54ea6207f9ea95abc8120431a8c33426498b2ed",
+      "sha256": "f7b6b9940674a2bcdfc11fa1aacd2736277b17e76897a49080ebdffe2c08d587",
+      "change": "Bounded reads over HTTP while the socket is refused, replacement history behind an availability marker, and a dollar price from our own market service when the backend has none.",
+      "effect": "Every answer, also one over HTTP, passes the same network check before anything is stored, and answers for an earlier network or connection are dropped. Fees keep their own date on every path.",
+      "tests": [
+        {
+          "file": "frontend/src/app/services/websocket-response-scope.spec.ts",
+          "title": "refuses an HTTP answer for another network, and one that arrives after the network changed"
+        },
+        {
+          "file": "frontend/src/app/services/websocket-response-scope.spec.ts",
+          "title": "quarantines same-frame fresh RBF data and only recovers from an explicit owner marker plus new data"
+        },
+        {
+          "file": "frontend/src/app/services/websocket-response-scope.spec.ts",
+          "title": "uses real RxJS unsubscription to suppress old socket next/error/complete after rapid A to B to A"
+        }
+      ]
+    },
+    {
+      "path": "frontend/src/app/services/fee-estimate.ts",
+      "previousSnapshot": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/services/fee-estimate.ts",
+      "previousSha256": "c420f4747fabe6bb5ea8572ecee7def69121b848e57a2d8af6f8174b670744ff",
+      "sha256": "90c0cc9bb467de38f49283550e3f50f25f8b6d23238cd0feeba729d555bc79a1",
+      "change": "Fees for a higher block are accepted although the node was not asked again in between.",
+      "effect": "The date and the limit of 120 seconds are unchanged. The same or a lower block with the same date is still refused as a repeated answer, and so is an older date.",
+      "tests": [
+        {
+          "file": "frontend/src/app/services/fee-new-block.spec.ts",
+          "title": "come back with the new block, although the node was not asked again"
+        },
+        {
+          "file": "frontend/src/app/services/fee-new-block.spec.ts",
+          "title": "keep the age of the question to the node"
+        },
+        {
+          "file": "frontend/src/app/services/fee-new-block.spec.ts",
+          "title": "do not come back as a repeated answer for %s"
+        },
+        {
+          "file": "frontend/src/app/services/fee-new-block.spec.ts",
+          "title": "do not come back by asking again"
+        }
+      ]
+    },
+    {
+      "path": "frontend/src/app/components/fees-box/fees-box.component.html",
+      "previousSnapshot": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/frontend/src/app/components/fees-box/fees-box.component.html",
+      "previousSha256": "f68380aa933dc7e1fbe9740f50e45269b491f7fcd10225e8de9e2ba2a38b86d3",
+      "sha256": "ebfabe525a0d687cdb658fe809477040cb145ffcff7f6c780c2621d3353a5ee3",
+      "change": "Plain names for the four fee levels, shorter status texts, and no fiat amount instead of an empty one.",
+      "effect": "Old fees are still named out of date and shown with their date, missing fees still give a message and never a zero, and the retry is still off while syncing.",
+      "tests": [
+        {
+          "file": "frontend/src/app/components/fees-box/fees-box-render.spec.ts",
+          "title": "ends loading, offers one visible retry, preserves dated stale values and clears them on network switch"
+        },
+        {
+          "file": "frontend/src/app/components/fees-box/fees-box.component.spec.ts",
+          "title": "retry reconnects the shared socket and is disabled during bounded recovery"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/api/fee-api.ts",
+      "previousSnapshot": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/fee-api.ts",
+      "previousSha256": "6d25e1dfca9626417ca1ad6b430d331c2aa0d60564f901f925b2a3c14c5b032d",
+      "sha256": "61ec80f68114f7cbdf864a1e8664b72a35d925b8f435d40c284a91c7a081021a",
+      "change": "Fees are dated when the node was asked for its mempool, a partial poll no longer ends a current estimate, and an estimate up to an hour old stays readable apart from the current one.",
+      "effect": "Stricter than in October for slow polls, whose duration used to be left out of the age. The two plain fee routes still answer 503 unless the estimate is current, and the older one is never among the current values.",
+      "tests": [
+        {
+          "file": "backend/src/__tests__/fee-readiness.test.ts",
+          "title": "fees are dated when the node was asked, and completion only records how long the poll took"
+        },
+        {
+          "file": "backend/src/__tests__/fee-readiness.test.ts",
+          "title": "a partial poll keeps a complete estimate that is still current, without renewing it"
+        },
+        {
+          "file": "backend/src/__tests__/fee-readiness.test.ts",
+          "title": "REST estimate states current and last known fees apart, while the plain routes stay closed"
+        },
+        {
+          "file": "backend/src/__tests__/fee-readiness.test.ts",
+          "title": "readers cannot renew observation age, stale bootstrap clears fees, and a stale block cannot renew stalled mempool"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/api/websocket-handler.ts",
+      "previousSnapshot": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
+      "previousSha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a",
+      "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005",
+      "change": "Polls carry their own time, the node tip is read again before the fees for a new block, and replacement history is held back while it could not be restored.",
+      "effect": "One shared producer still publishes for everyone, a read still creates neither a poll nor a date, and lost synchronization still clears the fees on both socket paths.",
+      "tests": [
+        {
+          "file": "backend/src/__tests__/fee-readiness.test.ts",
+          "title": "both incremental and block socket paths emit null fees and an explicit envelope after synchronization loss"
+        },
+        {
+          "file": "backend/src/__tests__/fee-readiness.test.ts",
+          "title": "a block brings fees back at once, also when the node tip was seen before the block was processed"
+        },
+        {
+          "file": "backend/src/__tests__/fee-readiness.test.ts",
+          "title": "unavailable retained RBF history remains explicit without qualifying or disabling independently proved fees"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/api/bitcoin/bitcoin.routes.ts",
+      "previousSnapshot": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/bitcoin/bitcoin.routes.ts",
+      "previousSha256": "ae530672041282d3b0d3a6d7d16b530e9223e8abb424cfbee2c50ac21be678a4",
+      "sha256": "20ea4f9ed8fdb85a634ff064b1ba6e334301d109262b7c9a81b864004efd3beb",
+      "change": "New reads for transactions, blocks and addresses, answers that keep missing apart from unavailable, and a further route that gives the fee estimate with its evidence.",
+      "effect": "The handlers of the two plain fee routes and of the page data are the same text as in October. The further route states current and last known fees apart and is not one of the reviewed operations.",
+      "tests": [
+        {
+          "file": "backend/src/__tests__/fee-readiness.test.ts",
+          "title": "REST estimate states current and last known fees apart, while the plain routes stay closed"
+        },
+        {
+          "file": "backend/src/__tests__/fee-readiness.test.ts",
+          "title": "bootstrap requires producer proof, empty indicators cannot qualify cached fees, and restored sync needs a new poll"
+        }
+      ]
+    }
+  ]
+}

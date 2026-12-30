@@ -18,6 +18,13 @@ describe('Zcash observation consumer', () => {
     expect(component.pool(value, 'orchard')?.balanceZec).toBe('0.00000003');
     expect(component.zec('9007199254740993')).toBe('90071992.54740993'); component.ngOnDestroy();
   });
+  it('accepts the development fund pool, and never as a private one', () => {
+    const value = summary();
+    value.pools.push({id: 'fdldf', name: 'Future Dev and Legal Defense Fund', balanceZat: '0', balanceZec: '0.00000000', percentageOfSupply: '0.00', monitored: false, shielded: false, txCount: null});
+    expect(validZcashSummary(value)).toBe(true);
+    value.pools[6].shielded = true;
+    expect(validZcashSummary(value)).toBe(false);
+  });
   it.each(['duplicate', 'sum', 'foreignGenesis', 'inventedHistory', 'missingIronwood'])('rejects %s evidence', mutation => {
     const value = summary();
     if (mutation === 'duplicate') value.pools[5].id = 'sprout';

@@ -2,7 +2,35 @@
   <h1 class="title" i18n="universe.mining.doge.page">Dogecoin mining</h1>
 
   <section class="panel">
-    <h2 class="heading" i18n="universe.mining.doge.viewer">Check a block</h2>
+    <h2 class="heading" i18n="universe.mining.doge.chain">Time between blocks</h2>
+  <ng-container *ngIf="stats$ | async as stats; else loadingState">
+      <p class="empty-note" *ngIf="stats.unavailable" role="status" i18n="universe.mining.unavailable">Not available right now.</p>
+      <p class="empty-note" *ngIf="!stats.window && !stats.unavailable" role="status" i18n="universe.mining.no-data">No blocks to measure yet.</p>
+    <ng-container *ngIf="stats.window">
+      <p *ngIf="stats.intervals.samples" class="big"><b>{{ duration(stats.intervals.meanSeconds) }}</b>&ngsp;<span i18n="universe.mining.on-average">on average</span></p>
+      <div class="chart dense" *ngIf="stats.bars.length" [style.--target-share]="stats.targetPercent / 100"
+        role="img" i18n-aria-label="universe.mining.doge.chart" aria-label="Time each recent block took, against a one minute target">
+        <span class="target"><span i18n="universe.mining.doge.target">1 min</span></span>
+        <div class="bars">
+          <span *ngFor="let bar of stats.bars" class="bar" [class.empty]="bar.empty" [title]="bar.label">
+            <span class="track"><span class="fill" [style.height.%]="bar.percent"></span></span>
+          </span>
+        </div>
+      </div>
+      <dl class="tiles" *ngIf="stats.intervals.samples">
+        <div class="tile"><dt i18n="universe.mining.fastest">Fastest</dt><dd>{{ duration(stats.intervals.fastestSeconds) }}</dd></div>
+        <div class="tile"><dt i18n="universe.mining.slowest">Slowest</dt><dd>{{ duration(stats.intervals.slowestSeconds) }}</dd></div>
+        <div class="tile"><dt i18n="universe.mining.empty">Empty blocks</dt><dd>{{ stats.empty.emptyCount | number }}</dd></div>
+      </dl>
+    </ng-container>
+  </ng-container>
+  <ng-template #loadingState>
+    <p class="empty-note" role="status" i18n="universe.mining.loading">Loading…</p>
+  </ng-template>
+  </section>
+
+  <details class="panel fold">
+    <summary><h2 class="heading" i18n="universe.mining.doge.viewer">Check a block</h2></summary>
     <p class="hint" i18n="universe.mining.doge.viewer-hint">
       Paste a Dogecoin block (hex). Checked in your browser.
     </p>
@@ -27,75 +55,47 @@
           </ng-container>
         </div>
 
-        <h3 class="sub">Dogecoin header</h3>
+        <details class="fold">
+        <summary i18n="universe.mining.doge.details">Details</summary>
+        <h3 class="sub" i18n="@@mempool.doge-lab.dogecoin-header">Dogecoin header</h3>
         <table class="table">
           <tbody>
-            <tr><th scope="row">Hash</th><td><code>{{ unwrapped.dogecoinHeader.hash }}</code></td></tr>
-            <tr><th scope="row">Version</th><td>{{ unwrapped.dogecoinHeader.versionHex }}</td></tr>
-            <tr><th scope="row">Previous block</th><td><code>{{ unwrapped.dogecoinHeader.previousBlockHashReversed }}</code></td></tr>
-            <tr><th scope="row">Time</th><td>{{ unwrapped.dogecoinHeader.time | date:'yyyy-MM-dd HH:mm:ss' }} UTC</td></tr>
-            <tr><th scope="row">Nonce</th><td>{{ unwrapped.dogecoinHeader.nonce }}</td></tr>
+            <tr><th scope="row" i18n="@@960cd598cbd85edb0a254ff3e59574d2c5cb888c">Hash</th><td><code>{{ unwrapped.dogecoinHeader.hash }}</code></td></tr>
+            <tr><th scope="row" i18n="@@mempool.stake-rules.version">Version</th><td>{{ unwrapped.dogecoinHeader.versionHex }}</td></tr>
+            <tr><th scope="row" i18n="@@e5b304c2957d896ad2b347d392494f3946e3bb7a">Previous block</th><td><code>{{ unwrapped.dogecoinHeader.previousBlockHashReversed }}</code></td></tr>
+            <tr><th scope="row" i18n="@@mempool.simp-word.time">Time</th><td>{{ unwrapped.dogecoinHeader.time | date:'yyyy-MM-dd HH:mm:ss' }} UTC</td></tr>
+            <tr><th scope="row" i18n="@@a6bb63d98a8a67689070a79ccf13960c25b572ef">Nonce</th><td>{{ unwrapped.dogecoinHeader.nonce }}</td></tr>
           </tbody>
         </table>
 
-        <h3 class="sub">Parent block</h3>
+        <h3 class="sub" i18n="@@mempool.doge-lab.parent-block">Parent block</h3>
         <table class="table">
           <tbody>
-            <tr><th scope="row">Hash</th><td><code>{{ unwrapped.parentHeader.hash }}</code></td></tr>
-            <tr><th scope="row">Previous block</th><td><code>{{ unwrapped.parentHeader.previousBlockHashReversed }}</code></td></tr>
-            <tr><th scope="row">Time</th><td>{{ unwrapped.parentHeader.time | date:'yyyy-MM-dd HH:mm:ss' }} UTC</td></tr>
+            <tr><th scope="row" i18n="@@960cd598cbd85edb0a254ff3e59574d2c5cb888c">Hash</th><td><code>{{ unwrapped.parentHeader.hash }}</code></td></tr>
+            <tr><th scope="row" i18n="@@e5b304c2957d896ad2b347d392494f3946e3bb7a">Previous block</th><td><code>{{ unwrapped.parentHeader.previousBlockHashReversed }}</code></td></tr>
+            <tr><th scope="row" i18n="@@mempool.simp-word.time">Time</th><td>{{ unwrapped.parentHeader.time | date:'yyyy-MM-dd HH:mm:ss' }} UTC</td></tr>
           </tbody>
         </table>
 
-        <h3 class="sub">Parent payout</h3>
+        <h3 class="sub" i18n="@@mempool.doge-lab.parent-payout">Parent payout</h3>
         <table class="table">
           <tbody>
-            <tr><th scope="row">Hash</th><td><code>{{ unwrapped.coinbase.hash }}</code></td></tr>
-            <tr><th scope="row">Readable text</th><td>{{ unwrapped.coinbase.readableScriptText || '(none)' }}</td></tr>
+            <tr><th scope="row" i18n="@@960cd598cbd85edb0a254ff3e59574d2c5cb888c">Hash</th><td><code>{{ unwrapped.coinbase.hash }}</code></td></tr>
+            <tr><th scope="row" i18n="@@mempool.doge-lab.readable-text">Readable text</th><td>{{ unwrapped.coinbase.readableScriptText || '(none)' }}</td></tr>
           </tbody>
         </table>
         <p class="hint" i18n="universe.mining.doge.attribution-note">
           The text often names the pool. It is not verified.
         </p>
 
-        <h3 class="sub">Proof path</h3>
+        <h3 class="sub" i18n="@@mempool.doge-lab.proof-path">Proof path</h3>
         <p class="hint">
           Index {{ unwrapped.chainIndex }},
           {{ unwrapped.branchHashes.length }} {{ unwrapped.branchHashes.length === 1 ? 'hash' : 'hashes' }}.
         </p>
         <code class="branch" *ngFor="let branchHash of unwrapped.branchHashes">{{ branchHash }}</code>
+        </details>
       </div>
     </ng-container>
-  </section>
-
-  <section class="panel">
-    <h2 class="heading" i18n="universe.mining.doge.chain">Recent blocks</h2>
-  <ng-container *ngIf="stats$ | async as stats; else loadingState">
-      <p class="empty-note" *ngIf="!stats.window" role="status" i18n="universe.mining.no-data">No blocks to measure yet.</p>
-    <ng-container *ngIf="stats.window">
-      <p class="window" role="note">
-        <ng-container i18n="universe.mining.window">Last</ng-container>
-        {{ stats.window | number }} <ng-container i18n="universe.mining.blocks-word">blocks</ng-container>.
-        <ng-container i18n="universe.mining.doge.digishield">Target: one block a minute.</ng-container>
-      </p>
-      <table class="table" *ngIf="stats.intervals.samples">
-        <tbody>
-          <tr><th scope="row" i18n="universe.mining.mean">Average (target 1 min)</th><td>{{ stats.intervals.meanSeconds | number }} s ({{ stats.intervals.drift > 0 ? '+' : '' }}{{ stats.intervals.drift * 100 }}%)</td></tr>
-          <tr><th scope="row" i18n="universe.mining.median">Median</th><td>{{ stats.intervals.medianSeconds | number }} s</td></tr>
-          <tr><th scope="row" i18n="universe.mining.slow-list">Over twice the target</th><td>{{ stats.intervals.slowBlocks.length ? stats.intervals.slowBlocks.join(', ') : '-' }}</td></tr>
-        </tbody>
-      </table>
-      <p class="stat-line">
-        {{ stats.empty.emptyCount | number }}
-        <ng-container i18n="universe.mining.of">of</ng-container>
-        {{ stats.empty.samples | number }}
-        <ng-container i18n="universe.mining.carried-nothing">were empty</ng-container>
-        <ng-container *ngIf="stats.empty.emptyShare !== null"> ({{ stats.empty.emptyShare * 100 }}%)</ng-container>.
-      </p>
-    </ng-container>
-  </ng-container>
-  <ng-template #loadingState>
-    <p class="empty-note" role="status" i18n="universe.mining.loading">Loading…</p>
-  </ng-template>
-  </section>
+  </details>
 </div>

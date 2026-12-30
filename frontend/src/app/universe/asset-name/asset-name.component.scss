@@ -1,0 +1,9 @@
+:host { overflow-wrap: anywhere; }
+
+// Where the page asks for a taller touch target, the link itself is that tall.
+a { min-height: inherit; align-content: center; }
+
+.market svg {
+  margin-inline-start: 0.3em;
+  vertical-align: -0.15em;
+}

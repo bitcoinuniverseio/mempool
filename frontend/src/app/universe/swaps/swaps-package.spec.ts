@@ -34,15 +34,15 @@ const plan: any = { stage: 'unsigned-plan-ready', timeout_height: 200, current_b
 
 describe('Public swap recovery package boundary', () => {
   it('rejects malformed, private, oversized and network-mismatched packages before HTTP', () => {
-    expect(() => publicSwapPackage('bad', 'signet')).toThrow(/JSON/);
-    expect(() => publicSwapPackage(JSON.stringify({ ...pkg, preimage: 'private' }), 'signet')).toThrow(/public contract fields/);
-    expect(() => publicSwapPackage(JSON.stringify({ ...pkg, current_height: 9999999 }), 'signet')).toThrow(/public contract fields/);
-    expect(() => publicSwapPackage(' '.repeat(20000), 'signet')).toThrow(/16 KiB/);
-    expect(() => publicSwapPackage(JSON.stringify(pkg), 'mainnet')).toThrow(/chain\/network/);
+    expect(() => publicSwapPackage('bad', 'signet')).toThrow(/not swap details/);
+    expect(() => publicSwapPackage(JSON.stringify({ ...pkg, preimage: 'private' }), 'signet')).toThrow(/may be secret/);
+    expect(() => publicSwapPackage(JSON.stringify({ ...pkg, current_height: 9999999 }), 'signet')).toThrow(/may be secret/);
+    expect(() => publicSwapPackage(' '.repeat(20000), 'signet')).toThrow(/first/);
+    expect(() => publicSwapPackage(JSON.stringify(pkg), 'mainnet')).toThrow(/another network/);
   });
   it('independently decodes a complete bitcoinjs PSBT with scure', () => expect(() => checkRecoveryArtifact(plan, pkg, 'signet')).not.toThrow());
   it.each([{swap_id:{privateKey:'test-only-marker'}},{provider_id:['test-only-marker']},{expected_amount_sats:'100000'}])('rejects nested or malformed public fields before transport %j', changes=>{
-    expect(()=>publicSwapPackage(JSON.stringify({...pkg,...changes}),'signet')).toThrow(/scalar/);
+    expect(()=>publicSwapPackage(JSON.stringify({...pkg,...changes}),'signet')).toThrow(/damaged/);
   });
   it.each([{current_block_height:999999},{blocks_until_refund:999},{current_block_height:undefined},{timeout_height:123}])('binds displayed maturity to the source checkpoint %j', changes=>{
     expect(()=>checkRecoveryArtifact({...plan,...changes},pkg,'signet')).toThrow(/maturity/);
@@ -91,7 +91,7 @@ describe('Recovery form actual handlers', () => {
     response.next({ recovery_plan: plan }); expect(component.decoded).toBe(true); expect(component.plan?.stage).toBe('unsigned-plan-ready'); component.ngOnDestroy();
   });
   it('rejects malformed private packages before the real service method', () => {
-    const { component, api } = make(); component.raw = JSON.stringify({ ...pkg, privateKey: 'do-not-send' }); component.generate(); expect(api.recover$).not.toHaveBeenCalled(); expect(component.error).toContain('public contract'); component.ngOnDestroy();
+    const { component, api } = make(); component.raw = JSON.stringify({ ...pkg, privateKey: 'do-not-send' }); component.generate(); expect(api.recover$).not.toHaveBeenCalled(); expect(component.error).toContain('may be secret'); component.ngOnDestroy();
   });
   it('cancels pending generation on edit and network switch', () => {
     const { component, response, network } = make(); component.generate(); component.reset(); response.next({ recovery_plan: plan }); expect(component.plan).toBeNull();
@@ -115,6 +115,10 @@ describe('Recovery form actual handlers', () => {
     for (const stage of ['unavailable-source', 'not-yet-mature', 'already-spent']) {
       const { component, response } = make(); component.generate(); response.next({ recovery_plan: { stage, notes: [stage] } }); expect(component.plan?.stage).toBe(stage); expect(component.decoded).toBe(false); component.ngOnDestroy();
     }
+  });
+  it('warns against signing a refund that does not match the swap', () => {
+    const { component, response } = make(); component.generate(); response.next({ recovery_plan: { ...plan, estimated_miner_fee_sats: 5 } });
+    expect(component.error).toBe('Do not sign this refund. It does not match your swap.'); expect(component.plan).toBeNull(); component.ngOnDestroy();
   });
   it('does not convert HTTP failure into fabricated success', () => { const { component, response } = make(); component.generate(); response.error({ error: { error: 'node unavailable' } }); expect(component.error).toBe('Not available right now.'); expect(component.plan).toBeNull(); component.ngOnDestroy(); });
 });
@@ -194,7 +198,7 @@ describe('Inspector local operation and evidence boundary', () => {
     component.raw = JSON.stringify(pkg); component.inspect();
     expect(component.message).toContain('Not checked on chain yet'); expect(api.verify$).not.toHaveBeenCalled();
     component.raw = JSON.stringify({ ...pkg, preimage: 'private' }); component.verify();
-    expect(component.error).toContain('public contract fields'); expect(api.verify$).not.toHaveBeenCalled(); component.ngOnDestroy();
+    expect(component.error).toContain('may be secret'); expect(api.verify$).not.toHaveBeenCalled(); component.ngOnDestroy();
   });
   it('cancels stale inspector evidence and retains a real request failure', () => {
     const network$ = new Subject<string>(), first = new Subject<any>(), second = new Subject<any>();

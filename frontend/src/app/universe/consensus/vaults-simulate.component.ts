@@ -14,211 +14,89 @@ import {
   ConsensusApiService,
   CovenantSimulationResult,
 } from './consensus.service';
+import { EXAMPLE_HASH, EXAMPLE_PAYMENT } from './vault-example';
+import { UpgradeHeadComponent } from './upgrade-head.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
   selector: 'app-vaults-simulate',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule, UpgradeHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div
-          class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
-        >
-          <h1 class="m-0">Vault simulator</h1>
+      <app-upgrade-head on="check" heading="Vault check" i18n-heading="@@mempool.vault-test.vault-check" says="Is this payment the one the vault planned?" i18n-says="@@mempool.vault-test.is-this-payment-the-one-the-vault"></app-upgrade-head>
+
+      <p *ngIf="proposalId !== 'bip-119'" class="other">
+        <ng-container i18n="@@mempool.vault-test.this-tool-checks-bip-119-vaults">This tool checks BIP 119 vaults.</ng-container>
+        <a [routerLink]="'/labs/vaults/simulate' | relativeUrl" i18n="@@mempool.vault-plan.start-one">Start one</a>
+      </p>
+
+      <form *ngIf="proposalId === 'bip-119'" (ngSubmit)="runSimulation()" class="check">
+        <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span>
+        <div>
+          <label for="ctv-script" i18n="@@mempool.vault-test.planned-hash">Planned hash</label>
+          <input id="ctv-script" name="covenantScript" class="form-control font-monospace" placeholder="64 characters" i18n-placeholder="@@mempool.vault-plan.64-characters" autocomplete="off" spellcheck="false" [(ngModel)]="plannedHash" (ngModelChange)="edited()" />
         </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Check a vault script against a spending transaction.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav
-          class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle"
-        >
-          <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl"
-            >Proposals</a
-          >
-          <a
-            class="nav-link"
-            [routerLink]="'/labs/consensus/compare' | relativeUrl"
-            >Compare</a
-          >
-          <a class="nav-link" [routerLink]="'/labs/vaults' | relativeUrl"
-            >Vaults</a
-          >
-          <a
-            class="nav-link"
-            [routerLink]="'/labs/vaults/designer' | relativeUrl"
-            >Designer</a
-          >
-          <a
-            class="nav-link active"
-            [routerLink]="'/labs/vaults/simulate' | relativeUrl"
-            >Simulator</a
-          >
-        </nav>
-      </header>
-
-      <!-- Simulation Input Form -->
-      <div class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Inputs</h2>
-        <form (ngSubmit)="runSimulation()" #simForm="ngForm">
-          <div class="row g-3">
-            <div class="col-12 col-md-6">
-              <label for="proposalSelect" class="form-label small text-muted"
-                >Proposal</label
-              >
-              <select
-                id="proposalSelect"
-                class="form-select"
-                [(ngModel)]="proposalId"
-                (ngModelChange)="edited()"
-                name="proposalId"
-                [disabled]="simulating"
-              >
-                <option value="bip-119">BIP-119 (CHECKTEMPLATEVERIFY)</option>
-                <option value="bip-347">BIP-347 (OP_CAT in Tapscript)</option>
-                <option value="bip-443">
-                  BIP-443 (OP_CHECKCONTRACTVERIFY)
-                </option>
-              </select>
-            </div>
-          </div>
-
-          <label for="ctv-transaction">Transaction (hex)</label
-          ><textarea
-            id="ctv-transaction"
-            name="transactionHex"
-            class="form-control font-monospace"
-            [(ngModel)]="transactionHex"
-            (ngModelChange)="edited()"
-            rows="4"
-          ></textarea>
-          <label for="ctv-script"
-            >Vault script (hex)</label
-          ><input
-            id="ctv-script"
-            name="covenantScript"
-            class="form-control font-monospace"
-            [(ngModel)]="covenantScript"
-            (ngModelChange)="edited()"
-          />
-          <label for="ctv-index">Input number</label
-          ><input
-            id="ctv-index"
-            name="inputIndex"
-            type="number"
-            min="0"
-            step="1"
-            class="form-control"
-            [(ngModel)]="inputIndex"
-            (ngModelChange)="edited()"
-          />
-          <div class="d-flex justify-content-end mt-4">
-            <button
-              type="submit"
-              class="btn btn-primary px-4"
-              [disabled]="simulating || !transactionHex || !covenantScript"
-            >
-              <span
-                *ngIf="simulating"
-                class="spinner-border spinner-border-sm me-1"
-                role="status"
-              ></span>
-              {{
-                simulating
-                  ? 'Checking…'
-                  : 'Check transaction'
-              }}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Error State -->
-      <div *ngIf="errorMessage" class="alert alert-danger mb-4" role="alert">
-        {{ errorMessage }}
-      </div>
-
-      <!-- Simulation Result -->
-      <div *ngIf="result" class="card p-4 bg-body-tertiary border">
-        <div
-          class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-2"
-        >
-          <h2 class="h5 m-0" [class.text-danger]="!result.template_matches">
-            {{
-              result.template_matches
-                ? 'Template matches'
-                : 'Template mismatch'
-            }}
-          </h2>
-          <span class="badge bg-secondary"
-            >Size:
-            {{
-              result.witness_weight_estimate === null
-                ? 'Unknown'
-                : result.witness_weight_estimate + ' WU'
-            }}</span
-          >
+        <div>
+          <label for="ctv-transaction" i18n="@@mempool.watch.kind-payment">Payment</label>
+          <textarea id="ctv-transaction" name="transactionHex" class="form-control font-monospace" placeholder="Raw transaction (hex)" i18n-placeholder="@@mempool.vault-test.raw-transaction-hex" autocomplete="off" spellcheck="false" [(ngModel)]="transactionHex" (ngModelChange)="edited()" rows="4"></textarea>
         </div>
-        <p>{{ result.scope }}</p>
-        <p class="font-monospace text-break">
-          Template hash: {{ result.calculated_template_hash }}
-        </p>
-
-        <h3 class="h6 mb-2">Steps</h3>
-        <div class="table-responsive mb-4" tabindex="0">
-          <table class="table table-hover align-middle mb-0">
-            <thead>
-              <tr>
-                <th>From</th>
-                <th>To</th>
-                <th>When</th>
-                <th class="text-end">Wait (blocks)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let tr of result.state_transitions">
-                <td class="fw-semibold">{{ tr.from_state }}</td>
-                <td class="fw-semibold text-primary">
-                  &rarr; {{ tr.to_state }}
-                </td>
-                <td>{{ tr.trigger }}</td>
-                <td class="text-end">
-                  {{
-                    tr.delay_blocks ? tr.delay_blocks + ' blocks' : 'Immediate'
-                  }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <details>
+          <summary i18n="@@mempool.vault-test.more">More</summary>
+          <label for="ctv-index" i18n="@@mempool.vault-test.input-counted-from-0">Input, counted from 0</label>
+          <input id="ctv-index" name="inputIndex" type="number" inputmode="numeric" min="0" step="1" class="form-control" [(ngModel)]="inputIndex" (ngModelChange)="edited()" />
+        </details>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" [disabled]="simulating || !transactionHex || !covenantScript">{{ pressLabel }}</button>
+          <button type="button" class="btn btn-outline-secondary" [disabled]="simulating" (click)="example()" i18n="@@mempool.swap.example">Try an example</button>
         </div>
+        <p *ngIf="errorMessage" class="text-danger m-0" role="alert">{{ errorMessage }}</p>
+      </form>
+      <p *ngIf="errorMessage && proposalId !== 'bip-119'" class="text-danger" role="alert">{{ errorMessage }}</p>
 
-        <h3 class="h6 mb-2">Rules</h3>
-        <ul class="list-group list-group-flush">
-          <li
-            *ngFor="let r of result.covenant_restrictions_summary"
-            class="list-group-item bg-transparent text-muted small px-0"
-          >
-            &bull; {{ r }}
-          </li>
-        </ul>
-      </div>
+      <section *ngIf="result" class="check" aria-live="polite">
+        <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span>
+        <div class="pair" [class.match]="result.template_matches">
+          <div><b i18n="@@mempool.snap-say.t-plan">Plan</b><code>{{ short(result.committed_template_hash) }}</code></div>
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" />
+            <path *ngIf="result.template_matches" d="M15 24l6 7l12 -14" />
+            <path *ngIf="!result.template_matches" d="M17 17l14 14M31 17l-14 14" />
+          </svg>
+          <div><b i18n="@@mempool.watch.kind-payment">Payment</b><code>{{ short(result.calculated_template_hash) }}</code></div>
+        </div>
+        <h2>{{ verdict }}</h2>
+        <p *ngIf="result.template_matches" i18n="@@mempool.vault-test.this-does-not-prove-the-vault-is-s">This does not prove the vault is safe.</p>
+        <details>
+          <summary i18n="@@mempool.common.details">Details</summary>
+          <p class="font-monospace text-break">{{ result.calculated_template_hash }}</p>
+          <p>{{ result.scope }}</p>
+          <p *ngFor="let r of result.covenant_restrictions_summary">{{ r }}</p>
+        </details>
+      </section>
     </div>
   `,
   styles: [
     `
-      .nav-link {
-        color: inherit;
-        padding: 0.4rem 0.8rem;
-        border-radius: 0.375rem;
-      }
-      .nav-link.active {
-        background-color: var(--u-brand);
-        color: var(--u-brand-contrast);
-      }
+      .check { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: grid; gap: 16px; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 16px; }
+      .check .u-sample-badge { justify-self: start; margin: 0; }
+      .check h2 { font-size: 20px; font-weight: 700; margin: 0; text-align: center; }
+      .check h2 + p { margin: 0; text-align: center; }
+      label { color: var(--u-text-secondary); display: block; margin: 0 0 4px; }
+      .form-control { min-height: 48px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+      .actions .btn { min-height: 48px; }
+      summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-top: 10px; }
+      .other { text-align: center; }
+      .other a { align-items: center; display: inline-flex; min-height: 44px; text-decoration: underline; }
+      .pair { align-items: center; background: var(--u-surface-sunken); border-radius: 12px; display: grid; gap: 8px; grid-template-columns: 1fr auto 1fr; padding: 16px 8px; text-align: center; }
+      .pair > div { display: grid; gap: 4px; min-width: 0; }
+      .pair code { background: none; color: var(--u-text-secondary); font-size: 14px; }
+      .pair svg { height: 56px; width: 56px; }
+      .pair circle { fill: var(--u-state-unavailable); }
+      .pair.match circle { fill: var(--u-state-proven); }
+      .pair path { fill: none; stroke: var(--u-surface-raised); stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; }
     `,
   ],
 })
@@ -234,6 +112,28 @@ export class VaultsSimulateComponent implements OnDestroy {
   private network: Subscription;
   private revision = 0;
   private context?:Subscription;
+  /** People paste the hash; the check wants the small script around it. A pasted script works too. */
+  get plannedHash(): string {
+    return /^20([0-9a-f]{64})b3$/i.exec(this.covenantScript)?.[1] ?? this.covenantScript;
+  }
+  set plannedHash(value: string) {
+    const text = value.trim();
+    this.covenantScript = /^[0-9a-f]{64}$/i.test(text) ? '20' + text.toLowerCase() + 'b3' : text;
+  }
+  get isSample(): boolean {
+    return this.transactionHex === EXAMPLE_PAYMENT || this.plannedHash === EXAMPLE_HASH;
+  }
+  get pressLabel(): string { return this.simulating ? $localize`:@@mempool.common.checking:Checking…` : $localize`:@@mempool.upg-say.check-pay:Check payment`; }
+  get verdict(): string { return this.result?.template_matches ? $localize`:@@mempool.upg-say.same:Same payment as planned` : $localize`:@@mempool.upg-say.not-same:Not the planned payment`; }
+  short(hash: string): string {
+    return hash.slice(0, 6) + '…' + hash.slice(-6);
+  }
+  example(): void {
+    this.edited();
+    this.plannedHash = EXAMPLE_HASH;
+    this.transactionHex = EXAMPLE_PAYMENT;
+    this.inputIndex = 0;
+  }
   edited(): void {
     this.revision++;
     this.request?.unsubscribe();
@@ -282,8 +182,9 @@ export class VaultsSimulateComponent implements OnDestroy {
         },
         error: (err) => {
           if (revision !== this.revision) return;
-          this.errorMessage =
-            'Could not check this transaction.';
+          this.errorMessage = err?.status === 400
+            ? 'We could not read this. Check the hash and the payment.'
+            : 'Could not check right now. Please try again.';
           this.simulating = false;
           this.cd.markForCheck();
         },

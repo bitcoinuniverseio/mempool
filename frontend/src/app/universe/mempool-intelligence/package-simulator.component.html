@@ -1,31 +1,26 @@
 <div class="container-xl package-simulator">
   <header class="page-head">
-    <h1 i18n="mempool.simulate.heading">Test a package</h1>
-    <p class="lede" i18n="mempool.simulate.lede">
-      See if our node would accept your transactions, without sending them.
-    </p>
+    <h1 i18n="mempool.simulate.heading">Test before you send</h1>
+    <p class="lede" i18n="mempool.simulate.lede">Would our Bitcoin node take your payment?</p>
   </header>
 
   <form class="entry" (ngSubmit)="run()" novalidate>
-    <label for="package-input" i18n="mempool.simulate.input-label">
-      Raw transactions, one per line
-    </label>
-    <textarea id="package-input" name="package" rows="6" spellcheck="false"
+    <label for="package-input" i18n="mempool.simulate.input-label">Signed transaction</label>
+    <textarea id="package-input" name="package" rows="4" spellcheck="false"
       autocomplete="off" autocapitalize="off" autocorrect="off"
       [(ngModel)]="input" (ngModelChange)="reset()" maxlength="4000000"
       aria-describedby="package-input-help"
       placeholder="0200000001..."></textarea>
-    <p id="package-input-help" class="field-help" i18n="mempool.simulate.input-help">
-      Raw hex, up to {{ maxPackageSize }} transactions. Nothing is broadcast.
-    </p>
-
     <div class="actions">
-      <button type="submit" class="btn btn-primary btn-sm" [disabled]="running">
-        <ng-container *ngIf="!running" i18n="mempool.simulate.run">Ask the node</ng-container>
-        <ng-container *ngIf="running" i18n="mempool.simulate.running">Asking…</ng-container>
+      <button type="submit" class="btn btn-primary" [disabled]="running || !input.trim()">
+        <ng-container *ngIf="!running" i18n="mempool.simulate.run">Test it</ng-container>
+        <ng-container *ngIf="running" i18n="mempool.simulate.running">Testing…</ng-container>
       </button>
-      <button type="button" class="btn btn-sm" (click)="clear()" i18n="mempool.simulate.clear">Clear</button>
+      <button type="button" class="btn" *ngIf="input" (click)="clear()" i18n="mempool.simulate.clear">Clear</button>
     </div>
+    <p id="package-input-help" class="field-help" i18n="mempool.simulate.input-help">
+      This is only a test. Nothing is sent. One per line, up to {{ maxPackageSize }}.
+    </p>
   </form>
 
   <p class="secret" role="alert" *ngIf="secretWarning">{{ secretWarning }}</p>
@@ -33,118 +28,52 @@
   <p class="error" role="alert" *ngIf="requestError">{{ requestError }}</p>
 
   <ng-container *ngIf="simulation as sim">
-    <p class="headline" *ngIf="headline as verdict"
-      [attr.data-positive]="verdict.positive" role="status">
-      {{ verdict.text }}
-    </p>
+    <section class="answer" *ngIf="verdict as v" [attr.data-tone]="v.tone" aria-labelledby="package-answer">
+      <svg class="face" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" />
+        <path *ngIf="v.tone === 'yes'" d="m14 25 7 7 14-16" />
+        <path *ngIf="v.tone === 'no'" d="M16 16l16 16M32 16 16 32" />
+        <path *ngIf="v.tone === 'unsure'" d="M18 19a6 6 0 1 1 8.500 5.500c-1.800.9-2.500 2-2.500 4M24 34v.1" />
+      </svg>
+      <h2 id="package-answer" tabindex="-1">{{ v.title }}</h2>
+      <p *ngIf="v.detail">{{ v.detail }}</p>
 
-    <section class="summary">
-      <h2 i18n="mempool.simulate.summary-heading">The package as a whole</h2>
-      <dl class="facts">
+      <figure class="line" *ngIf="queue as line">
+        <div class="blocks" aria-hidden="true">
+          <span class="you"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" /></svg></span>
+          <span class="more" *ngIf="line.more">+{{ line.more }}</span>
+          <span class="block" *ngFor="let block of line.drawn"></span>
+          <span class="block next"><svg viewBox="0 0 24 24"><path d="M12 3 3.500 7.500v9L12 21l8.500-4.500v-9zM3.500 7.500 12 12l8.500-4.500M12 12v9" /></svg></span>
+        </div>
+        <figcaption>
+          <strong>{{ line.label }}</strong>
+          <span i18n="mempool.simulate.queue-caveat">Right now. This can change.</span>
+        </figcaption>
+      </figure>
+
+      <dl class="facts" *ngIf="sim.packageFeeSats !== null || v.tone !== 'no'">
         <div>
+          <dt i18n="mempool.simulate.fact-fee">Fee</dt>
+          <dd>{{ sats(sim.packageFeeSats) }}<ng-container *ngIf="sim.packageFeeSats !== null" i18n="mempool.simulate.unit-sat"> sat</ng-container></dd>
+        </div>
+        <div *ngIf="sim.packageFeeSats !== null && sim.packageVsize > 0">
+          <dt i18n="mempool.simulate.fact-rate">Rate</dt>
+          <dd>{{ exactRate(sim.packageFeeSats / sim.packageVsize) }} sat/vB</dd>
+        </div>
+        <div *ngIf="sim.transactions.length > 1">
           <dt i18n="mempool.simulate.fact-count">Transactions</dt>
           <dd>{{ sim.transactions.length }}</dd>
         </div>
-        <div>
-          <dt i18n="mempool.simulate.fact-fee">Total fee</dt>
-          <dd>
-            {{ sats(sim.packageFeeSats) }}
-            <span class="unit" *ngIf="sim.packageFeeSats !== null" i18n="mempool.simulate.unit-sat">sat</span>
-          </dd>
-        </div>
-        <div>
-          <dt i18n="mempool.simulate.fact-vsize">Virtual size</dt>
-          <dd>{{ vsize(sim.packageVsize) }} <span class="unit" i18n="mempool.simulate.unit-vb">vB</span></dd>
-        </div>
-        <div>
-          <dt i18n="mempool.simulate.fact-shape">Shape</dt>
-          <dd>
-            <ng-container *ngIf="sim.connected" i18n="mempool.simulate.shape-connected">
-              One connected package
-            </ng-container>
-            <ng-container *ngIf="!sim.connected" i18n="mempool.simulate.shape-separate">
-              Separate transactions, not one package
-            </ng-container>
-          </dd>
-        </div>
       </dl>
+      <a class="btn btn-primary go" *ngIf="v.tone === 'yes'" [routerLink]="['/tx/push' | relativeUrl]" i18n="mempool.simulate.send">Go to send</a>
     </section>
 
-    <section class="queue" *ngIf="sim.queuePosition as position">
-      <h2 i18n="mempool.simulate.queue-heading">Where it would sit</h2>
-      <p i18n="mempool.simulate.queue-body">
-        At {{ exactRate(position.feerate) }} sat/vB, {{ vsize(position.vsizeAhead) }}
-        virtual bytes of mempool pay better than this package's best group.
-        That is {{ blocks(position.vsizeAhead) }} full blocks of work ahead of it.
-      </p>
-      <p class="field-help" i18n="mempool.simulate.queue-caveat">
-        A projection from the mempool this node holds right now, and nothing
-        more. The mempool changes, and a miner is free to build any block they
-        like.
-      </p>
-    </section>
+    <details class="all">
+      <summary i18n="mempool.simulate.all">Details</summary>
 
-    <section class="replacement" *ngIf="sim.replacement as rbf">
-      <h2 i18n="mempool.simulate.replacement-heading">What it would replace</h2>
-      <dl class="facts">
-        <div>
-          <dt i18n="mempool.simulate.fact-evicted">Transactions evicted</dt>
-          <dd>{{ rbf.evictedTxids.length }}</dd>
-        </div>
-        <div>
-          <dt i18n="mempool.simulate.fact-evicted-fee">Fees they pay</dt>
-          <dd>{{ sats(rbf.evictedFeeSats) }} <span class="unit">sat</span></dd>
-        </div>
-        <div>
-          <dt i18n="mempool.simulate.fact-required">Fee required</dt>
-          <dd>{{ sats(rbf.requiredFeeSats) }} <span class="unit">sat</span></dd>
-        </div>
-        <div>
-          <dt i18n="mempool.simulate.fact-shortfall">Short by</dt>
-          <dd>
-            <ng-container *ngIf="rbf.incompleteReason === null">
-              {{ sats(rbf.shortfallSats) }} <span class="unit">sat</span>
-            </ng-container>
-            <span class="unnamed" *ngIf="rbf.incompleteReason">{{ rbf.incompleteReason }}</span>
-          </dd>
-        </div>
-      </dl>
-      <p class="field-help" i18n="mempool.simulate.replacement-rule">
-        A replacement pays for everything it evicts, plus the relay cost of its
-        own size at this node's incremental rate. Descendants go with their
-        parent, because they spend outputs that would stop existing.
-      </p>
-
-      <table class="table table-sm record-table">
-        <caption class="sr-only" i18n="mempool.simulate.conflict-caption">
-          Every outpoint two transactions both want, and the transaction that has it.
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col" i18n="mempool.simulate.col-outpoint">Outpoint</th>
-            <th scope="col" i18n="mempool.simulate.col-wanted-by">Wanted by</th>
-            <th scope="col" i18n="mempool.simulate.col-held-by">Already held by</th>
-            <th scope="col" class="numeric" i18n="mempool.simulate.col-goes">Goes with it</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let conflict of sim.conflicts; trackBy: trackByOutpoint">
-            <th scope="row"><code>{{ short(conflict.outpoint) }}</code></th>
-            <td><code>{{ short(conflict.candidateTxid) }}</code></td>
-            <td>
-              <a [routerLink]="['/tx' | relativeUrl, conflict.incumbentTxid]">
-                <code>{{ short(conflict.incumbentTxid) }}</code>
-              </a>
-            </td>
-            <td class="numeric">{{ conflict.evictedTxids.length }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section class="members">
-      <h2 i18n="mempool.simulate.members-heading">Each transaction</h2>
-      <table class="table table-sm record-table">
+      <section class="members">
+        <h3 i18n="mempool.simulate.members-heading">Each transaction</h3>
+        <table tabindex="0" class="table table-sm record-table">
         <caption class="sr-only" i18n="mempool.simulate.members-caption">
           Every transaction in the package, with the node verdict and the group it falls in.
         </caption>
@@ -184,21 +113,50 @@
           </tr>
         </tbody>
       </table>
+      </section>
 
-      <p class="field-help" *ngIf="sim.transactions.length && !sim.chunks.length"
-        i18n="mempool.simulate.no-groups">
-        No grouping is shown, because at least one fee in this package is not
-        known here and a group's rate is a sum.
-      </p>
-    </section>
+      <section class="replacement" *ngIf="sim.replacement as rbf">
+        <h3 i18n="mempool.simulate.replacement-heading">What it would replace</h3>
+        <dl class="facts">
+          <div><dt i18n="mempool.simulate.fact-evicted">Replaced</dt><dd>{{ rbf.evictedTxids.length }}</dd></div>
+          <div><dt i18n="mempool.simulate.fact-evicted-fee">Fees they pay</dt><dd>{{ sats(rbf.evictedFeeSats) }} sat</dd></div>
+          <div><dt i18n="mempool.simulate.fact-required">Fee needed</dt><dd>{{ sats(rbf.requiredFeeSats) }} sat</dd></div>
+          <div>
+            <dt i18n="mempool.simulate.fact-shortfall">Short by</dt>
+            <dd *ngIf="rbf.incompleteReason === null">{{ sats(rbf.shortfallSats) }} sat</dd>
+            <dd *ngIf="rbf.incompleteReason !== null">{{ rbf.incompleteReason }}</dd>
+          </div>
+        </dl>
+        <table tabindex="0" class="table table-sm record-table">
+        <caption class="sr-only" i18n="mempool.simulate.conflict-caption">
+          Every outpoint two transactions both want, and the transaction that has it.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" i18n="mempool.simulate.col-outpoint">Outpoint</th>
+            <th scope="col" i18n="mempool.simulate.col-wanted-by">Wanted by</th>
+            <th scope="col" i18n="mempool.simulate.col-held-by">Already held by</th>
+            <th scope="col" class="numeric" i18n="mempool.simulate.col-goes">Goes with it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let conflict of sim.conflicts; trackBy: trackByOutpoint">
+            <th scope="row"><code>{{ short(conflict.outpoint) }}</code></th>
+            <td><code>{{ short(conflict.candidateTxid) }}</code></td>
+            <td>
+              <a [routerLink]="['/tx' | relativeUrl, conflict.incumbentTxid]">
+                <code>{{ short(conflict.incumbentTxid) }}</code>
+              </a>
+            </td>
+            <td class="numeric">{{ conflict.evictedTxids.length }}</td>
+          </tr>
+        </tbody>
+      </table>
+      </section>
 
-    <section class="groups" *ngIf="sim.chunks.length">
-      <h2 i18n="mempool.simulate.groups-heading">How it would be mined</h2>
-      <p class="field-help" i18n="mempool.simulate.groups-note">
-        A miner takes a group whole or not at all, at the rate of the group
-        rather than of any transaction in it. Best rate first.
-      </p>
-      <table class="table table-sm record-table">
+      <section class="groups" *ngIf="sim.chunks.length">
+        <h3 i18n="mempool.simulate.groups-heading">Mined together</h3>
+        <table tabindex="0" class="table table-sm record-table">
         <caption class="sr-only" i18n="mempool.simulate.groups-caption">
           Each group the package would be mined as, with its rate and size.
         </caption>
@@ -221,22 +179,7 @@
           </tr>
         </tbody>
       </table>
-    </section>
+      </section>
+    </details>
   </ng-container>
-
-  <section class="boundary">
-    <h2 i18n="mempool.simulate.boundary-heading">What this page will not do</h2>
-    <ul>
-      <li i18n="mempool.simulate.boundary-broadcast">
-        It does not broadcast.
-      </li>
-      <li i18n="mempool.simulate.boundary-sign">It cannot sign, and refuses anything that looks like key material.</li>
-      <li i18n="mempool.simulate.boundary-guarantee">
-        It does not promise confirmation.
-      </li>
-      <li i18n="mempool.simulate.boundary-guess">
-        It does not guess unknown fees.
-      </li>
-    </ul>
-  </section>
 </div>

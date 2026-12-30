@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -26,95 +26,112 @@ const DIGEST = /^[0-9a-f]{64}$/i;
   standalone: true,
   imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
   template: `
-    <div class="container-xl py-4">
-      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
-          <h1 class="h2 mb-1">Stamp a file</h1>
-          <p class="text-muted mb-0">The file is hashed here; only its SHA-256 is sent to the calendars.</p>
+    <div class="container-xl stamp">
+      <div class="top"><h1 i18n="@@mempool.stamp.stamp-file">Stamp a file</h1><a [routerLink]="'/tools/timestamp' | relativeUrl" i18n="@@mempool.stamp.all-tools">All timestamp tools</a></div>
+
+      <section class="card" *ngIf="closed">
+        <div class="verdict"><img src="/resources/universe/brands/opentimestamps.png" width="64" height="64" alt=""><div><h2 i18n="@@mempool.stamp.not-open">Not open here yet</h2><p i18n="@@mempool.stamp.free">You can stamp for free at OpenTimestamps.</p></div></div>
+        <div class="go"><a class="btn btn-primary" href="https://opentimestamps.org" target="_blank" rel="noopener noreferrer"><span i18n="@@mempool.stamp.open-ots">Open OpenTimestamps</span><span class="visually-hidden" i18n="@@mempool.stamp.new-tab"> (opens a new tab)</span></a><a class="btn btn-outline-secondary" [routerLink]="'/tools/timestamp/verify' | relativeUrl" i18n="@@mempool.stamp.check-ts">Check a timestamp</a></div>
+      </section>
+
+      <section class="card drop" *ngIf="!closed && !stampResult" [class.over]="over" (dragover)="$event.preventDefault(); over = true" (dragleave)="over = false" (drop)="drop($event)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4" /></svg>
+        <h2>{{ fileName || words.prove }}</h2>
+        <p role="status">{{ hashing ? words.reading : fileName ? (fileSize | number) + ' bytes' : words.stays }}</p>
+        <div class="go">
+          <label class="btn btn-outline-primary">{{ fileName ? words.another : words.choose }}<input id="ots-file" class="visually-hidden" type="file" (change)="hashFile($event)" [disabled]="hashing || stamping"></label>
+          <button type="button" class="btn btn-primary" (click)="stamp()" [disabled]="stamping || hashing || !digestValid">{{ stamping ? words.stamping : words.stamp }}</button>
         </div>
-        <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
-      </div>
+        <p class="hint" role="alert" *ngIf="loadError">{{ loadError }}</p>
+        <details>
+          <summary i18n="@@mempool.stamp.paste-hash">Paste a hash instead</summary>
+          <label for="ots-digest"><span i18n="@@mempool.stamp.sha">SHA-256 hash</span><input id="ots-digest" [(ngModel)]="digest" (ngModelChange)="digestEdited()" autocomplete="off" autocapitalize="off" spellcheck="false" [attr.aria-invalid]="digest && !digestValid ? true : null"></label>
+          <p *ngIf="digest && !digestValid" i18n="@@mempool.stamp.64">It has 64 letters and numbers.</p>
+        </details>
+      </section>
 
-      <p class="text-muted" role="alert" *ngIf="loadError">{{ loadError }}</p>
-      <p class="small text-muted" role="note">Network: {{ api.network }}</p>
-
-      <div class="row g-4">
-        <div class="col-lg-6">
-          <div class="card p-3">
-            <div class="mb-3">
-              <label for="ots-file" class="form-label">File</label>
-              <input id="ots-file" type="file" class="form-control" (change)="hashFile($event)" [disabled]="hashing || stamping">
-              <p class="small text-muted mt-2 mb-0" *ngIf="hashing" role="status">Hashing {{ fileName }}…</p>
-              <p class="small text-muted mt-2 mb-0" *ngIf="!hashing && fileName">{{ fileName }}, {{ fileSize | number }} bytes</p>
-            </div>
-            <div class="mb-3">
-              <label for="ots-digest" class="form-label">SHA-256 hash</label>
-              <input id="ots-digest" type="text" class="form-control font-monospace" placeholder="64 hexadecimal characters"
-                [(ngModel)]="digest" (ngModelChange)="digestEdited()" autocomplete="off" spellcheck="false" [attr.aria-invalid]="digest && !digestValid ? true : null">
-              <p class="small text-muted mt-2 mb-0" *ngIf="digest && !digestValid">A SHA-256 hash has 64 hexadecimal characters.</p>
-            </div>
-            <button class="btn btn-primary w-100" (click)="stamp()" [disabled]="stamping || hashing || !digestValid">
-              {{ stamping ? 'Stamping…' : 'Stamp file' }}
-            </button>
-          </div>
+      <section class="card" *ngIf="stampResult" role="status" aria-live="polite">
+        <div class="verdict" [class.verified]="upgrade?.verified">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path [attr.d]="upgrade?.verified ? 'm7.500 12.500 3 3 6-7' : 'M12 6.500V12l3.500 2'" /></svg>
+          <div><h2>{{ upgrade?.verified ? words.isIn : words.waits }}</h2><p>{{ upgrade?.verified ? words.existed + ' ' + (upgrade.verification?.earliest_proven_time_utc | date: 'd MMMM y': 'UTC') : words.hours }}</p></div>
         </div>
-
-        <div class="col-lg-6">
-          <div class="card p-3 h-100" *ngIf="stampResult; else empty" role="status" aria-live="polite">
-            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-              <h2 class="h5 mb-0">{{ upgrade?.verified ? 'In Bitcoin' : 'Stamped, waiting' }}</h2>
-              <span class="badge" [class.badge-success]="upgrade?.verified" [class.badge-warning]="!upgrade?.verified">
-                {{ upgrade?.verified ? 'Confirmed' : 'Waiting' }}
-              </span>
-            </div>
-
-            <dl class="row mb-3 small" *ngIf="upgrade?.verified">
-              <dt class="col-sm-4 text-muted">Block</dt>
-              <dd class="col-sm-8 fw-bold">{{ upgrade?.verification?.earliest_proven_block_height }}</dd>
-              <dt class="col-sm-4 text-muted">Block time</dt>
-              <dd class="col-sm-8">{{ upgrade?.verification?.earliest_proven_time_utc | date:'medium' }}</dd>
-              <dt class="col-sm-4 text-muted">Block hash</dt>
-              <dd class="col-sm-8 font-monospace text-break">{{ upgrade?.verification?.bitcoin_block_hash }}</dd>
-            </dl>
-
-            <ul class="list-unstyled mb-3 small">
-              <li *ngFor="let calendar of calendarRows" class="d-flex align-items-center gap-2 py-1">
-                <span class="status-dot" [class.dot-ok]="calendar.status === 'verified'" [class.dot-wait]="calendar.status === 'pending' || calendar.status === 'upgraded'" [class.dot-bad]="calendar.status === 'unreachable'" aria-hidden="true"></span>
-                <span class="flex-grow-1">{{ calendar.calendar_id }}</span>
-                <span class="text-muted">{{ calendarLabel(calendar.status) }}</span>
-              </li>
-            </ul>
-
-            <label for="ots-proof-out" class="form-label small text-muted mb-1">Proof (.ots, base64)</label>
-            <textarea id="ots-proof-out" class="form-control font-monospace small mb-3" rows="4" readonly [value]="currentProof"></textarea>
-
-            <div class="d-flex flex-wrap gap-2">
-              <button class="btn btn-outline-primary btn-sm" type="button" (click)="checkAttestation()" [disabled]="upgrading || upgrade?.verified">
-                {{ upgrading ? 'Checking…' : 'Check again' }}
-              </button>
-              <button class="btn btn-outline-secondary btn-sm" type="button" (click)="copyProof()">{{ copied ? 'Copied' : 'Copy proof' }}</button>
-              <a class="btn btn-outline-secondary btn-sm" [href]="proofHref" [download]="proofFileName">Download .ots</a>
-            </div>
-            <p class="small text-muted mt-3 mb-0" *ngIf="!upgrade?.verified">Usually confirmed within hours. Keep the proof: it is the only copy.</p>
-            <p class="small text-muted mt-2 mb-0" *ngIf="upgradeNote">{{ upgradeNote }}</p>
-          </div>
-          <ng-template #empty>
-            <div class="card p-4 h-100 d-flex justify-content-center text-center">
-              <p class="text-muted mb-0">Choose a file or paste its SHA-256 hash.</p>
-            </div>
-          </ng-template>
+        <p class="hint" i18n="@@mempool.stamp.only-copy">Save the proof now. It is the only copy.</p>
+        <div class="go">
+          <a class="btn btn-primary" [href]="proofHref" [download]="proofFileName" i18n="@@mempool.stamp.save-proof">Save the proof</a>
+          <button type="button" class="btn btn-outline-primary" *ngIf="!upgrade?.verified" (click)="checkAttestation()" [disabled]="upgrading">{{ upgrading ? words.busy : words.isBlock }}</button>
+          <a class="btn btn-outline-primary" *ngIf="upgrade?.verified" [routerLink]="['/block' | relativeUrl, upgrade.verification?.bitcoin_block_hash]"><img src="/resources/universe/chains/bitcoin.svg" width="24" height="24" alt=""><span i18n="@@mempool.stamp.block-n">Block {{ upgrade.verification?.earliest_proven_block_height | number }}</span></a>
+          <button type="button" class="btn btn-outline-secondary" (click)="another()" i18n="@@mempool.stamp.stamp-another">Stamp another</button>
         </div>
-      </div>
+        <p class="hint" *ngIf="upgradeNote">{{ upgradeNote }}</p>
+        <details>
+          <summary i18n="@@mempool.common.details">Details</summary>
+          <dl>
+            <dt i18n="@@mempool.stamp.file-hash">File hash</dt><dd>{{ digest }}</dd>
+            <ng-container *ngFor="let calendar of calendarRows"><dt>{{ calendar.calendar_id }}</dt><dd>{{ calendarLabel(calendar.status) }}</dd></ng-container>
+            <ng-container *ngIf="upgrade?.verified"><dt i18n="@@mempool.stamp.block-hash">Block hash</dt><dd>{{ upgrade.verification?.bitcoin_block_hash }}</dd></ng-container>
+            <dt i18n="@@mempool.stamp.network">Network</dt><dd>{{ api.network }}</dd>
+          </dl>
+          <label for="ots-proof-out"><span i18n="@@mempool.stamp.as-text">Proof as text</span><textarea id="ots-proof-out" rows="4" readonly [value]="currentProof"></textarea></label>
+          <button type="button" class="btn btn-outline-secondary" (click)="copyProof()">{{ copied ? words.copied : words.copy }}</button>
+        </details>
+      </section>
     </div>
   `,
   styles: [`
-    .status-dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--u-state-neutral, #999); }
-    .dot-ok { background: var(--u-state-proven); }
-    .dot-wait { background: var(--u-state-pending); }
-    .dot-bad { background: var(--u-state-unavailable, #c0392b); }
+    .stamp { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(760px, 66.5905vw, 1026px); padding-bottom: 4rem; padding-top: 2rem; }
+    .top { align-items: center; display: flex; flex-wrap: wrap; gap: 0 1.5rem; justify-content: space-between; margin-bottom: 1rem; }
+    .top a { align-items: center; color: inherit; display: inline-flex; min-height: 44px; text-decoration: underline; }
+    h1 { font-weight: 700; margin: 0; }
+    h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
+    p { margin: 0; }
+    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: block; margin-bottom: 1rem; padding: 1.25rem; }
+    .drop { border: 2px dashed var(--u-border-strong); text-align: center; }
+    .drop.over { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+    .slot { align-items: center; border: 2px solid transparent; border-radius: var(--u-radius-md); display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; max-width: 240px; min-width: 0; padding: 12px 8px; }
+    .slot span { color: var(--u-text-secondary); max-width: 100%; overflow-wrap: anywhere; }
+    .slot.full { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+    .slot.full span { color: var(--u-text-primary); }
+    svg { fill: none; flex: none; height: 56px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 56px; }
+    .go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
+    .btn { align-items: center; display: inline-flex; flex: 1 1 10rem; justify-content: center; margin: 0; min-height: 48px; position: relative; }
+    .btn:focus-within, .btn:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+    .hint { font-weight: 600; margin-top: 1rem; }
+    details { text-align: left; }
+    details p { margin: 0.25rem 0; overflow-wrap: anywhere; }
+    summary { align-items: center; cursor: pointer; display: inline-flex; margin-top: 0.75rem; min-height: 44px; text-decoration: underline; }
+    details label { display: flex; flex-direction: column; gap: 4px; margin: 0 0 1rem; }
+    textarea, #ots-digest { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; padding: 8px 12px; width: 100%; }
+    .verdict { align-items: center; display: flex; gap: 1rem; }
+    .verdict svg { stroke: var(--u-text-secondary); }
+    .verdict.verified svg { stroke: var(--u-state-proven); }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+    .verdict img { border-radius: 14px; }
+    .drop > svg { margin-bottom: .5rem; }
+    .drop h2 { overflow-wrap: anywhere; }
+    .btn img { margin-right: 8px; }
+    .btn + .btn { margin-left: 0; }
   `],
 })
-export class OpenTimestampsStampComponent implements OnDestroy {
+export class OpenTimestampsStampComponent implements OnDestroy, OnInit {
+  /** Words the template chooses between. */
+  readonly words = {
+    prove: $localize`:@@mempool.stamp.prove:Prove a file exists today`,
+    reading: $localize`:@@mempool.stamp.reading:Reading…`,
+    stays: $localize`:@@mempool.stamp.stays:It stays on this device.`,
+    another: $localize`:@@mempool.stamp.another:Choose another`,
+    choose: $localize`:@@mempool.stamp.choose:Choose a file`,
+    stamping: $localize`:@@mempool.stamp.stamping:Stamping…`,
+    stamp: $localize`:@@mempool.stamp.stamp-it:Stamp it`,
+    isIn: $localize`:@@mempool.stamp.is-in:In Bitcoin`,
+    waits: $localize`:@@mempool.stamp.waits:Stamped, waiting`,
+    existed: $localize`:@@mempool.stamp.existed:It existed by`,
+    hours: $localize`:@@mempool.stamp.hours:Usually in a block within hours.`,
+    isBlock: $localize`:@@mempool.stamp.is-block:Is it in a block?`,
+    copy: $localize`:@@mempool.stamp.copy-proof:Copy proof`,
+    busy: $localize`:@@mempool.real.busy:Checking…`,
+    copied: $localize`:@@mempool.common.copied:Copied`,
+  };
   public digest = '';
   public fileName = '';
   public fileSize = 0;
@@ -126,9 +143,13 @@ export class OpenTimestampsStampComponent implements OnDestroy {
   public upgrade: TimestampUpgradeResult | null = null;
   public upgradeNote: string | null = null;
   public loadError: string | null = null;
+  public over = false;
+  /** True only when the server says it has no calendar to stamp with. */
+  public closed = false;
   /** Bumped on every file choice or digest edit; a late hash result for an older input is dropped. */
   private selection = 0;
   private readonly networkSubscription: Subscription;
+  private calendarSubscription?: Subscription;
 
   constructor(public api: OpenTimestampsApiService, private stateService: StateService) {
     // A result belongs to the network it was stamped on. A switch clears the
@@ -136,8 +157,25 @@ export class OpenTimestampsStampComponent implements OnDestroy {
     this.networkSubscription = this.stateService.networkChanged$.pipe(distinctUntilChanged()).subscribe(() => this.reset());
   }
 
+  public ngOnInit(): void {
+    this.calendarSubscription = this.api.getCalendars$().subscribe({ next: calendars => { this.closed = calendars.length === 0; }, error: () => { this.closed = false; } });
+  }
+
+  public drop(event: DragEvent): void {
+    event.preventDefault();
+    this.over = false;
+    const file = event.dataTransfer?.files?.[0];
+    if (file && !this.hashing && !this.stamping) { void this.take(file); }
+  }
+
+  public another(): void {
+    this.digest = '';
+    this.digestEdited();
+  }
+
   public ngOnDestroy(): void {
     this.networkSubscription.unsubscribe();
+    this.calendarSubscription?.unsubscribe();
   }
 
   public get digestValid(): boolean {
@@ -166,10 +204,10 @@ export class OpenTimestampsStampComponent implements OnDestroy {
 
   public calendarLabel(status: string): string {
     switch (status) {
-      case 'verified': return 'anchored';
-      case 'upgraded': return 'answered, not verified';
-      case 'pending': return 'promised';
-      default: return 'did not answer';
+      case 'verified': return $localize`:@@mempool.stamp.l-in:in a block`;
+      case 'upgraded': return $localize`:@@mempool.stamp.l-answered:answered, not verified`;
+      case 'pending': return $localize`:@@mempool.stamp.l-promised:promised`;
+      default: return $localize`:@@mempool.stamp.l-silent:did not answer`;
     }
   }
 
@@ -199,7 +237,10 @@ export class OpenTimestampsStampComponent implements OnDestroy {
   public async hashFile(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
-    if (!file) return;
+    if (file) { await this.take(file); }
+  }
+
+  private async take(file: File): Promise<void> {
     const selection = ++this.selection;
     this.hashing = true;
     this.fileName = file.name;
@@ -217,7 +258,7 @@ export class OpenTimestampsStampComponent implements OnDestroy {
       this.fileName = '';
       this.fileSize = 0;
       this.digest = '';
-      this.loadError = 'The file could not be read and hashed in this browser. Choose it again, or paste its SHA-256 digest.';
+      this.loadError = $localize`:@@mempool.stamp.unread:This file could not be read. Choose it again.`;
     } finally {
       if (selection === this.selection) this.hashing = false;
     }
@@ -260,7 +301,7 @@ export class OpenTimestampsStampComponent implements OnDestroy {
         if (this.api.network !== network || !this.stampResult && !this.upgrade) return;
         this.upgrade = res;
         if (!res.verified) {
-          this.upgradeNote = res.upgraded ? 'A calendar answered, but the attestation did not verify: ' + (res.verification.errors[0] ?? res.status) : 'No calendar has anchored this digest yet.';
+          this.upgradeNote = res.upgraded ? $localize`:@@mempool.stamp.not-verified:We got an answer, but it did not verify. Try again later.` : $localize`:@@mempool.stamp.not-in-yet:Not in a block yet. Try again later.`;
         }
       },
       error: err => {

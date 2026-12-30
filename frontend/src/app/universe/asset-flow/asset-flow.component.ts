@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges } f
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, map, of, startWith } from 'rxjs';
 import { groupIntegerDigits, presentQuantity } from '@app/universe/asset-summary/asset-summary.presentation';
+import { AssetDestination, assetDestination } from '@app/universe/asset-name/asset-destination';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import {
   ExplorerAssetAction,
@@ -67,19 +68,19 @@ export class AssetFlowComponent implements OnChanges {
   /** Truthful evidence chip for the whole section. */
   evidenceLabel(flow: ExplorerTransactionAssetFlow): string {
     if (flow.status === 'mempool-candidate') {
-      return $localize`:@@universe.flow.pending:Awaiting confirmation for complete protocol analysis`;
+      return $localize`:@@universe.flow.pending:Waiting for a block`;
     }
     if (!flow.complete) {
       if (flow.unknownAttachmentCount > 0) {
-        return $localize`:@@universe.flow.incomplete-count:Evidence incomplete: ${flow.unknownAttachmentCount}:count: outpoints unresolved`;
+        return $localize`:@@universe.flow.incomplete-count:Coins not checked: ${flow.unknownAttachmentCount}:count:`;
       }
       // Say which side is proven when the only gap is discarded inventory.
       if (this.limitedByCoverage(flow)) {
-        return $localize`:@@universe.flow.outputs-proven:Outputs proven, inputs no longer retained by the authority`;
+        return $localize`:@@universe.flow.outputs-proven:What comes out is checked`;
       }
-      return $localize`:@@universe.flow.incomplete:Protocol evidence incomplete`;
+      return $localize`:@@universe.flow.incomplete:Partly checked`;
     }
-    return $localize`:@@universe.flow.complete:Complete evidence`;
+    return $localize`:@@universe.flow.complete:Checked`;
   }
 
   evidenceKind(flow: ExplorerTransactionAssetFlow): string {
@@ -115,7 +116,7 @@ export class AssetFlowComponent implements OnChanges {
       // The chip above already says the evidence is incomplete. Repeating it
       // here told the reader nothing new; what they need is what that means
       // for this transaction, which is that absence has not been proven.
-      return $localize`:@@universe.flow.empty-incomplete:No supported assets were found, but the authority cannot prove there are none`;
+      return $localize`:@@universe.flow.empty-incomplete:None found. There may be some we could not check.`;
     }
     return $localize`:@@universe.flow.empty-proven:No supported assets detected on this transaction`;
   }
@@ -126,12 +127,12 @@ export class AssetFlowComponent implements OnChanges {
       return $localize`:@@universe.flow.coinbase:Coinbase transaction: no inputs to spend`;
     }
     if (this.limitedByCoverage(flow)) {
-      return $localize`:@@universe.flow.inputs-out-of-coverage:The asset authority keeps no inventory for outputs that have already been spent, so what these inputs carried is not proven here`;
+      return $localize`:@@universe.flow.inputs-out-of-coverage:These coins are already spent, so we do not know what they carried`;
     }
     if (flow.complete) {
       return $localize`:@@universe.flow.inputs-clean:No supported assets on the inputs`;
     }
-    return $localize`:@@universe.flow.inputs-unproven:Input evidence incomplete: the authority no longer retains what these inputs carried`;
+    return $localize`:@@universe.flow.inputs-unproven:We do not know what these coins carried`;
   }
 
   isEmpty(flow: ExplorerTransactionAssetFlow): boolean {
@@ -181,15 +182,15 @@ export class AssetFlowComponent implements OnChanges {
       const phrases = [...actionCounts.entries()].map(
         ([type, count]) => `${count} ${this.actionLabel({ actionType: type } as ExplorerAssetAction).toLowerCase()}`,
       );
-      core = $localize`:@@universe.flow.summary-actions:The asset authority reports ${phrases.join(', ')}:actions: in this transaction.`;
+      core = $localize`:@@universe.flow.summary-actions:This transaction has ${phrases.join(', ')}:actions:.`;
     } else if (outputs > 0) {
-      core = $localize`:@@universe.flow.summary-positions:This transaction places assets on ${outputs}:outputs: of its outputs. The authority reported no named protocol action for them.`;
+      core = $localize`:@@universe.flow.summary-positions:This transaction puts assets on ${outputs}:outputs: of its outputs.`;
     } else if (inputs > 0) {
-      core = $localize`:@@universe.flow.summary-inputs-only:This transaction spends outputs that carried assets. The authority reported nothing attached to its outputs.`;
+      core = $localize`:@@universe.flow.summary-inputs-only:It spends coins that carried assets. None were found on what comes out.`;
     } else if (flow.complete) {
       core = $localize`:@@universe.flow.summary-none:No supported protocol asset is involved in this transaction.`;
     } else {
-      core = $localize`:@@universe.flow.summary-unproven:What this transaction does with protocol assets is not proven here.`;
+      core = $localize`:@@universe.flow.summary-unproven:We do not know yet if assets move here.`;
     }
 
     if (flow.status === 'mempool-candidate') {
@@ -202,6 +203,11 @@ export class AssetFlowComponent implements OnChanges {
       return core + ' ' + $localize`:@@universe.flow.summary-orphaned:The block that contained it is no longer part of the chain.`;
     }
     return core;
+  }
+
+  /** Where the named asset itself can be opened. */
+  destination(asset: ExplorerAssetRef | undefined, flow: ExplorerTransactionAssetFlow): AssetDestination | null {
+    return assetDestination(asset, flow.chain, flow.network);
   }
 
   /** Route to the dedicated page for the output a position sits on. */
@@ -298,7 +304,7 @@ export class AssetFlowComponent implements OnChanges {
   evidenceTitle(position: ExplorerOutpointPosition): string {
     const authority = position.evidence?.authorityId ?? 'unknown';
     const coverage = position.evidence?.coverage ?? 'unknown';
-    return $localize`:@@universe.flow.evidence-title:Authority ${authority}:authority:, coverage ${coverage}:coverage:`;
+    return $localize`:@@universe.flow.evidence-title:Source ${authority}:authority:, coverage ${coverage}:coverage:`;
   }
 
   /** Positions whose authority cannot prove absence are visually marked. */
@@ -379,7 +385,7 @@ export class AssetFlowComponent implements OnChanges {
   outputsNote(flow: ExplorerTransactionAssetFlow): string {
     return flow.complete
       ? $localize`:@@universe.flow.outputs-clean:No supported assets on the outputs`
-      : $localize`:@@universe.flow.outputs-unproven:No supported assets were found on the outputs, but the evidence is incomplete, so this is not proof there are none`;
+      : $localize`:@@universe.flow.outputs-unproven:None found on what comes out. There may be some we could not check.`;
   }
 
   trackAction(index: number, action: ExplorerAssetAction): string {

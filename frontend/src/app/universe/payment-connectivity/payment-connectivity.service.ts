@@ -46,7 +46,7 @@ export interface PaymentConnectivityOverview {
   total_products: number;
   active_relays: number;
   verified_zaps_count: number;
-  featured_products: PaymentProduct[];
+  products: PaymentProduct[];
   relays: NwcRelay[];
   lnurl_providers: LnurlEndpoint[];
 }

@@ -67,8 +67,8 @@ describe('block asset view', () => {
       ],
     }));
     expect(notices.map((notice) => notice.text)).toEqual([
-      'Asset activity is partially indexed. 2 protocol sources are currently unavailable.',
-      expect.stringContaining('1 supported protocols cannot be read by block yet'),
+      'Protocols not read: 2',
+      'Protocols not shown by block yet: 1',
     ]);
   });
 
@@ -76,7 +76,7 @@ describe('block asset view', () => {
     const notices = coverageNotices(summary({ completeness: 'partial', unresolvedOutputsAtomic: '13449' }));
     expect(notices).toContainEqual({
       tone: 'warning',
-      text: '13,449 outputs of this block could not be checked because an asset authority did not answer. Assets on them may be missing from this page.',
+      text: 'Coins not checked: 13,449. They may carry assets.',
     });
   });
 

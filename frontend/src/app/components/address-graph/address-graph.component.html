@@ -1,16 +1,11 @@
 <app-indexing-progress *ngIf="!widget"></app-indexing-progress>
 
-<div class="small text-secondary mb-2" aria-live="polite">
-  Loaded {{ loadedCount }}<ng-container *ngIf="expectedCount !== null"> of {{ expectedCount }}</ng-container> confirmed transactions.
-  {{ historyComplete ? 'Complete at observed index checkpoint.' : 'Partial history; ranges show loaded transactions only.' }}
-  <span *ngIf="checkpoint" [title]="checkpoint">Checkpoint {{ checkpoint.slice(0, 12) }}...</span>
-  <span *ngIf="addressSummary$">Chart not available yet.</span>
-  <span *ngIf="canLoadEarlier"> Each earlier page is limited to 5,000 transactions and 20 seconds.</span>
-  <button *ngIf="canLoadEarlier" type="button" class="btn btn-sm btn-outline-secondary ms-2" [disabled]="isLoading" (click)="loadEarlier()">{{ historyError ? 'Retry earlier history' : 'Load earlier' }}</button>
-  <button *ngIf="!addressSummary$" type="button" class="btn btn-sm btn-outline-secondary ms-2" [disabled]="isLoading" (click)="reloadHistory()">Reload history</button>
-  <p *ngIf="historyError" class="text-warning" role="status">{{ historyError }}</p>
-  <p *ngIf="isPricing">Loading historical USD estimates...</p>
-  <p *ngIf="fiatError" class="text-warning" role="status">{{ fiatError }} <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="isPricing" (click)="retryFiat()">Retry USD prices</button></p>
+<div *ngIf="!addressSummary$ || fiatError" class="small text-secondary mb-2" aria-live="polite">
+  <ng-container *ngIf="!addressSummary$">
+    <span *ngIf="loadedCount" [title]="checkpoint || ''">{{ read(loadedCount, expectedCount) }}</span>
+    <button *ngIf="canLoadEarlier || historyError || error" type="button" class="btn btn-sm btn-outline-secondary ms-2" [disabled]="isLoading" (click)="canLoadEarlier ? loadEarlier() : reloadHistory()">{{ historyError || error ? say.again : say.earlier }}</button>
+  </ng-container>
+  <p *ngIf="fiatError" role="status"><ng-container i18n="@@mempool.graph.no-usd">No dollar prices right now.</ng-container>&ngsp;<button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="isPricing" (click)="retryFiat()" i18n="@@mempool.common.retry">Retry</button></p>
 </div>
 <div [class.full-container]="!widget">
   <ng-container *ngIf="!error">
@@ -23,7 +18,7 @@
   </ng-container>
   <ng-container *ngIf="error">
     <div class="error-wrapper">
-      <p class="error">{{ error }}</p>
+      <p class="error" i18n="@@mempool.common.off">Not available right now.</p>
     </div>
   </ng-container>
 

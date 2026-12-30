@@ -27,6 +27,7 @@ import { ThemeService } from '@app/services/theme.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MempoolBlocksComponent implements OnInit, OnChanges, OnDestroy {
+  upcoming(place: number): string { return $localize`:@@mempool.next.place:Next block ${place}:n:`; }
   @Input() minimal: boolean = false;
   @Input() blockWidth: number = 125;
   @Input() containerWidth: number = null;

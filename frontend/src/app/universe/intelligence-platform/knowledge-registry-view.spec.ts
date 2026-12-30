@@ -24,19 +24,19 @@ describe('Knowledge Registry actual template, controlled evidence only',()=>{
   }
   it('opens actual reference_uri citation and preserves provisional/ownership disclosure',()=>{
     const fixture=render();const element=fixture.nativeElement as HTMLElement;
-    const evidenceButton=Array.from(element.querySelectorAll('button')).find(b=>b.textContent?.trim()==='Sources');expect(evidenceButton).toBeTruthy();evidenceButton!.click();fixture.detectChanges();
+    const evidenceButton=Array.from(element.querySelectorAll('button')).find(b=>b.textContent?.includes('Controlled provisional label'));expect(evidenceButton).toBeTruthy();evidenceButton!.click();fixture.detectChanges();
     const link=element.querySelector('a[href="https://example.test/disclosure"]');expect(link?.getAttribute('rel')).toContain('noopener');
     expect(element.textContent).toContain('Provisional');
   });
   it('renders non-web references as inert text',()=>{
     const fixture=render('urn:controlled:proof');
-    Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find(b=>b.textContent?.trim()==='Sources')!.click();fixture.detectChanges();
+    Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find(b=>b.textContent?.includes('Controlled provisional label'))!.click();fixture.detectChanges();
     const element=fixture.nativeElement as HTMLElement;expect(element.textContent).toContain('urn:controlled:proof');expect(element.querySelector('a[href^="urn:"]')).toBeNull();
   });
   it('discloses an uncited pool definition and renders no invented citation link',()=>{
     const fixture=render('',false,true);const element=fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('Controlled provisional label');
-    Array.from(element.querySelectorAll('button')).find(b=>b.textContent?.trim()==='Sources')!.click();fixture.detectChanges();
+    Array.from(element.querySelectorAll('button')).find(b=>b.textContent?.includes('Controlled provisional label'))!.click();fixture.detectChanges();
     expect(element.textContent).toContain('No public link.');expect(element.querySelector('a[href]')).toBeNull();
   });
   it('exposes audit failure and retry while retaining successful labels',()=>{

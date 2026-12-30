@@ -1,210 +1,291 @@
-.spinner-border {
-  height: 25px;
-  width: 25px;
-  margin-top: 13px;
+.stale-page {
+  padding-block: var(--u-space-5) var(--u-space-7);
 }
 
-.chain-tips {
-  .info {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: baseline;
-    margin: 0;
-    margin-bottom: 0.5em;
-
-    .type {
-      .badge {
-        margin-left: .5em;
-      }
-    }
-
-    .depth-badge {
-      margin-left: .5em;
-    }
-  }
-
-  .chain-tip {
-    margin-bottom: 2em;
-    background: var(--box-bg);
-    border-radius: 5px;
-    padding: 0.5em 1em;
-  }
-
-  .no-chain-tips {
-    margin: 1em;
-    text-align: center;
-  }
+.lede {
+  color: var(--u-text-muted);
+  margin: 0 0 var(--u-space-5);
 }
 
-.stale-tip-wrapper {
-  background: var(--stat-box-bg);
-  padding: 1em;
-  border-radius: 8px;
+.forks {
+  display: grid;
+  gap: var(--u-space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.block-comparison {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  gap: 4em;
-  align-items: center;
-
-  @media screen and (max-width: 540px) {
-    gap: 1.8em;
-  }
-  @media screen and (max-width: 420px) {
-    .vs-label {
-      display: none;
-    }
-  }
+.fork {
+  align-items: stretch;
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-lg);
+  box-shadow: var(--u-shadow-sm);
+  display: grid;
+  grid-template-columns: auto minmax(3rem, 8rem) minmax(0, 1fr);
+  padding: var(--u-space-5);
 }
 
-.block-column {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1em;
-}
+// --- Cubes -------------------------------------------------------------------
 
-.block-label {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--fg);
-  margin-bottom: 1.5em;
-  transform: translateX(-12px);
-}
+.cube {
+  --size: 52px;
+  --depth: 10px;
 
-.bitcoin-block {
-  --block-size: 125px;
-  width: var(--block-size);
-  height: var(--block-size);
+  display: block;
+  flex: none;
+  height: var(--size);
+  margin: var(--depth) 0 0 var(--depth);
   position: relative;
-  cursor: pointer;
-}
+  width: var(--size);
 
-.block-wrapper {
-  position: relative;
-  width: var(--block-size);
-  height: var(--block-size);
-}
-
-.block-column.stale {
-  .bitcoin-block {
-    opacity: 0.6;
-    box-shadow: 0 0 10px var(--u-state-unavailable), 0 0 10px var(--u-state-unavailable);
-    filter: drop-shadow(0 0 10px var(--u-state-unavailable));
-  }
-
-  .block-body {
+  &::before,
+  &::after {
+    content: '';
     position: absolute;
-    top: 0;
-    left: 0;
+  }
+
+  &::before {
+    background: var(--u-block-confirmed-top);
+    height: var(--depth);
+    left: calc(var(--depth) * -1);
+    top: calc(var(--depth) * -1);
+    transform: skewX(45deg);
+    transform-origin: bottom;
     width: 100%;
+    margin-left: calc(var(--depth) / 2);
+  }
+
+  &::after {
+    background: var(--u-block-confirmed-side);
     height: 100%;
-    pointer-events: none;
-    z-index: 10;
+    left: calc(var(--depth) * -1);
+    margin-top: calc(var(--depth) / 2);
+    top: calc(var(--depth) * -1);
+    transform: skewY(45deg);
+    width: var(--depth);
   }
 }
 
-.block-column.canonical {
-  .bitcoin-block {
-    box-shadow: 0 0 10px var(--u-state-proven), 0 0 10px var(--u-state-proven);
-    filter: drop-shadow(0 0 10px rgba(0, 255, 0, 0.25));
-  }
-}
-
-.bitcoin-block::after {
-  content: '';
-  width: var(--block-size);
-  height: calc(0.192 * var(--block-size));
-  position: absolute;
-  top: calc(-0.192 * var(--block-size));
-  left: calc(-0.16 * var(--block-size));
-  background-color: var(--u-surface-inset);
-  transform: skew(40deg);
-  transform-origin: top;
-}
-
-.bitcoin-block::before {
-  content: '';
-  width: calc(0.16 * var(--block-size));
-  height: var(--block-size);
-  position: absolute;
-  top: calc(-0.096 * var(--block-size));
-  left: calc(-0.16 * var(--block-size));
-  background-color: var(--u-surface-raised);
-  transform: skewY(50deg);
-  transform-origin: top;
-}
-
-.block-body {
-  text-align: center;
+.face {
+  align-items: center;
+  background: linear-gradient(160deg, var(--u-block-confirmed-from), var(--u-block-confirmed-to));
+  // An edge, so a dark cube still reads as a cube on the dark theme.
+  box-shadow: inset 0 0 0 1px var(--u-block-confirmed-top);
+  display: flex;
+  height: 100%;
+  justify-content: center;
   position: relative;
+  width: 100%;
   z-index: 1;
 }
 
-.fees {
-  font-size: 12px;
-  margin-top: 10px;
-  margin-bottom: 2px;
+.logo {
+  background: var(--u-logo-plate);
+  border-radius: var(--u-radius-sm);
+  height: 34px;
+  object-fit: contain;
+  padding: 3px;
+  width: 34px;
 }
 
-.fee-span {
-  font-size: 11px;
-  margin-bottom: 5px;
-  color: var(--yellow);
+.parent {
+  align-items: center;
+  color: var(--u-text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--u-space-2);
+  justify-content: center;
+  // The height sits under the cube without moving the cube off the join.
+  padding-top: 1.6rem;
+  text-decoration: none;
+
+  &:hover .height { color: var(--u-brand); }
 }
 
-.block-size {
-  font-size: 16px;
-  font-weight: bold;
+.height {
+  font-size: var(--u-text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--u-weight-semibold);
 }
 
-.transaction-count {
-  font-size: 10px;
-  margin-top: 3px;
-  margin-bottom: 4px;
+// --- The split ---------------------------------------------------------------
+
+.split {
+  height: 100%;
+  width: 100%;
+
+  path {
+    fill: none;
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .won { stroke: var(--u-state-proven); }
+
+  .lost {
+    stroke: var(--u-state-unavailable);
+    stroke-dasharray: 5 6;
+  }
 }
 
-.time-difference {
-  font-size: 13px;
+.branches {
+  display: grid;
+  gap: var(--u-space-3);
+  grid-auto-rows: 1fr;
+  min-width: 0;
 }
 
-.animated {
-  transition: all 0.15s ease-in-out;
+.branch {
+  align-items: center;
+  background: var(--u-surface-page);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-md);
+  color: var(--u-text-primary);
+  column-gap: var(--u-space-4);
+  display: grid;
+  grid-template-areas: 'cube who verdict' 'cube facts facts';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: var(--u-space-3) var(--u-space-4);
+  row-gap: var(--u-space-1);
+  text-decoration: none;
+  transition: border-color var(--u-duration-fast) var(--u-ease-out), transform var(--u-duration-fast) var(--u-ease-out);
+
+  &:hover {
+    color: var(--u-text-primary);
+    transform: translateX(3px);
+  }
+
+  &.won { border-color: var(--u-state-proven-border); }
+
+  &.lost {
+    border-color: var(--u-state-unavailable-border);
+    border-style: dashed;
+
+    // The block is gone from the chain, so its cube is drawn hollow. Text
+    // stays at full strength.
+    .cube::before { background: var(--u-block-projected-top); }
+    .cube::after { background: var(--u-block-projected-side); }
+    .face { background: var(--u-block-projected-empty); }
+  }
+
+  .cube { grid-area: cube; }
+}
+
+.who {
+  align-items: baseline;
+  column-gap: var(--u-space-2);
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: who;
+  min-width: 0;
+}
+
+.pool {
+  font-weight: var(--u-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.when {
+  color: var(--u-text-muted);
+  font-size: var(--u-text-sm);
+}
+
+.verdict {
+  align-items: center;
+  border-radius: var(--u-radius-pill);
+  display: inline-flex;
+  font-size: var(--u-text-xs);
+  font-weight: var(--u-weight-semibold);
+  gap: 0.35rem;
+  grid-area: verdict;
+  padding: 0.25rem 0.6rem;
   white-space: nowrap;
 
-  .badge {
-    position: relative;
+  .won & {
+    background: var(--u-state-proven-surface);
+    color: var(--u-state-proven);
+  }
+
+  .lost & {
+    background: var(--u-state-unavailable-surface);
+    color: var(--u-state-unavailable);
+  }
+}
+
+.facts {
+  color: var(--u-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--u-text-sm);
+  gap: 0.15rem var(--u-space-4);
+  grid-area: facts;
+
+  b {
     color: var(--u-text-primary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 145px;
-
-    &.miner-name {
-      max-width: 125px;
-    }
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--u-weight-semibold);
   }
 }
 
-.pool-logo {
-  width: 15px;
-  height: 15px;
-  position: relative;
-  top: -1px;
-  margin-right: 2px;
-
-  &.faded {
-    filter: grayscale(100%) brightness(1.5);
-  }
+.fact {
+  display: inline-flex;
+  gap: 0.3em;
 }
 
-.beta {
-  font-size: 10px;
-  margin: 5px;
-  padding: 5px;
-  position: relative;
-  top: -1em;
-  margin-left: 10px;
+// --- Other states ------------------------------------------------------------
+
+.quiet {
+  align-items: center;
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-lg);
+  color: var(--u-text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--u-space-3);
+  padding: var(--u-space-5);
+}
+
+.skeleton {
+  .branch {
+    animation: stale-breathe 1.4s var(--u-ease-in-out) infinite alternate;
+    background: var(--u-skeleton);
+    border-color: transparent;
+    min-height: 88px;
+  }
+
+  .face, .cube::before, .cube::after { background: var(--u-block-loading); }
+}
+
+@keyframes stale-breathe {
+  to { opacity: 0.55; }
+}
+
+// --- Phones ------------------------------------------------------------------
+
+@media (max-width: 575.98px) {
+  .fork {
+    grid-template-columns: auto 1.75rem minmax(0, 1fr);
+    padding: var(--u-space-4) var(--u-space-3);
+  }
+
+  .cube { --size: 38px; --depth: 7px; }
+  .logo { height: 28px; padding: 2px; width: 28px; }
+  .height { font-size: var(--u-text-xs); }
+
+  .branch {
+    column-gap: var(--u-space-3);
+    grid-template-areas: 'cube who' 'cube verdict' 'facts facts';
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: var(--u-space-3);
+  }
+
+  .verdict { justify-self: start; }
+  .facts { margin-top: var(--u-space-2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .branch { transition: none; &:hover { transform: none; } }
+  .skeleton .branch { animation: none; }
 }

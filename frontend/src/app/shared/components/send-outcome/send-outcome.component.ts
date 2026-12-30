@@ -13,7 +13,7 @@ import { SendOutcome } from './send-outcome';
     <section *ngIf="outcome as say" role="alert" [class]="say.kind">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path [attr.d]="icon" /></svg>
       <div><strong>{{ say.title }}</strong><p>{{ say.text }}</p></div>
-      <a *ngFor="let id of say.txids; let i = index" class="btn btn-primary" [routerLink]="['/tx/' | relativeUrl, id]">{{ say.txids.length > 1 ? 'Check payment ' + (i + 1) : 'Check this payment' }}</a>
+      <a *ngFor="let id of say.txids; let i = index" class="btn btn-primary" [routerLink]="['/tx/' | relativeUrl, id]">{{ see(say.txids.length, i) }}</a>
     </section>
   `,
   styles: [`
@@ -32,6 +32,7 @@ import { SendOutcome } from './send-outcome';
   `],
 })
 export class SendOutcomeComponent {
+  see(count: number, index: number): string { return count > 1 ? $localize`:@@mempool.outcome.see-n:Check payment ${index + 1}:n:` : $localize`:@@mempool.outcome.see:Check this payment`; }
   @Input() outcome: SendOutcome | null = null;
   get icon(): string {
     switch (this.outcome?.kind) {

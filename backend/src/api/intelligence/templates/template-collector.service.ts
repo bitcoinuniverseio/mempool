@@ -120,6 +120,16 @@ export type ProjectionReader = () => { transactionIds: string[]; totalFees: numb
 
 export const TEMPLATE_LIMITS = { templates: 200, comparisons: 200, pollMs: 120_000, txidsInResponse: 5000 } as const;
 
+/** A refusal does not end by asking again soon; an hour later the connection may allow it. */
+const REFUSED_FOR_MS = 60 * 60_000;
+/** The way to the node may hand out its last answer for up to a minute, so a new block is asked for again after that. */
+const REUSED_FOR_MS = 61_000;
+/** The way to the node turned the call away before the node saw it. */
+const refusedOnTheWay = (error: unknown): boolean => {
+  const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
+  return code === 'ERPC_HTTP' && /status 40[13]$/.test(String(message));
+};
+
 const fingerprint = (txids: string[]): string => crypto.createHash('sha256').update(txids.join(',')).digest('hex');
 // Bitcoin MAX_MONEY, in exact safe integer atomic units (also used by Esplora validation).
 const MAX_MONEY = 21_000_000 * 100_000_000;
@@ -135,11 +145,13 @@ export class TemplateCollectorService {
   private tipRevision = 0;
   private pollTimer: NodeJS.Timeout | null = null;
   private initialPollTimer: NodeJS.Timeout | null = null;
+  private repeatTimer: NodeJS.Timeout | null = null;
   private stopping = false;
   private readonly work = new TaskDrain();
   private polling = false;
   private currentContext: TemplateObservationContext | null = null;
   private lastCoreTemplateId: string | null = null;
+  private coreRefusedAt: number | null = null;
 
   // Signet templates require the client to declare the signet rule as well.
   public fetchCoreTemplate: TemplateFetcher = (signal, network = config.MEMPOOL.NETWORK) => bitcoinClient.rpc.call('getblocktemplate', [{ rules: network === 'signet' ? ['segwit', 'signet'] : ['segwit'] }], { signal });
@@ -172,6 +184,7 @@ export class TemplateCollectorService {
     this.tipRevision = 0;
     this.currentContext = null;
     this.lastCoreTemplateId = null;
+    this.coreRefusedAt = null;
     for (const source of this.sources.values()) { source.status = 'not_collected'; source.last_template_at = null; source.last_error = null; }
   }
 
@@ -255,6 +268,8 @@ export class TemplateCollectorService {
     const source = this.sources.get('src-core-gbt') as TemplateSource;
     const requestedTipRevision = this.tipRevision;
     const network = config.MEMPOOL.NETWORK;
+    const askedAt = now ?? Date.now();
+    if (this.coreRefusedAt !== null && askedAt - this.coreRefusedAt < REFUSED_FOR_MS) { return null; }
     try {
       const { value: result, context } = await this.observeCore(network, signal => this.fetchCoreTemplate(signal, network));
       const atomic = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
@@ -266,7 +281,14 @@ export class TemplateCollectorService {
       }
       if (!atomic(result.transactions.reduce((sum, tx) => sum + tx.weight, 0)) || !money(result.transactions.reduce((sum, tx) => sum + tx.fee, 0))) throw new Error('Invalid template totals');
       if (result.transactions.every(tx => tx.sigops !== undefined) && !atomic(result.transactions.reduce((sum, tx) => sum + (tx.sigops ?? 0), 0))) throw new Error('Invalid template sigops total');
-      if (context && (result.height !== context.checkpoint.height + 1 || result.previousblockhash !== context.checkpoint.block_hash)) throw new Error('Template parent does not match Core');
+      if (context && (result.height !== context.checkpoint.height + 1 || result.previousblockhash !== context.checkpoint.block_hash)) {
+        source.status = 'degraded';
+        source.last_error = 'The template still belongs to an earlier block';
+        this.currentContext = null;
+        this.lastCoreTemplateId = null;
+        this.askAgain();
+        return null;
+      }
       const observedAt = now ?? Date.now();
       if (requestedTipRevision !== this.tipRevision &&
         (result.height !== this.currentHeight || result.previousblockhash !== this.currentParentHash)) {
@@ -292,14 +314,18 @@ export class TemplateCollectorService {
       source.status = 'active';
       source.last_template_at = template.observed_at_utc;
       source.last_error = null;
+      this.coreRefusedAt = null;
       this.currentHeight = result.height;
       this.currentParentHash = result.previousblockhash;
       this.currentContext = context;
       this.lastCoreTemplateId = template.template_id;
       return template;
     } catch (error) {
-      source.status = 'offline';
-      source.last_error = 'Core template observation unavailable';
+      const refused = refusedOnTheWay(error);
+      if (refused && this.coreRefusedAt === null) { logger.warn('template collector: the connection to the node does not allow getblocktemplate; asking again every hour'); }
+      this.coreRefusedAt = refused ? askedAt : null;
+      source.status = refused ? 'not_collected' : 'offline';
+      source.last_error = refused ? 'The connection to the node does not allow this request' : 'Core template observation unavailable';
       this.currentContext = null;
       this.lastCoreTemplateId = null;
       logger.debug('template collector: Core template observation unavailable');
@@ -377,8 +403,16 @@ export class TemplateCollectorService {
     this.initialPollTimer.unref?.();
   }
 
+  /** One more attempt when a reused answer has run out; a waiting one is enough. */
+  private askAgain(): void {
+    if (this.repeatTimer || this.stopping || !this.pollTimer) { return; }
+    this.repeatTimer = setTimeout(() => { this.repeatTimer = null; this.collect().catch(() => undefined); }, REUSED_FOR_MS);
+    this.repeatTimer.unref?.();
+  }
+
   public stopPolling(): void {
     this.stopping = true;
+    if (this.repeatTimer) { clearTimeout(this.repeatTimer); this.repeatTimer = null; }
     if (this.initialPollTimer) { clearTimeout(this.initialPollTimer); this.initialPollTimer = null; }
     if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
   }

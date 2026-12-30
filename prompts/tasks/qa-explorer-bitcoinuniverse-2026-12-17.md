@@ -1177,3 +1177,22 @@ REF: https://github.com/bitcoinuniverseio/prompts/blob/main/findings/explorer.bi
 - **Validation Experiment:** After fixing `POST /api/*` `403`s and `/mcp` `502`s, ship `maxLagBlocks` + `RateLimit-*` headers + `/.well-known/agent-card.json` + 3 core MCP tools (`check_utxo_safety`, `estimate_rbf_cpfp`, `get_chain_status`), list the server in public MCP registries, and measure 30-day active callers, p95 latency, and error rates.
 - **Outcome Measure:** Weekly active unique callers, successful `tools/call` completion rate (>99%), and p95 latency (<1.5s) without degrading web UI responsiveness.
 - **Reason to Reject:** Reject high-volume metered gateway expansion if 30-day organic MCP/batch developer adoption remains <20 weekly unique callers after public listing or if self-hosted indexer infrastructure cannot sustain predictable <1.5s p95 reads under batch load.
+
+---
+
+## Production check, 2026-12-26 20:30 UTC (data and backend only)
+
+Read on `https://explorer.bitcoinuniverse.io` with single requests, no browser. The findings of 24 December were made on the dev site, which has its own proxy.
+
+| Finding | Production | Still open |
+| --- | --- | --- |
+| `20261224-01` | Transaction batch, `data/query` and `data/mcp/rpc` answer POST with 200 JSON. | `/mcp` is not an endpoint: GET returns the page, POST 405. The documented address is `/api/v1/data/mcp/rpc`. The dev proxy still needs its POST rule (Codex). |
+| `20261224-02` | `status`, `protocols`, `sources` and `chains` answer in under 1 s. Of 22 sources, 7 are ready, 5 degraded, 3 stale, 6 not configured and 1 not reachable. | The sources themselves (Indexers). `bitcoin/status` took 3.5 s. |
+| `20261224-03` | The latest Zcash block opens by hash with 200 in 0.4 s. | Block page by height: design. |
+| `20261224-04` | Dogecoin dashboard 0.9 s, the named address 2.8 s, both 200. | None. A live check saw empty block strips, but it had only read the placeholder too early (design, #272). |
+| `20261224-05` | The live socket connects (101). | Dev socket 404 (Codex), retry button: design. |
+| `20261224-06` | `rbf` answers 200 with empty lists for a transaction that was not replaced. | How the page reads it, and the missing estimate: design. |
+| `20261224-07` | Pages of a block's transactions answer: 1.1 s, 6.9 s, 1.1 s. | `/.well-known/agent-card.json` is 404. Links and titles: design. |
+| `20261219-03` | Still wrong. | Fixed in mempool PR #277, not live. |
+
+Ranks of 24 December: the data part of rank 2 (freshness per protocol in the output batch) is backend-apis PR #327, merged as e679fdf35, not live. Rank 1 (safety check in three steps, unsigned fee bump, receipt) builds on `/outpoints/:txid/:vout/verdict` and `/receipt/:txid`, which are live; the rest is not started.

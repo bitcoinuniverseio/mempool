@@ -364,18 +364,21 @@ class MempoolBlocks {
 
   private processBlockTemplates(mempool: { [txid: string]: MempoolTransactionExtended }, blocks: string[][], blockWeights: number[] | null, rates: [string, number][], clusters: string[][], candidates: GbtCandidates | undefined, accelerations: { [txid: string]: Acceleration }, accelerationPool, saveResults): MempoolBlockWithTransactions[] {
     for (const txid of Object.keys(candidates?.txs ?? mempool)) {
-      if (txid in mempool) {
-        mempool[txid].cpfpDirty = false;
-        mempool[txid].ancestors = [];
-        mempool[txid].descendants = [];
-        mempool[txid].bestDescendant = null;
+      const tx = mempool[txid];
+      if (tx) {
+        // Runs over the whole mempool after every change: an empty list stays the one it is.
+        tx.cpfpDirty = false;
+        if (tx.ancestors?.length !== 0) { tx.ancestors = []; }
+        if (tx.descendants?.length !== 0) { tx.descendants = []; }
+        tx.bestDescendant = null;
       }
     }
     for (const [txid, rate] of rates) {
-      if (txid in mempool) {
-        mempool[txid].cpfpDirty = (rate !== mempool[txid].effectiveFeePerVsize);
-        mempool[txid].effectiveFeePerVsize = rate;
-        mempool[txid].cpfpChecked = true;
+      const tx = mempool[txid];
+      if (tx) {
+        tx.cpfpDirty = (rate !== tx.effectiveFeePerVsize);
+        tx.effectiveFeePerVsize = rate;
+        tx.cpfpChecked = true;
       }
     }
 
@@ -393,59 +396,42 @@ class MempoolBlocks {
       feeStatsCalculator = new OnlineFeeStatsCalculator(stackWeight, 0.5, [10, 20, 30, 40, 50, 60, 70, 80, 90]);
     }
 
-    const ancestors: Ancestor[] = [];
-    const descendants: Ancestor[] = [];
-    let ancestor: MempoolTransactionExtended;
     for (const cluster of clusters) {
-      for (const memberTxid of cluster) {
-        const mempoolTx = mempool[memberTxid];
-        if (mempoolTx) {
-          // ugly micro-optimization to avoid allocating new arrays
-          ancestors.length = 0;
-          descendants.length = 0;
-          let matched = false;
-          cluster.forEach(txid => {
-            ancestor = mempool[txid];
-            if (txid === memberTxid) {
-              matched = true;
-            } else {
-              if (!ancestor) {
-                console.log('txid missing from mempool! ', txid, candidates?.txs[txid]);
-                return;
-              }
-              const relative = {
-                txid: txid,
-                fee: ancestor.fee,
-                weight: (ancestor.adjustedVsize * 4),
-              };
-              if (matched) {
-                descendants.push(relative);
-                if (!mempoolTx.lastBoosted || (ancestor.firstSeen && ancestor.firstSeen > mempoolTx.lastBoosted)) {
-                  mempoolTx.lastBoosted = ancestor.firstSeen;
-                }
-              } else {
-                ancestors.push(relative);
-              }
-            }
-          });
-          if (mempoolTx.ancestors?.length !== ancestors.length || mempoolTx.descendants?.length !== descendants.length) {
-            mempoolTx.cpfpDirty = true;
-          }
-          // ugly micro-optimization to avoid allocating new arrays or objects
-          if (mempoolTx.ancestors) {
-            mempoolTx.ancestors.length = 0;
-          } else {
-            mempoolTx.ancestors = [];
-          }
-          if (mempoolTx.descendants) {
-            mempoolTx.descendants.length = 0;
-          } else {
-            mempoolTx.descendants = [];
-          }
-          mempoolTx.ancestors.push(...ancestors);
-          mempoolTx.descendants.push(...descendants);
-          mempoolTx.cpfpChecked = true;
+      // One entry per member, shared by the lists of all its relatives. Nothing changes an
+      // entry afterwards, and a copy per pair grows with the square of the cluster.
+      const members: (MempoolTransactionExtended | undefined)[] = [];
+      const relatives: Ancestor[] = [];
+      for (const txid of cluster) {
+        const member: MempoolTransactionExtended | undefined = mempool[txid];
+        members.push(member);
+        if (member) {
+          relatives.push({ txid, fee: member.fee, weight: (member.adjustedVsize * 4) });
+        } else {
+          logger.debug('A transaction of a cluster is missing from the mempool: ' + txid);
         }
+      }
+      // Position among the members that are present.
+      let position = 0;
+      for (let index = 0; index < members.length; index++) {
+        const mempoolTx = members[index];
+        if (!mempoolTx) {
+          continue;
+        }
+        for (let later = index + 1; later < members.length; later++) {
+          const firstSeen = members[later]?.firstSeen;
+          if (members[later] && (!mempoolTx.lastBoosted || (firstSeen && firstSeen > mempoolTx.lastBoosted))) {
+            mempoolTx.lastBoosted = firstSeen;
+          }
+        }
+        const after = relatives.length - 1 - position;
+        if (mempoolTx.ancestors?.length !== position || mempoolTx.descendants?.length !== after) {
+          mempoolTx.cpfpDirty = true;
+        }
+        // New lists, never the old ones filled again: a reader may still hold those.
+        if (position || mempoolTx.ancestors?.length !== 0) { mempoolTx.ancestors = relatives.slice(0, position); }
+        if (after || mempoolTx.descendants?.length !== 0) { mempoolTx.descendants = relatives.slice(position + 1); }
+        mempoolTx.cpfpChecked = true;
+        position++;
       }
     }
 
@@ -475,13 +461,15 @@ class MempoolBlocks {
 
       for (let i = 0; i < block.length; i++) {
         const txid = block[i];
-        if (txid in mempool) {
-          mempoolTx = mempool[txid];
-          // save position in projected blocks
-          mempoolTx.position = {
-            block: blockIndex,
-            vsize: totalVsize + (mempoolTx.vsize / 2),
-          };
+        mempoolTx = mempool[txid];
+        if (mempoolTx) {
+          // save position in projected blocks, in place: readers copy it
+          if (mempoolTx.position) {
+            mempoolTx.position.block = blockIndex;
+            mempoolTx.position.vsize = totalVsize + (mempoolTx.vsize / 2);
+          } else {
+            mempoolTx.position = { block: blockIndex, vsize: totalVsize + (mempoolTx.vsize / 2) };
+          }
 
           if (txid in accelerations) {
             acceleration = accelerations[txid];

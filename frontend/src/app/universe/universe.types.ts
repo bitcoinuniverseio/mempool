@@ -198,6 +198,8 @@ export interface SourceEntry {
   protocols: string[];
   ready: boolean;
   status: SourceStatus | string;
+  /** Why the authority is not ready, or null when it is. */
+  statusReason?: string | null;
   checkpoint: SourceCheckpoint | null;
   checkedAt: string;
   /** Blocks behind the chain reference, as a decimal string. */
@@ -365,10 +367,33 @@ export interface OutpointEnrichment {
   coveredProtocolIds: string[];
   unknownAttachments: boolean;
   checkpoint: ExplorerEvidenceCheckpoint | null;
+  /** Only when the caller asked for it, and not from an older server. */
+  freshness?: OutpointFreshness;
+}
+
+/** How fresh an answer has to be. Without protocols, every index read there. */
+export interface OutpointFreshnessRequest {
+  requiredProtocols?: string[];
+  maxLagBlocks?: number;
+}
+
+export type OutpointProtocolState =
+  'answered' | 'incomplete' | 'not-indexed' | 'behind' | 'unverified' | 'unavailable' | 'no-reader';
+
+export interface OutpointFreshness {
+  /** Every protocol asked for has a complete and fresh answer. */
+  met: boolean;
+  protocols: {
+    protocolId: string;
+    state: OutpointProtocolState;
+    indexedHeightAtomic: string | null;
+    lagBlocksAtomic: string | null;
+  }[];
 }
 
 export interface OutpointBatchResponse {
   results: OutpointEnrichment[];
+  freshness?: { tipHeightAtomic: string | null; maxLagBlocks: number };
 }
 
 // --- Transaction flow batch ---

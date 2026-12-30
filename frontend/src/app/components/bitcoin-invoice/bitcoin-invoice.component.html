@@ -1,12 +1,12 @@
 <div class="wrapper">
 
   @if (!minimal) {
-    <span *ngIf="paymentStatus === 3" class="valid-feedback d-block mt-5">
+    <span *ngIf="paymentStatus === 3" class="valid-feedback d-block mt-5" i18n="@@mempool.invoice.payment-successful-you-can-close-t">
       Payment successful. You can close this page.
     </span>
 
     <span *ngIf="paymentStatus === 4" class="valid-feedback d-block mt-5">
-      A transaction <a [href]="'/tx/' + invoice.cryptoInfo[0].payments[0].id.split('-')[0]">has been detected in the mempool</a> fully paying for this invoice. Waiting for on-chain confirmation.
+      <ng-container i18n="@@mempool.invoice.seen">Your payment arrived. Waiting for a block.</ng-container>&ngsp;<a [href]="'/tx/' + invoice.cryptoInfo[0].payments[0].id.split('-')[0]" i18n="@@mempool.invoice.see">See it</a>
     </span>
   }
 
@@ -96,7 +96,7 @@
     </ng-template>
 
     @if (!minimal) {
-      <p>Waiting for transaction... </p>
+      <p i18n="@@mempool.invoice.waiting-for-transaction">Waiting for transaction...</p>
       <div class="spinner-border text-light"></div>
     }
   </div>

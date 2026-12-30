@@ -60,7 +60,7 @@ function component(api: Partial<UniverseApiService> = {}): AssetFlowComponent {
 describe('AssetFlowComponent evidence vocabulary', () => {
   it('reports complete evidence only when nothing is unresolved or uncovered', () => {
     const subject = component();
-    expect(subject.evidenceLabel(flow())).toBe('Complete evidence');
+    expect(subject.evidenceLabel(flow())).toBe('Checked');
     expect(subject.evidenceKind(flow())).toBe('complete');
   });
 
@@ -70,7 +70,7 @@ describe('AssetFlowComponent evidence vocabulary', () => {
     const boundary = flow({ complete: false, outOfCoverageCount: 2 });
     expect(subject.evidenceKind(boundary)).toBe('partial');
     expect(subject.evidenceLabel(boundary)).toBe(
-      'Outputs proven, inputs no longer retained by the authority',
+      'What comes out is checked',
     );
   });
 
@@ -79,15 +79,15 @@ describe('AssetFlowComponent evidence vocabulary', () => {
     const both = flow({ complete: false, unknownAttachmentCount: 1, outOfCoverageCount: 2 });
     expect(subject.limitedByCoverage(both)).toBe(false);
     expect(subject.evidenceKind(both)).toBe('incomplete');
-    expect(subject.evidenceLabel(both)).toBe('Evidence incomplete: 1 outpoints unresolved');
-    expect(subject.inputsNote(both)).toContain('Input evidence incomplete');
+    expect(subject.evidenceLabel(both)).toBe('Coins not checked: 1');
+    expect(subject.inputsNote(both)).toContain('do not know what these coins carried');
   });
 
   it('counts unresolved outpoints when the authority actually failed', () => {
     const subject = component();
     const failed = flow({ complete: false, unknownAttachmentCount: 3 });
     expect(subject.evidenceKind(failed)).toBe('incomplete');
-    expect(subject.evidenceLabel(failed)).toBe('Evidence incomplete: 3 outpoints unresolved');
+    expect(subject.evidenceLabel(failed)).toBe('Coins not checked: 3');
   });
 
   it('does not claim completeness for an unconfirmed transaction', () => {
@@ -95,7 +95,7 @@ describe('AssetFlowComponent evidence vocabulary', () => {
     const pending = flow({ status: 'mempool-candidate' });
     expect(subject.evidenceKind(pending)).toBe('pending');
     expect(subject.evidenceLabel(pending)).toBe(
-      'Awaiting confirmation for complete protocol analysis',
+      'Waiting for a block',
     );
   });
 
@@ -119,7 +119,7 @@ describe('AssetFlowComponent empty and input notes', () => {
     // This line has to say what that means for the transaction in front of
     // the reader, not repeat the chip back to them.
     expect(subject.emptyLabel(flow({ complete: false }))).toBe(
-      'No supported assets were found, but the authority cannot prove there are none',
+      'None found. There may be some we could not check.',
     );
   });
 
@@ -142,14 +142,14 @@ describe('AssetFlowComponent empty and input notes', () => {
   it('explains an uncovered input as a coverage boundary, not a failure', () => {
     const subject = component();
     expect(subject.inputsNote(flow({ complete: false, outOfCoverageCount: 2 }))).toContain(
-      'keeps no inventory for outputs that have already been spent',
+      'already spent, so we do not know what they carried',
     );
   });
 
   it('reports an authority failure on the inputs as incomplete', () => {
     const subject = component();
     expect(subject.inputsNote(flow({ complete: false, unknownAttachmentCount: 1 }))).toContain(
-      'Input evidence incomplete',
+      'do not know what these coins carried',
     );
   });
 
@@ -348,7 +348,7 @@ describe('AssetFlowComponent identity, quantities and refresh', () => {
   it('does not claim empty outputs when the evidence is incomplete', () => {
     const subject = component();
     expect(subject.outputsNote(flow())).toBe('No supported assets on the outputs');
-    expect(subject.outputsNote(flow({ complete: false }))).toContain('not proof');
+    expect(subject.outputsNote(flow({ complete: false }))).toContain('could not check');
   });
 
   it('re-reads the flow when only the status revision changes', () => {

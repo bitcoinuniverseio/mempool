@@ -34,6 +34,7 @@ export class FeeEstimateState {
   private deadline: Subscription;
   private after = -Infinity;
   private lastObserved = -Infinity;
+  private lastHeight = -1;
   private timedOut = false;
   constructor(private network = '') { this.wait(); }
 
@@ -44,6 +45,7 @@ export class FeeEstimateState {
   reset(network: string): void {
     this.network = network;
     this.after = this.lastObserved = -Infinity;
+    this.lastHeight = -1;
     this.timedOut = false;
     this.snapshot$.next(this.empty('syncing', 'awaiting_observation'));
     this.wait();
@@ -58,7 +60,10 @@ export class FeeEstimateState {
       return;
     }
     const observed = decoded.observedAt === null ? -Infinity : Date.parse(decoded.observedAt);
-    if (decoded.status === 'ready' && (observed <= this.after || observed < this.lastObserved)) {return;}
+    // A new block changes the fees without asking the node for its mempool again. That is no repeated
+    // answer: it keeps the age of the last question, so it still expires with it.
+    const newBlock = decoded.status === 'ready' && observed === this.lastObserved && decoded.tip.height > this.lastHeight;
+    if (decoded.status === 'ready' && ((observed <= this.after && !newBlock) || observed < this.lastObserved)) {return;}
     if (decoded.status !== 'ready') { this.after = Math.max(this.after, this.lastObserved); }
     if (decoded.status === 'syncing' && this.timedOut) {return;}
     const alreadyWaiting = this.snapshot$.value.status === 'syncing' && decoded.status === 'syncing';
@@ -67,6 +72,7 @@ export class FeeEstimateState {
     this.snapshot$.next(decoded);
     if (decoded.status === 'ready') {
       this.timedOut = false;
+      this.lastHeight = decoded.tip.height;
       this.deadline = timer(Math.max(0, FEE_ESTIMATE_MAX_AGE_MS - (Date.now() - observed))).subscribe(() => this.offline('expired_observation'));
     } else if (decoded.status === 'syncing' && !alreadyWaiting) {this.wait();}
   }

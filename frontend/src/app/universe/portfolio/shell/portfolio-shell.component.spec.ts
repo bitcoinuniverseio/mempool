@@ -84,6 +84,12 @@ describe('portfolio shell route ownership', () => {
     expect(data.reset).toHaveBeenCalledTimes(2);
   });
 
+  it('never reads a portfolio section as chain, network and address', () => {
+    const children = PORTFOLIO_ROUTES.find(route => route.path === 'p/:portfolioId')!.children!;
+    expect(children.find(route => route.path === 'settings')?.redirectTo).toBe('/portfolio/settings');
+    expect(children.at(-1)).toEqual({ path: '**', redirectTo: 'overview' });
+  });
+
   it('activates the actual overview child with its route-provided chart dependency', async () => {
     vi.stubGlobal('ResizeObserver', class { observe(): void {} unobserve(): void {} disconnect(): void {} });
     // Keep the real directive's DI and initialization, leaving canvas rendering to the browser check.
