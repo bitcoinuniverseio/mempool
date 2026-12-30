@@ -34,12 +34,15 @@
     <ul class="holding-list">
       <li *ngFor="let holding of state.holdings; trackBy: trackByHolding" class="holding" [class.open]="isExpanded(holding)">
         <div class="holding-row">
-          <a class="holding-main" [routerLink]="[holdingRoute(holding)[0] | relativeUrl, holdingRoute(holding)[1]]">
+          <a class="holding-main" *ngIf="holding.market as url; else page" [href]="url" target="_blank" rel="noopener"
+            title="See it in the market" i18n-title="universe.inscription.onward-market"><ng-container *ngTemplateOutlet="summary"></ng-container></a>
+          <ng-template #page><a class="holding-main" [routerLink]="[holdingRoute(holding)[0] | relativeUrl, holdingRoute(holding)[1]]"><ng-container *ngTemplateOutlet="summary"></ng-container></a></ng-template>
+          <ng-template #summary>
             <span class="holding-art" [class.square]="holding.isArt">
               <app-hub-art [src]="holding.art || (holding.protocolId === 'runes' ? (runeArt$ | async)?.get(plainRune(holding.displayName)) : null) || null" [name]="holding.displayName" [symbol]="holding.initials" alt=""></app-hub-art>
             </span>
             <span class="holding-text">
-              <b>{{ holding.displayName }}</b>
+              <b>{{ holding.displayName }}<svg *ngIf="holding.market" class="market" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></b>
               <small>
                 <img *ngIf="holding.logo as logo" [src]="logo.src" [class.light]="logo.tile === 'light'" alt="" width="16" height="16">
                 {{ holding.protocolLabel }}
@@ -49,7 +52,7 @@
               <span *ngIf="holding.held.approximate" aria-label="approximately">≈</span>{{ holding.held.headline }}
               <small *ngIf="holding.held.kind === 'raw'" i18n="universe.address.raw-units">smallest units</small>
             </span>
-          </a>
+          </ng-template>
           <button type="button" class="holding-toggle" (click)="toggle(holding)"
             [attr.aria-expanded]="isExpanded(holding)" [attr.aria-controls]="holding.detailsId"
             [attr.aria-label]="'Details for ' + holding.displayName">

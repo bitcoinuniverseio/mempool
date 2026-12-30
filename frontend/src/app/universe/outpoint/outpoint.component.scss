@@ -104,15 +104,6 @@
   }
 }
 
-.asset-link {
-  color: var(--u-link, var(--u-brand));
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
 .universe-chip {
   @include u.universe-chip;
 }

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, Input, LOCALE_ID, NgZone, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
-import { echarts, EChartsOption } from '@app/graphs/echarts';
+import type { EChartsOption } from '@app/graphs/echarts';
 import { Observable, Subscription } from 'rxjs';
 import { timeout } from 'rxjs/operators';
 import { exactSummaryBalance, mergeSummaryRows, readObservedSummaryPage$, SUMMARY_PAGE_DEADLINE_MS, SUMMARY_PAGE_LIMIT, validatedSummaryRows } from './address-summary-page';
@@ -11,7 +11,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 import { StateService } from '@app/services/state.service';
 import { PriceService } from '@app/services/price.service';
 import { FiatCurrencyPipe } from '@app/shared/pipes/fiat-currency.pipe';
-import { chartChrome, chartDataZoomStyle, rampStops } from '@app/shared/chart-theme';
+import { chartChrome, chartDataZoomStyle, rampStops, linearGradient } from '@app/shared/chart-theme';
 
 const periodSeconds = {
   '1d': (60 * 60 * 24),
@@ -254,8 +254,8 @@ export class AddressGraphComponent implements OnChanges, OnDestroy {
 
     this.chartOptions = {
       color: [
-        new echarts.graphic.LinearGradient(0, 0, 0, 1, rampStops('a')),
-        new echarts.graphic.LinearGradient(0, 0, 0, 1, rampStops('b')),
+        linearGradient(0, 0, 0, 1, rampStops('a')),
+        linearGradient(0, 0, 0, 1, rampStops('b')),
       ],
       animation: false,
       grid: {

@@ -1,0 +1,56 @@
+<section *ngIf="receipt as sale" class="sale" aria-labelledby="sale-title">
+  <div class="sale-top">
+    <span class="sale-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="8" cy="8" r="1.4"/></svg>
+    </span>
+    <div class="sale-main">
+      <h2 id="sale-title">
+        <ng-container *ngIf="sale.sales.length > 1; else one">
+          <ng-container *ngIf="confirmed; else manyWaiting" i18n="@@universe.sale.many-sold">{{ sale.sales.length }} items sold for</ng-container>
+          <ng-template #manyWaiting><ng-container i18n="@@universe.sale.many-selling">{{ sale.sales.length }} items selling for</ng-container></ng-template>
+        </ng-container>
+        <ng-template #one>
+          <ng-container *ngIf="confirmed; else oneWaiting" i18n="@@universe.sale.sold">Sold for</ng-container>
+          <ng-template #oneWaiting><ng-container i18n="@@universe.sale.selling">Selling for</ng-container></ng-template>
+        </ng-template>
+      </h2>
+      <p class="sale-price">
+        <app-amount [satoshis]="sale.totalSats" [blockConversion]="price" [noFiat]="true"></app-amount>
+        <span class="sale-fiat"><app-fiat [value]="sale.totalSats" [blockConversion]="price"></app-fiat></span>
+      </p>
+    </div>
+  </div>
+
+  <div class="sale-sides">
+    <a *ngIf="sellers.length === 1; else several" class="side" [routerLink]="['/address/' | relativeUrl, sellers[0]]">
+      <small i18n="@@universe.sale.seller">Seller</small>
+      <b class="identifier" [title]="sellers[0]">{{ shorten(sellers[0]) }}</b>
+    </a>
+    <ng-template #several>
+      <span class="side">
+        <small i18n="@@universe.sale.sellers">Sellers</small>
+        <b>{{ sellers.length }}</b>
+      </span>
+    </ng-template>
+    <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+    <a class="side" [routerLink]="['/address/' | relativeUrl, sale.buyer]">
+      <small i18n="@@universe.sale.buyer">Buyer</small>
+      <b class="identifier" [title]="sale.buyer">{{ shorten(sale.buyer) }}</b>
+    </a>
+  </div>
+
+  <ul *ngIf="rows.length" class="sale-rows">
+    <li *ngFor="let row of rows">
+      <a class="identifier" [routerLink]="['/address/' | relativeUrl, row.seller]" [title]="row.seller">{{ shorten(row.seller) }}</a>
+      <span><ng-container *ngIf="row.count > 1">{{ row.count }} × </ng-container><app-amount [satoshis]="row.priceSats" [noFiat]="true"></app-amount></span>
+    </li>
+  </ul>
+  <button *ngIf="rows.length < groups.length" type="button" class="sale-more" (click)="all = true"
+    i18n="@@universe.sale.show-all">Show all {{ groups.length }}</button>
+
+  <p class="sale-proof">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+    <ng-container *ngIf="sellers.length === 1; else eachSigned" i18n="@@universe.sale.proof">The seller signed this price.</ng-container>
+    <ng-template #eachSigned><ng-container i18n="@@universe.sale.proof-many">Each seller signed their own price.</ng-container></ng-template>
+  </p>
+</section>

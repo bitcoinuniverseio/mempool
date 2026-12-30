@@ -8,7 +8,8 @@ import { AssetsService } from '@app/services/assets.service';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { StateService } from '@app/services/state.service';
-import { EChartsOption, echarts } from '@app/graphs/echarts';
+import type { EChartsOption } from '@app/graphs/echarts';
+import { registerWorldMap } from '@app/graphs/world-map';
 import { isMobile } from '@app/shared/common.utils';
 import { AmountShortenerPipe } from '@app/shared/pipes/amount-shortener.pipe';
 import { getFlagEmoji } from '@app/shared/common.utils';
@@ -97,13 +98,11 @@ export class NodesChannelsMap implements OnDestroy, OnInit {
         }
 
         return zip(
-          this.assetsService.getWorldMapJson$,
+          registerWorldMap(this.assetsService.getWorldMapJson$),
           this.style !== 'channelpage' ? this.apiService.getChannelsGeo$(params.get('public_key') ?? undefined, this.style) : [''],
           [params.get('public_key') ?? undefined],
           this.style === 'widget' ? of(undefined) : this.apiService.getWorldNodes$(),
         ).pipe(tap((data) => {
-          echarts.registerMap('world', data[0]);
-
           let maxLiquidity = data[3]?.maxLiquidity;
           const channelsLoc = [];
           const nodes = [];

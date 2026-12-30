@@ -3,13 +3,16 @@ const https = require('https');
 import { readFileSync } from 'fs';
 import { createGunzip } from 'zlib';
 import { performance } from 'perf_hooks';
+import { hasTipPriority, RpcSlots } from './rpc-priority';
 
 const JsonRPC = function (this: any, opts) {
   // @ts-ignore
   this.opts = opts || {};
   // @ts-ignore
   this.http = this.opts.ssl ? https : http;
-  this.agent = new this.http.Agent({ keepAlive: true, maxSockets: this.opts.maxSockets || 8, maxFreeSockets: 2 });
+  const maxSockets = this.opts.maxSockets || 8;
+  this.agent = new this.http.Agent({ keepAlive: true, maxSockets, maxFreeSockets: 2 });
+  this.slots = new RpcSlots(maxSockets, this.opts.keepOneForTip === true);
 };
 
 /* IMPLEMENTATION-HANDOFF [WP-BE-005]
@@ -73,13 +76,14 @@ JsonRPC.prototype.call = function (method, params, options?) {
     let settled = false;
     let response;
     let decoder;
-    const request = this.http.request(requestOptions);
+    let request;
+    let release: (() => void) | undefined;
     const finish = (error?, result?) => {
       if (settled) return;
       settled = true;
       clearTimeout(deadline);
       signal?.removeEventListener('abort', onAbort);
-      request.setTimeout(0);
+      request?.setTimeout(0);
       if (this.opts.observe) {
         const now = performance.now(), sent = connected || now, first = answered || now, last = ended || now;
         // The call must settle whatever a measurement does.
@@ -89,100 +93,109 @@ JsonRPC.prototype.call = function (method, params, options?) {
       if (error) {
         decoder?.destroy();
         response?.destroy();
-        request.destroy();
+        request?.destroy();
         reject(error);
       } else resolve(result);
+      release?.();
     };
     const failure = (code: string, message: string) => Object.assign(new Error(message), { code });
     const deadline = setTimeout(() => finish(failure('ETIMEDOUT', 'RPC operation exceeded its deadline')), timeout);
     const onAbort = () => finish(failure('EABORTED', 'RPC request cancelled'));
     signal?.addEventListener('abort', onAbort, {once: true});
-    request.on('error', () => finish(failure('ERPC_TRANSPORT', 'RPC transport failed')));
-    // The agent hands over a socket once its pool has a free one.
-    request.on('socket', () => { connected = performance.now(); });
-    request.on('response', incoming => {
-      answered = performance.now();
-      response = incoming;
-      const chunks: Buffer[] = [];
-      let wireBytes = 0;
-      const maxWireBytes = Math.min(this.opts.maxWireResponseBytes || maxBytes, maxBytes);
-      const encoding = String(incoming.headers['content-encoding'] || 'identity').trim().toLowerCase();
-      if (encoding !== 'identity' && encoding !== 'gzip') {
-        finish(failure('ERPC_ENCODING', 'Unsupported RPC response encoding')); return;
-      }
-      if (incoming.statusCode === 401 && this.opts.cookie) this.cachedCookie = undefined;
-      const length = incoming.headers['content-length'];
-      if (typeof length === 'string' && /^\d+$/.test(length) && Number(length) > maxWireBytes) {
-        finish(failure('ERPC_SIZE', 'RPC wire response exceeds the byte limit')); return;
-      }
-      decoder = encoding === 'gzip' ? createGunzip() : undefined;
-      const body = decoder || incoming;
-      if (decoder) decoder.on('error', () => finish(failure('ERPC_ENCODING', 'Invalid compressed RPC response')));
-      incoming.on('data', chunk => {
-        wireBytes += chunk.length;
-        if (wireBytes > maxWireBytes) finish(failure('ERPC_SIZE', 'RPC wire response exceeds the byte limit'));
-      });
-      incoming.on('error', () => finish(failure('ERPC_BODY', 'RPC response failed')));
-      incoming.on('aborted', () => finish(failure('ERPC_BODY', 'RPC response was aborted')));
-      incoming.on('close', () => {
-        if (!incoming.complete) finish(failure('ERPC_BODY', 'RPC response closed before completion'));
-      });
-      body.on('data', chunk => {
-        if (settled) return;
-        bytes += chunk.length;
-        if (bytes > maxBytes) return finish(failure('ERPC_SIZE', 'RPC response exceeds the byte limit'));
-        chunks.push(Buffer.from(chunk));
-      });
-      body.on('end', () => {
-        if (settled) return;
-        ended = performance.now();
-        if (!incoming.complete) return finish(failure('ERPC_BODY', 'RPC response is incomplete'));
-        // Only a matching valid200/500 JSON-RPC envelope may supply a Core domain code.
-        if (incoming.statusCode !== 200 && incoming.statusCode !== 500) {
-          finish(failure('ERPC_HTTP', `RPC response status ${incoming.statusCode}`)); return;
+    const start = (): void => {
+      try { request = this.http.request(requestOptions); }
+      catch { finish(failure('ERPC_TRANSPORT', 'RPC transport failed')); return; }
+      request.on('error', () => finish(failure('ERPC_TRANSPORT', 'RPC transport failed')));
+      // The agent hands over a socket once its pool has a free one.
+      request.on('socket', () => { connected = performance.now(); });
+      request.on('response', incoming => {
+        answered = performance.now();
+        response = incoming;
+        const chunks: Buffer[] = [];
+        let wireBytes = 0;
+        const maxWireBytes = Math.min(this.opts.maxWireResponseBytes || maxBytes, maxBytes);
+        const encoding = String(incoming.headers['content-encoding'] || 'identity').trim().toLowerCase();
+        if (encoding !== 'identity' && encoding !== 'gzip') {
+          finish(failure('ERPC_ENCODING', 'Unsupported RPC response encoding')); return;
         }
-        try {
-          const decoded = JSON.parse(Buffer.concat(chunks, bytes).toString('utf8'));
-          const answers = batch ? decoded : [decoded];
-          if (!Array.isArray(answers) || answers.length !== calls.length) throw new Error();
-          const byId = new Map();
-          for (const answer of answers) {
-            if (!answer || typeof answer !== 'object' || Array.isArray(answer) ||
-                !calls.some(call => call.id === answer.id) || byId.has(answer.id) ||
-                (!Object.prototype.hasOwnProperty.call(answer, 'result') && answer.error == null)) throw new Error();
-            byId.set(answer.id, answer);
+        if (incoming.statusCode === 401 && this.opts.cookie) this.cachedCookie = undefined;
+        const length = incoming.headers['content-length'];
+        if (typeof length === 'string' && /^\d+$/.test(length) && Number(length) > maxWireBytes) {
+          finish(failure('ERPC_SIZE', 'RPC wire response exceeds the byte limit')); return;
+        }
+        decoder = encoding === 'gzip' ? createGunzip() : undefined;
+        const body = decoder || incoming;
+        if (decoder) decoder.on('error', () => finish(failure('ERPC_ENCODING', 'Invalid compressed RPC response')));
+        incoming.on('data', chunk => {
+          wireBytes += chunk.length;
+          if (wireBytes > maxWireBytes) finish(failure('ERPC_SIZE', 'RPC wire response exceeds the byte limit'));
+        });
+        incoming.on('error', () => finish(failure('ERPC_BODY', 'RPC response failed')));
+        incoming.on('aborted', () => finish(failure('ERPC_BODY', 'RPC response was aborted')));
+        incoming.on('close', () => {
+          if (!incoming.complete) finish(failure('ERPC_BODY', 'RPC response closed before completion'));
+        });
+        body.on('data', chunk => {
+          if (settled) return;
+          bytes += chunk.length;
+          if (bytes > maxBytes) return finish(failure('ERPC_SIZE', 'RPC response exceeds the byte limit'));
+          chunks.push(Buffer.from(chunk));
+        });
+        body.on('end', () => {
+          if (settled) return;
+          ended = performance.now();
+          if (!incoming.complete) return finish(failure('ERPC_BODY', 'RPC response is incomplete'));
+          // Only a matching valid200/500 JSON-RPC envelope may supply a Core domain code.
+          if (incoming.statusCode !== 200 && incoming.statusCode !== 500) {
+            finish(failure('ERPC_HTTP', `RPC response status ${incoming.statusCode}`)); return;
           }
-          const ordered = calls.map(call => byId.get(call.id));
-          // A caller that can use a batch in part gets each answer or its Core code, in request order.
-          const settle = batch && options?.settled === true;
-          for (const [index, answer] of ordered.entries()) {
-            if (answer.error != null) {
-              if (settle && Number.isSafeInteger(answer.error.code)) continue;
-              // Core codes are useful to callers; remote messages can contain request data.
-              if (!Number.isSafeInteger(answer.error.code)) throw new Error();
-              const code = answer.error.code;
-              const message = code === -5 && calls[index].method === 'getrawtransaction'
-                ? 'No such mempool or blockchain transaction'
-                : code === -5 && ['getblock', 'getblockheader', 'getblockhash'].includes(calls[index].method)
-                  ? 'Block not found' : 'RPC server rejected the request';
-              // Fixed public contexts distinguish initial TX absence from a later header failure.
-              const rpcMethod = ['getrawtransaction', 'getblockheader'].includes(calls[index].method) ? calls[index].method : undefined;
-              return finish(Object.assign(new Error(message), { code, rpcMethod }));
+          try {
+            const decoded = JSON.parse(Buffer.concat(chunks, bytes).toString('utf8'));
+            const answers = batch ? decoded : [decoded];
+            if (!Array.isArray(answers) || answers.length !== calls.length) throw new Error();
+            const byId = new Map();
+            for (const answer of answers) {
+              if (!answer || typeof answer !== 'object' || Array.isArray(answer) ||
+                  !calls.some(call => call.id === answer.id) || byId.has(answer.id) ||
+                  (!Object.prototype.hasOwnProperty.call(answer, 'result') && answer.error == null)) throw new Error();
+              byId.set(answer.id, answer);
             }
+            const ordered = calls.map(call => byId.get(call.id));
+            // A caller that can use a batch in part gets each answer or its Core code, in request order.
+            const settle = batch && options?.settled === true;
+            for (const [index, answer] of ordered.entries()) {
+              if (answer.error != null) {
+                if (settle && Number.isSafeInteger(answer.error.code)) continue;
+                // Core codes are useful to callers; remote messages can contain request data.
+                if (!Number.isSafeInteger(answer.error.code)) throw new Error();
+                const code = answer.error.code;
+                const message = code === -5 && calls[index].method === 'getrawtransaction'
+                  ? 'No such mempool or blockchain transaction'
+                  : code === -5 && ['getblock', 'getblockheader', 'getblockhash'].includes(calls[index].method)
+                    ? 'Block not found' : 'RPC server rejected the request';
+                // Fixed public contexts distinguish initial TX absence from a later header failure.
+                const rpcMethod = ['getrawtransaction', 'getblockheader'].includes(calls[index].method) ? calls[index].method : undefined;
+                return finish(Object.assign(new Error(message), { code, rpcMethod }));
+              }
+            }
+            if (incoming.statusCode !== 200) return finish(failure('ERPC_HTTP', `RPC response status ${incoming.statusCode}`));
+            if (Date.now() - time >= timeout) return finish(failure('ETIMEDOUT', 'RPC operation exceeded its deadline'));
+            finish(undefined, settle ? ordered.map(answer => answer.error != null ? { code: answer.error.code } : { result: answer.result })
+              : batch ? ordered.map(answer => answer.result) : ordered[0].result);
+          } catch {
+            finish(incoming.statusCode !== 200
+              ? failure('ERPC_HTTP', `RPC response status ${incoming.statusCode}`)
+              : failure('ERPC_RESPONSE', 'Malformed RPC response or mismatched identity'));
           }
-          if (incoming.statusCode !== 200) return finish(failure('ERPC_HTTP', `RPC response status ${incoming.statusCode}`));
-          if (Date.now() - time >= timeout) return finish(failure('ETIMEDOUT', 'RPC operation exceeded its deadline'));
-          finish(undefined, settle ? ordered.map(answer => answer.error != null ? { code: answer.error.code } : { result: answer.result })
-            : batch ? ordered.map(answer => answer.result) : ordered[0].result);
-        } catch {
-          finish(incoming.statusCode !== 200
-            ? failure('ERPC_HTTP', `RPC response status ${incoming.statusCode}`)
-            : failure('ERPC_RESPONSE', 'Malformed RPC response or mismatched identity'));
-        }
+        });
+        if (decoder) incoming.pipe(decoder);
       });
-      if (decoder) incoming.pipe(decoder);
-    });
-    request.end(payload);
+      request.end(payload);
+    };
+    // The deadline above also covers the wait for a connection.
+    const giveBack: () => void = this.slots.acquire(hasTipPriority(), start);
+    release = giveBack;
+    if (settled) giveBack();
   });
 };
 

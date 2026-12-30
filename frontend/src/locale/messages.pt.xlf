@@ -13497,6 +13497,106 @@
         <source>Moved</source>
         <target>Movido</target>
       </trans-unit>
+      <trans-unit id="address.activity.sold" datatype="html">
+        <source>Sold</source>
+        <target>Vendido</target>
+      </trans-unit>
+      <trans-unit id="address.activity.bought" datatype="html">
+        <source>Bought</source>
+        <target>Comprado</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.sold" datatype="html">
+        <source>Sold for</source>
+        <target>Vendido por</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.selling" datatype="html">
+        <source>Selling for</source>
+        <target>À venda por</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.many-sold" datatype="html">
+        <source><x id="INTERPOLATION"/> items sold for</source>
+        <target><x id="INTERPOLATION"/> itens vendidos por</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.many-selling" datatype="html">
+        <source><x id="INTERPOLATION"/> items selling for</source>
+        <target><x id="INTERPOLATION"/> itens à venda por</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.seller" datatype="html">
+        <source>Seller</source>
+        <target>Vendedor</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.sellers" datatype="html">
+        <source>Sellers</source>
+        <target>Vendedores</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.buyer" datatype="html">
+        <source>Buyer</source>
+        <target>Comprador</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.show-all" datatype="html">
+        <source>Show all <x id="INTERPOLATION"/></source>
+        <target>Ver todos os <x id="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="universe.sale.proof" datatype="html">
+        <source>The seller signed this price.</source>
+        <target>O vendedor assinou este preço.</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.proof-many" datatype="html">
+        <source>Each seller signed their own price.</source>
+        <target>Cada vendedor assinou o próprio preço.</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.last" datatype="html">
+        <source>Last sale</source>
+        <target>Última venda</target>
+      </trans-unit>
+      <trans-unit id="universe.history.open" datatype="html">
+        <source>See past sales and moves</source>
+        <target>Ver vendas e movimentos anteriores</target>
+      </trans-unit>
+      <trans-unit id="universe.history.title" datatype="html">
+        <source>Past sales and moves</source>
+        <target>Vendas e movimentos anteriores</target>
+      </trans-unit>
+      <trans-unit id="universe.history.moved" datatype="html">
+        <source>Moved</source>
+        <target>Movida</target>
+      </trans-unit>
+      <trans-unit id="universe.history.sold" datatype="html">
+        <source>Sold</source>
+        <target>Vendida</target>
+      </trans-unit>
+      <trans-unit id="universe.history.to" datatype="html">
+        <source>to <x id="INTERPOLATION" equiv-text="{{ shorten(change.to, 5) }}"/></source>
+        <target>para <x id="INTERPOLATION" equiv-text="{{ shorten(change.to, 5) }}"/></target>
+      </trans-unit>
+      <trans-unit id="universe.history.created" datatype="html">
+        <source>Created</source>
+        <target>Criada</target>
+      </trans-unit>
+      <trans-unit id="universe.history.reading" datatype="html">
+        <source>Reading the chain…</source>
+        <target>Lendo a cadeia…</target>
+      </trans-unit>
+      <trans-unit id="universe.history.failed" datatype="html">
+        <source>Could not read further back.</source>
+        <target>Não foi possível ler mais para trás.</target>
+      </trans-unit>
+      <trans-unit id="universe.history.mined" datatype="html">
+        <source>Before this it was paid to a miner as a fee. The trail stops here.</source>
+        <target>Antes disto foi paga a um minerador como taxa. O rastro termina aqui.</target>
+      </trans-unit>
+      <trans-unit id="universe.history.unreadable" datatype="html">
+        <source>The trail cannot be followed further back.</source>
+        <target>Não é possível seguir o rastro mais para trás.</target>
+      </trans-unit>
+      <trans-unit id="universe.history.note" datatype="html">
+        <source>Prices come from sellers' signatures. A sale without a signed price shows as Moved.</source>
+        <target>Os preços vêm das assinaturas dos vendedores. Uma venda sem preço assinado aparece como Movida.</target>
+      </trans-unit>
+      <trans-unit id="universe.history.more" datatype="html">
+        <source>Show earlier</source>
+        <target>Ver anteriores</target>
+      </trans-unit>
       <trans-unit id="address.activity.waiting-block" datatype="html">
         <source>Waiting for a block</source>
         <target>Esperando um bloco</target>

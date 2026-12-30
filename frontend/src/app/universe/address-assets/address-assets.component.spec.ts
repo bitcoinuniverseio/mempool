@@ -563,6 +563,17 @@ describe('address holdings rendered panel', () => {
     expect(text).not.toContain('$');
   });
 
+  it('opens a token without its own page in the market, on mainnet only', () => {
+    const held = (network: string) => {
+      const result = scoped({ positions: [positionAt(OUT_A, { protocolId: 'brc20', assetId: 'ordi', assetKind: 'fungible', ticker: 'ordi', decimals: 18 }, '1000')] as never });
+      const row = render([{ ...result, checkpoint: { ...result.checkpoint, network } } as never], ONE_UTXO).nativeElement.querySelector('.holding-main');
+      TestBed.resetTestingModule();
+      return [row.getAttribute('href'), row.textContent.includes('ordi')];
+    };
+    expect(held('mainnet')).toEqual(['https://bitcoinuniverse.io/trade/brc20/ordi', true]);
+    expect(held('signet')).toEqual(['/signet/protocols/brc20', true]);
+  });
+
   it('keeps the id, exact amount and coins one tap away, network-correct', () => {
     const view = render(HOLDING, ONE_UTXO);
     const element = view.nativeElement as HTMLElement;

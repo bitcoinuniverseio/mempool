@@ -13498,6 +13498,106 @@
         <source>Moved</source>
         <target>已转移</target>
       </trans-unit>
+      <trans-unit id="address.activity.sold" datatype="html">
+        <source>Sold</source>
+        <target>已卖出</target>
+      </trans-unit>
+      <trans-unit id="address.activity.bought" datatype="html">
+        <source>Bought</source>
+        <target>已买入</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.sold" datatype="html">
+        <source>Sold for</source>
+        <target>成交价</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.selling" datatype="html">
+        <source>Selling for</source>
+        <target>售价</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.many-sold" datatype="html">
+        <source><x id="INTERPOLATION"/> items sold for</source>
+        <target><x id="INTERPOLATION"/> 件商品成交总价</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.many-selling" datatype="html">
+        <source><x id="INTERPOLATION"/> items selling for</source>
+        <target><x id="INTERPOLATION"/> 件商品总售价</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.seller" datatype="html">
+        <source>Seller</source>
+        <target>卖家</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.sellers" datatype="html">
+        <source>Sellers</source>
+        <target>卖家</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.buyer" datatype="html">
+        <source>Buyer</source>
+        <target>买家</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.show-all" datatype="html">
+        <source>Show all <x id="INTERPOLATION"/></source>
+        <target>显示全部 <x id="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="universe.sale.proof" datatype="html">
+        <source>The seller signed this price.</source>
+        <target>卖家已签名确认此价格。</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.proof-many" datatype="html">
+        <source>Each seller signed their own price.</source>
+        <target>每位卖家都已签名确认各自的价格。</target>
+      </trans-unit>
+      <trans-unit id="universe.sale.last" datatype="html">
+        <source>Last sale</source>
+        <target>最近成交</target>
+      </trans-unit>
+      <trans-unit id="universe.history.open" datatype="html">
+        <source>See past sales and moves</source>
+        <target>查看过往出售和转移记录</target>
+      </trans-unit>
+      <trans-unit id="universe.history.title" datatype="html">
+        <source>Past sales and moves</source>
+        <target>过往出售和转移</target>
+      </trans-unit>
+      <trans-unit id="universe.history.moved" datatype="html">
+        <source>Moved</source>
+        <target>已转移</target>
+      </trans-unit>
+      <trans-unit id="universe.history.sold" datatype="html">
+        <source>Sold</source>
+        <target>已售出</target>
+      </trans-unit>
+      <trans-unit id="universe.history.to" datatype="html">
+        <source>to <x id="INTERPOLATION" equiv-text="{{ shorten(change.to, 5) }}"/></source>
+        <target>至 <x id="INTERPOLATION" equiv-text="{{ shorten(change.to, 5) }}"/></target>
+      </trans-unit>
+      <trans-unit id="universe.history.created" datatype="html">
+        <source>Created</source>
+        <target>已创建</target>
+      </trans-unit>
+      <trans-unit id="universe.history.reading" datatype="html">
+        <source>Reading the chain…</source>
+        <target>正在读取链上数据…</target>
+      </trans-unit>
+      <trans-unit id="universe.history.failed" datatype="html">
+        <source>Could not read further back.</source>
+        <target>无法继续向前读取。</target>
+      </trans-unit>
+      <trans-unit id="universe.history.mined" datatype="html">
+        <source>Before this it was paid to a miner as a fee. The trail stops here.</source>
+        <target>在此之前，它作为手续费付给了矿工。记录到此为止。</target>
+      </trans-unit>
+      <trans-unit id="universe.history.unreadable" datatype="html">
+        <source>The trail cannot be followed further back.</source>
+        <target>无法继续向前追溯。</target>
+      </trans-unit>
+      <trans-unit id="universe.history.note" datatype="html">
+        <source>Prices come from sellers' signatures. A sale without a signed price shows as Moved.</source>
+        <target>价格来自卖家的签名。没有签名价格的出售显示为已转移。</target>
+      </trans-unit>
+      <trans-unit id="universe.history.more" datatype="html">
+        <source>Show earlier</source>
+        <target>显示更早的记录</target>
+      </trans-unit>
       <trans-unit id="address.activity.waiting-block" datatype="html">
         <source>Waiting for a block</source>
         <target>等待进入区块</target>

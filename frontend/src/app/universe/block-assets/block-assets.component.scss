@@ -513,7 +513,8 @@ table {
 /* Row links repeat down the table, so on touch screens each one keeps the
    platform touch floor. Measured 42px before: the badge alone set the height. */
 @media (pointer: coarse), (max-width: 991.98px) {
-  tbody td a {
+  tbody td a,
+  tbody td app-universe-asset-name {
     align-items: center;
     display: inline-flex;
     min-height: var(--u-touch-target);

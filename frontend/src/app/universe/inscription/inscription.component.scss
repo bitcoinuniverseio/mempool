@@ -357,3 +357,11 @@
 .num-skel { border-radius: 8px; height: 0.9em; width: min(220px, 50vw); }
 
 .body-skel { display: grid; gap: var(--u-space-3); }
+
+.onward {
+  display: grid;
+  gap: var(--u-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+
+  &[hidden] { display: none; }
+}

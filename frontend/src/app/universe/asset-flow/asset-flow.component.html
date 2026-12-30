@@ -73,7 +73,7 @@
           <app-protocol-badge [protocol]="badgeFor(action.protocolId)"></app-protocol-badge>
           <span class="action-type">{{ actionLabel(action) }}</span>
           <span class="action-arrow" aria-hidden="true">&rarr;</span>
-          <span class="asset-label">{{ assetLabel(action.asset) }}</span>
+          <app-universe-asset-name class="asset-label" [label]="assetLabel(action.asset)" [to]="destination(action.asset, state.flow)"></app-universe-asset-name>
           <span class="quantity" *ngIf="action.quantityAtomic" [attr.title]="action.quantityAtomic">{{ quantityLabel(action.quantityAtomic, action.asset) }}</span>
         </li>
       </ul>
@@ -92,9 +92,8 @@
         i18n-title="universe.flow.open-outpoint"
         title="Open this output"
       >:{{ position.vout }}</a>
-      <span class="asset-label" [class.partial-evidence]="isPartialEvidence(position)">
-        {{ assetLabel(position.asset) }}
-      </span>
+      <app-universe-asset-name class="asset-label" [class.partial-evidence]="isPartialEvidence(position)"
+        [label]="assetLabel(position.asset)" [to]="destination(position.asset, flow)"></app-universe-asset-name>
       <span class="quantity" *ngIf="position.quantityAtomic" [attr.title]="position.quantityAtomic">{{ quantityLabel(position.quantityAtomic, position.asset) }}</span>
       <span class="sats">{{ groupDigits(position.valueSatsAtomic) }} <span class="unit" i18n="shared.sats">sats</span></span>
       <span class="owner" *ngIf="position.ownerAddress" [title]="position.ownerAddress">

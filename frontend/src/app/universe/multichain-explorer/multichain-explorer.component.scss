@@ -40,6 +40,15 @@
   .container-buttons { flex: none; margin: 0; }
 }
 
+// Opens the same asset in Zordinals. It takes its own row when the title is long.
+.zordinals {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--u-space-2);
+  min-height: var(--u-touch-target);
+  text-decoration: none;
+}
+
 .save {
   flex: none;
   background: transparent;

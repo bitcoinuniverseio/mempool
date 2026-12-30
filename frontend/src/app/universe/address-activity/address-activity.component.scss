@@ -49,12 +49,14 @@
   color: var(--u-state-neutral);
   background: var(--u-state-neutral-surface);
 
-  &[data-dir='in'] {
+  &[data-dir='in'],
+  &[data-dir='sold'] {
     color: var(--u-state-proven);
     background: var(--u-state-proven-surface);
   }
 
-  &[data-dir='out'] {
+  &[data-dir='out'],
+  &[data-dir='bought'] {
     color: var(--u-brand);
     background: color-mix(in srgb, var(--u-brand) 12%, transparent);
   }
@@ -92,7 +94,8 @@
     color: var(--u-text-secondary);
   }
 
-  &[data-dir='in'] {
+  &[data-dir='in'],
+  &[data-dir='sold'] {
     color: var(--u-state-proven);
   }
 }

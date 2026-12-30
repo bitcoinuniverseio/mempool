@@ -170,9 +170,14 @@ jobs:
     runs-on: [self-hosted, Linux, X64, universe]
     # Native engines and Jest workers compete for the same host memory. Keep
     # the two release refs from running this job on top of each other.
+    #
+    # Every job group below waits in line (`queue: max`). By default GitHub keeps
+    # one waiting job per group and cancels it when the next pull request
+    # arrives, so a required check ended "cancelled" without ever starting.
     concurrency:
       group: universe-ci-backend
       cancel-in-progress: false
+      queue: max
     # The universe runners share one 32-core host with the other Universe
     # repositories' suites, and under that load a single in-band Jest pass
     # takes longer than 45 minutes. Runs 910 and 921 were both cancelled by
@@ -324,6 +329,7 @@ jobs:
     concurrency:
       group: universe-ci-frontend
       cancel-in-progress: false
+      queue: max
     # This builds the site, gates the bundle and keeps the one build. The walk
     # over every route is the `routes` job below, and the required check named
     # "Frontend build" is the verdict over both.
@@ -491,6 +497,7 @@ jobs:
     concurrency:
       group: universe-ci-routes-${{ matrix.slice }}
       cancel-in-progress: false
+      queue: max
     runs-on: [self-hosted, Linux, X64, universe]
     timeout-minutes: 90
     strategy:
@@ -648,6 +655,7 @@ jobs:
     concurrency:
       group: universe-ci-visual-${{ matrix.shard }}
       cancel-in-progress: false
+      queue: max
     # The old Ultra group is empty and its replacement is restricted to other
     # repositories. Use this repository's authorized browser-capable pool,
     # which already runs the frontend, mobile and cross-browser checks.
@@ -825,6 +833,7 @@ jobs:
     concurrency:
       group: universe-ci-mobile
       cancel-in-progress: false
+      queue: max
     runs-on: [self-hosted, Linux, X64, universe]
     # 783 page loads. Three at a time took about seven seconds each with the
     # host at five times its load, so 45 minutes left almost nothing spare.
@@ -1006,6 +1015,7 @@ jobs:
     concurrency:
       group: universe-ci-mobile-engines
       cancel-in-progress: false
+      queue: max
     runs-on: [self-hosted, Linux, X64, universe]
     container:
       image: mcr.microsoft.com/playwright:v1.49.0-noble

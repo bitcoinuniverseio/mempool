@@ -1,5 +1,10 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { relativeTime, toActivityRow } from './address-activity.component';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { AddressActivityComponent, relativeTime, toActivityRow } from './address-activity.component';
+
+const real = JSON.parse(readFileSync(resolve(__dirname, '../sale-receipt/sale-receipt.fixtures.json'), 'utf8'));
 
 const ADDR = 'bc1qexample';
 
@@ -37,6 +42,47 @@ describe('address activity rows', () => {
     const t = tx([], [[ADDR, 50]]);
     t.vin = [{ is_coinbase: true }];
     expect(toActivityRow(t, ADDR).delta).toBe(50);
+  });
+});
+
+describe('trades in the activity list', () => {
+  const card = new AddressActivityComponent();
+  const shown = (t: any, address: string) => {
+    const row = toActivityRow(t, address);
+    return `${card.label(row)} ${card.amount(row)}`;
+  };
+
+  it('names a sale and its price for the seller, the buyer and whoever only holds the art', () => {
+    const { vin, vout } = real.art;
+    const holder = vout[1].scriptpubkey_address;
+    const sold = vin.findIndex((_: any, i: number) => toActivityRow(real.art, vin[i].prevout.scriptpubkey_address).trade?.kind === 'sold');
+    expect(shown(real.art, vin[sold].prevout.scriptpubkey_address)).toBe('Sold 0.00012');
+    expect(shown(real.art, vout[sold].scriptpubkey_address)).toBe('Sold 0.00012');
+    expect(shown(real.art, holder)).toBe('Bought 0.00012');
+  });
+
+  it('gives each seller of a joint purchase only their own total, and the buyer the whole', () => {
+    const sellers = new Map<string, number>();
+    let bought = 0;
+    for (const address of new Set<string>(real.sweep.vin.map((v: any) => v.prevout.scriptpubkey_address))) {
+      const { trade } = toActivityRow(real.sweep, address);
+      if (trade?.kind === 'sold') {sellers.set(address, trade.sats);}
+      if (trade?.kind === 'bought') {bought = trade.sats;}
+    }
+    expect(sellers.size).toBeGreaterThan(0);
+    expect([...sellers.values()].reduce((a, b) => a + b, 0)).toBe(bought);
+  });
+
+  it('gives a token sale its price when no coin changed hands', () => {
+    expect(shown(real.reveal, real.reveal.vin[1].prevout.scriptpubkey_address)).toBe('Sold 0.00020826');
+    expect(shown(real.reveal, real.reveal.vin[2].prevout.scriptpubkey_address)).toBe('Bought 0.00020826');
+  });
+
+  it('leaves payments and contract spends as they were', () => {
+    for (const { prevout } of real.contract.vin) {
+      expect(toActivityRow(real.contract, prevout.scriptpubkey_address).trade).toBeUndefined();
+    }
+    expect(shown(tx([['other', 5000]], [[ADDR, 4000]]), ADDR)).toBe('Received +0.00004');
   });
 });
 
