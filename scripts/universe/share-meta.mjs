@@ -53,6 +53,7 @@ function segment(value) {
  *   collectionCard(slug)         URL path of that collection's card, or null
  *   sectionCard(name)            URL path of a section card, or null
  *   protocolCard(id)             URL path of a protocol card, or null
+ *   inscriptionCard(chain, id)   URL path of the picture of one inscription, or null
  *   protocolName(id)             display name, or null
  *   newestBlock                  height of Bitcoin's newest block, or null when not known for sure
  */
@@ -156,11 +157,13 @@ export function shareMetaFor(pathname, context) {
       alt: 'Artwork from Bitcoin collections with the words What is moving on Bitcoin',
     };
   } else if (head === 'inscription' && second) {
+    const id = segment(second);
+    const art = mainnet ? context.inscriptionCard?.(chain.toLowerCase(), id) : null;
     meta = {
-      title: `Inscription ${clip(short(segment(second)), 40)} | ${SITE}`,
-      description: 'An inscription on Bitcoin: its art, its owner and where it has moved.',
-      image: card('explorer'),
-      alt: 'Artwork from Bitcoin collections',
+      title: `Inscription ${clip(short(id), 40)} | ${SITE}`,
+      description: `An inscription on ${chain}: its art, its owner and where it has moved.`,
+      image: art || card('explorer'),
+      alt: art ? `Inscription ${clip(short(id), 40)}` : 'Artwork from Bitcoin collections',
     };
   } else if (head === 'block' && second && mainnet && chain === 'Bitcoin'
     && /^\d{1,9}$/.test(second) && context.newestBlock > 0 && Number(second) > context.newestBlock + 2) {

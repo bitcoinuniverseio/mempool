@@ -63,6 +63,19 @@ test('sections lead with their own cards', () => {
   assert.match(shareMetaFor('/collections', context()).description, /^161 Bitcoin collections/);
 });
 
+test('a link to an inscription previews with its own art', () => {
+  const id = `${'ab'.repeat(32)}i0`;
+  const own = context({ inscriptionCard: (chain, asked) => (asked === id ? `/share/inscription/${chain}/${asked}.jpg` : null) });
+  const meta = shareMetaFor(`/inscription/${id}`, own);
+  assert.equal(meta.image, `https://explorer.bitcoinuniverse.io/share/inscription/bitcoin/${id}.jpg`);
+  assert.equal(meta.alt, 'Inscription abababab…ababi0');
+  assert.match(shareMetaFor(`/es/dogecoin/inscription/${id}`, own).image, /\/share\/inscription\/dogecoin\//);
+  for (const path of ['/inscription/12345', `/testnet4/inscription/${id}`]) {
+    assert.match(shareMetaFor(path, own).image, /share\/explorer\.jpg/, path);
+  }
+  assert.match(shareMetaFor(`/inscription/${id}`, context()).image, /share\/explorer\.jpg/);
+});
+
 test('a block that is not mined yet is shared as a countdown', () => {
   const at = { newestBlock: 982_263, now: Date.UTC(2026, 11, 30) };
   const meta = shareMetaFor('/block/1000000', context(at));

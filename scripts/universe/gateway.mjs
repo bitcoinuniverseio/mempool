@@ -1749,6 +1749,11 @@ const SHARE_DIR = process.env.UNIVERSE_GATEWAY_SHARE_DIR
   || (process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'share') : null);
 const SHARE_CARD_PATH = /^\/share\/collection\/([A-Za-z0-9_.-]{1,80})\.jpg$/;
 const SHARE_CATALOG_PATH = '/collection-cache/catalog/ordinals';
+/** Drawn by the overlay from the artwork itself, see its `inscriptions/:id/card`. */
+const INSCRIPTION_CARD_PATH = /^\/share\/inscription\/(bitcoin|dogecoin)\/([0-9a-f]{64}i(?:0|[1-9][0-9]{0,9}))\.jpg$/;
+/** Sites that show a link give up on its picture after about ten seconds. */
+const INSCRIPTION_CARD_MS = 7_000;
+const INSCRIPTION_CARD_MAX_BYTES = 2 * 1024 * 1024;
 
 /** A card's URL path with a version from its file, so a re-rendered card is fetched again. */
 function versionedCard(file, urlPath) {
@@ -1826,6 +1831,10 @@ export function shareContext() {
         : null;
     },
     protocolName: shareProtocolName,
+    inscriptionCard(chain, id) {
+      const path = `/share/inscription/${chain}/${id}.jpg`;
+      return INSCRIPTION_CARD_PATH.test(path) ? path : null;
+    },
     newestBlock: Date.now() - newestBlock.at < 3 * 3600_000 ? newestBlock.height : null,
   };
 }
@@ -1863,6 +1872,47 @@ function serveShareCard(response, slug) {
   const stream = createReadStream(file);
   stream.on('error', () => response.destroy());
   stream.pipe(response);
+}
+
+/**
+ * The picture for a link to one inscription. Text, video and pages have no
+ * picture, and a slow read has none yet: those links keep the stock picture,
+ * for a day or for five minutes, so a preview is never empty.
+ */
+async function serveInscriptionCard(response, chain, id) {
+  let kept = 300;
+  try {
+    const answer = await fetch(new URL(
+      `/api/v1/universe/inscriptions/${id}/card?chain=${chain}&network=mainnet`, currentOverlayRoute().upstream,
+    ), { redirect: 'error', signal: AbortSignal.timeout(INSCRIPTION_CARD_MS) });
+    if (answer.ok && answer.headers.get('content-type') === 'image/jpeg'
+      && Number(answer.headers.get('content-length')) <= INSCRIPTION_CARD_MAX_BYTES) {
+      const picture = Buffer.from(await answer.arrayBuffer());
+      response.writeHead(200, withSecurityHeaders({
+        'content-type': 'image/jpeg',
+        'content-length': String(picture.length),
+        'cache-control': 'public, max-age=604800',
+      }, false));
+      response.end(picture);
+      return;
+    }
+    if (answer.status === 415) kept = 86_400;
+    await answer.body?.cancel();
+  } catch {
+    // Not in time. The overlay finishes the picture and has it for the next reader.
+  }
+  try {
+    const stock = readFileSync(join(ROOT, 'resources', 'universe', 'share', 'explorer.jpg'));
+    response.writeHead(200, withSecurityHeaders({
+      'content-type': 'image/jpeg',
+      'content-length': String(stock.length),
+      'cache-control': `public, max-age=${kept}`,
+    }, false));
+    response.end(stock);
+  } catch {
+    response.writeHead(404, withSecurityHeaders({ 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' }, false));
+    response.end('Not found');
+  }
 }
 
 /**
@@ -2087,6 +2137,11 @@ const server = http.createServer((request, response) => {
   const shareCard = SHARE_CARD_PATH.exec(pathname);
   if (shareCard) {
     serveShareCard(response, shareCard[1]);
+    return;
+  }
+  const inscriptionCard = INSCRIPTION_CARD_PATH.exec(pathname);
+  if (inscriptionCard) {
+    void serveInscriptionCard(response, inscriptionCard[1], inscriptionCard[2]);
     return;
   }
 
