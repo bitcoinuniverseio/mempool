@@ -35909,6 +35909,62 @@
         <source>Bitcoin block <x id="block" equiv-text="block"/> is close</source>
         <target>O bloco <x id="block" equiv-text="block"/> do Bitcoin está perto</target>
       </trans-unit>
+      <trans-unit id="address.view-trades" datatype="html">
+        <source>Trades</source>
+        <target>Compras e vendas</target>
+      </trans-unit>
+      <trans-unit id="address.trades.items" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ row.items }}"/> items</source>
+        <target><x id="INTERPOLATION" equiv-text="{{ row.items }}"/> itens</target>
+      </trans-unit>
+      <trans-unit id="address.trades.none" datatype="html">
+        <source>No trades found.</source>
+        <target>Nenhuma compra ou venda encontrada.</target>
+      </trans-unit>
+      <trans-unit id="address.trades.none-yet" datatype="html">
+        <source>No trades found yet.</source>
+        <target>Nenhuma compra ou venda encontrada ainda.</target>
+      </trans-unit>
+      <trans-unit id="address.trades.read-all" datatype="html">
+        <source>All payments read</source>
+        <target>Todos os pagamentos foram lidos</target>
+      </trans-unit>
+      <trans-unit id="address.trades.read-some" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ read | number }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ total | number }}"/> payments read</source>
+        <target><x id="INTERPOLATION" equiv-text="{{ read | number }}"/> de <x id="INTERPOLATION_1" equiv-text="{{ total | number }}"/> pagamentos lidos</target>
+      </trans-unit>
+      <trans-unit id="address.trades.progress" datatype="html">
+        <source>Payments read</source>
+        <target>Pagamentos lidos</target>
+      </trans-unit>
+      <trans-unit id="address.trades.failed" datatype="html">
+        <source>Older payments did not load. What was read is kept.</source>
+        <target>Os pagamentos mais antigos não carregaram. O que já foi lido fica guardado.</target>
+      </trans-unit>
+      <trans-unit id="address.trades.read-older" datatype="html">
+        <source>Read older payments</source>
+        <target>Ler pagamentos mais antigos</target>
+      </trans-unit>
+      <trans-unit id="address.trades.stop" datatype="html">
+        <source>Stop</source>
+        <target>Parar</target>
+      </trans-unit>
+      <trans-unit id="address.trades.save" datatype="html">
+        <source>Save as a spreadsheet</source>
+        <target>Salvar como planilha</target>
+      </trans-unit>
+      <trans-unit id="address.trades.note" datatype="html">
+        <source>Prices leave out fees. Sales made by accepting an offer are not listed.</source>
+        <target>Os preços não incluem taxas. As vendas feitas ao aceitar uma oferta não aparecem.</target>
+      </trans-unit>
+      <trans-unit id="address.trades.no-price" datatype="html">
+        <source>No price for that day</source>
+        <target>Sem preço desse dia</target>
+      </trans-unit>
+      <trans-unit id="address.trades.half-priced" datatype="html">
+        <source>Some prices are missing</source>
+        <target>Faltam alguns preços</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

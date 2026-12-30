@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Transaction } from '@interfaces/electrs.interface';
 import { agoText } from '@app/universe/time-ago';
-import { tradeAt } from '@app/universe/sale-receipt/sale-receipt';
+import { Trade, tradeAt } from '@app/universe/sale-receipt/sale-receipt';
 
 export type ActivityDirection = 'in' | 'out' | 'self';
 
@@ -17,7 +17,7 @@ export interface ActivityRow {
   readonly time: number | null;
   readonly height: number | null;
   /** The price of what the address bought or sold here, on any marketplace. */
-  readonly trade?: { readonly kind: 'bought' | 'sold'; readonly sats: number };
+  readonly trade?: Trade;
 }
 
 /** Net effect of one transaction on one address: what it received minus what it spent. */

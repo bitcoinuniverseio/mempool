@@ -35910,6 +35910,62 @@
         <source>Bitcoin block <x id="block" equiv-text="block"/> is close</source>
         <target>比特币区块 <x id="block" equiv-text="block"/> 即将到来</target>
       </trans-unit>
+      <trans-unit id="address.view-trades" datatype="html">
+        <source>Trades</source>
+        <target>买卖</target>
+      </trans-unit>
+      <trans-unit id="address.trades.items" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ row.items }}"/> items</source>
+        <target><x id="INTERPOLATION" equiv-text="{{ row.items }}"/> 件</target>
+      </trans-unit>
+      <trans-unit id="address.trades.none" datatype="html">
+        <source>No trades found.</source>
+        <target>没有找到买卖记录。</target>
+      </trans-unit>
+      <trans-unit id="address.trades.none-yet" datatype="html">
+        <source>No trades found yet.</source>
+        <target>暂时没有找到买卖记录。</target>
+      </trans-unit>
+      <trans-unit id="address.trades.read-all" datatype="html">
+        <source>All payments read</source>
+        <target>已读取全部付款</target>
+      </trans-unit>
+      <trans-unit id="address.trades.read-some" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ read | number }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ total | number }}"/> payments read</source>
+        <target>已读取 <x id="INTERPOLATION" equiv-text="{{ read | number }}"/> / <x id="INTERPOLATION_1" equiv-text="{{ total | number }}"/> 笔付款</target>
+      </trans-unit>
+      <trans-unit id="address.trades.progress" datatype="html">
+        <source>Payments read</source>
+        <target>已读取的付款</target>
+      </trans-unit>
+      <trans-unit id="address.trades.failed" datatype="html">
+        <source>Older payments did not load. What was read is kept.</source>
+        <target>较早的付款没有加载。已读取的内容会保留。</target>
+      </trans-unit>
+      <trans-unit id="address.trades.read-older" datatype="html">
+        <source>Read older payments</source>
+        <target>读取较早的付款</target>
+      </trans-unit>
+      <trans-unit id="address.trades.stop" datatype="html">
+        <source>Stop</source>
+        <target>停止</target>
+      </trans-unit>
+      <trans-unit id="address.trades.save" datatype="html">
+        <source>Save as a spreadsheet</source>
+        <target>保存为表格</target>
+      </trans-unit>
+      <trans-unit id="address.trades.note" datatype="html">
+        <source>Prices leave out fees. Sales made by accepting an offer are not listed.</source>
+        <target>价格不含手续费。通过接受报价完成的出售不会列出。</target>
+      </trans-unit>
+      <trans-unit id="address.trades.no-price" datatype="html">
+        <source>No price for that day</source>
+        <target>当天没有价格</target>
+      </trans-unit>
+      <trans-unit id="address.trades.half-priced" datatype="html">
+        <source>Some prices are missing</source>
+        <target>部分价格缺失</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

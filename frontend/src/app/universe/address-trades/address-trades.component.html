@@ -1,0 +1,65 @@
+<div class="trades">
+  <ul class="years" *ngIf="years.length">
+    <li *ngFor="let sum of years">
+      <b class="year">{{ sum.year }}</b>
+      <span class="sum" *ngIf="sum.bought">
+        <small i18n="@@address.activity.bought">Bought</small>
+        <span class="amount">{{ btc(sum.bought) }} <small>BTC</small></span>
+        <small *ngIf="sum.boughtValue !== null; else halfPriced">{{ sum.boughtValue | fiatCurrency : '1.2-2' : currency }}</small>
+      </span>
+      <span class="sum sold" *ngIf="sum.sold">
+        <small i18n="@@address.activity.sold">Sold</small>
+        <span class="amount">{{ btc(sum.sold) }} <small>BTC</small></span>
+        <small *ngIf="sum.soldValue !== null; else halfPriced">{{ sum.soldValue | fiatCurrency : '1.2-2' : currency }}</small>
+      </span>
+    </li>
+  </ul>
+
+  <ng-template #halfPriced><small *ngIf="priced" i18n="@@address.trades.half-priced">Some prices are missing</small></ng-template>
+  <ng-template #noPrice><small *ngIf="priced" i18n="@@address.trades.no-price">No price for that day</small></ng-template>
+
+  <ol class="rows" *ngIf="rows.length" aria-label="Trades" i18n-aria-label="@@address.view-trades">
+    <li *ngFor="let row of rows | slice : 0 : shown; trackBy: trackByTxid">
+      <a [routerLink]="[txBase, row.txid]">
+        <span class="main">
+          <b><ng-container *ngIf="row.kind === 'sold'; else bought" i18n="@@address.activity.sold">Sold</ng-container><ng-template #bought><ng-container i18n="@@address.activity.bought">Bought</ng-container></ng-template></b>
+          <small>
+            <ng-container *ngIf="row.time !== null; else waiting">{{ row.time * 1000 | date : 'mediumDate' : 'UTC' }}</ng-container>
+            <ng-template #waiting><ng-container i18n="@@address.activity.waiting-block">Waiting for a block</ng-container></ng-template>
+            <ng-container *ngIf="row.items > 1"> · <ng-container i18n="@@address.trades.items">{{ row.items }} items</ng-container></ng-container>
+          </small>
+        </span>
+        <span class="side">
+          <span class="amount" [class.sold]="row.kind === 'sold'">{{ btc(row.sats) }} <small>BTC</small></span>
+          <ng-container *ngIf="row.time !== null"><small *ngIf="value(row) as worth; else noPrice">{{ worth | fiatCurrency : '1.2-2' : currency }}</small></ng-container>
+        </span>
+      </a>
+    </li>
+  </ol>
+  <button *ngIf="rows.length > shown" type="button" class="btn btn-outline-info wide" (click)="shown = shown + 100" i18n="@@address.activity.more">Show more</button>
+
+  <p class="none" *ngIf="!rows.length">
+    <ng-container *ngIf="finished; else soFar" i18n="@@address.trades.none">No trades found.</ng-container>
+    <ng-template #soFar><ng-container i18n="@@address.trades.none-yet">No trades found yet.</ng-container></ng-template>
+  </p>
+
+  <div class="reach">
+    <p role="status" *ngIf="finished; else partly" i18n="@@address.trades.read-all">All payments read</p>
+    <ng-template #partly>
+      <p i18n="@@address.trades.read-some">{{ read | number }} of {{ total | number }} payments read</p>
+      <progress [value]="read" [max]="total || 1" aria-label="Payments read" i18n-aria-label="@@address.trades.progress"></progress>
+      <p class="failed" role="alert" *ngIf="failed" i18n="@@address.trades.failed">Older payments did not load. What was read is kept.</p>
+    </ng-template>
+    <div class="actions">
+      <ng-container *ngIf="!finished">
+        <button *ngIf="!reading" type="button" class="btn btn-primary" (click)="start()">
+          <ng-container *ngIf="failed; else older" i18n="address.error.again">Try again</ng-container>
+          <ng-template #older><ng-container i18n="@@address.trades.read-older">Read older payments</ng-container></ng-template>
+        </button>
+        <button *ngIf="reading" type="button" class="btn btn-outline-info" (click)="stop()" i18n="@@address.trades.stop">Stop</button>
+      </ng-container>
+      <button *ngIf="saved" type="button" class="btn" [class.btn-primary]="finished" [class.btn-outline-info]="!finished" (click)="save()" i18n="@@address.trades.save">Save as a spreadsheet</button>
+    </div>
+    <p class="note" i18n="@@address.trades.note">Prices leave out fees. Sales made by accepting an offer are not listed.</p>
+  </div>
+</div>

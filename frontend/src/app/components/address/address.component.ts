@@ -192,7 +192,11 @@ export class AddressComponent implements OnInit, OnDestroy {
 
   fullyLoaded = false;
   /** Compact activity feed by default; the full inputs and outputs list on request. */
-  activityView: 'simple' | 'detailed' = 'simple';
+  activityView: 'simple' | 'detailed' | 'trades' = 'simple';
+  /** Sales are read from Bitcoin transactions, for addresses that have a history to page through. */
+  get canListTrades(): boolean {
+    return !!this.address && !this.address.is_pubkey && this.network !== 'liquid' && this.network !== 'liquidtestnet';
+  }
   chainStats: AddressStats;
   /** The list of payments failed, or came back empty for an address that has some. */
   get activityMissing(): boolean {
