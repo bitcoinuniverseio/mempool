@@ -1,17 +1,6 @@
 <div class="container-xl protocol-directory" *ngIf="vm$ | async as vm">
   <div class="dir-head">
     <h1 i18n="universe.protocols.title">Protocols</h1>
-    <div class="status-filter-bar" role="group" aria-label="Filter protocols" i18n-aria-label="@@mempool.dir.filter" *ngIf="!vm.loading && !vm.error">
-      <button type="button" class="filter-pill" [class.active]="statusFilter === 'all'" (click)="setStatusFilter('all')">
-        <ng-container i18n="@@mempool.dir.all">All</ng-container>&ngsp;<span class="pill-count">{{ vm.totalCount }}</span>
-      </button>
-      <button type="button" class="filter-pill" [class.active]="statusFilter === 'readable'" (click)="setStatusFilter('readable')">
-        <ng-container i18n="@@mempool.dir.live">Live</ng-container>&ngsp;<span class="pill-count">{{ vm.liveCount ?? '?' }}</span>
-      </button>
-      <button type="button" class="filter-pill" [class.active]="statusFilter === 'unavailable'" (click)="setStatusFilter('unavailable')">
-        <ng-container i18n="@@mempool.dir.not-live">Not live yet</ng-container>&ngsp;<span class="pill-count">{{ (vm.totalCount || 0) - (vm.liveCount || 0) }}</span>
-      </button>
-    </div>
   </div>
   <ng-content />
 
@@ -22,26 +11,16 @@
     </div>
 
     <ng-container *ngIf="!vm.error">
-      <p class="sr-only" role="status" *ngIf="vm.sourcesByAuthority !== null" i18n="universe.protocols.live-count">
-        {{ vm.liveCount }} of {{ vm.totalCount }} Bitcoin protocols can be read right now.
-      </p>
-
       <section *ngFor="let group of filteredGroups(vm); trackBy: trackByGroup" class="family-group">
         <h2 *ngIf="group.label">{{ group.label }}</h2>
         <ul class="protocol-grid">
           <li *ngFor="let protocol of group.protocols; trackBy: trackByProtocol">
-            <a class="protocol-tile" [class.is-soon]="isSoon(protocol, vm.sourcesByAuthority)" [routerLink]="[protocol.id]"
-              [attr.title]="sourceDetail(sourceFor(protocol, vm.sourcesByAuthority)) || availabilityLabel(availability(protocol, vm.sourcesByAuthority))">
+            <a class="protocol-tile" [class.is-soon]="group.family === 'soon'" [routerLink]="[protocol.id]">
               <span class="tile-mark" aria-hidden="true" [ngClass]="logoFor(protocol) ? 'tile-' + logoFor(protocol).tile : 'monogram'">
                 <img *ngIf="logoFor(protocol) as logo" [src]="logo.src" alt="" width="40" height="40" loading="lazy" decoding="async">
                 <ng-container *ngIf="!logoFor(protocol)">{{ monogram(protocol) }}</ng-container>
               </span>
-              <span class="tile-body">
-                <span class="tile-name">{{ protocol.displayName }}</span>
-                <span class="tile-state" [ngClass]="availabilityClass(availability(protocol, vm.sourcesByAuthority))">
-                  <span class="dot" aria-hidden="true"></span>{{ availabilityLabel(availability(protocol, vm.sourcesByAuthority)) }}
-                </span>
-              </span>
+              <span class="tile-name">{{ protocol.displayName }}</span>
             </a>
           </li>
         </ul>
