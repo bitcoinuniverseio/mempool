@@ -1,4 +1,4 @@
-# universe-indexers-1 RPC relay
+# indexers-1 RPC relay
 
 `rpc_relay_v3.py` is the copy installed at `/opt/universe-bitcoin-rpc-relay/rpc_relay_v3.py`
 and run by `universe-bitcoin-rpc-relay` (:28332) and `universe-bitcoin-rpc-relay-v2` (:28342).

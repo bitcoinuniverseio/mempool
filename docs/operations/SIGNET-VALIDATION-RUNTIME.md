@@ -25,9 +25,9 @@ D:\universe\mempool\.runtime\signet\
 
 | Service | Where | Local endpoint |
 | --- | --- | --- |
-| Bitcoin Core (Signet) | universe-indexers-2, `universe-bitcoin-signet` | ssh tunnel `127.0.0.1:38335` to `127.0.0.1:38332` |
-| Esplora (electrs) | universe-indexers-2, `universe-explorer-electrs-signet` | ssh tunnel `127.0.0.1:3022` |
-| MariaDB `mempool_signet` | universe-indexers-2 | ssh tunnel `127.0.0.1:33307` |
+| Bitcoin Core (Signet) | indexers-2, `universe-bitcoin-signet` | ssh tunnel `127.0.0.1:38335` to `127.0.0.1:38332` |
+| Esplora (electrs) | indexers-2, `universe-explorer-electrs-signet` | ssh tunnel `127.0.0.1:3022` |
+| MariaDB `mempool_signet` | indexers-2 | ssh tunnel `127.0.0.1:33307` |
 
 The tunnels use the deploy key over the VPN or the host address; the
 backend only ever talks to loopback.

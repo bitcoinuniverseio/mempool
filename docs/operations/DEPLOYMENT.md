@@ -444,7 +444,7 @@ suite can see that.
    changed. A cutover was probed once a second through the restart window and
    every request returned 200.
 
-   That probe does not hold for the explorer backend on universe-indexers-2.
+   That probe does not hold for the explorer backend on indexers-2.
    It does not listen until the mempool cache and the RBF history restore
    have finished. On 18 Dec 2026 the stop took 31 s, the process logged its
    start 31 s after systemd started it, the mempool cache took 16 s, and the
