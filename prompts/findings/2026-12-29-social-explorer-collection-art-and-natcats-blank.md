@@ -42,3 +42,29 @@ Reported by UNIVERSE-SOCIAL-2. Signed out, desktop and phone sizes. The first 12
 The Natcats page the app links to is `/collection/dmtnatcats`. It shows a title, stats and 48 items. `/collection/natcats` is not the app's address, so what remains there is the missing message.
 
 **Possible reason, not confirmed.** The files read for three of the eight (`fukuhedrons`, `basedangels`, `aeonsbtc`) are small web pages that load a script from another inscription. The Explorer serves them with a policy that blocks scripts. That protects readers and should stay. A still picture made safely in advance would show the art without running a stranger's script in the reader's page.
+
+## All 161 collections, checked 30 December, 01:10 to 02:48 UTC
+
+Reported by UNIVERSE-SOCIAL-2. Signed out, desktop size, first 12 items of each page. A picture counted only once it had really loaded. Each page without art was loaded twice. The Explorer was slow for part of this time, so a few results may change.
+
+| Result | Collections |
+|---|---:|
+| Art on all 12 items | 87 |
+| Letters on all 12 items | 67 |
+| Art on some items | 6 |
+| Items never loaded | 1 (`space-pepes`, see [the items request](2026-12-30-collection-items-request-fails.md)) |
+
+The file type of one item was read for 65 of the 67 collections that show letters:
+
+- **Web page, 52:** `dog_of_bitcoin`, `on1force_the_f4llen`, `2048`, `aeonsbtc`, `ailu`, `aoa2`, `basedangels`, `billycats`, `bit-blocks`, `bitcoindogs`, `blobarmy`, `blok-boyz`, `blok-space`, `blokchain-surveillance`, `brutal-edge`, `btc-zbit-focalizer`, `cocks`, `deus-ex-machina-by-cybersea`, `domoducks`, `enigma-by-cybersea`, `exquisite`, `flares`, `floraforms-by-harto`, `fomojis_2`, `fukuhedrons`, `fusion-art`, `hashlings`, `ink`, `BK2`, `littlepups`, `manufactured-by-lemonhaze`, `n0k`, `na-art`, `notsaints`, `ocm-genesis`, `katoshi-classic`, `katoshi-prime`, `OE`, `ordinalsigmax`, `pizza-pets`, `puppetmaxibiz`, `bitcoin-radbros`, `runex`, `satoshis-network`, `shadows`, `ord-signals-in-noise`, `slums`, `SI`, `supercycle`, `taprootwitches`, `the-golden-ratio`, `trump-bitcoin-trading-cards`.
+- **Plain text or data, 8, where letters may be right:** `bitmap`, `dmtnatcats`, `nattributes`, `nat`, `dmtnatfrogs`, `ninjabadges`, `royals`, `uniworlds-genesis`.
+- **3D model, 3:** `stones`, `theblockcollection`, `runestone`.
+- **Video, 1:** `prometheans`.
+- **SVG picture, 1:** `knot-heads`. This one is a featured collection, its items are pictures, and its own item page calls them "SVG Image".
+- **Not read, 2:** `rune_totems`, `rsic-metaprotocol`.
+
+**Art on some items only:** `btc-land`, `fine_pepes`, `mikan`, `OW`, `OO`, `pngs`. For `btc-land`, `mikan`, `OO` and `pngs` the item read is an ordinary image file.
+
+Use this table instead of the count of 19 above, which came from an earlier check. Collections made of ordinary image files mostly work, and nearly all those made of small web pages do not. The cause was not confirmed in the code. A screenshot at about 02:55 UTC shows the letter K on every visible KNOT HEADS item.
+
+**Suggested order, by how many people would notice:** `knot-heads` first, then the well-known web page collections such as `ocm-genesis`, `fukuhedrons`, `ink`, `taprootwitches`, `puppetmaxibiz`, `billycats` and `pizza-pets`.
