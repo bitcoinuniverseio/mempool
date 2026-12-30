@@ -26,8 +26,8 @@ describe('what the card shows', () => {
   });
 
   it('shows the exact amount of a token', () => {
-    const view = present({ coins: [coin('keep', 546, [held('runes', 'DOG', { quantityAtomic: '500', decimals: 2 })])], protocolIds: [], running: false });
-    expect(view.keep[0]).toMatchObject({ art: null, name: 'DOG', amount: '5' });
+    const view = present({ coins: [coin('keep', 546, [held('runes', 'DOG•GO•TO•THE•MOON', { quantityAtomic: '500', decimals: 2 })])], protocolIds: [], running: false });
+    expect(view.keep[0]).toMatchObject({ art: null, name: 'DOG•GO•TO•THE•MOON', amount: '5' });
   });
 });
 

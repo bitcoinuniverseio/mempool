@@ -101,6 +101,8 @@ export class CoinCheckComponent implements OnChanges, OnDestroy {
 }
 
 const INSCRIPTION = /^[0-9a-f]{64}i\d+$/;
+/** An id nobody can read, in place of a name. */
+const LONG_ID = /^[0-9a-f]{40,}(i\d+)?$/;
 
 /** Art first, then tokens, then a rare sat: the name a person knows the coin by. */
 function lead(assets: readonly CoinAsset[]): CoinAsset {
@@ -111,7 +113,7 @@ function keepRow(coin: CheckedCoin): KeepRow {
   const asset = lead(coin.assets);
   const isArt = INSCRIPTION.test(asset.assetId);
   const held = !isArt && asset.quantityAtomic !== null ? presentQuantity(asset.quantityAtomic, asset.decimals, true) : null;
-  const name = asset.name === asset.assetId ? shortenAssetId(asset.assetId, 5) : asset.name;
+  const name = LONG_ID.test(asset.name) ? shortenAssetId(asset.name, 5) : asset.name;
   return {
     coin,
     name,

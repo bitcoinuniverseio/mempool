@@ -57,6 +57,6 @@
     </div>
     <p class="advice" role="status" *ngIf="copied === 'failed'" i18n="universe.coins.copy-failed">Your browser did not allow copying.</p>
 
-    <p class="note" *ngIf="v.keep.length || v.empty"><ng-container *ngIf="v.keep.length" i18n="universe.coins.lock">Your wallet does not read this list. Lock these coins there first.</ng-container>&ngsp;<ng-container i18n="universe.coins.scope">Checked for: {{ v.protocols }}.</ng-container></p>
+    <p class="note" *ngIf="v.keep.length || v.empty"><ng-container *ngIf="v.keep.length" i18n="universe.coins.lock">Your wallet does not read this list. Lock these coins there first.</ng-container>&ngsp;<ng-container *ngIf="!v.check.running" i18n="universe.coins.scope">Checked for: {{ v.protocols }}.</ng-container></p>
   </ng-container>
 </section>
