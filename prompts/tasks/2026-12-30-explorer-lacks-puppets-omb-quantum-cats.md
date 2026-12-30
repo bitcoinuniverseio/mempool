@@ -1,10 +1,10 @@
 # Explorer: add Bitcoin Puppets, OMB, Quantum Cats and Taproot Wizards to Collections
 
-STATUS: pending
-OWNER: none
-UPDATED: 2026-12-30T00:28:44Z
-DONE: SOCIAL confirmed that search finds none of the four and that three direct addresses say the collection could not be found. No diagnosis or fix started.
-NEXT: Check with BU-WEB-115 in core whether one catalog repair covers both apps, then add the collections.
+STATUS: active
+OWNER: UNIVERSE-CODING-FIX
+UPDATED: 2026-12-30T06:34:40Z
+DONE: SOCIAL confirmed that search finds none of the four and that three direct addresses say the collection could not be found. No diagnosis or fix started. The Explorer reads Core's catalog, so one repair covers both apps. It is under way in core task qa-bu-web-115.
+NEXT: Check search and all four pages in the Explorer after the import in Core.
 BLOCKER: none
 REF: [finding](../findings/2026-12-30-explorer-lacks-puppets-omb-quantum-cats.md), [BU-WEB-115](https://github.com/bitcoinuniverseio/core/blob/main/prompts/tasks/qa-bu-web-115.md)
 
