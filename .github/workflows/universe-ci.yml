@@ -501,9 +501,12 @@ jobs:
     runs-on: [self-hosted, Linux, X64, universe]
     timeout-minutes: 90
     strategy:
-      # A broken page in one slice says nothing about the other two.
+      # A broken page in one slice says nothing about the other two. The three
+      # run side by side: the visual and mobile jobs wait for all of them, and
+      # one after another they held every run back for about three hours. The
+      # group above still allows one job per slice across all runs, so no more
+      # than three of these run at any time.
       fail-fast: false
-      max-parallel: 1
       matrix:
         slice: [1, 2, 3]
     steps:
@@ -1005,13 +1008,12 @@ jobs:
   # nothing about the platform half this work was written for.
   mobile-engines:
     name: WebKit and Firefox
-    # Last, and alone. This job runs in a container, and when another job of the
-    # same run ends, the build host's clean-up takes the container's processes
-    # for that job's leftovers. It stopped runs 51706062839 and 51741324648 that
-    # way, half way through and with no fault found. A failure in
-    # another job does not skip this one, so one run still reports everything.
-    needs: [docs, backend, frontend, visual, mobile]
-    if: ${{ !cancelled() && needs.frontend.result == 'success' }}
+    # Starts with the build, beside the other browser jobs. It is the longest
+    # job of the run. From 25 December it waited for all others, because the build
+    # host's clean-up stopped this container when another job of the run ended.
+    # That clean-up was repaired the same day and now stops only what its own
+    # runner started.
+    needs: frontend-build
     concurrency:
       group: universe-ci-mobile-engines
       cancel-in-progress: false
