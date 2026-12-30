@@ -21341,6 +21341,18 @@
         <source>Loading fresh artwork</source>
         <target>Carregando arte nova</target>
       </trans-unit>
+      <trans-unit id="mempool.show.unchecked" datatype="html">
+        <source>Anyone can add images to Bitcoin and nobody checks them. Some are for adults only.</source>
+        <target>Qualquer pessoa pode adicionar imagens ao Bitcoin e ninguém as verifica. Algumas são só para adultos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.reveal" datatype="html">
+        <source>Show new images</source>
+        <target>Mostrar imagens novas</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.conceal" datatype="html">
+        <source>Hide images</source>
+        <target>Ocultar imagens</target>
+      </trans-unit>
       <trans-unit id="mempool.show.fresh-off" datatype="html">
         <source>Fresh artwork is not loading right now.</source>
         <target>A arte nova não está carregando agora.</target>

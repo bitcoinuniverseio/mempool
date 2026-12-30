@@ -32,6 +32,7 @@
  * browser opens. See capture-args.mjs.
  */
 
+import { CHROMIUM_ARGS } from './chromium-args.mjs';
 import { afterLostBrowser } from './lost-browser.mjs';
 import { handleStrayErrors } from './stray-errors.mjs';
 import { mkdirSync, statfsSync, writeFileSync } from 'node:fs';
@@ -709,12 +710,12 @@ async function run() {
 
   mkdirSync(OUT, { recursive: true });
 
-  // The Lens is drawn with WebGL. Headless Chromium has no GPU, so without a
-  // software rasteriser the product's signature view is a grey rectangle in
-  // every screenshot and the one thing worth reviewing goes unreviewed.
+  // The Lens is drawn with WebGL. Headless Chromium has no GPU, so without
+  // emulation the product's signature view is a grey rectangle in every
+  // screenshot and the one thing worth reviewing goes unreviewed.
   const launch = () => playwright[BROWSER].launch({
     args: BROWSER === 'chromium'
-      ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+      ? CHROMIUM_ARGS
       : [],
   });
   let browser = await launch();

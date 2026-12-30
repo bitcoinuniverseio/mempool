@@ -45,16 +45,16 @@ test('focused Firefox regression shares the established container launch environ
   assert.throws(() => validate(misplaced));
 });
 
-test('no other job of the run can end while the container job is running', () => {
+test('the longest browser job starts with the build and waits for nothing else', () => {
   const source = workflow('universe-ci');
-  const names = [...source.slice(source.indexOf('\njobs:\n')).matchAll(/^  ([A-Za-z_][\w-]*):$/gm)].map(match => match[1]);
-  const job = name => source.slice(source.indexOf(`\n  ${name}:\n`)).slice(1).split(/\n  [A-Za-z_][\w-]*:\n/)[0];
-  const needs = name => (job(name).match(/^    needs: \[?([^\]\n]+)/m)?.[1] ?? '').split(',').map(item => item.trim()).filter(Boolean);
-  const before = (name, seen = new Set()) => { for (const need of needs(name)) { if (!seen.has(need)) { seen.add(need); before(need, seen); } } return seen; };
-  assert.deepEqual(names.filter(name => /^    container:/m.test(job(name))), ['mobile-engines']);
-  const waited = before('mobile-engines');
-  assert.deepEqual(names.filter(name => name !== 'mobile-engines' && !waited.has(name)), []);
-  assert.match(job('mobile-engines'), /if: \$\{\{ !cancelled\(\) && needs\.frontend\.result == 'success' \}\}/);
+  const job = name => source.slice(source.indexOf(`\n  ${name}:\n`)).slice(1).split(/\n  [a-z][a-z-]*:\n/)[0];
+  const engines = job('mobile-engines');
+  assert.match(engines, /^    needs: frontend-build$/m);
+  // Without its own condition it is skipped only when the build failed, and
+  // then the required check "Frontend build" is red.
+  assert.doesNotMatch(engines, /^    if:/m);
+  assert.match(job('frontend'), /^    needs: \[frontend-build, routes\]$/m);
+  assert.match(job('frontend'), /^    if: always\(\)$/m);
 });
 
 test('smoke origin remains one literal argument in every actual smoke command', () => {
@@ -167,4 +167,23 @@ test('Docker build cannot mutate global swap or restart the shared daemon', () =
   assert.doesNotMatch(source, /sudo\s+(?:swapoff|swapon|mkswap|mount)|sudo\s+systemctl\s+restart\s+docker|\/mnt\/swapfile/);
   assert.match(source, /docker buildx build/);
   assert.match(source, /type=registry,push=true/);
+});
+
+test('closing a pull request stops its own CI run and never the run of a branch', () => {
+  const group = source => /^concurrency:\n(?:  #[^\n]*\n)*  group: (.+)$/m.exec(source)?.[1];
+  const number = '${{ github.event.pull_request.number }}';
+  assert.equal(group(workflow('universe-ci')), 'universe-ci-${{ github.ref }}');
+  // `github.ref` of a pull request run is refs/pull/N/merge.
+  assert.equal(group(workflow('ci-closed-pull-request')), `universe-ci-refs/pull/${number}/merge`);
+  assert.match(workflow('ci-closed-pull-request'), /types: \[closed\]/);
+});
+
+test('every job line keeps its waiting jobs and has a name older workflow copies do not use', () => {
+  const jobs = workflow('universe-ci').split('\njobs:\n')[1];
+  const lines = [...jobs.matchAll(/^    concurrency:\n      group: (.+)\n      cancel-in-progress: false\n(.*)$/gm)];
+  assert.equal(lines.length, 6);
+  for (const [, name, queue] of lines) {
+    assert.match(name, /^universe-ci-line-/);
+    assert.equal(queue, '      queue: max');
+  }
 });

@@ -1,4 +1,4 @@
-<section class="art-wall" *ngIf="available" [attr.aria-labelledby]="heading ? 'art-wall-title' : null" [attr.aria-busy]="state === 'loading'">
+<section class="art-wall" *ngIf="present" [attr.aria-labelledby]="heading ? 'art-wall-title' : null" [attr.aria-busy]="state === 'loading'">
   <div class="aw-head" *ngIf="heading">
     <h2 id="art-wall-title">
       <span class="live-dot" *ngIf="!blockHash" aria-hidden="true"></span>{{ heading }}
@@ -11,7 +11,7 @@
     <div class="aw-stats" aria-hidden="true" *ngIf="!gallery">
       <span class="skel stat-skel" *ngFor="let s of [1,2,3,4]"></span>
     </div>
-    <div class="mosaic" aria-hidden="true">
+    <div class="mosaic" aria-hidden="true" *ngIf="revealed">
       <span class="tile skel" *ngFor="let s of [1,2,3,4,5,6,7,8,9,10,11,12]"></span>
     </div>
     <span class="sr-only" i18n="@@mempool.show.loading-art">Loading fresh artwork</span>
@@ -39,7 +39,12 @@
       </li>
     </ul>
 
-    <div class="mosaic" *ngIf="visibleImages.length">
+    <div class="aw-ask" *ngIf="!revealed && images.length">
+      <p i18n="@@mempool.show.unchecked">Anyone can add images to Bitcoin and nobody checks them. Some are for adults only.</p>
+      <button type="button" class="btn-hub ghost" (click)="reveal(true)" i18n="@@mempool.show.reveal">Show new images</button>
+    </div>
+
+    <div class="mosaic" *ngIf="revealed && visibleImages.length">
       <a class="tile" *ngFor="let img of visibleImages; let i = index; trackBy: trackId"
          [routerLink]="['/inscription', img.id]"
          [class.hero]="i === 0 && !compact && !gallery"
@@ -51,8 +56,9 @@
              (load)="onLoad(img.id, $event)" (error)="onError(img.id)">
       </a>
     </div>
-    <div class="aw-more" *ngIf="moreCount > 0 && !gallery">
-      <button type="button" class="btn-hub ghost" (click)="showMore()" i18n="@@mempool.show.more">Show {{ moreCount > pageSize() ? pageSize() : moreCount }} more</button>
+    <div class="aw-more" *ngIf="revealed && images.length && !gallery">
+      <button type="button" *ngIf="moreCount > 0" class="btn-hub ghost" (click)="showMore()" i18n="@@mempool.show.more">Show {{ moreCount > pageSize() ? pageSize() : moreCount }} more</button>
+      <button type="button" class="btn-hub ghost" (click)="reveal(false)" i18n="@@mempool.show.conceal">Hide images</button>
     </div>
 
     <div class="aw-rows" *ngIf="!gallery && (!compact || summary.etchings.length)">

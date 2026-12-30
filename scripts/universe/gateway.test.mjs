@@ -1126,3 +1126,19 @@ test('hub data: restore only complete Ordinals snapshots across a prolonged outa
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a reader waits at most 11 seconds for a restarting upstream, however late the timers run', async () => {
+  const { restartRetryDelay } = await import('./gateway.mjs');
+  const heldFor = (late) => {
+    let waited = 0;
+    let tries = 0;
+    for (let delay; (delay = restartRetryDelay(tries, waited)) !== null; tries += 1) waited += delay + late;
+    return { waited, tries };
+  };
+  assert.deepEqual(heldFor(0), { waited: 10_750, tries: 7 });
+  // Each round two seconds late took 24.75 s when only the planned waits counted.
+  const busy = heldFor(2_000);
+  assert.ok(busy.waited <= 13_000, `held for ${busy.waited}ms`);
+  assert.equal(restartRetryDelay(3, 10_400), 600, 'the last wait ends at the limit');
+  assert.equal(restartRetryDelay(1, 11_000), null);
+});
