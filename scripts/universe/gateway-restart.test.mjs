@@ -25,6 +25,10 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const GATEWAY = join(HERE, 'gateway.mjs');
 const ROOT = join(HERE, '..', '..', 'frontend', 'dist', 'mempool', 'browser');
 
+// The gateway stops after 11 s; gateway.test.mjs checks that number without a
+// clock. This one also counts what a busy runner adds before and after.
+const HELD_MS = 20_000;
+
 // Each test takes its own pair of ports, and asks the operating system for
 // them rather than counting from a fixed base.
 //
@@ -360,7 +364,7 @@ test('an upstream that is genuinely gone is still reported, and promptly', async
   assert.equal(dead.status, 502, 'a dead upstream must be a gateway failure, never an empty success');
   // Bounded well inside the page's own request budget, so the interface still
   // reaches a terminal state quickly.
-  assert.ok(dead.ms < 12_000, `gave up after ${dead.ms}ms, which is too long to hold a reader`);
+  assert.ok(dead.ms < HELD_MS, `gave up after ${dead.ms}ms, which is too long to hold a reader`);
 });
 
 test('a reader who leaves mid-retry does not take the gateway down', async (t) => {
@@ -449,7 +453,7 @@ test('an index that is genuinely gone is reported as unavailable, not as an empt
   // Never 200 with an empty body. An address page that renders a zero balance
   // because the index is down has told somebody their money is gone.
   assert.equal(dead.status, 502, 'a dead index must be a gateway failure, never an empty success');
-  assert.ok(dead.ms < 12_000, `gave up after ${dead.ms}ms, which is too long to hold a reader`);
+  assert.ok(dead.ms < HELD_MS, `gave up after ${dead.ms}ms, which is too long to hold a reader`);
 });
 
 test('the index administrative surface is refused rather than proxied', async (t) => {

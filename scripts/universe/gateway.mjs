@@ -1480,6 +1480,20 @@ export function websocketUpstreamFor(pathname) {
  * gateway tests hold a dead upstream to.
  */
 const RESTART_RETRY_DELAYS_MS = [250, 500, 1000, 1500, 2000, 2500, 3000];
+const RESTART_RETRY_LIMIT_MS = 11_000;
+
+/**
+ * How long to wait before asking a restarting upstream again, or null to stop.
+ *
+ * `waitedMs` is the real time since the first refusal. The delays alone add up
+ * to 10.75 s, but on a busy host every timer and connection runs late, and a
+ * reader was held for 24 s. The last wait is cut short to end at the limit.
+ */
+export function restartRetryDelay(attempt, waitedMs) {
+  const left = RESTART_RETRY_LIMIT_MS - waitedMs;
+  if (attempt >= RESTART_RETRY_DELAYS_MS.length || left <= 0) return null;
+  return Math.min(RESTART_RETRY_DELAYS_MS[attempt], left);
+}
 
 /** True for a failure that a moment's wait could plausibly resolve. */
 function upstreamIsRestarting(error) {
@@ -1515,6 +1529,7 @@ function proxy(request, response, route) {
   // proxies that changes state carries one, so this never retries a write.
   const replayable = request.method === 'GET' || request.method === 'HEAD';
   let attempt = 0;
+  let refusedAt = null;
   let pendingRetry = null;
   let clientGone = false;
   let activeRequest = null;
@@ -1683,10 +1698,12 @@ function proxy(request, response, route) {
         response.destroy();
         return;
       }
-      if (!receivedResponse && replayable && upstreamIsRestarting(error) && attempt < RESTART_RETRY_DELAYS_MS.length) {
+      const mayRetry = !receivedResponse && replayable && upstreamIsRestarting(error);
+      if (mayRetry) refusedAt ??= performance.now();
+      const delay = mayRetry ? restartRetryDelay(attempt, performance.now() - refusedAt) : null;
+      if (delay !== null) {
         proxied.setTimeout(0);
         activeRequest = null;
-        const delay = RESTART_RETRY_DELAYS_MS[attempt];
         attempt += 1;
         pendingRetry = setTimeout(() => {
           pendingRetry = null;
