@@ -15,6 +15,7 @@ const DRAW = 'document.body.innerHTML = "<main><h1>Blocks</h1></main>";';
 /** Runs the phone check over one page of a small site with the site's own upgrade policy. */
 async function check(body) {
   const server = createServer((request, response) => {
+    if (request.url === '/late.js') return response.setHeader('content-type', 'text/javascript').end(`setTimeout(() => { ${DRAW} }, 6_000);`);
     if (request.url === '/draw.js') return response.setHeader('content-type', 'text/javascript').end(DRAW);
     response.setHeader('content-type', 'text/html');
     response.setHeader('content-security-policy', "default-src 'self'; upgrade-insecure-requests");
@@ -44,4 +45,9 @@ test(`${ENGINE}: a page that shows nothing fails the phone check`, async () => {
 
 test(`${ENGINE}: a page drawn by its own script is seen over plain http`, async () => {
   assert.equal((await check('<script src="/draw.js"></script>')).blank, 0);
+});
+
+test(`${ENGINE}: a page that takes six seconds to draw is waited for`, async () => {
+  const late = `<script src="/late.js"></script>`;
+  assert.equal((await check(late)).blank, 0);
 });
