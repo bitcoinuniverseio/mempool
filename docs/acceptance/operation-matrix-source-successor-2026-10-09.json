@@ -3964,9 +3964,9 @@
     },
     {
       "path": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-      "sha256": "02ec752fd87edfd44a6c8a2da528e3364409f686444c22267ed1ff22f8d799e7",
+      "sha256": "4c88df183822fa2f1cc5968855fb78fa2dacea59788745c1b62e949809b36e89",
       "sha256Encoding": "utf8-lf",
-      "bytes": 26385
+      "bytes": 27343
     },
     {
       "path": "frontend/src/app/universe/protocol-directory/protocol-directory.component.ts",
@@ -20993,7 +20993,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-          "sha256": "02ec752fd87edfd44a6c8a2da528e3364409f686444c22267ed1ff22f8d799e7",
+          "sha256": "4c88df183822fa2f1cc5968855fb78fa2dacea59788745c1b62e949809b36e89",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -72375,7 +72375,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-          "sha256": "02ec752fd87edfd44a6c8a2da528e3364409f686444c22267ed1ff22f8d799e7",
+          "sha256": "4c88df183822fa2f1cc5968855fb78fa2dacea59788745c1b62e949809b36e89",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -72552,7 +72552,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-          "sha256": "02ec752fd87edfd44a6c8a2da528e3364409f686444c22267ed1ff22f8d799e7",
+          "sha256": "4c88df183822fa2f1cc5968855fb78fa2dacea59788745c1b62e949809b36e89",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -72729,7 +72729,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-          "sha256": "02ec752fd87edfd44a6c8a2da528e3364409f686444c22267ed1ff22f8d799e7",
+          "sha256": "4c88df183822fa2f1cc5968855fb78fa2dacea59788745c1b62e949809b36e89",
           "sha256Encoding": "utf8-lf"
         }
       ],

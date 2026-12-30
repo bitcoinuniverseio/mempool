@@ -94,6 +94,9 @@
         <p class="live-count" *ngIf="vm.pulse.checked > 0" i18n="universe.detail.live-count">
           Seen in {{ liveCount(vm) }} of the {{ vm.pulse.checked }} transactions checked since this page opened.
         </p>
+        <p class="empty" *ngIf="vm.pulse.observation === 'unavailable' || vm.pulse.observation === 'stale'" role="status" i18n="universe.detail.live-paused">
+          New transactions cannot be read right now. Trying again.
+        </p>
 
         <ul class="event-list" *ngIf="vm.events?.length; else noEvents">
           <li *ngFor="let event of vm.events; trackBy: trackByEvent">
@@ -101,7 +104,7 @@
           </li>
         </ul>
         <ng-template #noEvents>
-          <p class="empty" i18n="universe.detail.no-events">
+          <p class="empty" *ngIf="vm.pulse.observation !== 'unavailable' && vm.pulse.observation !== 'stale'" i18n="universe.detail.no-events">
             Watching new transactions. Matches appear here as they arrive.
           </p>
         </ng-template>
