@@ -42,6 +42,7 @@ import { fileURLToPath } from 'node:url';
 
 import playwright from 'playwright';
 
+import { CHROMIUM_ARGS } from './chromium-args.mjs';
 import { addressFixtures, detailFixtures, fixtures, sampleIds } from './fixtures.mjs';
 import { chainFixtures } from './chain-fixtures.mjs';
 import { readArgs } from './qa-args.mjs';
@@ -83,7 +84,7 @@ async function installFixtures(context) {
 mkdirSync(OUT, { recursive: true });
 
 const browser = await playwright.chromium.launch({
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  args: CHROMIUM_ARGS,
 });
 
 const findings = [];
