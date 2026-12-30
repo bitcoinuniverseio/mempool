@@ -91,6 +91,11 @@
           </a>
         </nav>
 
+        <!-- Read from the chain itself, so it does not wait for the owner and number -->
+        <ng-container *ngIf="!page.v">
+          <ng-container *ngTemplateOutlet="madeOf; context: { $implicit: partsFor(id), id: id }"></ng-container>
+        </ng-container>
+
         <ng-container *ngIf="page.v as v">
           <!-- Who holds it now -->
           <a *ngIf="v.address as address" class="owner-card" [routerLink]="[networkPath('/address'), address]">
@@ -122,6 +127,8 @@
               </a>
             </div>
           </section>
+
+          <ng-container *ngTemplateOutlet="madeOf; context: { $implicit: partsFor(id), id: id }"></ng-container>
 
           <a *ngIf="v.rune as rune" class="owner-card" [routerLink]="[networkPath('/rune'), rune]">
             <span class="owner-ico rune" aria-hidden="true"><img src="/resources/universe/protocols/runes.png" alt="" width="26" height="26"></span>
@@ -205,6 +212,44 @@
       </div>
     </ng-container>
   </ng-container>
+
+  <!-- What a web page or drawing is made of: its inscriptions, and anything outside Bitcoin -->
+  <ng-template #madeOf let-parts let-id="id">
+    <section *ngIf="parts" class="kin" aria-labelledby="parts-title">
+      <h2 id="parts-title" i18n="universe.inscription.parts-title">Made of</h2>
+
+      <ng-container *ngIf="parts.delegate as other">
+        <p class="kin-note" i18n="universe.inscription.parts-delegate">It has no file of its own. It shows this inscription.</p>
+        <div class="kin-grid">
+          <a class="kin-item" [routerLink]="[networkPath('/inscription'), other]" [title]="other">
+            <span class="kin-art"><app-hub-art [src]="partArt(other)" [name]="other" alt=""></app-hub-art></span>
+            <span class="identifier">{{ shorten(other, 6) }}</span>
+          </a>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="parts.uses.length as count">
+        <p class="kin-note">
+          <ng-container *ngIf="count === 1; else manyParts" i18n="universe.inscription.parts-one">Its code uses 1 other inscription.</ng-container>
+          <ng-template #manyParts><ng-container i18n="universe.inscription.parts-many">Its code uses {{ count }} other inscriptions.</ng-container></ng-template>
+        </p>
+        <div class="kin-grid">
+          <a *ngFor="let part of allPartsOf === id ? parts.uses : parts.uses.slice(0, 8)" class="kin-item" [routerLink]="[networkPath('/inscription'), part]" [title]="part">
+            <span class="kin-art"><app-hub-art [src]="partArt(part)" [name]="part" alt=""></app-hub-art></span>
+            <span class="identifier">{{ shorten(part, 6) }}</span>
+          </a>
+        </div>
+        <button *ngIf="count > 8 && allPartsOf !== id" type="button" class="btn-hub" (click)="allPartsOf = id" i18n="universe.inscription.parts-all">Show all {{ count }}</button>
+      </ng-container>
+
+      <ul class="part-facts" *ngIf="parts.noOutside || parts.outside.length || parts.changes">
+        <li *ngIf="parts.noOutside && parts.uses.length" class="good"><span i18n="universe.inscription.parts-inside">Its code names no website outside Bitcoin.</span></li>
+        <li *ngIf="parts.noOutside && !parts.uses.length" class="good"><span i18n="universe.inscription.parts-alone">Complete in one file. Its code names no website and no other inscription.</span></li>
+        <li *ngIf="parts.outside.length" class="warn"><span i18n="universe.inscription.parts-outside">Its code asks for files from {{ parts.outside.slice(0, 3).join(', ') }}. They are not on Bitcoin and may be missing.</span></li>
+        <li *ngIf="parts.changes"><span i18n="universe.inscription.parts-changes">It can change over time. Its code looks at new blocks or new inscriptions.</span></li>
+      </ul>
+    </section>
+  </ng-template>
 
   <ng-template #hero let-page let-art="art" let-id="id" let-state="state">
     <section class="banner insc-hero">

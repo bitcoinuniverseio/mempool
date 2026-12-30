@@ -35966,6 +35966,42 @@
         <source>Some prices are missing</source>
         <target>Faltan algunos precios</target>
       </trans-unit>
+      <trans-unit id="universe.inscription.parts-title" datatype="html">
+        <source>Made of</source>
+        <target>Hecha de</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-delegate" datatype="html">
+        <source>It has no file of its own. It shows this inscription.</source>
+        <target>No tiene un archivo propio. Muestra esta inscripción.</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-one" datatype="html">
+        <source>Its code uses 1 other inscription.</source>
+        <target>Su código usa otra inscripción.</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-many" datatype="html">
+        <source>Its code uses <x id="INTERPOLATION" equiv-text="{{ count }}"/> other inscriptions.</source>
+        <target>Su código usa otras <x id="INTERPOLATION" equiv-text="{{ count }}"/> inscripciones.</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-all" datatype="html">
+        <source>Show all <x id="INTERPOLATION" equiv-text="{{ count }}"/></source>
+        <target>Ver las <x id="INTERPOLATION" equiv-text="{{ count }}"/></target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-inside" datatype="html">
+        <source>Its code names no website outside Bitcoin.</source>
+        <target>Su código no menciona ningún sitio web fuera de Bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-alone" datatype="html">
+        <source>Complete in one file. Its code names no website and no other inscription.</source>
+        <target>Completa en un solo archivo. Su código no menciona ningún sitio web ni otra inscripción.</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-outside" datatype="html">
+        <source>Its code asks for files from <x id="INTERPOLATION" equiv-text="{{ parts.outside.slice(0, 3).join(', ') }}"/>. They are not on Bitcoin and may be missing.</source>
+        <target>Su código pide archivos a <x id="INTERPOLATION" equiv-text="{{ parts.outside.slice(0, 3).join(', ') }}"/>. No están en Bitcoin y pueden faltar.</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-changes" datatype="html">
+        <source>It can change over time. Its code looks at new blocks or new inscriptions.</source>
+        <target>Puede cambiar con el tiempo. Su código consulta bloques nuevos o inscripciones nuevas.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

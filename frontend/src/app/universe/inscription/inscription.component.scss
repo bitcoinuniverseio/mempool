@@ -283,6 +283,32 @@
   &:hover, &:focus-visible { border-color: var(--u-brand); color: var(--u-text-primary); text-decoration: none; }
 }
 
+.kin-note { color: var(--u-text-secondary); margin: 0 0 var(--u-space-2); }
+
+.kin .btn-hub { margin-top: var(--u-space-2); }
+
+.part-facts {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: var(--u-space-3) 0 0;
+  padding: 0;
+
+  li { display: grid; gap: 10px; grid-template-columns: 10px 1fr; }
+
+  li::before {
+    background: var(--u-text-tertiary);
+    border-radius: 50%;
+    content: '';
+    height: 10px;
+    margin-top: 0.4em;
+    width: 10px;
+  }
+
+  .good::before { background: var(--u-positive); }
+  .warn::before { background: var(--u-caution); }
+}
+
 .kin-art { aspect-ratio: 1; border-radius: 12px; display: block; overflow: hidden; }
 
 .details {

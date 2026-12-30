@@ -325,6 +325,10 @@ export interface Inscription {
   content_type?: Uint8Array;
   content_type_str?: string;
   delegate_txid?: string;
+  /** How the body is compressed, for example "br" or "gzip". */
+  content_encoding?: string;
+  /** The inscription this one shows instead of a file of its own. */
+  delegate_id?: string;
 }
 
 /**
@@ -364,12 +368,23 @@ export function extractFields(raw: Uint8Array, pointer: number): [{ tag: number;
 
 
 /**
+ * An inscription id as ord writes it in a field: the transaction id in reverse
+ * byte order, then the index as a little-endian number without trailing zeros.
+ */
+export function inscriptionIdFromField(value: Uint8Array | undefined): string | null {
+  if (!value || value.length < 32 || value.length > 36) {return null;}
+  const index = value.length === 32 ? 0 : littleEndianBytesToNumber(value.slice(32));
+  return `${bytesToHex(value.slice(0, 32).reverse())}i${index}`;
+}
+
+/**
  * Extracts inscription data starting from the current pointer.
  * @param raw - The raw data to read.
  * @param pointer - The current pointer where the reading starts.
+ * @param bodyLimit - The most bytes of the body to keep.
  * @returns The parsed inscription or nullx
  */
-export function extractInscriptionData(raw: Uint8Array, pointer: number): Inscription | null {
+export function extractInscriptionData(raw: Uint8Array, pointer: number, bodyLimit = 100_000): Inscription | null {
 
   try {
 
@@ -411,10 +426,15 @@ export function extractInscriptionData(raw: Uint8Array, pointer: number): Inscri
       contentType = bytesToUnicodeString(contentTypeRaw);
     }
 
+    const encoding = getKnownFieldValue(fields, knownFields.content_encoding);
+    const delegateId = inscriptionIdFromField(getKnownFieldValue(fields, knownFields.delegate));
+
     return {
+      ...(encoding?.length ? { content_encoding: bytesToUnicodeString(encoding).trim().toLowerCase() } : {}),
+      ...(delegateId ? { delegate_id: delegateId } : {}),
       content_type_str: contentType,
-      body: combinedData.slice(0, 100_000), // Limit body to 100 kB for now
-      is_cropped: combinedData.length > 100_000,
+      body: combinedData.slice(0, bodyLimit), // 100 kB unless the caller asks for more
+      is_cropped: combinedData.length > bodyLimit,
       body_length: combinedData.length,
       delegate_txid: getKnownFieldValue(fields, knownFields.delegate) ? bytesToHex(getKnownFieldValue(fields, knownFields.delegate).reverse()) : null
     };

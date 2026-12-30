@@ -35966,6 +35966,42 @@
         <source>Some prices are missing</source>
         <target>部分价格缺失</target>
       </trans-unit>
+      <trans-unit id="universe.inscription.parts-title" datatype="html">
+        <source>Made of</source>
+        <target>组成</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-delegate" datatype="html">
+        <source>It has no file of its own. It shows this inscription.</source>
+        <target>它没有自己的文件，显示的是这个铭文。</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-one" datatype="html">
+        <source>Its code uses 1 other inscription.</source>
+        <target>它的代码使用了 1 个其他铭文。</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-many" datatype="html">
+        <source>Its code uses <x id="INTERPOLATION" equiv-text="{{ count }}"/> other inscriptions.</source>
+        <target>它的代码使用了 <x id="INTERPOLATION" equiv-text="{{ count }}"/> 个其他铭文。</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-all" datatype="html">
+        <source>Show all <x id="INTERPOLATION" equiv-text="{{ count }}"/></source>
+        <target>显示全部 <x id="INTERPOLATION" equiv-text="{{ count }}"/> 个</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-inside" datatype="html">
+        <source>Its code names no website outside Bitcoin.</source>
+        <target>它的代码没有提到比特币之外的任何网站。</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-alone" datatype="html">
+        <source>Complete in one file. Its code names no website and no other inscription.</source>
+        <target>全部内容都在一个文件里。它的代码没有提到任何网站或其他铭文。</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-outside" datatype="html">
+        <source>Its code asks for files from <x id="INTERPOLATION" equiv-text="{{ parts.outside.slice(0, 3).join(', ') }}"/>. They are not on Bitcoin and may be missing.</source>
+        <target>它的代码会从 <x id="INTERPOLATION" equiv-text="{{ parts.outside.slice(0, 3).join(', ') }}"/> 读取文件。这些文件不在比特币上，可能会缺失。</target>
+      </trans-unit>
+      <trans-unit id="universe.inscription.parts-changes" datatype="html">
+        <source>It can change over time. Its code looks at new blocks or new inscriptions.</source>
+        <target>它可能随时间变化。它的代码会查看新区块或新铭文。</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

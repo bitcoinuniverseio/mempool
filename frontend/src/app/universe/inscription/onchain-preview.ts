@@ -14,7 +14,7 @@ const RASTER = /^image\/(png|jpe?g|webp|gif|bmp|avif)$/;
 const TEXT = /^(text\/plain|application\/json)$/;
 const MAX_TEXT = 4000;
 
-interface WitnessInput { witness?: string[] }
+export interface WitnessInput { witness?: string[] }
 
 /** The tapscript of a script-path spend, skipping an optional annex. */
 export function tapscriptOf(witness: string[] | undefined): string | null {
@@ -27,7 +27,7 @@ export function tapscriptOf(witness: string[] | undefined): string | null {
 }
 
 /** Every inscription envelope in the transaction, in input order. */
-export function revealInscriptions(vin: WitnessInput[] | undefined): Inscription[] {
+export function revealInscriptions(vin: WitnessInput[] | undefined, bodyLimit?: number): Inscription[] {
   const found: Inscription[] = [];
   for (const input of vin || []) {
     const script = tapscriptOf(input.witness);
@@ -42,7 +42,7 @@ export function revealInscriptions(vin: WitnessInput[] | undefined): Inscription
     for (;;) {
       const pointer = getNextInscriptionMark(raw, start);
       if (pointer === -1) {break;}
-      const inscription = extractInscriptionData(raw, pointer);
+      const inscription = extractInscriptionData(raw, pointer, bodyLimit);
       if (inscription) {found.push(inscription);}
       start = pointer;
     }

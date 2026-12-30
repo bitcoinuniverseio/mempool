@@ -1,6 +1,7 @@
 import { ElectrsApiService } from '@app/services/electrs-api.service';
 import { OnchainPreview, onchainPreview, parseInscriptionId } from './onchain-preview';
 import { OnwardLink, onwardLinks } from './onward-links';
+import { ArtworkParts, artworkParts } from './artwork-parts';
 import { assetRouteContext$, assetRouteState$ } from '../asset-route-context';
 import {
   NamesAssetViewState,
@@ -113,6 +114,10 @@ export class InscriptionComponent implements OnInit, OnDestroy {
   private trailCache: { key: string; steps: TrailStep[] } | null = null;
   /** Inert preview decoded from the reveal transaction, keyed by inscription id. */
   onchain: OnchainEntry | null = null;
+  /** What the artwork's own code is made of, keyed by inscription id. */
+  private parts: { readonly id: string; readonly value: ArtworkParts } | null = null;
+  /** The inscription whose full list of parts was opened. */
+  allPartsOf: string | null = null;
 
   private readonly namesRetryTrigger$ = new Subject<void>();
   private readonly retryTrigger$ = new Subject<void>();
@@ -146,7 +151,13 @@ export class InscriptionComponent implements OnInit, OnDestroy {
     this.electrs.getTransaction$(parsed.txid).pipe(take(1)).subscribe({
       next: (tx) => {
         if (this.onchain !== entry) {return;}
-        const preview = onchainPreview(tx?.vin as { witness?: string[] }[], parsed.index);
+        const vin = tx?.vin as { witness?: string[] }[];
+        const preview = onchainPreview(vin, parsed.index);
+        void artworkParts(vin, parsed.index, id).then((value) => {
+          if (!value || this.onchain?.id !== id) {return;}
+          this.parts = { id, value };
+          this.cdr?.markForCheck();
+        }, () => undefined);
         let url: string | null = null;
         if (preview?.kind === 'image' && typeof URL !== 'undefined' && URL.createObjectURL) {
           url = URL.createObjectURL(new Blob([preview.bytes as BlobPart], { type: preview.contentType }));
@@ -441,6 +452,17 @@ export class InscriptionComponent implements OnInit, OnDestroy {
 
   parentArt(id: string): string {
     return inscriptionArt(id);
+  }
+
+  /** What this artwork is made of, or null when it is a plain picture or text. */
+  partsFor(id: string): ArtworkParts | null {
+    const parts = this.parts?.id === id ? this.parts.value : null;
+    return parts && (parts.delegate || parts.uses.length || parts.outside.length || parts.noOutside || parts.changes) ? parts : null;
+  }
+
+  /** Only small pictures come back, so a library is never downloaded as one. */
+  partArt(id: string): string | null {
+    return this.api.inscriptionPreviewUrl('bitcoin', this.api.network, id);
   }
 
   /** File name for saving decoded artwork, e.g. "abc…i0.png". */
