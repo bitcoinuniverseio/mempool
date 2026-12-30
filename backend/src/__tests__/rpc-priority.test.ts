@@ -6,6 +6,13 @@ jest.mock('../logger', () => ({ __esModule: true, default: { info: jest.fn(), wa
 const { JsonRPC } = require('../rpc-api/jsonrpc');
 
 const settle = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 30));
+/** Waits for calls to arrive at the test server, however busy the machine is, and then for any call too many. */
+const arrived = async (calls: unknown[], count: number): Promise<void> => {
+  for (let i = 0; i < 40 && calls.length < count; i++) { await settle(); }
+  await settle(); expect(calls).toHaveLength(count);
+};
+/** Holds the whole process, so that every deadline passes before any timer runs. */
+const stall = (ms: number): void => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); };
 
 describe('connections of a node pool', () => {
   it('keeps one of four for marked calls and starts them first', () => {
@@ -67,7 +74,7 @@ describe('the node client while page reads hold their connections', () => {
 
   it('answers the steps of a new block at once, 29 December 2026', async () => {
     const pages = Array.from({ length: 40 }, () => client.call('getrawtransaction', ['x']).catch(error => error.code));
-    await settle(); expect(held).toHaveLength(7);
+    await arrived(held, 7);
     const began = Date.now();
     const steps = await withTipPriority(async () => {
       const done: string[] = [];
@@ -82,6 +89,7 @@ describe('the node client while page reads hold their connections', () => {
 
   it('ends a call that waited past its deadline without sending it, and stays usable', async () => {
     const pages = Array.from({ length: 9 }, () => client.call('getrawtransaction', ['x']).catch(error => error.code));
+    await arrived(held, 7); stall(1_600);
     expect(await Promise.all(pages)).toEqual(Array(9).fill('ETIMEDOUT'));
     expect(order.filter(method => method === 'getrawtransaction')).toHaveLength(7);
     expect(await Promise.all(Array.from({ length: 12 }, () => client.call('getblockcount', [])))).toEqual(Array(12).fill('getblockcount'));
