@@ -1,10 +1,10 @@
 # Show how old a collection floor is, or leave it out
 
-STATUS: pending
-OWNER: none
-UPDATED: 2026-12-30T00:14:00Z
+STATUS: active
+OWNER: UNIVERSE-CODING-FIX
+UPDATED: 2026-12-30T06:09:37Z
 DONE: The floors answer was stamped 20 December 18:45 UTC on 29 December. The page showed the same numbers on 30 December at 00:11 UTC, without an age.
-NEXT: UNIVERSE-CODING-FIX decides how old a floor may be, then shows its age or hides it.
+NEXT: UNIVERSE-CODING-FIX shows the age of a floor older than 24 hours and hides changes that rest on it.
 BLOCKER: none
 REF: ../findings/2026-12-30-collection-floors-are-nine-days-old.md
 
