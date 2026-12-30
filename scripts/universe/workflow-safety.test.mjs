@@ -168,3 +168,22 @@ test('Docker build cannot mutate global swap or restart the shared daemon', () =
   assert.match(source, /docker buildx build/);
   assert.match(source, /type=registry,push=true/);
 });
+
+test('closing a pull request stops its own CI run and never the run of a branch', () => {
+  const group = source => /^concurrency:\n(?:  #[^\n]*\n)*  group: (.+)$/m.exec(source)?.[1];
+  const number = '${{ github.event.pull_request.number }}';
+  assert.equal(group(workflow('universe-ci')), 'universe-ci-${{ github.ref }}');
+  // `github.ref` of a pull request run is refs/pull/N/merge.
+  assert.equal(group(workflow('ci-closed-pull-request')), `universe-ci-refs/pull/${number}/merge`);
+  assert.match(workflow('ci-closed-pull-request'), /types: \[closed\]/);
+});
+
+test('every job line keeps its waiting jobs and has a name older workflow copies do not use', () => {
+  const jobs = workflow('universe-ci').split('\njobs:\n')[1];
+  const lines = [...jobs.matchAll(/^    concurrency:\n      group: (.+)\n      cancel-in-progress: false\n(.*)$/gm)];
+  assert.equal(lines.length, 6);
+  for (const [, name, queue] of lines) {
+    assert.match(name, /^universe-ci-line-/);
+    assert.equal(queue, '      queue: max');
+  }
+});
