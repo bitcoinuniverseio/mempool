@@ -45,6 +45,7 @@ import { readArgs, selectIds } from './qa-args.mjs';
 import { afterLostBrowser } from './lost-browser.mjs';
 import { allowPlainHttp } from './plain-http.mjs';
 import { handleStrayErrors, namedAfterCrash } from './stray-errors.mjs';
+import { startBrowser, watchCase } from './stuck-browser.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -918,6 +919,7 @@ async function run() {
       // Contexts were already independent between viewports. Bound the engine's
       // lifetime to the same interval, with one browser and one page at a time.
       let browser;
+      let started;
       let context;
       let page;
       // Firefox measured the page before in this tab. It is closed only once the
@@ -927,7 +929,8 @@ async function run() {
       const openBrowser = async () => {
         page = undefined;
         finished = undefined;
-        browser = await BROWSER.launch(mobileBrowserLaunchOptions(BROWSER, ENGINE_NAME, args.executable));
+        started = await startBrowser(() => BROWSER.launch(mobileBrowserLaunchOptions(BROWSER, ENGINE_NAME, args.executable)));
+        browser = started.browser;
         liveBrowser = browser;
         context = await browser.newContext({
           viewport: { width: viewport.width, height: viewport.height },
@@ -993,6 +996,7 @@ async function run() {
           const watchReloads = (request) => {
             if (request.isNavigationRequest() && request.frame() === page.mainFrame()) reloads.push(request.url());
           };
+          const answered = watchCase({ scope, engine: ENGINE_NAME, kill: started.kill });
           try {
             if (page && !page.isClosed()) {
               // A fresh tab had empty session storage, while local storage and
@@ -1170,6 +1174,7 @@ async function run() {
             measurement.phase = 'complete';
             delete measurement.error;
           } catch (thrown) {
+            answered();
             const error = namedAfterCrash(thrown, browser);
             measurement.error = String(error).slice(0, 500);
             // Losing the browser says nothing about the page, and one lost
@@ -1182,7 +1187,7 @@ async function run() {
               console.log(`[${ENGINE_NAME}] The browser was lost during ${measurement.phase} of ${scope}; measuring it again in a new one${again.wait ? ` in ${again.wait / 1000} s (empty tab lost ${again.losses.empty} of 3)` : ''}`);
               [findings, passes, grazes, report, turns].forEach((list, index) => { list.length = before[index]; });
               queue.splice(queue.indexOf(entry) + 1, 0, { route, losses: again.losses });
-              await browser.close().catch(() => undefined);
+              await started.end();
               await new Promise((done) => setTimeout(done, again.wait));
               await openBrowser();
               continue;
@@ -1198,6 +1203,7 @@ async function run() {
               throw error;
             }
           } finally {
+            answered();
             page?.off('request', watchReloads);
             writeReport();
             if (!REUSE_PAGE && page) {
@@ -1213,7 +1219,7 @@ async function run() {
           await within(page?.close());
         } finally {
           await within(context?.close().catch(() => undefined));
-          await within(browser?.close());
+          await started?.end();
           writeReport();
         }
       }

@@ -34,6 +34,7 @@
 
 import { afterLostBrowser } from './lost-browser.mjs';
 import { handleStrayErrors } from './stray-errors.mjs';
+import { startBrowser, watchCase } from './stuck-browser.mjs';
 import { mkdirSync, statfsSync, writeFileSync } from 'node:fs';
 import { availableParallelism, freemem, loadavg, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -712,12 +713,17 @@ async function run() {
   // The Lens is drawn with WebGL. Headless Chromium has no GPU, so without a
   // software rasteriser the product's signature view is a grey rectangle in
   // every screenshot and the one thing worth reviewing goes unreviewed.
-  const launch = () => playwright[BROWSER].launch({
-    args: BROWSER === 'chromium'
-      ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
-      : [],
-  });
-  let browser = await launch();
+  let browser;
+  let started;
+  const launch = async () => {
+    started = await startBrowser(() => playwright[BROWSER].launch({
+      args: BROWSER === 'chromium'
+        ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+        : [],
+    }));
+    browser = started.browser;
+  };
+  await launch();
   handleStrayErrors({ browser: () => browser, engine: BROWSER });
   const findings = [];
   const lostBrowsers = [];
@@ -744,7 +750,7 @@ async function run() {
     lostBrowsers.push(line);
     console.log(line);
     if (!again) return null;
-    await browser.close().catch(() => undefined);
+    await started.end();
     await new Promise((done) => setTimeout(done, again.wait));
     return again.losses;
   };
@@ -791,7 +797,7 @@ async function run() {
         const freshContext = async (losses) => {
           for (;;) {
             try {
-              if (!browser.isConnected()) browser = await launch();
+              if (!browser.isConnected()) await launch();
               return { context: await openContext(), losses };
             } catch (error) {
               losses = await afterLoss('page-creation', `${state}/${theme}@${viewport.id}`, error, losses);
@@ -845,6 +851,7 @@ async function run() {
           page.on('pageerror', (e) => consoleErrors.push(String(e)));
 
           const startedAt = Date.now();
+          const answered = watchCase({ scope: label, engine: BROWSER, kill: started.kill });
           try {
             await page.goto(BASE + route.path, { waitUntil: 'domcontentloaded', timeout: 45_000 });
             await page.waitForTimeout(state === 'loading' ? 1_200 : 2_600);
@@ -1004,6 +1011,7 @@ async function run() {
             });
             losses = undefined;
           } catch (error) {
+            answered();
             // A server that has gone away is not a page that failed. Reporting
             // it as one buries the actual event under a hundred identical
             // lines and sends the reader looking at the application.
@@ -1042,6 +1050,7 @@ async function run() {
               unmatchedFixtures,
             });
           } finally {
+            answered();
             await page.close().catch(() => undefined);
             // One line a page, so a run that is cut off shows whether it was
             // slow or stuck, and where.
@@ -1053,7 +1062,7 @@ async function run() {
     }
   }
 
-  await browser.close();
+  await started.end();
 
   // The build must not have been rewritten underneath the run.
   //
