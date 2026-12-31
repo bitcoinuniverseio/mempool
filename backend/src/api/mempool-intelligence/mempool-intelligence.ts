@@ -30,7 +30,8 @@ import {
  *
  * A new view keeps every cluster nothing happened to and only builds the
  * others. That work is shared by all who wait for it and is split into turns,
- * so the rest of the backend goes on answering meanwhile.
+ * so the rest of the backend goes on answering meanwhile. Listing the mempool
+ * and building one cluster are not split, so a turn can take longer than planned.
  */
 
 /** How long a built view may be reused before it is rebuilt. */
@@ -246,8 +247,8 @@ class MempoolIntelligence {
    * budget or the mempool has another size. One rebuild runs at a time and
    * everybody who needs it waits for the same one.
    *
-   * With a `txid` the view also agrees with the mempool about whether that
-   * transaction is there. `now` is a parameter so tests can advance time
+   * With a `txid` a kept view is only used when it agrees with the mempool about
+   * whether that transaction is there. `now` is a parameter so tests can advance time
    * without waiting for it.
    *
    * @asyncUnsafe
@@ -263,22 +264,25 @@ class MempoolIntelligence {
       && (txid === undefined || view.byTxid.has(txid) === (mempool[txid] !== undefined))
       ? view : null;
     if (reusable && now - reusable.countedAt < COUNT_EVERY_MS) { return reusable; }
-    this.building ??= this.$build(mempool, now, reusable).finally(() => { this.building = null; });
+    if (!this.building) {
+      const txids = Object.keys(mempool);
+      // Not a build: others may join a build only because it reads the mempool again.
+      if (reusable?.mempoolSize === txids.length) {
+        reusable.countedAt = now;
+        return reusable;
+      }
+      this.building = this.$build(mempool, txids, now).finally(() => { this.building = null; });
+    }
     return this.building;
   }
 
   /** @asyncUnsafe */
   private async $build(
     mempool: { [txid: string]: MempoolTransactionExtended },
+    txids: string[],
     now: number,
-    reusable: BuiltView | null,
   ): Promise<BuiltView> {
     const turn = new MainThreadTurn();
-    const txids = Object.keys(mempool);
-    if (reusable && reusable.mempoolSize === txids.length) {
-      reusable.countedAt = now;
-      return reusable;
-    }
     await turn.end();
     const txs = await $read(mempool, txids, turn);
 

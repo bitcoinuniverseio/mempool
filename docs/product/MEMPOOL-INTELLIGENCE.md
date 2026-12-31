@@ -190,10 +190,17 @@ other source for it.
 
 Linearizing a full mempool takes seconds, so it is not done per request. The
 last result is kept, and only the clusters that changed are built again. One
-build runs at a time, everybody waits for the same one, and it gives way to
-other requests all along. The mempool is counted at most once a second to see
-whether it changed, so a list can miss the last second. A page about one
-transaction always knows whether that transaction is there.
+build runs at a time, everybody waits for the same one, and it pauses again and
+again to let other requests through. Listing the mempool and building one
+cluster are not split, so with a full mempool others can still wait about a
+tenth of a second at a time, more on a busy machine.
+
+The mempool is counted at most once a second to see whether it changed, so a
+list can miss the last second. When as many transactions arrived as left, the
+count is the same and a list can be up to five seconds old. A page about one
+transaction does not use a kept result that disagrees with the mempool about
+that transaction: it waits for a new one, which describes the mempool as it was
+when that build read it.
 
 ## Accessibility
 

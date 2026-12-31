@@ -112,6 +112,17 @@ describe('buildTarget', () => {
     expect((await buildTarget(id('missing'), {}, new Map()))).toBeNull();
   });
 
+  it('prices the transaction as it is after the wait for its cluster', async () => {
+    fakeMempool = { [id('a')]: entry({ label: 'a', fee: 1000 }) };
+    const replaced = buildTarget(id('a'), fakeMempool, new Map());
+    fakeMempool[id('a')] = entry({ label: 'a', fee: 900 });
+    expect((await replaced)?.feeSats).toBe(900);
+
+    const gone = buildTarget(id('a'), fakeMempool, new Map());
+    delete fakeMempool[id('a')];
+    expect(await gone).toBeNull();
+  });
+
   it('reads the outputs with their types and values', async () => {
     fakeMempool = {
       [id('a')]: entry({

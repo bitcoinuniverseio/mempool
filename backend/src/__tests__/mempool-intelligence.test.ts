@@ -1,4 +1,5 @@
 import { MempoolTransactionExtended } from '../mempool.interfaces';
+import { MainThreadTurn } from '../api/main-thread-turn';
 import * as engine from '../api/mempool-intelligence/cluster-engine';
 import intelligence, {
   COUNT_EVERY_MS,
@@ -117,6 +118,16 @@ describe('listClusters', () => {
     expect(result.clusters).toHaveLength(1);
     expect(result.total).toBe(3);
     expect(result.offset).toBe(1);
+  });
+
+  it('orders clusters with the same fee rate by id, from page to page', async () => {
+    const mempool = mempoolOf([
+      entry('c', 200, 100), entry('a', 100, 100), entry('d', 400, 200), entry('b', 200, 100),
+    ]);
+    const first = await intelligence.listClusters(mempool, 0, 2);
+    const second = await intelligence.listClusters(mempool, 2, 2);
+    expect([...first.clusters, ...second.clusters].map((c) => c.id))
+      .toEqual([id('b'), id('c'), id('d'), id('a')]);
   });
 
   it('counts only the clusters the caller asked for when filtering', async () => {
@@ -321,26 +332,127 @@ describe('a large or changing mempool', () => {
     return ((i * 2654435761) % 4294967296).toString(16).padStart(8, '0').padEnd(64, '0');
   }
 
+  /** Ends a turn wherever the code allows it, however fast this machine is. */
+  function pauseEverywhere(): void {
+    jest.spyOn(MainThreadTurn.prototype, 'over', 'get').mockReturnValue(true);
+  }
+  function pause(): Promise<void> {
+    return new Promise((resolve) => { setImmediate(resolve); });
+  }
+  /** Runs `during` in every pause until `answer` is there. */
+  async function whilePaused<T>(answer: Promise<T>, during: () => void): Promise<T> {
+    let done = false;
+    const settled = answer.finally(() => { done = true; });
+    settled.catch(() => undefined);
+    for (await pause(); !done; await pause()) { during(); }
+    return settled;
+  }
+
   it('lets everybody else have a turn while the clusters are built', async () => {
-    const mempool = mempoolOf(Array.from({ length: 20_000 }, (_, i) =>
+    pauseEverywhere();
+    const mempool = mempoolOf(Array.from({ length: 300 }, (_, i) =>
       single(i, i % 10 ? [hex(i - 1)] : [])));
     let turns = 0;
-    let done = false;
-    const others = (): void => { turns++; if (!done) { setImmediate(others); } };
-    setImmediate(others);
-    const result = await intelligence.listClusters(mempool, 0, 10);
-    done = true;
-    expect(result.total).toBe(2000);
-    expect(turns).toBeGreaterThan(3);
+    const result = await whilePaused(intelligence.listClusters(mempool, 0, 10), () => { turns++; });
+    expect(result.total).toBe(30);
+    expect(turns).toBeGreaterThan(30);
   });
 
   it('builds once for all who ask at the same time, whatever they ask for', async () => {
+    pauseEverywhere();
     const build = jest.spyOn(engine, 'buildClusters');
     const mempool = mempoolOf(Array.from({ length: 300 }, (_, i) => single(i)));
     await Promise.all(Array.from({ length: 50 }, (_, i) => i % 5
       ? intelligence.listClusters(mempool, i * 1000, 1 + i, 1000 + i, i)
       : intelligence.getPackageFor(mempool, id('zz' + i), 1000 + i)));
     expect(build).toHaveBeenCalledTimes(300);
+  });
+
+  it('builds once more for all who waited for a build that began too early for them', async () => {
+    pauseEverywhere();
+    const mempool = mempoolOf(Array.from({ length: 10 }, (_, i) => single(i)));
+    const first = intelligence.listClusters(mempool, 0, 10, 1000);
+    await pause();
+    await pause();
+    const build = jest.spyOn(engine, 'buildClusters');
+    const arrived = Array.from({ length: 5 }, (_, i) => single(100 + i));
+    for (const tx of arrived) { mempool[tx.txid] = tx; }
+    const found = await Promise.all(arrived.map((tx) => intelligence.getPackageFor(mempool, tx.txid, 1100)));
+    await first;
+    expect(found.map((one) => one?.cluster.id)).toEqual(arrived.map((tx) => tx.txid));
+    // What the first build had left to do, then the five that arrived.
+    const roots = build.mock.calls.map(([txs]) => txs[0].txid);
+    expect(new Set(roots).size).toBe(roots.length);
+  });
+
+  it('finds a transaction that took the place of another while a build ran', async () => {
+    pauseEverywhere();
+    const mempool = mempoolOf(Array.from({ length: 10 }, (_, i) => single(i)));
+    const first = intelligence.listClusters(mempool, 0, 10, 1000);
+    await pause();
+    await pause();
+    delete mempool[hex(4)];
+    mempool[hex(50)] = single(50);
+    // The list only needs a count, and finds as many as before. The page needs a build.
+    const [, , found] = await Promise.all([
+      first,
+      intelligence.listClusters(mempool, 0, 10, 1000 + COUNT_EVERY_MS),
+      intelligence.getPackageFor(mempool, hex(50), 1000 + COUNT_EVERY_MS),
+    ]);
+    expect(found?.cluster.id).toBe(hex(50));
+  });
+
+  it('never answers from a view that is being changed', async () => {
+    pauseEverywhere();
+    const mempool = mempoolOf(Array.from({ length: 20 }, (_, i) => single(i)));
+    await intelligence.listClusters(mempool, 0, 10, 1000);
+    mempool[hex(100)] = single(100, [hex(5)]);
+    const during: ReturnType<typeof intelligence.getPackageFor>[] = [];
+    await whilePaused(intelligence.getPackageFor(mempool, hex(100), 1001), () => {
+      during.push(intelligence.getPackageFor(mempool, hex(5), 1002));
+    });
+    const sizes = (await Promise.all(during)).map((found) => found?.cluster.txCount);
+    expect(sizes.length).toBeGreaterThan(3);
+    expect(new Set(sizes)).toEqual(new Set([2]));
+  });
+
+  it('describes one moment when a transaction is replaced while the mempool is read', async () => {
+    pauseEverywhere();
+    const mempool = mempoolOf(Array.from({ length: 2000 }, (_, i) => single(i)));
+    const answer = intelligence.listClusters(mempool, 0, 2000, 1000);
+    await pause();
+    delete mempool[hex(1999)];
+    mempool[hex(5000)] = single(5000);
+    const result = await answer;
+    expect(result.total).toBe(2000);
+    expect(result.clusters.map((cluster) => cluster.id)).toContain(hex(5000));
+  });
+
+  it('gets to an answer when transactions are replaced all the time', async () => {
+    pauseEverywhere();
+    const mempool = mempoolOf(Array.from({ length: 2000 }, (_, i) => single(i)));
+    let last = 1999;
+    const result = await whilePaused(intelligence.listClusters(mempool, 0, 10, 1000), () => {
+      delete mempool[hex(last)];
+      last++;
+      mempool[hex(last)] = single(last);
+    });
+    expect(result.total).toBe(2000);
+    expect(result.freshness.mempoolSize).toBe(2000);
+  });
+
+  it('answers again after a build that failed', async () => {
+    const mempool = mempoolOf([single(1), single(2)]);
+    await intelligence.listClusters(mempool, 0, 10, 1000);
+    const broken = single(3);
+    Object.defineProperty(broken, 'vin', { get: () => { throw new Error('unreadable'); } });
+    mempool[hex(3)] = broken;
+    const waiting = [1, 2, 3].map(() => intelligence.listClusters(mempool, 0, 10, 3000));
+    for (const outcome of await Promise.allSettled(waiting)) { expect(outcome.status).toBe('rejected'); }
+    mempool[hex(3)] = single(3, [hex(1)]);
+    const result = await intelligence.listClusters(mempool, 0, 10, 3000);
+    expect(result.total).toBe(2);
+    expect((await intelligence.getCluster(mempool, hex(3), 3000))?.cluster.txCount).toBe(2);
   });
 
   it('only builds the clusters something happened to', async () => {
@@ -370,6 +482,13 @@ describe('a large or changing mempool', () => {
       state = (state * 48271) % 2147483647;
       return state % below;
     };
+    // A second copy that forgets everything before each round.
+    let reference = intelligence;
+    jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      reference = require('../api/mempool-intelligence/mempool-intelligence').default;
+    });
+    expect(reference).not.toBe(intelligence);
     const mempool: { [txid: string]: MempoolTransactionExtended } = {};
     const away: MempoolTransactionExtended[] = [];
     let next = 0;
@@ -378,7 +497,8 @@ describe('a large or changing mempool', () => {
       for (let i = random(12); i > 0; i--) {
         const held = Object.keys(mempool);
         const parents = held.length ? Array.from({ length: random(3) }, () => held[random(held.length)]) : [];
-        const tx = single(next++, parents);
+        // Few fee rates, so many clusters are equal.
+        const tx = { ...single(next++, parents), fee: 200 * (1 + random(4)) };
         mempool[tx.txid] = tx;
       }
       // Leaves, and may come back after its children did.
@@ -389,6 +509,11 @@ describe('a large or changing mempool', () => {
       }
       const back = random(3) ? undefined : away.splice(random(away.length || 1), 1)[0];
       if (back) { mempool[back.txid] = back; }
+      // One held transaction changes in one respect.
+      const held = Object.keys(mempool);
+      const changed = mempool[held[random(held.length || 1)]];
+      const respect = (['fee', 'adjustedVsize', 'weight'] as const)[round % 3];
+      if (changed) { changed[respect] = 201 + random(900); }
 
       now += FRESHNESS_BUDGET_MS;
       const expected = engine.buildClusters(toClusterInputs(mempool));
@@ -406,11 +531,10 @@ describe('a large or changing mempool', () => {
       }
       const { freshness, ...diagram } = await intelligence.getDiagram(mempool, now);
       expect(freshness.mempoolSize).toBe(Object.keys(mempool).length);
-      intelligence.invalidate();
-      expect(await intelligence.getDiagram(mempool, now)).toMatchObject(diagram);
-      if (round % 7) { continue; }
-      // Every seventh round starts from nothing, the others from the round before.
-      intelligence.invalidate();
+      reference.invalidate();
+      expect(await reference.getDiagram(mempool, now)).toMatchObject(diagram);
+      // Some rounds start from nothing, the others from all the rounds before.
+      if (round % 20 === 19) { intelligence.invalidate(); }
     }
   });
 });
