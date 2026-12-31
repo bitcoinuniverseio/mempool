@@ -1,5 +1,6 @@
 import { ElectrsApiService } from '@app/services/electrs-api.service';
 import { OnchainPreview, onchainPreview, parseInscriptionId } from './onchain-preview';
+import { bitmapRoomUrl } from '@app/universe/bitmap-place/bitmap-place';
 import { assetRouteContext$, assetRouteState$ } from '../asset-route-context';
 import {
   NamesAssetViewState,
@@ -458,6 +459,11 @@ export class InscriptionComponent implements OnInit, OnDestroy {
     this.lightArt = !!crop && crop.kind !== 'empty' && crop.light;
     if (this.stageCrop) { this.pixelArt = true; }
     this.cdr?.markForCheck();
+  }
+
+  /** The wall this visitor came from. */
+  roomFor(id: string): string | null {
+    return bitmapRoomUrl(this.api.network, id, this.route.snapshot?.queryParamMap.get('room') ?? null);
   }
 
   /** Block, then the reveal transaction, then this inscription. */

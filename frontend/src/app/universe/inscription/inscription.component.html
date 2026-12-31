@@ -66,6 +66,16 @@
           <button *ngIf="state.kind === 'unavailable'" type="button" class="btn-hub" (click)="retry()">Try again</button>
         </div>
 
+        <!-- Back to the wall on Bitmap World that this inscription was opened from -->
+        <a *ngIf="roomFor(id) as room" class="owner-card" [href]="room" data-testid="back-to-room">
+          <span class="owner-ico rune" aria-hidden="true"><img src="/resources/universe/protocols/bitmap.png" alt="" width="26" height="26"></span>
+          <span class="owner-text">
+            <small>Bitmap World</small>
+            <b i18n="universe.inscription.back-to-room">Back to the room</b>
+          </span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+
         <ng-container *ngIf="page.v as v">
           <!-- Who holds it now -->
           <a *ngIf="v.address as address" class="owner-card" [routerLink]="[networkPath('/address'), address]">

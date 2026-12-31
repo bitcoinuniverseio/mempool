@@ -46,6 +46,8 @@
 
   <div class="clearfix"></div>
 
+  <app-universe-bitmap-place *ngIf="block && !isLoadingBlock && !error && !block.stale" [network]="network" [height]="block.height" [blockHash]="block.id"></app-universe-bitmap-place>
+
   <div class="box" *ngIf="!error">
     <div class="row">
       <div class="col-sm">

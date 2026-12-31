@@ -71,6 +71,11 @@ export class ElectrsApiService {
     return this.httpClient.get(this.apiBaseUrl + this.apiBasePath + '/api/tx/' + txId + '/hex', { responseType: 'text' });
   }
 
+  /** Where a mined transaction stands: its block and its position in it, counted from the coinbase at 0. */
+  getMerkleProof$(txId: string): Observable<{ block_height: number; merkle: string[]; pos: number }> {
+    return this.httpClient.get<{ block_height: number; merkle: string[]; pos: number }>(this.apiBaseUrl + this.apiBasePath + '/api/tx/' + txId + '/merkle-proof');
+  }
+
   getRecentTransaction$(): Observable<Recent[]> {
     return this.httpClient.get<Recent[]>(this.apiBaseUrl + this.apiBasePath + '/api/mempool/recent');
   }
