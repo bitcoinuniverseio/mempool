@@ -1,4 +1,5 @@
 import { defaultMock, isolatedBackend, quietLogger } from '../../test-support/isolated-backend-helper';
+import { MainThreadTurn } from '../api/main-thread-turn';
 import { BlockHashReads } from '../api/bitcoin/block-hash-reads';
 import { FeeHistogramCache } from '../api/fee-histogram';
 import { bitcoinObservationMatches } from '../api/bitcoin/bitcoin-source-observation';
@@ -25,6 +26,7 @@ function fixture(rbfState?: typeof rbfRestoreState, extra: Record<string, any> =
   // Each fixture owns the real availability state independently of fee readiness.
   const rbfSnapshot = isolatedBackend('api/rbf-snapshot.ts', { fs: require('fs') });
   const websocket = isolatedBackend('api/websocket-handler.ts', {
+    './main-thread-turn': { MainThreadTurn },
     '../config': defaultMock(config), './mempool': defaultMock(mempool), './blocks': defaultMock(blocks), './mempool-blocks': defaultMock(projected),
     './fee-api': { ...defaultMock(fees), FEE_ESTIMATE_MAX_AGE_MS: 120_000 }, '../logger': quietLogger,
     './difficulty-adjustment': defaultMock({ getDifficultyAdjustment: () => null }),

@@ -1,3 +1,4 @@
+use napi::bindgen_prelude::{Float64Array, Uint32Array};
 use priority_queue::PriorityQueue;
 use std::{cmp::Ordering, collections::HashSet, mem::ManuallyDrop};
 use tracing::{info, trace};
@@ -69,7 +70,8 @@ pub fn gbt(
     let mut audit_pool: AuditPool = Vec::with_capacity(max_uid + 1);
     audit_pool.resize(max_uid + 1, None);
     let mut mempool_stack: Vec<u32> = Vec::with_capacity(mempool_len);
-    let mut clusters: Vec<Vec<u32>> = Vec::new();
+    // Each cluster as its number of members followed by the members.
+    let mut clusters: Vec<u32> = Vec::new();
     let mut block_weights: Vec<u32> = Vec::new();
 
     info!("Initializing working structs");
@@ -196,7 +198,8 @@ pub fn gbt(
                 }
 
                 if is_cluster {
-                    clusters.push(cluster);
+                    clusters.push(cluster.len() as u32);
+                    clusters.append(&mut cluster);
                 }
 
                 failures = 0;
@@ -250,13 +253,14 @@ pub fn gbt(
     }
 
     info!("make a list of dirty transactions and their new rates");
-    let mut rates: Vec<Vec<f64>> = Vec::new();
+    let mut rates: Vec<f64> = Vec::new();
     for (uid, thread_tx) in mempool {
         // Takes ownership of the audit_tx and replaces with None
         if let Some(Some(audit_tx)) = audit_pool.get_mut(*uid as usize).map(Option::take) {
             trace!("txid: {}, is_dirty: {}", uid, audit_tx.dirty);
             if audit_tx.dirty {
-                rates.push(vec![f64::from(*uid), audit_tx.effective_fee_per_vsize]);
+                rates.push(f64::from(*uid));
+                rates.push(audit_tx.effective_fee_per_vsize);
                 thread_tx.effective_fee_per_vsize = audit_tx.effective_fee_per_vsize;
             }
             // Drops the AuditTransaction manually
@@ -271,11 +275,11 @@ pub fn gbt(
     trace!("rates: {:#?}\n====================\n\n\n\n\n", rates);
 
     GbtResult {
-        blocks,
+        blocks: blocks.into_iter().map(Uint32Array::new).collect(),
         block_weights,
-        clusters,
-        rates,
-        overflow,
+        clusters: Uint32Array::new(clusters),
+        rates: Float64Array::new(rates),
+        overflow: Uint32Array::new(overflow),
     }
 }
 

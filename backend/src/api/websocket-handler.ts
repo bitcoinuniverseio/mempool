@@ -7,6 +7,7 @@ import {
 } from '../mempool.interfaces';
 import blocks from './blocks';
 import memPool from './mempool';
+import { MainThreadTurn } from './main-thread-turn';
 import backendInfo from './backend-info';
 import mempoolBlocks from './mempool-blocks';
 import { Common } from './common';
@@ -792,7 +793,6 @@ class WebsocketHandler {
 
     const deletedTransactions = recentlyDeletedTransactions.length ? recentlyDeletedTransactions[0] : [];
 
-    const transactionIds = (memPool.limitGBT && candidates) ? Object.keys(candidates?.txs || {}) : Object.keys(newMempool);
     let added = newTransactions;
     let removed = deletedTransactions;
     if (memPool.limitGBT) {
@@ -801,10 +801,14 @@ class WebsocketHandler {
     }
 
     if (config.MEMPOOL.RUST_GBT) {
-      await mempoolBlocks.$rustUpdateBlockTemplates(transactionIds, newMempool, added, removed, candidates, true);
+      const transactionCount = (memPool.limitGBT && candidates) ? Object.keys(candidates.txs).length : memPool.getSize();
+      await mempoolBlocks.$rustUpdateBlockTemplates(transactionCount, newMempool, added, removed, candidates, true);
     } else {
+      const transactionIds = (memPool.limitGBT && candidates) ? Object.keys(candidates.txs) : Object.keys(newMempool);
       await mempoolBlocks.$updateBlockTemplates(transactionIds, newMempool, added, removed, candidates, accelerationDelta, true, true);
     }
+    // What follows goes out in one piece: the templates and the messages about them agree.
+    await new MainThreadTurn().end();
 
     const mBlocks = mempoolBlocks.getMempoolBlocks();
     const mBlockDeltas = mempoolBlocks.getMempoolBlockDeltas();
@@ -1219,6 +1223,7 @@ class WebsocketHandler {
     }
 
     const blockTransactions = structuredClone(transactions);
+    await new MainThreadTurn().end();
 
     this.printLogs();
     if (config.STATISTICS.ENABLED && config.DATABASE.ENABLED) {
@@ -1228,7 +1233,6 @@ class WebsocketHandler {
     const _memPool = memPool.getMempool();
     const candidateTxs = memPool.getMempoolCandidates();
     let candidates: GbtCandidates | undefined = (memPool.limitGBT && candidateTxs) ? { txs: candidateTxs, added: [], removed: [] } : undefined;
-    let transactionIds: string[] = (memPool.limitGBT) ? Object.keys(candidates?.txs || {}) : Object.keys(_memPool);
 
     if (config.DATABASE.ENABLED) {
       const accelerations = Object.values(mempool.getAccelerations());
@@ -1247,9 +1251,9 @@ class WebsocketHandler {
       if (config.MEMPOOL.RUST_GBT) {
         const added = memPool.limitGBT ? (candidates?.added || []) : [];
         const removed = memPool.limitGBT ? (candidates?.removed || []) : [];
-        projectedBlocks = await mempoolBlocks.$rustUpdateBlockTemplates(transactionIds, auditMempool, added, removed, candidates, isAccelerated, block.extras.pool.id);
+        projectedBlocks = await mempoolBlocks.$rustUpdateBlockTemplates(memPool.limitGBT ? Object.keys(candidates?.txs || {}).length : memPool.getSize(), auditMempool, added, removed, candidates, isAccelerated, block.extras.pool.id);
       } else {
-        projectedBlocks = await mempoolBlocks.$makeBlockTemplates(transactionIds, auditMempool, candidates, false, isAccelerated, block.extras.pool.id);
+        projectedBlocks = await mempoolBlocks.$makeBlockTemplates(Object.keys((memPool.limitGBT ? candidates?.txs : auditMempool) || {}), auditMempool, candidates, false, isAccelerated, block.extras.pool.id);
       }
 
       // Without the saved replacements a replaced transaction would count as left out by the miner, for good.
@@ -1311,7 +1315,7 @@ class WebsocketHandler {
 
     // Update mempool to remove transactions included in the new block
     for (const txId of txIds) {
-      delete _memPool[txId];
+      memPool.removeTransaction(txId);
       rbfCache.mined(txId);
       confirmedTxids[txId] = true;
     }
@@ -1320,20 +1324,18 @@ class WebsocketHandler {
       const minFeeMempool = memPool.limitGBT ? await bitcoinSecondClient.getRawMemPool() : null;
       const minFeeTip = memPool.limitGBT ? await bitcoinSecondClient.getBlockCount() : -1;
       candidates = memPool.getNextCandidates(minFeeMempool, minFeeTip, transactions);
-      transactionIds = Object.keys(candidates?.txs || {});
     } else {
       candidates = undefined;
-      transactionIds = Object.keys(memPool.getMempool());
     }
-
 
     if (config.MEMPOOL.RUST_GBT) {
       const added = memPool.limitGBT ? (candidates?.added || []) : [];
       const removed = memPool.limitGBT ? (candidates?.removed || []) : transactions;
-      await mempoolBlocks.$rustUpdateBlockTemplates(transactionIds, _memPool, added, removed, candidates, true);
+      await mempoolBlocks.$rustUpdateBlockTemplates(memPool.limitGBT ? Object.keys(candidates?.txs || {}).length : memPool.getSize(), _memPool, added, removed, candidates, true);
     } else {
-      await mempoolBlocks.$makeBlockTemplates(transactionIds, _memPool, candidates, true, true);
+      await mempoolBlocks.$makeBlockTemplates(Object.keys((memPool.limitGBT ? candidates?.txs : _memPool) || {}), _memPool, candidates, true, true);
     }
+    await new MainThreadTurn().end();
     const mBlocks = mempoolBlocks.getMempoolBlocks();
     const mBlockDeltas = mempoolBlocks.getMempoolBlockDeltas();
 

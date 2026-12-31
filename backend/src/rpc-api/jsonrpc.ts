@@ -4,6 +4,8 @@ import { readFileSync } from 'fs';
 import { createGunzip } from 'zlib';
 import { performance } from 'perf_hooks';
 import { hasTipPriority, RpcSlots } from './rpc-priority';
+import { asksForTxidList, TxidListReader } from './txid-list';
+import { MainThreadTurn } from '../api/main-thread-turn';
 
 const JsonRPC = function (this: any, opts) {
   // @ts-ignore
@@ -112,6 +114,8 @@ JsonRPC.prototype.call = function (method, params, options?) {
         answered = performance.now();
         response = incoming;
         const chunks: Buffer[] = [];
+        const txids = !batch && asksForTxidList(method, params) ? new TxidListReader() : undefined;
+        const turn = new MainThreadTurn();
         let wireBytes = 0;
         const maxWireBytes = Math.min(this.opts.maxWireResponseBytes || maxBytes, maxBytes);
         const encoding = String(incoming.headers['content-encoding'] || 'identity').trim().toLowerCase();
@@ -139,7 +143,10 @@ JsonRPC.prototype.call = function (method, params, options?) {
           if (settled) return;
           bytes += chunk.length;
           if (bytes > maxBytes) return finish(failure('ERPC_SIZE', 'RPC response exceeds the byte limit'));
-          chunks.push(Buffer.from(chunk));
+          if (!txids) { chunks.push(Buffer.from(chunk)); return; }
+          txids.push(chunk);
+          // A full mempool is 12 MB and may arrive faster than others get their turn.
+          if (turn.over) { body.pause(); turn.end().then(() => body.resume(), () => body.resume()); }
         });
         body.on('end', () => {
           if (settled) return;
@@ -150,7 +157,7 @@ JsonRPC.prototype.call = function (method, params, options?) {
             finish(failure('ERPC_HTTP', `RPC response status ${incoming.statusCode}`)); return;
           }
           try {
-            const decoded = JSON.parse(Buffer.concat(chunks, bytes).toString('utf8'));
+            const decoded = txids ? txids.finish() : JSON.parse(Buffer.concat(chunks, bytes).toString('utf8'));
             const answers = batch ? decoded : [decoded];
             if (!Array.isArray(answers) || answers.length !== calls.length) throw new Error();
             const byId = new Map();

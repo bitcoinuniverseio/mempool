@@ -2,6 +2,8 @@ import * as fs from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { defaultMock, isolatedBackend, quietLogger } from '../../test-support/isolated-backend-helper';
+import { MempoolIndex } from '../api/mempool-index';
+import { MainThreadTurn } from '../api/main-thread-turn';
 import { BlockHashReads } from '../api/bitcoin/block-hash-reads';
 import { FeeHistogramCache } from '../api/fee-histogram';
 import { bitcoinObservationMatches } from '../api/bitcoin/bitcoin-source-observation';
@@ -48,6 +50,7 @@ describe('fees while a stage after the mempool read stalls', () => {
     const indicators = defaultMock({ setProgress: () => undefined, getLoadingIndicators: () => ({}) });
     const blocks = defaultMock({ getBlocks: () => [tip], getCurrentBlockHeight: () => tip.height });
     const mempool = isolatedBackend('api/mempool.ts', {
+      './mempool-index': { MempoolIndex }, './main-thread-turn': { MainThreadTurn },
       '../config': defaultMock(config), '../logger': quietLogger, './loading-indicators': indicators, './blocks': blocks, './rbf-cache': defaultMock(rbf),
       './common': { Common: { stripTransaction: (value: unknown) => value } },
       './transaction-utils': defaultMock({ $getMempoolTransactionsExtended: async (txids: string[]) => txids.map(txid => tx(parseInt(txid, 16))), extendMempoolTransaction: (value: unknown) => value }),
@@ -58,7 +61,7 @@ describe('fees while a stage after the mempool read stalls', () => {
     const common = { '../config': defaultMock(config), './mempool': defaultMock(mempool), './blocks': blocks, './mempool-blocks': projected, './backend-info': defaultMock(info),
       './bitcoin/bitcoin-source-observation': { bitcoinObservationMatches } };
     const fees = isolatedBackend('api/fee-api.ts', common).default;
-    const websocket = isolatedBackend('api/websocket-handler.ts', { ...common, './fee-api': { ...defaultMock(fees), FEE_ESTIMATE_MAX_AGE_MS: 120_000 }, '../logger': quietLogger,
+    const websocket = isolatedBackend('api/websocket-handler.ts', { ...common, './main-thread-turn': { MainThreadTurn }, './fee-api': { ...defaultMock(fees), FEE_ESTIMATE_MAX_AGE_MS: 120_000 }, '../logger': quietLogger,
       './difficulty-adjustment': defaultMock({ getDifficultyAdjustment: () => null }), '../tasks/price-updater': defaultMock({ getAdvertisedPrices: () => ({}) }),
       './loading-indicators': indicators, './common': { Common: { findRbfTransactions: () => ({}), findMinedRbfTransactions: () => ({}) } },
       './rbf-cache': defaultMock(rbf), './rbf-snapshot': { rbfRestoreState: state }, './services/acceleration': defaultMock({ getAccelerations: () => ({}), getAccelerationDelta: () => [] }) }).default;

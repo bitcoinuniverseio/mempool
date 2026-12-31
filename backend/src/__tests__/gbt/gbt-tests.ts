@@ -18,7 +18,7 @@ describe('Rust GBT', () => {
     const result = await rustGbt.make(mempool, [], maxUid);
 
     const blocks: [string, number][][] = result.blocks.map(block => {
-      return block.map(uid => [vectorUidMap.get(uid) || 'missing', uid]);
+      return Array.from(block, (uid): [string, number] => [vectorUidMap.get(uid) || 'missing', uid]);
     });
     const template = baseline.map(tx => [tx.txid, vectorTxidMap.get(tx.txid)]);
 

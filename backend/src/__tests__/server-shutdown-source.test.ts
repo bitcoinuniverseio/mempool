@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import * as vm from 'vm';
 import * as ts from 'typescript';
+import { MempoolIndex } from '../api/mempool-index';
 import { RbfBodyStore } from '../api/rbf-body-store';
 import { TaskDrain } from '../api/task-drain';
 import { gracefulShutdown, ShutdownProgress } from '../api/graceful-shutdown';
@@ -79,6 +80,7 @@ function maintenanceSingleton(file: string): any {
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText;
   const sandbox: any = { exports: {}, setInterval, clearInterval,
     require: (name: string) => name === './rbf-body-store' ? { __esModule: true, RbfBodyStore }
+      : name === './mempool-index' ? { __esModule: true, MempoolIndex }
       : ({ __esModule: true, default: name === '../config' ? { MEMPOOL: { NETWORK: 'mainnet' } } : {} }) };
   vm.runInNewContext(code, sandbox);
   return sandbox.exports.default;
