@@ -13,6 +13,7 @@ import { TxArtComponent } from '@app/universe/art/tx-art.component';
 import { UniverseSharedModule } from '@app/universe/universe-shared.module';
 import { AssetInventoryComponent } from '@app/universe/asset-inventory/asset-inventory.component';
 import { BookmarkButtonComponent } from '@app/universe/bookmark-button/bookmark-button.component';
+import { BitmapPlaceComponent } from '@app/universe/bitmap-place/bitmap-place.component';
 import { TxExplainerComponent } from '@app/universe/tx-explainer/tx-explainer.component';
 import { SaleReceiptComponent } from '@app/universe/sale-receipt/sale-receipt.component';
 import { SendOutcomeComponent } from '@app/shared/components/send-outcome/send-outcome.component';
@@ -62,6 +63,7 @@ export class TransactionRoutingModule { }
     SendOutcomeComponent,
     AssetInventoryComponent,
     BookmarkButtonComponent,
+    BitmapPlaceComponent,
     TxExplainerComponent,
     SaleReceiptComponent,
     TxArtComponent,

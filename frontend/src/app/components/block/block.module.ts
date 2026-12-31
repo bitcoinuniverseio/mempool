@@ -12,6 +12,7 @@ import { BlockAssetsComponent } from '@app/universe/block-assets/block-assets.co
 import { AssetInventoryComponent } from '@app/universe/asset-inventory/asset-inventory.component';
 import { ArtWallComponent } from '@app/universe/art/art-wall.component';
 import { BookmarkButtonComponent } from '@app/universe/bookmark-button/bookmark-button.component';
+import { BitmapPlaceComponent } from '@app/universe/bitmap-place/bitmap-place.component';
 
 const routes: Routes = [
   {
@@ -51,6 +52,7 @@ export class BlockRoutingModule { }
     BlockAssetsComponent,
     AssetInventoryComponent,
     BookmarkButtonComponent,
+    BitmapPlaceComponent,
     BlockToComeComponent,
     ArtWallComponent,
   ],
