@@ -166618,7 +166618,7 @@
   },
   "sourceSuccessorLineage": {
     "path": "docs/acceptance/source-proof/mempool-reviewed-2026-12-27/review.json",
-    "sha256": "d9564145aeb8c09c663733fa4b34f59a9565d4909a665237924e976fb81caad6",
+    "sha256": "7dc81cb682c2fb823a9a0650f31f4d728e88e9e3c762d3e688afe4ed6f8c26a6",
     "reviewedFiles": [
       "frontend/src/app/bitcoin-clock-routes.ts",
       "frontend/src/app/app-routing.module.ts",

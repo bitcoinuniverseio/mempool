@@ -229,7 +229,8 @@ class MempoolBlocks {
     const addedAndChanged: MempoolTransactionExtended[] = useAccelerations ? accelerationDelta.map(txid => newMempool[txid]).filter(tx => tx != null).concat(added) : added;
 
     for (const tx of addedAndChanged) {
-      this.setUid(tx, false);
+      // The number of a transaction that is already known stays: its first one would never be freed.
+      this.setUid(tx, true);
     }
     const removedTxs = removed.filter(tx => tx.uid != null) as MempoolTransactionExtended[];
 
@@ -687,14 +688,16 @@ class MempoolBlocks {
 
   /** The preview of a transaction, the same object for as long as nothing in it changes. */
   private classify(tx: MempoolTransactionExtended): TransactionClassified {
-    const known = tx.uid === undefined ? undefined : this.classifiedByUid[tx.uid];
+    // A transaction outside the candidates can hold a number that was given again since.
+    const uid = tx.uid !== undefined && this.txByUid[tx.uid] === tx ? tx.uid : undefined;
+    const known = uid === undefined ? undefined : this.classifiedByUid[uid];
     if (known && known.rate === tx.effectiveFeePerVsize && known.acc === (tx.acceleration || undefined) && known.fee === (tx.fee || 0)
       && known.time === (tx.firstSeen || undefined) && tx.flags && known.flags === tx.flags && tx.flags === Common.getTransactionFlags(tx)) {
       return known;
     }
     const classified = Common.classifyTransaction(tx);
-    if (tx.uid !== undefined) {
-      this.classifiedByUid[tx.uid] = classified;
+    if (uid !== undefined) {
+      this.classifiedByUid[uid] = classified;
     }
     return classified;
   }

@@ -1,3 +1,5 @@
+import { EventEmitter } from 'events';
+import { Worker } from 'worker_threads';
 import mempool from '../../api/mempool';
 import mempoolBlocks from '../../api/mempool-blocks';
 import { Common } from '../../api/common';
@@ -123,6 +125,62 @@ describe('the result of a block preview on the mempool', () => {
     pool.b.ancestors = [];
     await run(pool, [['a', 'b']]);
     expect(names(pool.b.ancestors)).toEqual(['a']);
+  });
+});
+
+describe('a transaction and its number', () => {
+  const many = (count: number, rate: number): Pool => poolOf(...Array.from({ length: count }, (_, i) => tx(String(i + 1).padStart(64, '0'), {
+    fee: rate * 100, order: i + 1, sigops: 1, feePerVsize: rate, adjustedFeePerVsize: rate, effectiveFeePerVsize: rate, vout: [{ value: i + 1 }],
+  } as unknown as Partial<MempoolTransactionExtended>)));
+
+  test('an accelerated transaction that leaves is gone from the blocks, also without the Rust templates', async () => {
+    const pool = many(6, 2), [first, , fast] = Object.keys(pool);
+    let accelerations = {};
+    mempool.getAccelerations = jest.fn(() => accelerations);
+    // Answers like the worker: one block with everything it was given and not told to remove.
+    const held = new Set<number>(), worker = Object.assign(new EventEmitter(), {
+      postMessage: (message: { type: string, mempool?: Map<number, unknown>, added?: { uid: number }[], removed?: number[] }): void => {
+        message.mempool?.forEach((_, uid) => held.add(uid));
+        message.added?.forEach(({ uid }) => held.add(uid));
+        message.removed?.forEach(uid => held.delete(uid));
+        setImmediate(() => worker.emit('message', { blocks: [[...held]], rates: new Map(), clusters: new Map() }));
+      },
+    });
+    mempoolBlocks['txSelectionWorker'] = worker as unknown as Worker;
+    const update = (removed: MempoolTransactionExtended[], changed: string[]): Promise<void> =>
+      mempoolBlocks.$updateBlockTemplates(Object.keys(pool), pool, [], removed, undefined, changed, true, true);
+    try {
+      await mempoolBlocks.$makeBlockTemplates(Object.keys(pool), pool, undefined, true, true);
+      accelerations = { [fast]: { txid: fast, added: 5, feeDelta: 9000, pools: [1] } };
+      await update([], [fast]);
+      expect(names(mempoolBlocks.getMempoolBlocksWithTransactions()[0].transactions)?.filter(txid => txid === fast)).toEqual([fast]);
+      const gone = pool[fast];
+      delete pool[fast];
+      accelerations = {};
+      await update([gone], [fast]);
+      const [block] = mempoolBlocks.getMempoolBlocksWithTransactions();
+      expect([...block.transactionIds].sort()).toEqual(Object.keys(pool).sort());
+      expect(block.totalFees).toBe(1000);
+      expect(mempoolBlocks.getMempoolBlockDeltas()[0].removed).toEqual([fast]);
+      expect(names(block.transactions)).toContain(first);
+    } finally {
+      mempoolBlocks['txSelectionWorker'] = null;
+    }
+  });
+
+  test('each candidate keeps its own preview when others leave the candidates while the numbers start again', async () => {
+    const pool = many(20, 2), txids = Object.keys(pool);
+    const update = (of: string[], removed: MempoolTransactionExtended[]): Promise<unknown> => mempoolBlocks.$rustUpdateBlockTemplates(of.length, pool, [], removed,
+      { txs: Object.fromEntries(of.map(txid => [txid, true])), added: [], removed } as unknown as Parameters<typeof mempoolBlocks.$rustUpdateBlockTemplates>[4], false);
+    mempoolBlocks['resetRustGbt']();
+    await update(txids, []);
+    mempoolBlocks['resetRustGbt']();
+    await update(txids.slice(5), txids.slice(0, 5).map(txid => pool[txid]));
+    for (let poll = 0; poll < 2; poll++) {
+      const block = mempoolBlocks.getMempoolBlocksWithTransactions().at(-1);
+      expect(names(block?.transactions)).toEqual(block?.transactionIds);
+      await update(txids.slice(5), []);
+    }
   });
 });
 
