@@ -46,6 +46,9 @@ const refused = (route) => route.fulfill({ status: 503, json: {} });
 async function openHome(browser, [width, height], answer, tokens = rows) {
   const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await installFixtures(context, 'populated');
+  // The picture that holds the focus is in the gallery of new art. Explorer may
+  // leave that out until the visitor asks for it, so this visitor has asked.
+  await context.addInitScript(() => { try { localStorage.setItem('explorer-show-new-images', '1'); } catch { /* the empty page has no storage */ } });
   // Nothing here may depend on how quick or full the real marketplace is.
   await context.route(/\/hub(-site|-ext)?\//, (route) => route.fulfill({ status: 503, json: {} }));
   await context.route('**/hub/ordinals/content/**', (route) => route.fulfill({ contentType: 'image/png', body: picture }));

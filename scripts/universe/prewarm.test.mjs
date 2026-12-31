@@ -28,10 +28,15 @@ test('stops when the pressure rises by more than allowed, or cannot be read', as
   const lost = [5, null]; assert.equal((await prewarm(files, { filesPerSecond: 1e6, maxRise: 3, checkEvery: 2, wait: noWait, pressure: async () => lost.shift() })).status, 'stopped');
 });
 
-test('keeps to the rate', async () => {
-  const files = await listFiles([await folder(5)]); let waited = 0;
-  await prewarm(files, { filesPerSecond: 10, maxRise: 3, pressure: async () => 5, wait: async ms => { waited = ms; } });
-  assert.ok(waited > 350 && waited <= 500, String(waited));
+test('keeps to the rate', async t => {
+  // Its own clock: on a busy machine the reads themselves took 220 ms, and the wait was rightly shorter.
+  let clock = 0; const waits = []; t.mock.method(Date, 'now', () => clock);
+  const files = await listFiles([await folder(5)]); const options = { filesPerSecond: 10, maxRise: 3, pressure: async () => 5 };
+  await prewarm(files, { ...options, wait: async ms => { waits.push(ms); clock += ms; } });
+  assert.deepEqual(waits, [100, 100, 100, 100, 100]);
+  // Time that passes anyway counts: 60 ms more after each wait leave 40 to wait, and a late start is made up for.
+  waits.length = 0; await prewarm(files, { ...options, wait: async ms => { waits.push(ms); clock += ms + 60; } });
+  assert.deepEqual(waits, [100, 40, 40, 40, 40]);
 });
 
 test('a file that has gone meanwhile is counted, not an error', async () => {
