@@ -1,12 +1,10 @@
 :host { display: block; }
 
 section {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-lg);
+  border-top: 1px solid var(--u-border);
   color: var(--u-text-primary);
   margin: 0 0 16px;
-  padding: 20px 16px;
+  padding: 20px 0;
 }
 
 p { margin: 0; }
@@ -72,12 +70,10 @@ svg { fill: none; stroke: var(--u-text-secondary); stroke-linecap: round; stroke
 ul { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
 
 li:not(.all) {
-  background: var(--u-surface-inset);
-  border-radius: var(--u-radius-md);
   display: grid;
   gap: 2px;
   min-width: 0;
-  padding: 12px 16px;
+  padding: 12px 0;
 
   b { font-size: 1.2rem; overflow-wrap: anywhere; }
 }
@@ -101,4 +97,4 @@ small { color: var(--u-text-secondary); font-size: 0.8em; font-weight: 600; }
 }
 
 .rate { color: var(--u-text-secondary); }
-.stop { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); font-weight: 700; padding: 12px 16px; }
+.stop { border-top: 1px solid var(--u-border); font-weight: 700; padding: 12px 0; }

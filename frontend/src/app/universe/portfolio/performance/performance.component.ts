@@ -62,11 +62,11 @@ import type { PortfolioPerformanceReport } from '@app/shared/universe-portfolio-
   styles: [
     `
       .performance { display: flex; flex-direction: column; gap: 14px; }
-      .report { border: 1px solid var(--u-separator, rgba(0,0,0,0.08)); border-radius: 12px; padding: 14px 16px; }
+      .report { border-top: 1px solid var(--u-border); padding: 14px 0; }
       header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
       h2 { margin: 0; font-size: 14px; }
       .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px 20px; margin: 12px 0 0; }
-      dt { font-size: 11.5px; color: var(--u-fg-soft, inherit); }
+      dt { font-size: 12px; color: var(--u-fg-soft, inherit); }
       dd { margin: 2px 0 0; font-size: 16px; font-variant-numeric: tabular-nums; }
       .methodology { font-size: 12px; color: var(--u-fg-soft, inherit); }
       .mono { font-family: monospace; }

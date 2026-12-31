@@ -74,31 +74,31 @@ import { sourceOff } from '@app/universe/page-state/source-off';
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 7px; }
     @media (min-width: 480px) { .nav-link { padding-inline: 14px; } }
     svg { fill: none; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
-    .how { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); padding: 24px 16px; }
+    .how { border-top: 1px solid var(--u-border); padding: 24px 0; }
     ol { display: grid; gap: 20px; list-style: none; margin: 0; padding: 0; }
-    ol li { align-items: center; display: grid; gap: 0 16px; grid-template-columns: 72px 1fr; }
-    ol svg { background: var(--u-brand-subtle); border-radius: 18px; grid-row: 1 / 3; height: 72px; padding: 12px; width: 72px; }
+    ol li { align-items: center; display: grid; gap: 0 16px; grid-template-columns: 56px 1fr; }
+    ol svg { grid-row: 1 / 3; height: 56px; width: 56px; }
     ol b { align-self: end; font-size: 1.15rem; }
     ol span { align-self: start; color: var(--u-text-secondary); }
     .go { display: grid; gap: 12px; margin-top: 24px; }
     .go p { color: var(--u-text-secondary); font-size: 1.1rem; margin: 0; text-align: center; }
     .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 48px; padding-inline: 24px; }
     ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); list-style: none; margin: 0; padding: 0; }
-    ul a, .node { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 14px; padding: 16px; text-decoration: none; }
+    ul a, .node { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 8px; color: var(--u-text-primary); display: flex; gap: 14px; padding: 16px; text-decoration: none; }
     ul a { align-items: center; }
     ul a:hover { border-color: var(--u-brand); }
     ul a b { display: block; font-size: 1.1rem; }
     ul svg { flex: none; height: 40px; stroke: var(--u-text-muted); stroke-width: 2; width: 40px; }
     ul svg.good { stroke: var(--u-state-proven); }
-    .node { flex-direction: column; gap: 8px; }
-    .bar { background: var(--u-surface-inset); border-radius: 999px; height: 12px; overflow: hidden; }
-    .bar i { background: var(--u-brand); border-radius: 999px; display: block; height: 100%; }
+    .node { background: none; border: 0; flex-direction: column; gap: 8px; padding: 16px 0; }
+    .bar { background: var(--u-surface-inset); border-radius: var(--u-radius-sm); height: 12px; overflow: hidden; }
+    .bar i { background: var(--u-brand); border-radius: var(--u-radius-sm); display: block; height: 100%; }
     @media (min-width: 768px) {
-      .how { padding: 36px 24px; }
+      .how { padding: 36px 0; }
       ol { grid-template-columns: repeat(3, 1fr); }
       ol li { display: flex; flex-direction: column; gap: 6px; text-align: center; }
       ol b, ol span { align-self: center; }
-      ol svg { height: 104px; padding: 18px; width: 104px; }
+      ol svg { height: 72px; width: 72px; }
       .go { display: flex; justify-content: center; }
     }
   `],

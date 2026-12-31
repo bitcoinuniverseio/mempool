@@ -5,6 +5,7 @@ import { Observable, Subscription, of, switchMap } from 'rxjs';
 import { ArtImage, ArtSummary, NamedMint, OnchainArtService, artContentUrl, compactCount, mixImages, uniqueLabels } from './onchain-art.service';
 import { cropToSubject, pictureKey } from './art-crop';
 import { sizedArt } from '@app/universe/hub/art-size';
+import { StorageService } from '@app/services/storage.service';
 import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
 
 type Logo = { readonly src: string; readonly tile: 'light' | 'dark' };
@@ -12,12 +13,19 @@ const logo = (id: string): Logo => protocolLogo(id) || { src: '/resources/univer
 
 interface Stat { readonly key: string; readonly label: string; readonly value: number; readonly logo: Logo | null; readonly glyph?: string }
 
+/** Set on this device once somebody chose to see pictures nobody has checked. */
+const SHOW_NEW_IMAGES = 'explorer-show-new-images';
+
 /** Below this many bytes an image is pixel art: scale it with hard edges. */
 const PIXEL_ART_BYTES = 2048;
 
 /**
  * Fresh artwork and token activity decoded from recent blocks (or one block),
  * read from our own node. Image mosaic first, then new runes, mints and tickers.
+ *
+ * Anyone can write any picture to the chain, and nobody checks it first, so
+ * none is requested until the visitor asks. The home gallery has nothing else
+ * to show and stays away until then.
  */
 @Component({
   selector: 'app-art-wall',
@@ -65,12 +73,28 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
   light = new Set<string>();
   private pictures = new Map<string, string>();
 
+  /** Whether this visitor asked to see pictures nobody has checked. */
+  revealed = false;
+
   private sub?: Subscription;
 
-  constructor(private art: OnchainArtService, private cd: ChangeDetectorRef, private host: ElementRef<HTMLElement>) {}
+  constructor(private art: OnchainArtService, private cd: ChangeDetectorRef, private host: ElementRef<HTMLElement>, private storage: StorageService) {
+    this.revealed = this.storage.getValue(SHOW_NEW_IMAGES) === '1';
+  }
 
   get available(): boolean {
     return this.art.available;
+  }
+
+  /** The home gallery is pictures only, so it waits for the visitor's choice. */
+  get present(): boolean {
+    return this.available && (!this.gallery || this.revealed);
+  }
+
+  /** The choice is kept on this device, for every page with new pictures. */
+  reveal(show: boolean): void {
+    this.revealed = show;
+    if (show) { this.storage.setValue(SHOW_NEW_IMAGES, '1'); } else { this.storage.removeItem(SHOW_NEW_IMAGES); }
   }
 
   ngOnInit(): void {
@@ -98,7 +122,7 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
     this.crops.clear();
     this.light.clear();
     this.pictures.clear();
-    if (!this.art.available) {
+    if (!this.present) {
       this.state = 'empty';
       return;
     }

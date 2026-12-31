@@ -29,8 +29,8 @@
   </ul>
   @if (loading) { <p class="ab-note quiet" role="status" i18n="@@mempool.absp.looking-more">Looking for more…</p> }
   @else if (failed) { <div class="ab-note"><p role="alert">{{ view === 'all' ? say.othersOff : say.off }}</p><button type="button" class="ab-button ab-more" (click)="load(next)" i18n="@@mempool.absp.again">Try again</button></div> }
-  @else if (keptAt) { <div class="ab-note"><p class="quiet" role="status" i18n="@@mempool.absp.kept-some">Last read {{ keptAt | date: 'd MMM, HH:mm' : 'UTC' }} UTC. We can’t get an update right now, so some may be missing.</p><button type="button" class="ab-button ab-more" (click)="load()" i18n="@@mempool.absp.again">Try again</button></div> }
+  @else if (keptAt) { <div class="ab-note"><p class="quiet" role="status" i18n="@@mempool.absp.kept-some">Last read {{ keptAt | date: 'd MMM, HH:mm' : 'UTC' }} UTC. Some may be missing.</p><button type="button" class="ab-button ab-more" (click)="load()" i18n="@@mempool.absp.again">Try again</button></div> }
   @else if (!tokens.length) { <p class="ab-note quiet" role="status">{{ partial ? say.noneKnown : say.none }}</p> }
-  @else if (partial && view === 'all') { <p class="ab-note quiet" role="status" i18n="@@mempool.absp.maybe-more">There may be more. New tokens are not being picked up yet.</p> }
+  @else if (partial && view === 'all') { <p class="ab-note quiet" role="status" i18n="@@mempool.absp.maybe-more">There may be more.</p> }
   @if (next && !loading && !failed) { <button type="button" class="ab-button ab-more" (click)="load(next)" i18n="@@mempool.absp.more">Show more</button> }
 </div>

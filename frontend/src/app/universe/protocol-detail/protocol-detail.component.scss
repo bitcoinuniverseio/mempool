@@ -56,8 +56,7 @@
 }
 
 .head-mark {
-  border-radius: 16px;
-  box-shadow: var(--u-shadow-md);
+  border-radius: 8px;
   display: inline-grid;
   flex-shrink: 0;
   font-size: 1.1rem;
@@ -87,22 +86,19 @@
 
 .status-pill {
   align-items: center;
-  background: var(--u-state-neutral-surface);
-  border-radius: var(--u-radius-pill);
   color: var(--u-state-neutral);
   display: inline-flex;
   font-size: var(--u-text-xs);
   font-weight: var(--u-weight-semibold);
   gap: 6px;
-  padding: 3px 10px 3px 8px;
 
   .status-dot { background: currentColor; border-radius: 50%; height: 7px; width: 7px; }
 
-  &.state-proven { background: var(--u-state-proven-surface); color: var(--u-state-proven); }
-  &.state-partial { background: var(--u-state-partial-surface); color: var(--u-state-partial); }
-  &.state-pending { background: var(--u-state-pending-surface); color: var(--u-state-pending); }
+  &.state-proven { color: var(--u-state-proven); }
+  &.state-partial { color: var(--u-state-partial); }
+  &.state-pending { color: var(--u-state-pending); }
   &.state-unavailable,
-  &.state-down { background: var(--u-state-unavailable-surface); color: var(--u-state-unavailable); }
+  &.state-down { color: var(--u-state-unavailable); }
 }
 
 .status-note {
@@ -141,9 +137,7 @@
     color: var(--u-text-muted);
     font-size: var(--u-text-xs);
     font-weight: var(--u-weight-semibold);
-    letter-spacing: 0.06em;
     margin-bottom: var(--u-space-1);
-    text-transform: uppercase;
   }
 
   dd {
@@ -165,11 +159,11 @@
 .panel {
   @include u.universe-surface;
 
-  padding: 1rem;
+  padding: 1rem 0;
   margin-bottom: 0.75rem;
 
   h2 {
-    font-size: 1rem;
+    font-size: 1.15rem;
     margin: 0 0 0.6rem;
   }
 
@@ -210,10 +204,7 @@
   padding: 0;
 
   li {
-    background: var(--u-surface-sunken);
-    border-radius: var(--u-radius-pill);
     font-size: var(--u-text-sm);
-    padding: 2px 10px;
     text-transform: capitalize;
   }
 }
@@ -248,7 +239,7 @@
   align-items: center;
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   cursor: pointer;
   display: inline-flex;
@@ -262,7 +253,6 @@
   &:hover { border-color: var(--u-brand-border); color: var(--u-brand); }
 
   &.pinned {
-    background: var(--u-brand-subtle);
     border-color: var(--u-brand-border);
     color: var(--u-brand);
   }

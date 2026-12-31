@@ -15,13 +15,13 @@ import { failureText } from '@app/universe/page-state/failure-text';
   imports: [CommonModule, FormsModule, SwapHeadComponent, SwapMarkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
-    .box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: block; margin: 0 auto; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(860px, 75.3524vw, 1161px); padding: 20px 16px; }
+    .box { border-top: 1px solid var(--u-border); display: block; margin: 0 auto; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(860px, 75.3524vw, 1161px); padding: 20px 0; }
     label { font-weight: 700; }
     .btn { min-height: 52px; width: 100%; }
     .safe { margin: 0 0 12px; }
-    .wrong { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); margin: 16px 0 0; padding: 12px 16px; }
+    .wrong { border-top: 1px solid var(--u-border); margin: 16px 0 0; padding: 12px 0; }
     .steps { display: grid; gap: .75rem; list-style: none; margin: 1.5rem 0 1rem; padding: 0; }
-    .steps li { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: flex; gap: 1rem; padding: 1rem; }
+    .steps li { align-items: center; border-top: 1px solid var(--u-border); display: flex; gap: 1rem; padding: 1rem 0; }
     .steps div { display: grid; min-width: 0; }
     .steps strong { font-size: 1.25rem; }
     .steps p { margin: 0; }

@@ -108,7 +108,7 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
     h2 { font-size: 1.35rem; font-weight: 700; margin: 24px 0 12px; }
     nav { gap: 4px; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; }
-    .hero { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding: 32px 16px; text-align: center; }
+    .hero { align-items: center; border-top: 1px solid var(--u-border); display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding: 32px 0; text-align: center; }
     .hero h2 { font-size: 1.6rem; margin: 0; }
     .hero p { font-size: 1.1rem; margin: 0; text-wrap: balance; }
     .hero > svg { max-width: clamp(420px, 40vw, 588px); width: 100%; }
@@ -123,12 +123,12 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
     .bad { border-color: var(--u-state-unavailable); }
     .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 48px; }
     .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); list-style: none; margin: 0 0 16px; padding: 0; }
-    .cards li:not(.case), .cards a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 14px; height: 100%; min-height: 76px; padding: 14px 16px; text-decoration: none; }
+    .cards li:not(.case), .cards a { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; gap: 14px; height: 100%; min-height: 76px; padding: 14px 0; text-decoration: none; }
     .cards a:hover { border-color: var(--u-brand); }
     .cards span { min-width: 0; overflow-wrap: anywhere; }
     .cards b { display: block; }
     .cards img { background: #fff; border-radius: 50%; padding: 2px; }
-    .cards i { align-items: center; background: var(--u-brand-subtle); border-radius: 10px; color: var(--u-brand); display: flex; flex: none; font-style: normal; font-weight: 800; height: 44px; justify-content: center; min-width: 44px; padding: 0 6px; }
+    .cards i { align-items: center; background: var(--u-brand-subtle); border-radius: var(--u-radius-sm); color: var(--u-brand); display: flex; flex: none; font-style: normal; font-weight: 800; height: 44px; justify-content: center; min-width: 44px; padding: 0 6px; }
     .cards svg { fill: none; flex: none; height: 40px; stroke: var(--u-state-proven); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 40px; }
     .cards svg.bad { stroke: var(--u-state-unavailable); }
     .problem { border-left: 4px solid var(--u-state-unavailable); padding: 8px 14px; }

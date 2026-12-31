@@ -53,7 +53,7 @@ import { SilentPaymentsApiService } from './silent-payments.service';
     h1 { font-weight: 700; margin: 0; }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
-    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: block; margin-bottom: 1rem; padding: 1.25rem; }
+    .card { border-top: 1px solid var(--u-border); display: block; margin-bottom: 1rem; padding: 1.25rem 0; }
     label { display: block; font-weight: 600; margin: 0 0 4px; }
     textarea { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; padding: 8px 12px; width: 100%; }
     ::placeholder { color: var(--u-text-secondary); opacity: 1; }

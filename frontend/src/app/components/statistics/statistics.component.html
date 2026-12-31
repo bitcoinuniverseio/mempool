@@ -113,7 +113,7 @@
         <div class="card-header">
           <div class="vbytes-title">
             <div>
-              <span i18n="statistics.transaction-vbytes-per-second">Transaction vBytes per second (vB/s)</span>
+              <span i18n="statistics.transaction-vbytes-per-second">Payment traffic (vB/s)</span>
               <button class="btn p-0 pl-2" i18n-aria-label="shared.download-chart|Download chart" aria-label="Download chart" style="margin: 0 0 4px 0px" (click)="onSaveChart('incoming')">
                 <fa-icon [icon]="['fas', 'download']" [fixedWidth]="true"></fa-icon>
               </button>
@@ -121,7 +121,7 @@
             <div class="form-check ml-3">
               <input class="form-check-input outlier-toggle" type="checkbox" [checked]="outlierCappingEnabled" id="hide-outliers" (change)="onOutlierToggleChange($event)">
               <label class="form-check-label" for="hide-outliers">
-                <small i18n="statistics.cap-outliers">Cap outliers</small>
+                <small i18n="statistics.cap-outliers">Trim spikes</small>
               </label>
             </div>
           </div>

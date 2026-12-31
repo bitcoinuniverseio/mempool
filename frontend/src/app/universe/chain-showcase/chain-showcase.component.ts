@@ -14,9 +14,6 @@ interface ChainLook {
   readonly title: string;
   readonly lede: string;
   readonly accent: string;
-  readonly accentRgb: string;
-  readonly accentSoft: string;
-  readonly accentHover: string;
   readonly protocols: ReadonlyArray<{ readonly id: string; readonly name: string; readonly logo: string | null }>;
   readonly tokenTabs: ReadonlyArray<{ readonly kind: 'tokens' | 'runes'; readonly label: string; readonly logo: string }>;
   readonly artTitle: string;
@@ -30,9 +27,6 @@ const LOOKS: Record<ShowcaseChain, ChainLook> = {
     title: $localize`:@@mempool.show.zcash-title:Everything built on\u00a0Zcash.`,
     lede: $localize`:@@mempool.show.lede:Collections, tokens and art, live.`,
     accent: '#f4b728',
-    accentRgb: '244, 183, 40',
-    accentSoft: '#fbe3a6',
-    accentHover: '#ffc94d',
     protocols: [
       { id: 'zerdinals', name: 'Zordinals', logo: '/resources/universe/protocols/zerdinals.svg' },
       { id: 'zrc20', name: 'ZRC-20', logo: '/resources/universe/protocols/zrc20.svg' },
@@ -51,9 +45,6 @@ const LOOKS: Record<ShowcaseChain, ChainLook> = {
     title: $localize`:@@mempool.show.doge-title:Everything built on\u00a0Dogecoin.`,
     lede: $localize`:@@mempool.show.lede:Collections, tokens and art, live.`,
     accent: '#d9b23b',
-    accentRgb: '217, 178, 59',
-    accentSoft: '#f3e2a4',
-    accentHover: '#ebc655',
     protocols: [
       { id: 'doginals', name: 'Doginals', logo: '/resources/universe/protocols/doginals.svg' },
       { id: 'drc20', name: 'DRC-20', logo: '/resources/universe/protocols/drc20.svg' },
@@ -67,7 +58,7 @@ const LOOKS: Record<ShowcaseChain, ChainLook> = {
   },
 };
 
-interface OrbitItem {
+interface StageArt {
   readonly key: string;
   readonly label: string;
   readonly image: string | null;
@@ -85,6 +76,7 @@ export function artFirst<T extends { readonly collections: readonly ShowcaseColl
 }
 
 const TOKEN_ROWS = 10;
+const STAGE_ART = 12;
 
 /**
  * Zcash's and Dogecoin's own first screen: their collections, tokens,
@@ -112,9 +104,6 @@ export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
   @ViewChild('rail') rail?: ElementRef<HTMLElement>;
 
   @HostBinding('style.--stage-accent') get accent(): string { return this.look.accent; }
-  @HostBinding('style.--stage-accent-rgb') get accentRgb(): string { return this.look.accentRgb; }
-  @HostBinding('style.--stage-accent-soft') get accentSoft(): string { return this.look.accentSoft; }
-  @HostBinding('style.--stage-accent-hover') get accentHover(): string { return this.look.accentHover; }
 
   look: ChainLook = LOOKS.zcash;
   readonly skeleton = Array.from({ length: 5 });
@@ -131,22 +120,20 @@ export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
-  readonly orbit$: Observable<{ inner: OrbitItem[]; outer: OrbitItem[] }> = this.data$.pipe(
+  /** The first screen's art: collections first, then the newest pieces. */
+  readonly stageArt$: Observable<StageArt[]> = this.data$.pipe(
     map(data => {
-      const inner: OrbitItem[] = this.look.protocols.filter(p => p.logo).map(p => ({
-        key: 'p-' + p.id, label: p.name, image: p.logo, link: this.protocolLink(p.id), href: null,
-      }));
-      const outer: OrbitItem[] = [];
+      const art: StageArt[] = [];
       for (const c of data?.collections || []) {
-        if (c.image && outer.length < 12) {
-          outer.push({ key: 'c-' + c.id, label: c.name, image: c.image, link: null, href: this.collectionHref(c) });
+        if (c.image && art.length < STAGE_ART) {
+          art.push({ key: 'c-' + c.id, label: c.name, image: c.image, link: null, href: this.collectionHref(c) });
         }
       }
       for (const a of data?.art || []) {
-        if (outer.length >= 12) {break;}
-        outer.push({ key: 'a-' + a.id, label: a.label || this.artLabel(a), image: a.image, link: this.inscriptionLink(a), href: null });
+        if (art.length >= STAGE_ART) {break;}
+        art.push({ key: 'a-' + a.id, label: a.label || this.artLabel(a), image: a.image, link: this.inscriptionLink(a), href: null });
       }
-      return { inner, outer };
+      return art;
     }),
   );
 
@@ -181,6 +168,9 @@ export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
     const el = this.rail?.nativeElement;
     el?.parentElement?.classList.toggle('fits', el.scrollWidth <= el.clientWidth + 1);
   }
+
+  /** Places still waiting for a picture, so the grid keeps its height. */
+  stageRoom(filled: number): undefined[] { return Array.from({ length: STAGE_ART - filled }); }
 
   /** Free lines under a short list where it has two columns. */
   wideRoom(rows: number): number { return Math.ceil(TOKEN_ROWS / 2) - Math.ceil(rows / 2); }

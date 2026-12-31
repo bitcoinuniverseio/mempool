@@ -8,8 +8,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 import { DataStudioApiService } from './data-studio-api.service';
 /** People-facing names for the datasets the backend publishes. */
 const DATASET_LABELS: Record<string, { name: string; unit: string }> = {
-  'bitcoin.blocks': { name: 'Latest blocks', unit: 'blocks' },
-  'bitcoin.mempool': { name: 'Mempool', unit: 'transactions' },
+  'bitcoin.blocks': { name: $localize`:@@mempool.data.blocks-name:Latest blocks`, unit: $localize`:@@mempool.data.blocks-unit:blocks` },
+  'bitcoin.mempool': { name: $localize`:@@mempool.data.mempool-name:Mempool`, unit: $localize`:@@mempool.data.tx-unit:transactions` },
 };
 /** Columns worth seeing first; the rest are one tap away. */
 const DEFAULT_COLUMNS: Record<string, string[]> = {
@@ -37,6 +37,11 @@ export class DataStudioComponent implements OnInit, OnDestroy {
   /** Columns shown and queried. Empty means every field. */
   visibleColumns: string[] = [];
   readonly pageSizes = [20, 50, 100];
+  readonly words = {
+    newest: $localize`:@@mempool.data.newest:Newest first`, oldest: $localize`:@@mempool.data.oldest:Oldest first`,
+    toAscending: $localize`:@@mempool.data.to-asc:Descending, switch to ascending`, toDescending: $localize`:@@mempool.data.to-desc:Ascending, switch to descending`,
+    run: $localize`:@@mempool.data.run:Run`, running: $localize`:@@mempool.data.running:Running…`,
+  };
   readonly operators = [
     { value: 'eq', label: '=' },
     { value: 'neq', label: '≠' },
@@ -192,7 +197,7 @@ export class DataStudioComponent implements OnInit, OnDestroy {
           ...this.state.value,
           executing: false,
           queryResult: undefined,
-          queryError: 'Could not load rows. Try again.',
+          queryError: $localize`:@@mempool.data.rows-off:Could not load rows. Try again.`,
         });
       },
     });
@@ -238,18 +243,21 @@ export class DataStudioComponent implements OnInit, OnDestroy {
     return DATASET_LABELS[dataset?.id]?.name ?? String(dataset?.name ?? dataset?.id ?? '').replace(/^Owned\s+/i, '');
   }
   datasetUnit(dataset: any): string {
-    return DATASET_LABELS[dataset?.id]?.unit ?? 'rows';
+    return DATASET_LABELS[dataset?.id]?.unit ?? $localize`:@@mempool.data.rows:rows`;
   }
   fieldLabel(name: string): string {
-    const known: Record<string, string> = { txid: 'TXID', merkle_root: 'Merkle root', header_hex: 'Header', previous_hash: 'Previous' };
+    const known: Record<string, string> = {
+      txid: 'TXID', merkle_root: $localize`:@@mempool.data.f-merkle:Merkle root`, header_hex: $localize`:@@mempool.data.f-header:Header`, previous_hash: $localize`:@@mempool.data.f-previous:Previous`,
+      height: $localize`:@@mempool.data.f-height:Height`, hash: $localize`:@@mempool.data.f-hash:Hash`, time: $localize`:@@mempool.data.f-time:Time`, version: $localize`:@@mempool.data.f-version:Version`, bits: $localize`:@@mempool.data.f-bits:Bits`, nonce: $localize`:@@mempool.data.f-nonce:Nonce`,
+    };
     if (known[name]) return known[name];
     const words = String(name ?? '').replace(/_/g, ' ');
     return words.charAt(0).toUpperCase() + words.slice(1);
   }
   filterPlaceholder(dataset: any): string {
     const type = dataset?.fields?.find((f: any) => f.name === this.filterField)?.type;
-    if (this.filterField === 'height') return 'e.g. ' + (dataset?.coverage?.fromHeight ?? 900000);
-    return type === 'integer' ? 'Number' : 'Any value';
+    if (this.filterField === 'height') return $localize`:@@mempool.data.example:e.g. ${dataset?.coverage?.fromHeight ?? 900000}:height:`;
+    return type === 'integer' ? $localize`:@@mempool.data.number:Number` : $localize`:@@mempool.data.any:Any value`;
   }
   isHashLike(cell: unknown): boolean {
     return typeof cell === 'string' && /^[0-9a-f]{40,}$/i.test(cell);

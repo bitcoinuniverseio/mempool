@@ -37,7 +37,7 @@ export function waitLabel(blocks: number): string {
     </p>
   `,
   styles: [`
-    :host { background: var(--u-surface-sunken); border-radius: 12px; display: block; padding: 16px; }
+    :host { display: block; padding: 16px 0; }
     ol { display: flex; list-style: none; margin: 0; padding: 0; }
     li { align-items: center; display: flex; flex: 1; flex-direction: column; gap: 6px; position: relative; text-align: center; }
     li + li::before { border-top: 3px dotted var(--u-text-secondary); content: ''; position: absolute; right: calc(50% + 30px); top: 23px; width: calc(100% - 60px); }

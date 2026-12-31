@@ -79,9 +79,9 @@ import { StateService } from '@app/services/state.service';
     p { margin: 0; }
     .lead { color: var(--u-text-secondary); font-size: 1.1rem; margin: 0 auto; max-width: 440px; text-align: center; }
     .still { font-weight: 700; text-align: center; }
-    .box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 24px 16px; text-align: center; }
+    .box { border-top: 1px solid var(--u-border); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 24px 0; text-align: center; }
     .facts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); list-style: none; margin: 0; padding: 0; width: 100%; }
-    .facts li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: grid; gap: 2px; padding: 12px 8px; }
+    .facts li { display: grid; gap: 2px; padding: 12px 0; }
     .facts b { font-size: 1.1rem; }
     .facts span { color: var(--u-text-secondary); }
     .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 48px; }

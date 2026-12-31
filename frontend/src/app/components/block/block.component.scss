@@ -216,11 +216,14 @@ h1 {
   cursor: pointer;
 
   &.active {
-    background: var(--box-bg);
+    background: none;
+    border-radius: 0;
+    box-shadow: inset 0 -2px 0 var(--u-brand);
+    color: var(--u-text-primary);
   }
 
-  &.active, &:hover {
-    border-color: var(--u-border-strong);
+  &:hover {
+    color: var(--u-text-primary);
   }
 }
 
@@ -245,7 +248,7 @@ h1 {
 }
 
 .beta {
-  font-size: 10px;
+  font-size: 12px;
   margin: 5p;
   padding: 5p;
   position: absolute;
@@ -372,7 +375,7 @@ h1 {
   margin: 0;
   max-width: 80%;
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   background: var(--u-surface-raised);
   box-shadow: var(--u-shadow-md);
   color: var(--u-text-primary);

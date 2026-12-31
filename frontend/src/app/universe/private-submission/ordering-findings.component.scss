@@ -2,19 +2,20 @@
   display: block;
 }
 
-.kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.kinds { display: flex; flex-wrap: wrap; gap: 0 20px; }
 
 .kinds button, .more {
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   font-weight: 600;
   min-height: 44px;
   padding: 0 16px;
 }
 
-.kinds button.on { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+.kinds button { background: none; border: 0; border-radius: 0; color: var(--u-text-secondary); padding: 0; }
+.kinds button.on { box-shadow: inset 0 -2px 0 var(--u-brand); color: var(--u-text-primary); }
 .kinds button:focus-visible, .more:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
 
 .hint { color: var(--u-text-secondary); margin: 16px 0 8px; }
@@ -28,12 +29,10 @@
 .rows { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); list-style: none; margin: 0; padding: 0; }
 
 .rows li {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 16px;
+  border-top: 1px solid var(--u-border);
   display: flex;
   flex-direction: column;
-  padding: 14px 16px 6px;
+  padding: 14px 0 6px;
 }
 
 .top, .links { align-items: center; display: flex; gap: 12px; justify-content: space-between; }

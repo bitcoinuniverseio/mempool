@@ -24,12 +24,7 @@
 
 .stage {
   aspect-ratio: 1;
-  background:
-    repeating-conic-gradient(rgba(255, 255, 255, 0.06) 0% 25%, transparent 0% 50%) 50% / 24px 24px,
-    rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 24px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  border-top: 1px solid var(--u-border);
   display: grid;
   justify-self: center;
   margin: 0;
@@ -41,10 +36,6 @@
 
   // Images sit on a light canvas, so dark art on a transparent background
   // stays visible on the dark banner.
-  &.has-art {
-    background: repeating-conic-gradient(#dcdce3 0% 25%, #f4f4f7 0% 50%) 50% / 20px 20px;
-    border-color: rgba(255, 255, 255, 0.5);
-  }
 }
 
 .stage-img {
@@ -116,7 +107,7 @@
   align-items: center;
   background: rgba(247, 147, 26, 0.18);
   border: 1px solid rgba(247, 147, 26, 0.5);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   color: #ffc27a;
   display: inline-flex;
   font-size: var(--u-text-xs);
@@ -136,17 +127,15 @@
 }
 
 .chip {
-  backdrop-filter: blur(8px);
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   color: #fff;
   font-size: var(--u-text-sm);
   font-weight: 700;
   padding: 4px 12px;
   text-transform: capitalize;
 }
-
 
 // Stronger than the asset page's generic definition-list grid, which would
 // otherwise turn these tiles into a label column and a value column.
@@ -186,13 +175,11 @@
 
 .notice {
   align-items: center;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 20px;
+  border-top: 1px solid var(--u-border);
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
-  padding: 14px 18px;
+  padding: 14px 0;
 
   .dot { animation: pulse 1.6s ease-in-out infinite; background: #f7931a; border-radius: 50%; flex: none; height: 10px; width: 10px; }
   p { color: var(--u-text-primary); flex: 1 1 200px; font-weight: 600; margin: 0; min-width: 0; }
@@ -200,18 +187,16 @@
 
 .owner-card {
   align-items: center;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 20px;
+  border-top: 1px solid var(--u-border);
   color: var(--u-text-primary);
   display: flex;
   gap: 14px;
   min-width: 0;
-  padding: 12px 16px 12px 12px;
+  padding: 12px 0 12px;
   text-decoration: none;
   transition: border-color 160ms ease, transform 160ms ease;
 
-  &:hover, &:focus-visible { border-color: var(--u-brand); color: var(--u-text-primary); text-decoration: none; transform: translateY(-1px); }
+  &:hover, &:focus-visible { color: var(--u-text-primary); text-decoration: none; }
 
   .chev { color: var(--u-text-muted); flex: none; margin-left: auto; }
 }
@@ -219,7 +204,7 @@
 .owner-ico {
   align-items: center;
   background: color-mix(in srgb, var(--u-brand) 16%, transparent);
-  border-radius: 14px;
+  border-radius: 8px;
   color: var(--u-brand);
   display: flex;
   flex: none;
@@ -234,7 +219,7 @@
   display: grid;
   min-width: 0;
 
-  small { color: var(--u-text-muted); font-size: var(--u-text-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  small { color: var(--u-text-muted); font-size: var(--u-text-xs); font-weight: 700; }
   b { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
@@ -247,13 +232,9 @@
   padding: 0;
 
   li {
-    background: color-mix(in srgb, var(--universe-protocol-ordinals) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--universe-protocol-ordinals) 45%, transparent);
-    border-radius: var(--u-radius-pill);
     color: var(--u-text-primary);
     font-size: var(--u-text-sm);
     font-weight: 700;
-    padding: 4px 12px;
     text-transform: capitalize;
   }
 }
@@ -269,28 +250,21 @@
 }
 
 .kin-item {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 16px;
+  border-top: 1px solid var(--u-border);
   color: var(--u-text-secondary);
   display: grid;
   font-size: var(--u-text-xs);
   gap: 6px;
-  padding: 6px 6px 8px;
+  padding: 6px 0 8px;
   text-align: center;
   text-decoration: none;
 
-  &:hover, &:focus-visible { border-color: var(--u-brand); color: var(--u-text-primary); text-decoration: none; }
+  &:hover, &:focus-visible { color: var(--u-text-primary); text-decoration: none; }
 }
 
-.kin-art { aspect-ratio: 1; border-radius: 12px; display: block; overflow: hidden; }
+.kin-art { aspect-ratio: 1; border-radius: 8px; display: block; overflow: hidden; }
 
 .details {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 20px;
-  padding: 0 var(--u-space-4);
-
   summary {
     cursor: pointer;
     font-weight: 800;
@@ -333,7 +307,7 @@
 .copy-inline-btn {
   background: var(--u-surface-sunken);
   border: 1px solid var(--u-border-strong);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   cursor: pointer;
   font-size: var(--u-text-xs);
@@ -380,7 +354,7 @@
   display: block;
 }
 
-.num-skel { border-radius: 12px; height: 0.9em; width: min(220px, 50vw); }
+.num-skel { border-radius: 8px; height: 0.9em; width: min(220px, 50vw); }
 
 .body-skel { display: grid; gap: var(--u-space-3); }
 

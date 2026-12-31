@@ -1,19 +1,19 @@
 <div class="container-xl product-page studio">
   <header class="studio-head">
-    <h1>Data</h1>
-    <nav class="seg" aria-label="Data views">
-      <a [routerLink]="'/data' | relativeUrl">Datasets</a>
-      <a [routerLink]="'/data/live' | relativeUrl" class="active" aria-current="page">Live</a>
+    <h1 i18n="@@mempool.data.data">Data</h1>
+    <nav class="seg" i18n-aria-label="@@mempool.data.views" aria-label="Data views">
+      <a [routerLink]="'/data' | relativeUrl" i18n="@@mempool.data.datasets">Datasets</a>
+      <a [routerLink]="'/data/live' | relativeUrl" class="active" aria-current="page" i18n="@@mempool.data.live">Live</a>
     </nav>
   </header>
 
   <ng-container *ngIf="vm$ | async as vm">
     <div class="state-card loading" role="status" *ngIf="vm.kind === 'loading'">
-      <span class="spinner" aria-hidden="true"></span><span>Loading…</span>
+      <span class="spinner" aria-hidden="true"></span><span i18n="@@mempool.data.loading">Loading…</span>
     </div>
     <div class="state-card error" role="alert" *ngIf="vm.kind === 'error'">
-      <span>Live data is not available right now.</span>
-      <button type="button" class="btn btn-sm btn-primary" (click)="load()">Retry</button>
+      <span i18n="@@mempool.data.live-off">Live data is not available right now.</span>
+      <button type="button" class="btn btn-sm btn-primary" (click)="load()" i18n="@@mempool.data.retry">Retry</button>
     </div>
 
     <section class="panel live" *ngIf="vm.kind === 'ready'">
@@ -29,9 +29,9 @@
           *ngIf="vm.connection !== 'connected' && vm.connection !== 'connecting'"
           (click)="connect()"
         >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Connect
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><ng-container i18n="@@mempool.data.connect">Connect</ng-container>
         </button>
-        <button type="button" class="icon-btn" *ngIf="vm.connection === 'connected' || vm.connection === 'connecting'" (click)="disconnect()" aria-label="Pause" title="Pause">
+        <button type="button" class="icon-btn" *ngIf="vm.connection === 'connected' || vm.connection === 'connecting'" (click)="disconnect()" i18n-aria-label="@@mempool.data.pause" aria-label="Pause" i18n-title="@@mempool.data.pause" title="Pause">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
         </button>
       </div>
@@ -52,7 +52,7 @@
       <ng-template #waiting>
         <div class="empty-live">
           <span class="spinner" *ngIf="vm.connection === 'connecting' || vm.connection === 'connected'" aria-hidden="true"></span>
-          <span>{{ vm.connection === 'connected' || vm.connection === 'connecting' ? 'Waiting for the next snapshot' : 'Paused' }}</span>
+          <span>{{ vm.connection === 'connected' || vm.connection === 'connecting' ? words.waiting : words.paused }}</span>
         </div>
       </ng-template>
     </section>

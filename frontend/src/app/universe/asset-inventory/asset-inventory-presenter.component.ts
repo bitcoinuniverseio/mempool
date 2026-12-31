@@ -15,6 +15,7 @@ import {
   ProtocolSection,
   SubgroupSection,
   quantityText,
+  isSplit,
 } from './asset-inventory.view';
 import type { InventoryLoadState } from './asset-inventory.component';
 
@@ -64,6 +65,7 @@ export class AssetInventoryPresenterComponent {
 
   readonly shorten = shortenAssetId;
   readonly quantityText = quantityText;
+  readonly isSplit = isSplit;
 
   private readonly visible = new Map<string, number>();
   private readonly badges = new Map<string, ExplorerProtocolDefinition>();

@@ -1,6 +1,6 @@
 .card-title {
   color: var(--title-fg);
-  font-size: 10px;
+  font-size: 12px;
   margin-bottom: 4px;
   font-size: 1rem;
 }
@@ -8,7 +8,7 @@
 .card-text {
   font-size: 22px;
   span {
-    font-size: 11px;
+    font-size: 12px;
     position: relative;
     top: -2px;
     display: inline-flex;
@@ -148,7 +148,7 @@
   // "Medium Priority" does not fit in eighty of them. It was being cut to
   // "Medium…", which names no band at all. Two short lines name it exactly.
   @media (max-width: 575.98px) {
-    font-size: 11px;
+    font-size: 12px;
     line-height: var(--u-leading-tight);
     padding-left: 2px;
     padding-right: 2px;

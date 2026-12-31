@@ -259,7 +259,6 @@
   color: var(--fg);
   background: repeating-linear-gradient(var(--u-state-partial) 0%, var(--u-state-partial) 5%, var(--u-state-partial) 100%) !important;
   animation: shadowyBackground 1s infinite;
-  box-shadow: 0px 0px 20px rgba(var(--u-state-partial), 1);
   transition: 100ms all ease-in;
   margin-right: 8px;
   font-size: 16px;
@@ -383,8 +382,6 @@
 // (layout shift 0.137 on slow 4G). The reserve holds the card's measured
 // height at each width until the card replaces it.
 .txh-reserve {
-  background: var(--u-surface-sunken);
-  border-radius: var(--u-radius-lg, 14px);
   margin: 1rem 0 1.25rem;
   min-height: 174px;
 

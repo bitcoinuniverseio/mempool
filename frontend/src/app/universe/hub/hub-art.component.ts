@@ -22,7 +22,8 @@ const MISSING_ART = new Set<string>();
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span class="art" data-clip-ok [class.loaded]="loaded" [class.waiting]="!loaded && !failed && !retrying" [class.whole]="whole" [class.pixel]="pixel" [style.--orb-hue]="hue">
-      <span class="orb" *ngIf="failed || retrying" aria-hidden="true"><svg viewBox="0 0 100 100"><text x="50" y="50">{{ glyph }}</text></svg></span>
+      <span class="stand-in" *ngIf="cover && (failed || retrying); else orb"><img class="cover" [src]="cover" alt="" loading="lazy" decoding="async"><span *ngIf="failed" class="none" i18n="@@mempool.show.no-preview">No preview</span></span>
+      <ng-template #orb><span class="orb" *ngIf="failed || retrying" aria-hidden="true"><svg viewBox="0 0 100 100"><text x="50" y="50">{{ glyph }}</text></svg></span></ng-template>
       <img *ngIf="current && !failed" [src]="current" [attr.alt]="alt" [attr.loading]="eager ? 'eager' : 'lazy'"
         decoding="async" (load)="onLoad($event)" (error)="onError()" draggable="false">
     </span>
@@ -32,8 +33,7 @@ const MISSING_ART = new Set<string>();
     .art {
       position: relative; display: block; width: 100%; height: 100%; overflow: hidden;
       border-radius: inherit;
-      background:
-        radial-gradient(120% 120% at 30% 20%, hsl(var(--orb-hue) 85% 68%), hsl(calc(var(--orb-hue) + 40) 70% 38%) 60%, hsl(calc(var(--orb-hue) + 70) 60% 18%));
+      background: hsl(var(--orb-hue) 45% 38%);
     }
     .art.loaded { background: var(--u-surface-sunken); }
     /* While real art loads: a quiet sheen, not a letter that then swaps out. */
@@ -44,12 +44,12 @@ const MISSING_ART = new Set<string>();
     @keyframes art-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
     .orb {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      color: #fff; font-weight: 800;
+      color: #fff; font-weight: 700;
     }
     /* The letter grows with the tile, from 14px to 64px. The drawing scales by
        itself: measuring the tile with a container closed the page in older
        WebKit when the phone was turned. */
-    .orb svg { flex: none; width: 100%; min-width: 37px; max-width: 168px; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3)); }
+    .orb svg { flex: none; width: 100%; min-width: 37px; max-width: 168px; }
     .orb text { fill: currentColor; font-size: 38px; letter-spacing: -0.02em; text-anchor: middle; dominant-baseline: central; }
     img {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
@@ -57,6 +57,10 @@ const MISSING_ART = new Set<string>();
       transform: scale(1.03);
     }
     .loaded img { opacity: 1; transform: scale(1); }
+    /* A piece the browser cannot draw: its collection's colours, never its picture. */
+    .stand-in { position: absolute; inset: 0; display: grid; place-items: center; background: #14101c; }
+    .stand-in .cover, .loaded .stand-in .cover { opacity: 0.45; filter: blur(18px); transform: scale(1.3); object-fit: cover; }
+    .none { position: relative; color: #fff; font-size: 0.75rem; font-weight: 600; }
     /* Very tall or wide art shows whole instead of losing its head or edges. */
     .whole img { object-fit: contain; }
     .pixel img { image-rendering: pixelated; }
@@ -70,6 +74,8 @@ export class HubArtComponent implements OnChanges, OnDestroy {
   @Input() eager = false;
   @Input() pixelated = false;
   @Input() alt = '';
+  /** The collection's picture, blurred behind a piece that has no picture of its own. */
+  @Input() cover: string | null = null;
   /** How large it is drawn. The server sends a copy cut to fit. */
   @Input() size: ArtSize = 'medium';
 
@@ -133,9 +139,28 @@ export class HubArtComponent implements OnChanges, OnDestroy {
         this.cd.markForCheck();
       }, 1500 * this.attempts);
       this.cd.markForCheck();
+      if (this.attempts === 1) { void this.stopIfNotAPicture(this.src, src); }
       return;
     }
+    this.giveUp();
+  }
+
+  /** Some inscriptions are web pages or text. Asking again cannot make those a picture. */
+  private async stopIfNotAPicture(src: string, url: string): Promise<void> {
+    if (!src.includes('/ordinals/content/')) { return; }
+    try {
+      const reply = await fetch(url, { method: 'HEAD' });
+      const type = reply.headers.get('content-type') || '';
+      if (reply.ok && type && !type.startsWith('image/') && this.src === src) {
+        this.clearRetry();
+        this.giveUp();
+      }
+    } catch { /* The retries go on. */ }
+  }
+
+  private giveUp(): void {
     if (this.src) { MISSING_ART.add(this.src); }
+    this.current = null;
     this.retrying = false;
     this.failed = true;
     this.cd.markForCheck();

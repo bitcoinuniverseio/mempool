@@ -84,10 +84,10 @@ const DIGEST = /^[0-9a-f]{64}$/i;
     h1 { font-weight: 700; margin: 0; }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
-    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: block; margin-bottom: 1rem; padding: 1.25rem; }
+    .card { border-top: 1px solid var(--u-border); display: block; margin-bottom: 1rem; padding: 1.25rem 0; }
     .drop { border: 2px dashed var(--u-border-strong); text-align: center; }
     .drop.over { background: var(--u-brand-subtle); border-color: var(--u-brand); }
-    .slot { align-items: center; border: 2px solid transparent; border-radius: var(--u-radius-md); display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; max-width: 240px; min-width: 0; padding: 12px 8px; }
+    .slot { align-items: center; border: 2px solid transparent; border-radius: 8px; display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; max-width: 240px; min-width: 0; padding: 12px 8px; }
     .slot span { color: var(--u-text-secondary); max-width: 100%; overflow-wrap: anywhere; }
     .slot.full { background: var(--u-brand-subtle); border-color: var(--u-brand); }
     .slot.full span { color: var(--u-text-primary); }
@@ -106,7 +106,7 @@ const DIGEST = /^[0-9a-f]{64}$/i;
     .verdict.verified svg { stroke: var(--u-state-proven); }
     dt { color: var(--u-text-secondary); font-weight: 400; }
     dd { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
-    .verdict img { border-radius: 14px; }
+    .verdict img { border-radius: var(--u-radius-sm); }
     .drop > svg { margin-bottom: .5rem; }
     .drop h2 { overflow-wrap: anywhere; }
     .btn img { margin-right: 8px; }

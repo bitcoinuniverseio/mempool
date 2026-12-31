@@ -52,7 +52,7 @@ progress { accent-color: var(--u-brand); display: block; height: 12px; width: 10
 .notice button { margin: 0; }
 
 .facts { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin-bottom: 1rem; }
-.fact { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); color: var(--u-text-secondary); display: flex; flex-direction: column; gap: 0.5rem; justify-content: center; padding: 1.25rem; text-align: center; }
+.fact { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-secondary); display: flex; flex-direction: column; gap: 0.5rem; justify-content: center; padding: 1.25rem 0; text-align: center; }
 .fact svg { height: 36px; width: 36px; }
 .fact path { fill: none; stroke: var(--u-brand); stroke-linejoin: round; stroke-width: 1.500; }
 .fact strong { color: var(--u-text-primary); font-size: 1.75rem; line-height: 1.1; }

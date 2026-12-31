@@ -3,11 +3,9 @@
 :host { display: block; }
 
 .sale {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-lg);
+  border-top: 1px solid var(--u-border);
   margin: 0 0 1.25rem;
-  padding: 1.1rem 1.15rem;
+  padding: 1.1rem 0;
 }
 
 .sale-top { align-items: center; display: flex; gap: 0.85rem; }

@@ -108,7 +108,7 @@ export class MintCanComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<section class="panel"><div role="status"><h2>{{ says }}</h2></div><p i18n="@@mempool.ecash-tab.you-can-still-check-ecash-you-have">You can still check ecash you have.</p><a class="btn btn-primary" [routerLink]="'/ecash/inspect' | relativeUrl" i18n="@@mempool.ecash-tab.check-my-ecash">Check my ecash</a></section>`,
   styles: [`
-    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 32px 16px; text-align: center; }
+    .panel { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 32px 0; text-align: center; }
     h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
     .btn { align-items: center; display: inline-flex; min-height: 52px; padding-inline: 24px; }
@@ -119,17 +119,17 @@ export class EcashOffComponent { @Input() says = ''; }
 export const ECASH_STYLES = `
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
   p { margin: 0; }
-  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
+  .panel { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 0; text-align: center; }
   .btn, .btn:hover { text-decoration: none; }
   .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; }
   .btn + .btn { margin-left: 0; }
   .u-sample-badge { align-self: center; }
   .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); list-style: none; margin: 0 auto 16px; max-width: 960px; padding: 0; }
-  .cards > * { align-content: start; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 14px; max-width: clamp(520px, 49.5238vw, 728px); justify-self: center; padding: 20px 16px; width: 100%; }
+  .cards > * { align-content: start; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: grid; gap: 14px; max-width: clamp(520px, 49.5238vw, 728px); justify-self: center; padding: 20px 0; width: 100%; }
   .who { align-items: center; display: flex; gap: 12px; min-width: 0; }
   .who > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
   .who b { font-size: 1.15rem; }
-  .who img { border-radius: 14px; flex: none; }
+  .who img { border-radius: var(--u-radius-sm); flex: none; }
   small, .quiet { color: var(--u-text-secondary); font-size: 1rem; }
   .good { color: var(--u-state-proven); font-weight: 700; }
   .bad { color: var(--u-state-unavailable); font-weight: 700; }

@@ -117,17 +117,17 @@ import type { PortfolioDelta } from '@app/shared/universe-portfolio-v2.types';
       input { min-height: 40px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); font: inherit; }
       button { min-height: 40px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); background: transparent; cursor: pointer; }
       button.primary { background: var(--u-brand, #c40059); color: #fff; border: none; font-weight: 600; }
-      .result { border: 1px solid var(--u-separator, rgba(0,0,0,0.08)); border-radius: 12px; padding: 16px 18px; }
+      .result { border-top: 1px solid var(--u-border); padding: 16px 0; }
       .endpoints { display: flex; gap: 32px; flex-wrap: wrap; }
-      .label { margin: 0; font-size: 12px; text-transform: uppercase; color: var(--u-fg-soft, inherit); }
+      .label { margin: 0; font-size: 12px; color: var(--u-fg-soft, inherit); }
       .value { margin: 4px 0 0; font-size: 24px; font-variant-numeric: tabular-nums; }
       .effects { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 20px; margin-top: 14px; }
-      dt { font-size: 11.5px; color: var(--u-fg-soft, inherit); }
+      dt { font-size: 12px; color: var(--u-fg-soft, inherit); }
       dd { margin: 2px 0 0; font-size: 15px; font-variant-numeric: tabular-nums; }
       .movements { margin-top: 12px; font-size: 13.5px; }
       .movements p { margin: 2px 0; }
       .state-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
-      .warning { font-size: 12.5px; color: #8a6100; background: rgba(180, 120, 0, 0.07); padding: 6px 10px; border-radius: 6px; }
+      .warning { font-size: 12.5px; color: #8a6100; padding: 6px 0; }
       .error { color: #a02020; }
       .soft { color: var(--u-fg-soft, inherit); font-size: 13px; }
     `,

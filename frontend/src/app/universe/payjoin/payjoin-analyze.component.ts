@@ -163,7 +163,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     .btn { min-height: 48px; }
     .go .btn-primary { flex: 1 1 12rem; }
     .soft { color: var(--u-text-secondary); margin: 0.75rem 0 0; text-align: center; }
-    .stop { align-items: center; background: var(--u-surface-raised); border: 3px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); display: flex; gap: 1rem; margin-bottom: 1.5rem; padding: 1.25rem; }
+    .stop { align-items: center; border-top: 1px solid var(--u-border); display: flex; gap: 1rem; margin-bottom: 1.5rem; padding: 1.25rem 0; }
     .stop svg { color: var(--u-state-unavailable); height: 56px; width: 56px; }
     .stop h2 { font-size: 1.5rem; }
     .stop p { font-size: 1.125rem; margin: 4px 0 0; }
@@ -179,7 +179,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     .flow { align-items: center; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); margin-top: 1rem; }
     .flow ul { display: grid; gap: 0.75rem; min-width: 0; }
     .arrow { color: var(--u-brand); height: 40px; justify-self: center; width: 40px; }
-    .coin { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: flex; gap: 12px; padding: 12px; }
+    .coin { align-items: center; border-top: 1px solid var(--u-border); display: flex; gap: 12px; padding: 12px 0; }
     .coin div { display: flex; flex-direction: column; min-width: 0; }
     .coin.theirs { background: var(--u-brand-subtle); border-color: var(--u-brand); }
     .coin.fee { border-style: dashed; }

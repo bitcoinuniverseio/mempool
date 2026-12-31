@@ -48,10 +48,11 @@
   --u-space-7: 3rem;
 
   // Radius. Restrained on purpose: this is an instrument, not a card gallery.
+  // There is no pill: the last name is kept for the rules that still ask for it.
   --u-radius-sm: 6px;
-  --u-radius-md: 10px;
-  --u-radius-lg: 14px;
-  --u-radius-pill: 999px;
+  --u-radius-md: 8px;
+  --u-radius-lg: 8px;
+  --u-radius-pill: 6px;
 
   // Type. A readable text face and a purposeful data face. Both resolve to
   // system stacks so nothing is fetched from a third-party font host, and the
@@ -206,9 +207,9 @@
   --u-surface-raised: #ffffff;
   --u-surface-sunken: #f0ebf4;
   --u-surface-inset: #e6dfec;
-  --u-surface-hover: #faf3f7;
+  --u-surface-hover: #f0ecf4;
   --u-surface-active: #f4e8f0;
-  --u-surface-selected: #fdeaf2;
+  --u-surface-selected: #ece8f0;
   --u-surface-disabled: #f0ecf2;
   --u-surface-overlay: #ffffff;
 
@@ -239,7 +240,7 @@
   --u-brand-active: #8c003c;
   --u-brand-contrast: #ffffff;
   --u-brand-accent: #ff0066;
-  --u-brand-subtle: #fde9f1;
+  --u-brand-subtle: #ece8f0;
   --u-brand-border: #f0bcd4;
 
   // The rest of the Universe palette. Magenta and fuchsia are the sweep the
@@ -353,46 +354,6 @@
   --u-shadow-md: 0 2px 8px rgba(36, 26, 43, 0.09);
   --u-shadow-lg: 0 8px 24px rgba(36, 26, 43, 0.13);
 
-  // Gloss and glow. The house finish, kept to primary controls and singleton
-  // surfaces.
-  //
-  // The gloss does sit over text: it is what makes the primary control read as
-  // lacquer rather than as a flat rectangle, and the label is under it. So its
-  // opacity is a measured value, not a taste one. At 0.24 it lifts the violet
-  // end of the brand gradient far enough that a white label falls to 4.06:1;
-  // 0.16 holds the worst stop at 4.8:1. check-palettes.mjs measures the label
-  // through this layer rather than against the fill alone.
-  --u-gloss: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.05) 46%,
-    rgba(255, 255, 255, 0) 54%
-  );
-  --u-glow-brand: 0 6px 20px rgba(255, 0, 102, 0.22);
-  --u-glow-lavender: 0 6px 18px rgba(91, 47, 166, 0.18);
-
-  // The house sweep. Used for the mark, the primary control, and the live
-  // surfaces, never as a page wallpaper.
-  --u-gradient-brand: linear-gradient(135deg, #c40059 0%, #a3006b 48%, #8b2fb5 100%);
-  --u-gradient-chrome: linear-gradient(
-    150deg,
-    #ffffff 0%,
-    #e7eaf4 28%,
-    #c9cddf 52%,
-    #f2f4fa 76%,
-    #b6bbd0 100%
-  );
-  // Selective only. At most one per screen, always as a rule and never a fill.
-  --u-gradient-pride: linear-gradient(
-    90deg,
-    #c40059 0%,
-    #b8531a 20%,
-    #8a6b00 40%,
-    #0f6b3a 60%,
-    #15547f 80%,
-    #5b2fa6 100%
-  );
-
   // A wash used behind live regions so an update is noticeable without a flash.
   --u-highlight-arrive: rgba(255, 0, 102, 0.09);
 
@@ -476,7 +437,7 @@
   --u-surface-inset: #241a30;
   --u-surface-hover: #241a30;
   --u-surface-active: #2e2140;
-  --u-surface-selected: #33193a;
+  --u-surface-selected: #2c2140;
   --u-surface-disabled: #201a28;
   --u-surface-overlay: #1c1526;
 
@@ -499,7 +460,7 @@
   --u-brand-active: #ffd4e5;
   --u-brand-contrast: #2a0a18;
   --u-brand-accent: #ff2a85;
-  --u-brand-subtle: #2e1226;
+  --u-brand-subtle: #261d31;
   --u-brand-border: #5c2340;
 
   --u-magenta: #ff6fd0;
@@ -574,34 +535,6 @@
   --u-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --u-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45);
   --u-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.55);
-
-  --u-gloss: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.05) 46%,
-    rgba(255, 255, 255, 0) 54%
-  );
-  --u-glow-brand: 0 8px 24px rgba(255, 0, 102, 0.34);
-  --u-glow-lavender: 0 8px 22px rgba(196, 167, 255, 0.26);
-
-  --u-gradient-brand: linear-gradient(135deg, #ff0066 0%, #ff2a85 42%, #d946ef 100%);
-  --u-gradient-chrome: linear-gradient(
-    150deg,
-    #f8f9ff 0%,
-    #dfe2ef 28%,
-    #9aa0bd 52%,
-    #eceef8 76%,
-    #b9bed6 100%
-  );
-  --u-gradient-pride: linear-gradient(
-    90deg,
-    #ff5c9e 0%,
-    #ffb46a 20%,
-    #ffe27a 40%,
-    #7ce8b5 60%,
-    #7dc8ff 80%,
-    #c4a5f9 100%
-  );
 
   --u-highlight-arrive: rgba(255, 138, 184, 0.14);
 
@@ -733,8 +666,8 @@
   --skeleton-bg: var(--u-skeleton);
   --skeleton-bg-light: var(--u-skeleton-sheen);
   --transparent-fg: var(--u-text-translucent);
-  --fade-out-box-bg-start: var(--u-fade-start);
-  --fade-out-box-bg-end: var(--u-fade-end);
+  --fade-out-box-bg-start: transparent;
+  --fade-out-box-bg-end: var(--u-surface-page);
 
   --testnet: var(--u-network-testnet);
   --testnet4: var(--u-network-testnet4);

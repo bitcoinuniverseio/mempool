@@ -6,7 +6,7 @@
 .path svg { height: 44px; width: 44px; }
 .path path { fill: none; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .path i { border-top: 3px dotted var(--u-brand); flex: 1 1 1rem; margin-bottom: 2rem; max-width: 90px; }
-.here { background: var(--u-brand-subtle); border-radius: var(--u-radius-md); padding: 12px 8px; }
+.here { padding: 12px 0; }
 
 label.big { font-size: 1.125rem; font-weight: 600; margin-right: 8px; }
 input, select, textarea { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; min-height: 48px; min-width: 0; padding: 8px 12px; width: 100%; }
@@ -17,7 +17,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus
 .panel .stop { color: var(--u-state-unavailable); margin: 0.5rem 0 0; }
 
 .go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
-button { border-radius: 999px; font-size: 1rem; min-height: 48px; padding: 0 1.5rem; }
+button { border-radius: var(--u-radius-sm); font-size: 1rem; min-height: 48px; padding: 0 1.5rem; }
 .go .btn-primary { flex: 1 1 12rem; }
 .btn-secondary { background: var(--u-surface-raised); border-color: var(--u-border-strong); }
 .failed { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }

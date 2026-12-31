@@ -6,7 +6,7 @@ h2 { font-size: 1.125rem; font-weight: 600; margin: 0; }
 p { margin: 0.75rem 0 0; }
 .soft { color: var(--u-text-secondary); }
 
-.card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); color: var(--u-text-primary); margin-bottom: 1rem; padding: 1.25rem; }
+.card-box { border-top: 1px solid var(--u-border); color: var(--u-text-primary); margin-bottom: 1rem; padding: 1.25rem 0; }
 .doors { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 .doors .card-box { display: flex; flex-direction: column; gap: 0.5rem; }
 .doors svg { height: 40px; margin: 0 auto; width: 40px; }
@@ -18,13 +18,13 @@ input:not([type='checkbox']) { background: var(--u-surface-raised); border: 1px 
 input::placeholder { color: var(--u-text-muted); opacity: 1; }
 input:focus-visible, summary:focus-visible, .act:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
 
-.act { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: 999px; color: var(--u-text-primary); display: inline-flex; font-size: 1rem; justify-content: center; min-height: 44px; min-width: 88px; padding: 0 1.25rem; text-decoration: none; }
+.act { align-items: center; background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: inline-flex; font-size: 1rem; justify-content: center; min-height: 44px; min-width: 88px; padding: 0 1.25rem; text-decoration: none; }
 .act:hover:not(:disabled) { border-color: var(--u-brand); }
 .act.main { background: var(--u-brand); border-color: var(--u-brand); color: var(--u-brand-contrast); }
 .act.danger { border-color: var(--u-state-unavailable); color: var(--u-state-unavailable); }
 .act:disabled { background: var(--u-surface-inset); border-color: var(--u-border); color: var(--u-text-secondary); cursor: not-allowed; }
 
-.secret { align-items: flex-start; background: var(--u-brand-subtle); border: 2px solid var(--u-brand); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 0.75rem; margin: 0 0 1rem; padding: 1.25rem; }
+.secret { align-items: flex-start; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 0.75rem; margin: 0 0 1rem; padding: 1.25rem 0; }
 .card-box .secret { margin-top: 1rem; }
 .secret code { color: var(--u-text-primary); font-size: 1rem; overflow-wrap: anywhere; }
 .problem { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 1rem; }
@@ -41,10 +41,9 @@ input:focus-visible, summary:focus-visible, .act:focus-visible { outline: 2px so
 .keyline i { border-radius: 3px; display: inline-block; height: 12px; margin-right: 6px; width: 12px; }
 
 .add { border-bottom: 1px solid var(--u-divider); display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; padding-bottom: 1.25rem; }
-fieldset { border: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; min-width: 0; padding: 0; }
+fieldset { border: 0; display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0.5rem 0; min-width: 0; padding: 0; }
 legend { font-size: 1rem; margin-bottom: 0.5rem; }
-.pick { align-items: center; border: 1px solid var(--u-border-strong); border-radius: 999px; cursor: pointer; display: inline-flex; gap: 8px; margin: 0; min-height: 44px; padding: 0 1rem; }
-.pick.on { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+.pick { align-items: center; cursor: pointer; display: inline-flex; gap: 8px; margin: 0; min-height: 44px; }
 .pick input { accent-color: var(--u-brand); height: 18px; width: 18px; }
 
 .list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
@@ -52,7 +51,6 @@ legend { font-size: 1rem; margin-bottom: 0.5rem; }
 .list li:last-child { border-bottom: 0; }
 .who { display: flex; flex: 1 1 12rem; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .gone strong { text-decoration: line-through; }
-.tag { border: 1px solid var(--u-border-strong); border-radius: 999px; padding: 4px 12px; }
 .leave { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .sure { flex: 1 0 100%; }
 .sure p { margin: 0 0 0.75rem; }

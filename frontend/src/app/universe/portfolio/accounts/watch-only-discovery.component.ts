@@ -55,10 +55,8 @@ import { WatchOnlyDiscoveryService } from '../data/watch-only-discovery.service'
     `
       :host { display: block; padding: 0 12px; margin: 12px auto; max-width: 960px; }
       .discovery-card {
-        background: var(--u-surface-raised);
-        border: 1px solid var(--u-border);
-        border-radius: 12px;
-        padding: 16px 18px;
+        border-top: 1px solid var(--u-border);
+        padding: 16px 0;
         display: flex;
         flex-direction: column;
         gap: 8px;

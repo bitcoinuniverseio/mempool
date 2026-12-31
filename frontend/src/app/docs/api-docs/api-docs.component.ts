@@ -2,7 +2,7 @@ import { Component, OnInit, Input, QueryList, AfterViewInit, ViewChildren } from
 import { Env, StateService } from '@app/services/state.service';
 import { Observable, merge, of, Subject, Subscription } from 'rxjs';
 import { tap, takeUntil } from 'rxjs/operators';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, Scroll } from '@angular/router';
 import { faqData, restApiDocsData, wsApiDocsData, electrumApiDocsData } from '@app/docs/api-docs/api-docs-data';
 import { FaqTemplateDirective } from '@app/docs/faq-template/faq-template.component';
 
@@ -45,6 +45,7 @@ export class ApiDocsComponent implements OnInit, AfterViewInit {
   constructor(
     private stateService: StateService,
     private route: ActivatedRoute,
+    private router: Router,
   ) { }
 
   ngAfterContentChecked() {
@@ -58,8 +59,14 @@ export class ApiDocsComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
     const that = this;
     this.viewInitTimer = setTimeout( () => {
-      if( this.route.snapshot.fragment ) {
-        this.faqOpen[this.route.snapshot.fragment] = true;
+      if (this.whichTab === 'faq') {
+        this.showFaq(this.route.snapshot.fragment);
+        // Links inside answers keep this page. The router scrolls to the top first,
+        // so the question is shown after that; Back restores its own position.
+        this.router.events.pipe(takeUntil(this.destroy$)).subscribe((event) => {
+          if (event instanceof Scroll && !event.position) {this.showFaq(event.anchor);}
+        });
+      } else if( this.route.snapshot.fragment ) {
         this.openEndpointContainer( this.route.snapshot.fragment );
         if (document.getElementById( this.route.snapshot.fragment )) {
           const vOffset = ( window.innerWidth <= 992 ) ? 100 : 60;
@@ -164,6 +171,20 @@ export class ApiDocsComponent implements OnInit, AfterViewInit {
     return items;
   }
 
+  /** Opens a linked question and brings it into view. */
+  showFaq(fragment: string | null): void {
+    if (!fragment) {return;}
+    this.faqOpen[fragment] = true;
+    this.faqQuery = '';
+    setTimeout(() => {
+      const question = document.getElementById(fragment);
+      if (question) {
+        const header = document.querySelector('header')?.getBoundingClientRect().bottom || 0;
+        window.scrollTo({ top: question.getBoundingClientRect().top + window.scrollY - Math.max(0, header) - 12 });
+      }
+    });
+  }
+
   faqHeaderClick(event: Event, fragment: string): void {
     // Same fold on every screen: a tap opens the answer in place.
     event.preventDefault();
@@ -192,9 +213,10 @@ export class ApiDocsComponent implements OnInit, AfterViewInit {
     if (document.getElementById( targetId + '-tab-header' )) {
       tabHeaderHeight = document.getElementById( targetId + '-tab-header' ).scrollHeight;
     }
-    if( ( window.innerWidth <= 992 ) && ( ( this.whichTab === 'rest' ) || ( this.whichTab === 'faq' ) || ( this.whichTab === 'websocket' ) ) && targetId ) {
+    if( ( window.innerWidth <= 992 ) && ( ( this.whichTab === 'rest' ) || ( this.whichTab === 'websocket' ) ) && targetId ) {
       const endpointContainerEl = document.querySelector<HTMLElement>( '#' + targetId );
       const endpointContentEl = document.querySelector<HTMLElement>( '#' + targetId + ' .endpoint-content' );
+      if (!endpointContainerEl || !endpointContentEl) {return;}
       const endPointContentElHeight = endpointContentEl.clientHeight;
 
       if( endpointContentEl.classList.contains( 'open' ) ) {

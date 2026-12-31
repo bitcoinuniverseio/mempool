@@ -22,12 +22,12 @@
 
   &::before {
     left: 0;
-    background: linear-gradient(to right, var(--box-bg), var(--box-bg), transparent);
+    background: linear-gradient(to right, var(--u-surface-page), var(--u-surface-page), transparent);
   }
 
   &::after {
     right: 0;
-    background: linear-gradient(to left, var(--box-bg), var(--box-bg), transparent);
+    background: linear-gradient(to left, var(--u-surface-page), var(--u-surface-page), transparent);
   }
 
   .timeline-wrapper {

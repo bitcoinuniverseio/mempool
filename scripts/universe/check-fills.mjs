@@ -37,7 +37,7 @@ const SKIPPED = new Set(['node_modules', 'dist', '.angular', '.git']);
  * normal text, and check-palettes measures them.
  */
 const STRONG_FILLS = [
-  'u-brand', 'u-brand-hover', 'u-brand-active', 'u-gradient-brand',
+  'u-brand', 'u-brand-hover', 'u-brand-active',
   'u-magenta', 'u-fuchsia', 'u-lavender',
   'u-state-proven', 'u-state-partial', 'u-state-pending', 'u-state-unavailable',
   'title-fg', 'primary', 'tertiary',

@@ -160,7 +160,7 @@ type ValueMode = 'absolute' | 'percentages';
       label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
       select, button { min-height: 40px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); font: inherit; background: transparent; }
       button { cursor: pointer; }
-      .preview { border: 1px dashed var(--u-separator, rgba(0,0,0,0.18)); border-radius: 12px; padding: 14px 16px; }
+      .preview { border: 1px dashed var(--u-separator, rgba(0,0,0,0.18)); border-radius: 8px; padding: 14px 16px; }
       table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
       th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--u-separator, rgba(0,0,0,0.06)); }
       .table-wrap { overflow-x: auto; } .manual-preview th, .manual-preview td { overflow-wrap: anywhere; min-width: 60px; }
@@ -173,7 +173,7 @@ type ValueMode = 'absolute' | 'percentages';
         .builder { max-width: none; margin: 0; padding: 10mm; }
         .options, .actions, .share-controls { display: none; }
         .table-wrap { overflow: visible; }
-        .manual-preview table { font-size: 10px; }
+        .manual-preview table { font-size: 12px; }
         h1, h2 { break-after: avoid; }
         tr { break-inside: avoid; }
       }
