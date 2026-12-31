@@ -328,7 +328,7 @@ async function main() {
                 orientation: 'landscape',
                 deviceScaleFactor: 1,
                 browserName,
-                browserVersion: '1.49.0',
+                browserVersion: browser.version(),
                 browserRevision: 'playwright-pinned',
                 operatingSystem: process.platform,
                 sourceCommit: candidateCommit,

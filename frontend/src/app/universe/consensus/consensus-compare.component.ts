@@ -82,7 +82,7 @@ import { plainSummary, rulesLabel } from './proposal-view';
       .compare th span { color: var(--u-text-secondary); display: block; font-weight: 400; }
       .compare app-proposal-stage { display: block; min-width: 220px; }
       .compare i { display: none; }
-      @media (max-width: 767px) {
+      @media (max-width: 1199.98px) {
         .compare, .compare tbody { background: none; border: 0; display: block; }
         .compare thead { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }
         .compare tr { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: block; margin-bottom: 16px; padding: 16px; }

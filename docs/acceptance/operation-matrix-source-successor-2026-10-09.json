@@ -3064,9 +3064,9 @@
     },
     {
       "path": "frontend/src/app/universe/consensus/consensus-compare.component.ts",
-      "sha256": "2e3a1a737519c21d34c2bf00f7dd936e43f4989a25501fa70b10486800e669ad",
+      "sha256": "887022b1cd98cae6ae619112dff5afe91e70daef70608b441234131f75678e5c",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6573
+      "bytes": 6577
     },
     {
       "path": "frontend/src/app/universe/consensus/consensus-proposal-detail.component.ts",
@@ -3238,9 +3238,9 @@
     },
     {
       "path": "frontend/src/app/universe/inscription/inscription.component.ts",
-      "sha256": "296b90bc4b3670ee0ab55036780bc4bdfb7e39f9ab903b6e08cc02a06f6aed46",
+      "sha256": "b1406b91127fc53048c60885313f315651655ef72a5012abc63c6df1ac7c54b4",
       "sha256Encoding": "utf8-lf",
-      "bytes": 18880
+      "bytes": 19143
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/developer-platform.component.ts",
@@ -10890,7 +10890,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/consensus-compare.component.ts",
-          "sha256": "2e3a1a737519c21d34c2bf00f7dd936e43f4989a25501fa70b10486800e669ad",
+          "sha256": "887022b1cd98cae6ae619112dff5afe91e70daef70608b441234131f75678e5c",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -16195,7 +16195,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/inscription/inscription.component.ts",
-          "sha256": "296b90bc4b3670ee0ab55036780bc4bdfb7e39f9ab903b6e08cc02a06f6aed46",
+          "sha256": "b1406b91127fc53048c60885313f315651655ef72a5012abc63c6df1ac7c54b4",
           "sha256Encoding": "utf8-lf"
         }
       },
