@@ -880,12 +880,17 @@ main:has(app-chain-showcase .stage) {
   color: var(--yellow);
 }
 
+// Rows are told apart by a line, not by painting every other one.
 .table-striped tbody tr:nth-of-type(odd) {
-  background-color: var(--stat-box-bg);
+  background-color: transparent;
 }
 
-.dual-col-striped tbody tr:nth-of-type(odd) td:not(.spacer) {
-  background-color: var(--stat-box-bg);
+.table-striped tbody tr:not(:last-child) > * {
+  border-bottom: 1px solid var(--u-divider);
+}
+
+.dual-col-striped tbody tr:not(:last-child) td:not(.spacer) {
+  border-bottom: 1px solid var(--u-divider);
 }
 
 .dual-col-striped tbody tr td.spacer {

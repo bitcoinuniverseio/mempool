@@ -235,11 +235,8 @@
 }
 
 .pool-tile {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-sm);
   min-width: 0;
-  padding: var(--u-space-4);
+  padding: var(--u-space-2) 0;
 
   dt {
     color: var(--u-text-secondary);
@@ -300,14 +297,15 @@
 }
 
 .pool-more {
-  background: var(--u-brand-subtle);
+  background: none;
   border: 0;
-  border-radius: var(--u-radius-sm);
   color: var(--u-brand);
   font-size: var(--u-text-sm);
   font-weight: 600;
-  min-height: 36px;
-  padding: 0 var(--u-space-3);
+  min-height: 44px;
+  padding: 0;
+
+  &:hover { text-decoration: underline; }
 
   &:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
 }

@@ -178,10 +178,6 @@
     background-color: var(--u-surface-raised);
   }
 
-  .table-striped tbody tr:nth-of-type(odd) {
-    background-color: var(--u-surface-hover);
-  }
-
   .table-hover tbody tr:hover {
     background-color: var(--u-surface-hover);
     color: var(--u-text-primary);

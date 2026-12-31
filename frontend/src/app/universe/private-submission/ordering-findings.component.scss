@@ -2,7 +2,7 @@
   display: block;
 }
 
-.kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.kinds { display: flex; flex-wrap: wrap; gap: 0 20px; }
 
 .kinds button, .more {
   background: var(--u-surface-raised);
@@ -14,7 +14,8 @@
   padding: 0 16px;
 }
 
-.kinds button.on { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+.kinds button { background: none; border: 0; border-radius: 0; color: var(--u-text-secondary); padding: 0; }
+.kinds button.on { box-shadow: inset 0 -2px 0 var(--u-brand); color: var(--u-text-primary); }
 .kinds button:focus-visible, .more:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
 
 .hint { color: var(--u-text-secondary); margin: 16px 0 8px; }
