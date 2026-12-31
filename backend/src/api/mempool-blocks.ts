@@ -544,6 +544,9 @@ class MempoolBlocks {
     await turn.end();
     if (saveResults) {
       const deltas = this.calculateMempoolDeltas(this.mempoolBlocks, mempoolBlocks);
+      // The last turn. From here to the messages about these blocks nobody else may run: a client
+      // that subscribes in between would get the new blocks and then the changes to them again.
+      await turn.end();
       this.mempoolBlocks = mempoolBlocks;
       this.mempoolBlockDeltas = deltas;
       this.updateAccelerationPositions(mempool, accelerations, mempoolBlocks);

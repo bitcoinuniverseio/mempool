@@ -807,8 +807,6 @@ class WebsocketHandler {
       const transactionIds = (memPool.limitGBT && candidates) ? Object.keys(candidates.txs) : Object.keys(newMempool);
       await mempoolBlocks.$updateBlockTemplates(transactionIds, newMempool, added, removed, candidates, accelerationDelta, true, true);
     }
-    // What follows goes out in one piece: the templates and the messages about them agree.
-    await new MainThreadTurn().end();
 
     const mBlocks = mempoolBlocks.getMempoolBlocks();
     const mBlockDeltas = mempoolBlocks.getMempoolBlockDeltas();
@@ -1335,7 +1333,6 @@ class WebsocketHandler {
     } else {
       await mempoolBlocks.$makeBlockTemplates(Object.keys((memPool.limitGBT ? candidates?.txs : _memPool) || {}), _memPool, candidates, true, true);
     }
-    await new MainThreadTurn().end();
     const mBlocks = mempoolBlocks.getMempoolBlocks();
     const mBlockDeltas = mempoolBlocks.getMempoolBlockDeltas();
 

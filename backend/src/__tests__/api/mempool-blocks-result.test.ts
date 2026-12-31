@@ -1,3 +1,4 @@
+import mempool from '../../api/mempool';
 import mempoolBlocks from '../../api/mempool-blocks';
 import { Common } from '../../api/common';
 import { MempoolTransactionExtended, TransactionFlags } from '../../mempool.interfaces';
@@ -55,6 +56,32 @@ describe('the result of a block preview on the mempool', () => {
     await run(pool, [['a', 'b']]);
     expect(held).toEqual([]);
     expect(names(pool.b.ancestors)).toEqual(['a']);
+  });
+
+  test('shows new blocks to nobody before the caller can announce them', async () => {
+    mempool.setAccelerationPositions = jest.fn();
+    const pool = poolOf(tx('a'), tx('b'));
+    await run(pool, []);
+    const before = mempoolBlocks.getMempoolBlocksWithTransactions();
+    const seen: unknown[] = [];
+    let announced = false;
+    const read = (): void => {
+      if (!announced) {
+        seen.push(mempoolBlocks.getMempoolBlocksWithTransactions());
+        setImmediate(read);
+      }
+    };
+    setImmediate(read);
+    try {
+      await mempoolBlocks['$processBlockTemplates'](pool, {
+        blocks: [Object.values(pool).map(t => t.uid as number)], blockWeights: null, clusters: new Uint32Array(0), rates: [],
+      }, undefined, {}, undefined, true);
+    } finally {
+      announced = true;
+    }
+    expect(mempoolBlocks.getMempoolBlocksWithTransactions()[0].transactionIds).toEqual(['a', 'b']);
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every(blocks => blocks === before)).toBe(true);
   });
 
   test('skips a member that is not in the mempool', async () => {

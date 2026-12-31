@@ -226,9 +226,9 @@
       "path": "backend/src/api/websocket-handler.ts",
       "previousSnapshot": "docs/acceptance/source-proof/mempool-fee-reviewed-2026-10-09/backend/src/api/websocket-handler.ts",
       "previousSha256": "69a38bcfccfe96e8ff7af9c6f6a0f8260ef7eac8593d6cdd057ee54cf287ea9a",
-      "sha256": "72bbdc0df919f2c40189b0b9e13f096a2fe01a4b5577c32cda88427cc4057005",
-      "change": "Polls carry their own time, the node tip is read again before the fees for a new block, and replacement history is held back while it could not be restored.",
-      "effect": "One shared producer still publishes for everyone, a read still creates neither a poll nor a date, and lost synchronization still clears the fees on both socket paths.",
+      "sha256": "c60506fcce8dd7db3ed4cb6b829ce0f36c2411c9a2a7c811eb5d922bb052122c",
+      "change": "Polls carry their own time, the node tip is read again before the fees for a new block, and replacement history is held back while it could not be restored. Since 31 December 2026 the size of the mempool comes from its index, transactions of a block leave through the mempool itself, and others get their turn after the transactions of a block are copied.",
+      "effect": "One shared producer still publishes for everyone, a read still creates neither a poll nor a date, and lost synchronization still clears the fees on both socket paths. The turn in a block comes before the mempool and the projection change, and fees still change only when the poll or the block is observed, so a read in it gets the fees of the last observation. New projected blocks become visible only when the messages about them follow.",
       "tests": [
         {
           "file": "backend/src/__tests__/fee-readiness.test.ts",
@@ -241,6 +241,10 @@
         {
           "file": "backend/src/__tests__/fee-readiness.test.ts",
           "title": "unavailable retained RBF history remains explicit without qualifying or disabling independently proved fees"
+        },
+        {
+          "file": "backend/src/__tests__/api/mempool-blocks-result.test.ts",
+          "title": "shows new blocks to nobody before the caller can announce them"
         }
       ]
     },
