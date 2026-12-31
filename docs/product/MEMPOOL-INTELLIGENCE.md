@@ -188,6 +188,13 @@ such page makes an RPC call. A page that recomputed clusters from `getrawmempool
 would take a share of the shared RPC budget away from indexers that have no
 other source for it.
 
+Linearizing a full mempool takes seconds, so it is not done per request. The
+last result is kept, and only the clusters that changed are built again. One
+build runs at a time, everybody waits for the same one, and it gives way to
+other requests all along. The mempool is counted at most once a second to see
+whether it changed, so a list can miss the last second. A page about one
+transaction always knows whether that transaction is there.
+
 ## Accessibility
 
 Every graph has a table beside it carrying the same numbers, not a reduced

@@ -77,10 +77,10 @@ function registeredHandlers(): Map<string, (req: any, res: any) => void> {
   return handlers;
 }
 
-function call(
+async function call(
   path: string,
   req: { params?: Record<string, string>; query?: Record<string, unknown> },
-): Captured {
+): Promise<Captured> {
   const handlers = registeredHandlers();
   const handler = handlers.get(path);
   if (!handler) {
@@ -96,7 +96,7 @@ function call(
   };
   // `handleError` asks the request what it accepts before choosing between a
   // JSON body and plain text, so the stub has to answer that too.
-  handler({ params: {}, query: {}, accepts: () => 'json', ...req }, res);
+  await handler({ params: {}, query: {}, accepts: () => 'json', ...req }, res);
   return captured;
 }
 
@@ -160,12 +160,12 @@ describe('readBound', () => {
 });
 
 describe('GET mempool/clusters', () => {
-  it('answers the clusters in the mempool with their freshness', () => {
+  it('answers the clusters in the mempool with their freshness', async () => {
     fakeMempool = {
       [id('a')]: entry('a', 100, 100),
       [id('b')]: entry('b', 900, 100),
     };
-    const result = call(PREFIX + 'mempool/clusters', {});
+    const result = await call(PREFIX + 'mempool/clusters', {});
     expect(result.status).toBe(200);
     const body = result.body as any;
     expect(body.total).toBe(2);
@@ -174,44 +174,44 @@ describe('GET mempool/clusters', () => {
     expect(body.limit).toBe(DEFAULT_LIMIT);
   });
 
-  it('refuses a limit past the maximum instead of clamping it', () => {
-    const result = call(PREFIX + 'mempool/clusters', {
+  it('refuses a limit past the maximum instead of clamping it', async () => {
+    const result = await call(PREFIX + 'mempool/clusters', {
       query: { limit: String(MAX_LIMIT + 1) },
     });
     expect(result.status).toBe(400);
   });
 
-  it('refuses a zero limit, which would answer nothing and look empty', () => {
-    expect(call(PREFIX + 'mempool/clusters', { query: { limit: '0' } }).status).toBe(400);
+  it('refuses a zero limit, which would answer nothing and look empty', async () => {
+    expect((await call(PREFIX + 'mempool/clusters', { query: { limit: '0' } })).status).toBe(400);
   });
 
-  it('refuses a malformed offset', () => {
-    expect(call(PREFIX + 'mempool/clusters', { query: { offset: 'x' } }).status).toBe(400);
+  it('refuses a malformed offset', async () => {
+    expect((await call(PREFIX + 'mempool/clusters', { query: { offset: 'x' } })).status).toBe(400);
   });
 
-  it('answers an empty list for an empty mempool without failing', () => {
-    const body = call(PREFIX + 'mempool/clusters', {}).body as any;
+  it('answers an empty list for an empty mempool without failing', async () => {
+    const body = (await call(PREFIX + 'mempool/clusters', {})).body as any;
     expect(body.clusters).toEqual([]);
     expect(body.total).toBe(0);
   });
 
-  it('answers only clusters with a dependency when asked for packages', () => {
+  it('answers only clusters with a dependency when asked for packages', async () => {
     fakeMempool = {
       [id('a')]: entry('a', 100, 100),
       [id('b')]: entry('b', 1000, 100, ['a']),
       [id('c')]: entry('c', 900, 100),
     };
-    const body = call(PREFIX + 'mempool/clusters', { query: { minTxCount: '2' } }).body as any;
+    const body = (await call(PREFIX + 'mempool/clusters', { query: { minTxCount: '2' } })).body as any;
     expect(body.total).toBe(1);
     expect(body.clusters[0].id).toBe(id('a'));
   });
 
-  it('refuses a minTxCount of zero', () => {
-    expect(call(PREFIX + 'mempool/clusters', { query: { minTxCount: '0' } }).status)
+  it('refuses a minTxCount of zero', async () => {
+    expect((await call(PREFIX + 'mempool/clusters', { query: { minTxCount: '0' } })).status)
       .toBe(400);
   });
-  it('caches only as long as the freshness budget', () => {
-    const result = call(PREFIX + 'mempool/clusters', {});
+  it('caches only as long as the freshness budget', async () => {
+    const result = await call(PREFIX + 'mempool/clusters', {});
     expect(result.headers['Cache-control']).toBe('public, max-age=5');
   });
 });
@@ -224,30 +224,30 @@ describe('GET mempool/clusters/:reference', () => {
     };
   });
 
-  it('answers the cluster for a member txid', () => {
-    const result = call(PREFIX + 'mempool/clusters/:reference', {
+  it('answers the cluster for a member txid', async () => {
+    const result = await call(PREFIX + 'mempool/clusters/:reference', {
       params: { reference: id('b') },
     });
     expect(result.status).toBe(200);
     expect((result.body as any).cluster.id).toBe(id('a'));
   });
 
-  it('accepts an uppercase txid', () => {
-    const result = call(PREFIX + 'mempool/clusters/:reference', {
+  it('accepts an uppercase txid', async () => {
+    const result = await call(PREFIX + 'mempool/clusters/:reference', {
       params: { reference: id('a').toUpperCase() },
     });
     expect(result.status).toBe(200);
   });
 
-  it('refuses something that is not a transaction id', () => {
-    expect(call(PREFIX + 'mempool/clusters/:reference', {
+  it('refuses something that is not a transaction id', async () => {
+    expect((await call(PREFIX + 'mempool/clusters/:reference', {
       params: { reference: 'not-a-txid' },
-    }).status).toBe(400);
+    })).status).toBe(400);
   });
 
-  it('answers 404 for a transaction that is not unconfirmed here', () => {
+  it('answers 404 for a transaction that is not unconfirmed here', async () => {
     // Different from a malformed id, and the message says which.
-    const result = call(PREFIX + 'mempool/clusters/:reference', {
+    const result = await call(PREFIX + 'mempool/clusters/:reference', {
       params: { reference: id('ee') },
     });
     expect(result.status).toBe(404);
@@ -255,12 +255,12 @@ describe('GET mempool/clusters/:reference', () => {
 });
 
 describe('GET mempool/feerate-diagram', () => {
-  it('answers both curves for the same mempool', () => {
+  it('answers both curves for the same mempool', async () => {
     fakeMempool = {
       [id('a')]: entry('a', 10, 100),
       [id('b')]: entry('b', 1000, 100, ['a']),
     };
-    const body = call(PREFIX + 'mempool/feerate-diagram', {}).body as any;
+    const body = (await call(PREFIX + 'mempool/feerate-diagram', {})).body as any;
     expect(body.points.length).toBeGreaterThan(1);
     expect(body.naivePoints.length).toBeGreaterThan(1);
     expect(body.totalFeeSats).toBe(1010);
@@ -268,23 +268,23 @@ describe('GET mempool/feerate-diagram', () => {
 });
 
 describe('GET mempool/packages/:txid', () => {
-  it('answers the package around a transaction', () => {
+  it('answers the package around a transaction', async () => {
     fakeMempool = {
       [id('a')]: entry('a', 100, 100),
       [id('b')]: entry('b', 1000, 100, ['a']),
     };
-    const result = call(PREFIX + 'mempool/packages/:txid', { params: { txid: id('b') } });
+    const result = await call(PREFIX + 'mempool/packages/:txid', { params: { txid: id('b') } });
     expect(result.status).toBe(200);
     expect((result.body as any).cluster.txids).toEqual([id('a'), id('b')]);
   });
 
-  it('refuses a malformed transaction id', () => {
-    expect(call(PREFIX + 'mempool/packages/:txid', { params: { txid: 'zz' } }).status)
+  it('refuses a malformed transaction id', async () => {
+    expect((await call(PREFIX + 'mempool/packages/:txid', { params: { txid: 'zz' } })).status)
       .toBe(400);
   });
 
-  it('answers 404 when the transaction is not in the mempool', () => {
-    expect(call(PREFIX + 'mempool/packages/:txid', { params: { txid: id('ee') } }).status)
+  it('answers 404 when the transaction is not in the mempool', async () => {
+    expect((await call(PREFIX + 'mempool/packages/:txid', { params: { txid: id('ee') } })).status)
       .toBe(404);
   });
 });

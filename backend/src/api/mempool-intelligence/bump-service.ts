@@ -86,12 +86,19 @@ export async function $bumpPolicy(): Promise<{
  * Returns null when the transaction is not unconfirmed here, which is a real
  * answer rather than a failure: a confirmed transaction cannot be bumped, and
  * neither can one this node has never seen.
+ *
+ * @asyncUnsafe rejections propagate to the caller, which handles them.
  */
-export function buildTarget(
+export async function buildTarget(
   txid: string,
   pool: { [txid: string]: MempoolTransactionExtended },
   spendMap: Map<string, MempoolTransactionExtended>,
-): BumpTarget | null {
+): Promise<BumpTarget | null> {
+  if (!pool[txid]) { return null; }
+  // The ancestor totals come from the same engine the cluster pages use, so
+  // the group a bump is priced against is the group those pages show. Awaited
+  // before anything else is read, because the mempool can change meanwhile.
+  const cluster = await intelligence.getPackageFor(pool, txid);
   const tx = pool[txid];
   if (!tx) { return null; }
   const validSats = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) <= 2_100_000_000_000_000;
@@ -116,9 +123,6 @@ export function buildTarget(
   const descendants = descendantsOf(txid, pool, spendMap)
     .filter((entry) => entry.txid !== txid);
 
-  // The ancestor totals come from the same engine the cluster pages use, so
-  // the group a bump is priced against is the group those pages show.
-  const cluster = intelligence.getPackageFor(pool, txid);
   const view = cluster?.cluster.transactions.find((entry) => entry.txid === txid);
 
   const vsize = tx.adjustedVsize ?? tx.weight / 4;
@@ -150,7 +154,7 @@ export async function $planBumpFor(
   txid: string,
   targetFeerate: number,
 ): Promise<BumpPlan | null> {
-  const target = buildTarget(txid, mempool.getMempool(), mempool.getSpendMap());
+  const target = await buildTarget(txid, mempool.getMempool(), mempool.getSpendMap());
   if (!target) { return null; }
   const policy = await $bumpPolicy();
   return planBump(target, policy, targetFeerate);

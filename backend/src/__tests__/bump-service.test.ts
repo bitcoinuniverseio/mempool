@@ -108,40 +108,40 @@ describe('readTargetFeerate', () => {
 });
 
 describe('buildTarget', () => {
-  it('returns null for a transaction the mempool does not hold', () => {
-    expect(buildTarget(id('missing'), {}, new Map())).toBeNull();
+  it('returns null for a transaction the mempool does not hold', async () => {
+    expect((await buildTarget(id('missing'), {}, new Map()))).toBeNull();
   });
 
-  it('reads the outputs with their types and values', () => {
+  it('reads the outputs with their types and values', async () => {
     fakeMempool = {
       [id('a')]: entry({
         label: 'a',
         outputs: [{ value: 90_000, type: 'v1_p2tr' }, { value: 5_000, type: 'p2sh' }],
       }),
     };
-    const target = buildTarget(id('a'), fakeMempool, new Map());
+    const target = await buildTarget(id('a'), fakeMempool, new Map());
     expect(target?.outputs).toEqual([
       { index: 0, valueSats: 90_000, type: 'p2tr', spent: false },
       { index: 1, valueSats: 5_000, type: 'unknown', spent: false },
     ]);
   });
 
-  it('marks an output the mempool already spends', () => {
+  it('marks an output the mempool already spends', async () => {
     fakeMempool = { [id('a')]: entry({ label: 'a' }) };
     const spendMap = new Map<string, MempoolTransactionExtended>([
       [`${id('a')}:0`, entry({ label: 'b' })],
     ]);
-    expect(buildTarget(id('a'), fakeMempool, spendMap)?.outputs[0].spent).toBe(true);
+    expect((await buildTarget(id('a'), fakeMempool, spendMap))?.outputs[0].spent).toBe(true);
   });
 
-  it('reads the replacement signal from the input sequences', () => {
+  it('reads the replacement signal from the input sequences', async () => {
     fakeMempool = { [id('a')]: entry({ label: 'a', sequences: [0xffffffff] }) };
-    expect(buildTarget(id('a'), fakeMempool, new Map())?.signalsReplacement).toBe(false);
+    expect((await buildTarget(id('a'), fakeMempool, new Map()))?.signalsReplacement).toBe(false);
     fakeMempool = { [id('a')]: entry({ label: 'a', sequences: [0xffffffff, 0xfffffffd] }) };
-    expect(buildTarget(id('a'), fakeMempool, new Map())?.signalsReplacement).toBe(true);
+    expect((await buildTarget(id('a'), fakeMempool, new Map()))?.signalsReplacement).toBe(true);
   });
 
-  it('excludes the transaction itself from its own descendants', () => {
+  it('excludes the transaction itself from its own descendants', async () => {
     // The planner adds this transaction's fee to the eviction total on its
     // own, so counting it here would double the price of every replacement.
     fakeMempool = {
@@ -151,49 +151,49 @@ describe('buildTarget', () => {
     const spendMap = new Map<string, MempoolTransactionExtended>([
       [`${id('a')}:0`, fakeMempool[id('b')]],
     ]);
-    const target = buildTarget(id('a'), fakeMempool, spendMap);
+    const target = await buildTarget(id('a'), fakeMempool, spendMap);
     expect(target?.descendants.map((d) => d.txid)).toEqual([id('b')]);
   });
 
-  it('takes the ancestor totals from the cluster engine', () => {
+  it('takes the ancestor totals from the cluster engine', async () => {
     fakeMempool = {
       [id('a')]: entry({ label: 'a', fee: 1000, vsize: 200 }),
       [id('b')]: entry({ label: 'b', fee: 700, vsize: 150, parents: ['a'] }),
     };
-    const target = buildTarget(id('b'), fakeMempool, new Map());
+    const target = await buildTarget(id('b'), fakeMempool, new Map());
     // The child's ancestor set is itself plus its parent.
     expect(target?.ancestorVsize).toBe(350);
     expect(target?.ancestorFeeSats).toBe(1700);
   });
 
-  it('uses the adjusted size, which is the size every rate is against', () => {
+  it('uses the adjusted size, which is the size every rate is against', async () => {
     fakeMempool = {
       [id('a')]: {
         ...entry({ label: 'a' }), adjustedVsize: 275, weight: 800,
       } as unknown as MempoolTransactionExtended,
     };
-    expect(buildTarget(id('a'), fakeMempool, new Map())?.vsize).toBe(275);
+    expect((await buildTarget(id('a'), fakeMempool, new Map()))?.vsize).toBe(275);
   });
 
-  it('falls back to weight over four when no adjusted size is recorded', () => {
+  it('falls back to weight over four when no adjusted size is recorded', async () => {
     fakeMempool = {
       [id('a')]: {
         ...entry({ label: 'a', fee: 500, vsize: 200 }), adjustedVsize: undefined,
       } as unknown as MempoolTransactionExtended,
     };
-    expect(buildTarget(id('a'), fakeMempool, new Map())?.vsize).toBe(200);
+    expect((await buildTarget(id('a'), fakeMempool, new Map()))?.vsize).toBe(200);
   });
 });
-test.each([{fee:NaN},{weight:0},{adjustedVsize:Infinity},{vout:[{}]},{vin:[{sequence:undefined}]}])('missing or invalid bump evidence %j is unavailable',patch=>{
- fakeMempool={[id('a')]:{...entry({label:'a'}),...patch} as any};expect(()=>buildTarget(id('a'),fakeMempool,new Map())).toThrow('unavailable');
+test.each([{fee:NaN},{weight:0},{adjustedVsize:Infinity},{vout:[{}]},{vin:[{sequence:undefined}]}])('missing or invalid bump evidence %j is unavailable',async patch=>{
+ fakeMempool={[id('a')]:{...entry({label:'a'}),...patch} as any};await expect(buildTarget(id('a'),fakeMempool,new Map())).rejects.toThrow('unavailable');
 });
-test('missing ancestor source never substitutes target-only totals',()=>{
- fakeMempool={[id('a')]:entry({label:'a'})};const spy=jest.spyOn(intelligence,'getPackageFor').mockReturnValue(null);try{expect(()=>buildTarget(id('a'),fakeMempool,new Map())).toThrow('unavailable');}finally{spy.mockRestore();}
+test('missing ancestor source never substitutes target-only totals',async()=>{
+ fakeMempool={[id('a')]:entry({label:'a'})};const spy=jest.spyOn(intelligence,'getPackageFor').mockReturnValue(null);try{await expect(buildTarget(id('a'),fakeMempool,new Map())).rejects.toThrow('unavailable');}finally{spy.mockRestore();}
 });
-test('a fractional size the cluster engine rounds down still plans (140.25 vB, as seen live)',()=>{
+test('a fractional size the cluster engine rounds down still plans (140.25 vB, as seen live)',async()=>{
  fakeMempool={[id('a')]:{...entry({label:'a',fee:432}),vsize:140.25,adjustedVsize:140.25,weight:561} as any};
- const target=buildTarget(id('a'),fakeMempool,new Map());expect(target?.vsize).toBe(140.25);expect(target?.ancestorVsize).toBe(140.25);expect(target?.ancestorFeeSats).toBe(432);
+ const target=await buildTarget(id('a'),fakeMempool,new Map());expect(target?.vsize).toBe(140.25);expect(target?.ancestorVsize).toBe(140.25);expect(target?.ancestorFeeSats).toBe(432);
 });
-test('a group well under the transaction size is still missing evidence',()=>{
- fakeMempool={[id('a')]:entry({label:'a'})};const spy=jest.spyOn(intelligence,'getPackageFor').mockReturnValue({cluster:{transactions:[{txid:id('a'),ancestorVsize:100,ancestorFeeSats:1000}]}} as any);try{expect(()=>buildTarget(id('a'),fakeMempool,new Map())).toThrow('unavailable');}finally{spy.mockRestore();}
+test('a group well under the transaction size is still missing evidence',async()=>{
+ fakeMempool={[id('a')]:entry({label:'a'})};const spy=jest.spyOn(intelligence,'getPackageFor').mockReturnValue({cluster:{transactions:[{txid:id('a'),ancestorVsize:100,ancestorFeeSats:1000}]}} as any);try{await expect(buildTarget(id('a'),fakeMempool,new Map())).rejects.toThrow('unavailable');}finally{spy.mockRestore();}
 });

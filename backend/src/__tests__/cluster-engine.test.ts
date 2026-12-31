@@ -1,5 +1,4 @@
 import {
-  buildClusterFor,
   buildClusters,
   compareFeerate,
   feerateDiagram,
@@ -362,22 +361,6 @@ describe('mergeChunks', () => {
     expect(merged.map((entry) => entry.clusterId)).toEqual([id('a'), id('b')]);
     expect(mergeChunks([...clusters].reverse()).map((e) => e.clusterId))
       .toEqual([id('a'), id('b')]);
-  });
-});
-
-describe('buildClusterFor', () => {
-  it('finds the cluster a transaction belongs to', () => {
-    const txs = [tx('a', 100, 100), tx('b', 1000, 100, ['a']), tx('c', 900, 100)];
-    const cluster = must(buildClusterFor(txs, id('b')), 'cluster');
-    expect(cluster.id).toBe(id('a'));
-    expect(cluster.txids).toEqual([id('a'), id('b')]);
-  });
-
-  it('answers null for a transaction that is not in the mempool', () => {
-    // Absent has to read as absent. Returning an empty cluster would let a
-    // page claim it had shown the whole neighbourhood of a transaction it
-    // never found.
-    expect(buildClusterFor([tx('a', 100, 100)], id('zz'))).toBeNull();
   });
 });
 

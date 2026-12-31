@@ -117,10 +117,25 @@ export function compareFeerate(
   return 0;
 }
 
+interface Totals {
+  count: number;
+  feeSats: number;
+  vsize: number;
+}
+
 interface Node {
   readonly tx: ClusterInputTx;
   readonly parents: string[];
   readonly children: string[];
+  /** Both include the transaction itself, and are filled in per cluster. */
+  readonly ancestors: Totals;
+  readonly descendants: Totals;
+}
+
+function add(totals: Totals, tx: ClusterInputTx): void {
+  totals.count++;
+  totals.feeSats += tx.fee;
+  totals.vsize += tx.vsize;
 }
 
 /**
@@ -150,7 +165,13 @@ function nodeAt(nodes: Map<string, Node>, txid: string): Node {
 function buildNodes(txs: readonly ClusterInputTx[]): Map<string, Node> {
   const nodes = new Map<string, Node>();
   for (const tx of txs) {
-    nodes.set(tx.txid, { tx, parents: [], children: [] });
+    nodes.set(tx.txid, {
+      tx,
+      parents: [],
+      children: [],
+      ancestors: { count: 0, feeSats: 0, vsize: 0 },
+      descendants: { count: 0, feeSats: 0, vsize: 0 },
+    });
   }
   for (const tx of txs) {
     const node = nodeAt(nodes, tx.txid);
@@ -206,36 +227,40 @@ export function findClusters(txs: readonly ClusterInputTx[]): string[][] {
 }
 
 /** Ancestors of `txid` within the supplied node map, excluding itself. */
-function ancestorsOf(
-  nodes: Map<string, Node>,
-  txid: string,
-  limit: Set<string> | null,
-): Set<string> {
+function ancestorsOf(nodes: Map<string, Node>, txid: string): Set<string> {
   const found = new Set<string>();
   const stack = [...nodeAt(nodes, txid).parents];
   while (stack.length) {
     const next = stack.pop();
     if (next === undefined) { break; }
     if (found.has(next)) { continue; }
-    if (limit && !limit.has(next)) { continue; }
     found.add(next);
     stack.push(...nodeAt(nodes, next).parents);
   }
   return found;
 }
 
-/** Descendants of `txid` within the supplied node map, excluding itself. */
-function descendantsOf(nodes: Map<string, Node>, txid: string): Set<string> {
-  const found = new Set<string>();
-  const stack = [...nodeAt(nodes, txid).children];
-  while (stack.length) {
-    const next = stack.pop();
-    if (next === undefined) { break; }
-    if (found.has(next)) { continue; }
-    found.add(next);
-    stack.push(...nodeAt(nodes, next).children);
+/** A transaction and its ancestors, with totals that are kept in step. */
+interface Family {
+  readonly txids: Set<string>;
+  feeSats: number;
+  vsize: number;
+}
+
+/** The family of each member, adding up the totals of the nodes on the way. */
+function ancestorFamilies(nodes: Map<string, Node>, members: readonly string[]): Map<string, Family> {
+  const families = new Map<string, Family>();
+  for (const txid of members) {
+    const node = nodeAt(nodes, txid);
+    const txids = ancestorsOf(nodes, txid).add(txid);
+    for (const member of txids) {
+      const ancestor = nodeAt(nodes, member);
+      add(node.ancestors, ancestor.tx);
+      add(ancestor.descendants, node.tx);
+    }
+    families.set(txid, { txids, feeSats: node.ancestors.feeSats, vsize: node.ancestors.vsize });
   }
-  return found;
+  return families;
 }
 
 /**
@@ -278,52 +303,47 @@ function topologicalOrder(nodes: Map<string, Node>, members: Set<string>): strin
  *
  * Ties are broken by smaller size and then by smallest txid, so the same
  * cluster always linearizes the same way.
+ *
+ * Uses up `remaining`: a chunk that was taken leaves every other family. It
+ * holds all ancestors of its members, so no path to another ancestor is lost.
  */
-function linearize(nodes: Map<string, Node>, members: readonly string[]): ChunkView[] {
-  const remaining = new Set(members);
+function linearize(nodes: Map<string, Node>, remaining: Map<string, Family>): ChunkView[] {
   const chunks: ChunkView[] = [];
   while (remaining.size) {
-    let bestSet: Set<string> | null = null;
-    let bestFee = 0;
-    let bestSize = 0;
+    let best: Family | null = null;
     let bestTxid = '';
-    for (const txid of [...remaining].sort()) {
-      const set = ancestorsOf(nodes, txid, remaining);
-      set.add(txid);
-      let fee = 0;
-      let size = 0;
-      for (const member of set) {
-        fee += nodeAt(nodes, member).tx.fee;
-        size += nodeAt(nodes, member).tx.vsize;
-      }
-      if (size <= 0) { continue; }
-      if (bestSet === null) {
-        bestSet = set; bestFee = fee; bestSize = size; bestTxid = txid;
-        continue;
-      }
-      const order = compareFeerate(fee, size, bestFee, bestSize);
-      const better = order > 0
-        || (order === 0 && size < bestSize)
-        || (order === 0 && size === bestSize && txid < bestTxid);
-      if (better) {
-        bestSet = set; bestFee = fee; bestSize = size; bestTxid = txid;
-      }
+    for (const [txid, family] of remaining) {
+      if (family.vsize <= 0) { continue; }
+      const order = best
+        ? compareFeerate(family.feeSats, family.vsize, best.feeSats, best.vsize) : 1;
+      const better = !best || order > 0
+        || (order === 0 && family.vsize < best.vsize)
+        || (order === 0 && family.vsize === best.vsize && txid < bestTxid);
+      if (better) { best = family; bestTxid = txid; }
     }
-    if (bestSet === null) { break; }
+    if (best === null) { break; }
     chunks.push({
       index: chunks.length,
-      txids: topologicalOrder(nodes, bestSet),
-      feeSats: bestFee,
-      vsize: bestSize,
-      feerate: bestFee / bestSize,
+      txids: topologicalOrder(nodes, best.txids),
+      feeSats: best.feeSats,
+      vsize: best.vsize,
+      feerate: best.feeSats / best.vsize,
     });
-    for (const txid of bestSet) { remaining.delete(txid); }
+    for (const txid of best.txids) { remaining.delete(txid); }
+    for (const family of remaining.values()) {
+      for (const txid of best.txids) {
+        if (!family.txids.delete(txid)) { continue; }
+        const { tx } = nodeAt(nodes, txid);
+        family.feeSats -= tx.fee;
+        family.vsize -= tx.vsize;
+      }
+    }
   }
   return chunks;
 }
 
 function buildClusterView(nodes: Map<string, Node>, members: readonly string[]): ClusterView {
-  const chunks = linearize(nodes, members);
+  const chunks = linearize(nodes, ancestorFamilies(nodes, members));
   const chunkOfTx = new Map<string, number>();
   const linearIndexOfTx = new Map<string, number>();
   let linear = 0;
@@ -339,20 +359,6 @@ function buildClusterView(nodes: Map<string, Node>, members: readonly string[]):
   let weight = 0;
   for (const txid of members) {
     const node = nodeAt(nodes, txid);
-    const ancestors = ancestorsOf(nodes, txid, null);
-    const descendants = descendantsOf(nodes, txid);
-    let ancestorFee = node.tx.fee;
-    let ancestorVsize = node.tx.vsize;
-    for (const a of ancestors) {
-      ancestorFee += nodeAt(nodes, a).tx.fee;
-      ancestorVsize += nodeAt(nodes, a).tx.vsize;
-    }
-    let descendantFee = node.tx.fee;
-    let descendantVsize = node.tx.vsize;
-    for (const d of descendants) {
-      descendantFee += nodeAt(nodes, d).tx.fee;
-      descendantVsize += nodeAt(nodes, d).tx.vsize;
-    }
     const chunkIndex = chunkOfTx.get(txid) ?? -1;
     transactions.push({
       txid,
@@ -367,12 +373,12 @@ function buildClusterView(nodes: Map<string, Node>, members: readonly string[]):
       children: node.children,
       // Counts include the transaction itself, matching how a node reports
       // `ancestorcount` and `descendantcount` in `getmempoolentry`.
-      ancestorCount: ancestors.size + 1,
-      ancestorFeeSats: ancestorFee,
-      ancestorVsize,
-      descendantCount: descendants.size + 1,
-      descendantFeeSats: descendantFee,
-      descendantVsize,
+      ancestorCount: node.ancestors.count,
+      ancestorFeeSats: node.ancestors.feeSats,
+      ancestorVsize: node.ancestors.vsize,
+      descendantCount: node.descendants.count,
+      descendantFeeSats: node.descendants.feeSats,
+      descendantVsize: node.descendants.vsize,
     });
     feeSats += node.tx.fee;
     vsize += node.tx.vsize;
@@ -399,19 +405,6 @@ export function buildClusters(txs: readonly ClusterInputTx[]): ClusterView[] {
     clusters.push(buildClusterView(nodes, members));
   }
   return clusters;
-}
-
-/** Builds the cluster that contains `txid`, or null when it is not present. */
-export function buildClusterFor(
-  txs: readonly ClusterInputTx[],
-  txid: string,
-): ClusterView | null {
-  const nodes = buildNodes(txs);
-  if (!nodes.has(txid)) { return null; }
-  for (const members of findClusters(txs)) {
-    if (members.includes(txid)) { return buildClusterView(nodes, members); }
-  }
-  return null;
 }
 
 /**
@@ -473,6 +466,20 @@ export function thinDiagram(points: readonly DiagramPoint[]): DiagramPoint[] {
   return kept;
 }
 
+/** The order of `mergeChunks`: no two chunks of a mempool compare as equal. */
+export function compareChunks(
+  a: { clusterId: string; chunk: ChunkView },
+  b: { clusterId: string; chunk: ChunkView },
+): number {
+  const order = compareFeerate(
+    b.chunk.feeSats, b.chunk.vsize, a.chunk.feeSats, a.chunk.vsize,
+  );
+  if (order !== 0) { return order; }
+  if (a.chunk.vsize !== b.chunk.vsize) { return a.chunk.vsize - b.chunk.vsize; }
+  if (a.clusterId !== b.clusterId) { return a.clusterId < b.clusterId ? -1 : 1; }
+  return a.chunk.index - b.chunk.index;
+}
+
 /**
  * Merges every cluster's chunks into one mempool wide ordering.
  *
@@ -490,14 +497,6 @@ export function mergeChunks(
       all.push({ clusterId: cluster.id, chunk });
     }
   }
-  all.sort((a, b) => {
-    const order = compareFeerate(
-      b.chunk.feeSats, b.chunk.vsize, a.chunk.feeSats, a.chunk.vsize,
-    );
-    if (order !== 0) { return order; }
-    if (a.chunk.vsize !== b.chunk.vsize) { return a.chunk.vsize - b.chunk.vsize; }
-    if (a.clusterId !== b.clusterId) { return a.clusterId < b.clusterId ? -1 : 1; }
-    return a.chunk.index - b.chunk.index;
-  });
+  all.sort(compareChunks);
   return all;
 }
