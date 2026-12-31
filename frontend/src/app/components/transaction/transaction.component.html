@@ -75,6 +75,7 @@
       ></app-universe-tx-explainer>
       <app-tx-art *ngIf="txId" (loaded)="txArt = $event" [txid]="txId" [revision]="tx?.status?.block_hash || (tx?.status?.confirmed ? 'confirmed' : 'unconfirmed')"></app-tx-art>
     </div>
+    <app-universe-bitmap-place *ngIf="tx?.status?.confirmed && !isLoadingTx && !replaced && !duplicateTxBlocks" [network]="network" [height]="tx.status.block_height" [blockHash]="tx.status.block_hash" [txid]="txId"></app-universe-bitmap-place>
     <app-transaction-details
       [network]="network"
       [tx]="tx"
