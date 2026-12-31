@@ -32,10 +32,10 @@ import { penalty } from './staking-view';
   `,
   styles: [STAKING_STYLES, `
     .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); list-style: none; margin: 0 auto; max-width: 960px; padding: 0; }
-    .cards a { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 16px; height: 100%; padding: 20px 16px; text-decoration: none; }
+    .cards a { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: grid; gap: 16px; height: 100%; padding: 20px 0; text-decoration: none; }
     .cards a:hover { border-color: var(--u-brand); }
     .who { align-items: center; display: flex; font-size: 1.15rem; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
-    .face { background: var(--u-brand-subtle); border-radius: 14px; color: var(--u-brand); display: grid; flex: none; font-size: 1.4rem; font-weight: 700; height: 48px; place-items: center; width: 48px; }
+    .face { background: var(--u-brand-subtle); border-radius: 8px; color: var(--u-brand); display: grid; flex: none; font-size: 1.4rem; font-weight: 700; height: 48px; place-items: center; width: 48px; }
   `],
 })
 export class StakingFinalityProvidersComponent implements OnInit, OnDestroy {

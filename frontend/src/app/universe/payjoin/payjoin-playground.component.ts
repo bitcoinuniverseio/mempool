@@ -70,16 +70,16 @@ export function sceneFor(step: PayjoinPlaygroundSession['step'], sats: number): 
     h1 { font-weight: 700; margin: 0; }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 0 0 .75rem; }
     .lead-in { font-size: 1.125rem; margin: .5rem 0 1.5rem; }
-    .stage { background: var(--u-surface-raised); border: 2px solid var(--u-border-strong); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 1rem; margin-bottom: 1.5rem; padding: 1.5rem 1rem; }
+    .stage { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: grid; gap: 1rem; margin-bottom: 1.5rem; padding: 1.5rem 0; }
     .stage.good { border-color: var(--u-brand); }
     .picks { display: grid; gap: .75rem; grid-template-columns: repeat(3, 1fr); }
-    .picks button { background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-md); color: var(--u-text-primary); font-weight: 700; min-height: 64px; padding: .25rem; }
+    .picks button { background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font-weight: 700; min-height: 64px; padding: .25rem; }
     .picks button[aria-pressed=true] { background: var(--u-brand-subtle); border-color: var(--u-brand); }
     .picks button:focus-visible, a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     .btn { align-items: center; display: flex; justify-content: center; margin: 0; min-height: 52px; width: 100%; }
     .btn + .btn { margin-left: 0; }
     ol { display: grid; gap: .5rem; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 0; padding: 0; }
-    li { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: 999px; height: 12px; }
+    li { border-top: 1px solid var(--u-border); height: 12px; }
     li.done { background: var(--u-brand); border-color: var(--u-brand); }
     .flow { display: block; margin: 0 auto; max-width: 440px; width: 100%; }
     .flow rect { fill: var(--u-brand-subtle); stroke: var(--u-brand); stroke-width: 2; }
@@ -89,7 +89,7 @@ export function sceneFor(step: PayjoinPlaygroundSession['step'], sats: number): 
     .much { font-size: 16px; font-weight: 700; }
     .seen { align-items: center; display: flex; font-size: 1.125rem; font-weight: 600; gap: .5rem; justify-content: center; margin: .75rem 0 0; }
     .seen svg { fill: none; flex: none; height: 28px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 28px; }
-    .wrong { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); margin-bottom: 1rem; padding: .75rem 1rem; }
+    .wrong { border-top: 1px solid var(--u-border); margin-bottom: 1rem; padding: .75rem 0; }
     .back { margin: 0; }
     .back a { align-items: center; color: var(--u-text-primary); display: inline-flex; font-weight: 600; min-height: 44px; text-decoration: underline; }
   `],

@@ -80,7 +80,8 @@ describe('network configuration consumers', () => {
     for (const file of ['./chain-dashboard/chain-dashboard.component.html', './chain-dashboard/chain-mining.component.html']) {
       const template = readFileSync(new URL(file, import.meta.url), 'utf8');
       expect(template).toMatch(/role="alert" \*ngIf="networkConfigError"/);
-      expect(template).toContain("vm.viewError !== 'network-config-invalid'");
     }
+    // The mining page has no outage text at all; the dashboard keeps its own out of the way.
+    expect(readFileSync(new URL('./chain-dashboard/chain-dashboard.component.html', import.meta.url), 'utf8')).toContain("vm.viewError !== 'network-config-invalid'");
   });
 });

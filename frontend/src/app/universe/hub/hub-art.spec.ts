@@ -40,4 +40,20 @@ describe('HubArtComponent', () => {
     expect(art.failed).toBe(false);
     expect(art.current).toBe('/hub/ordinals/content/present-spec-i0?w=480');
   });
+
+  it('stops at once when the piece is a web page, not a picture', async () => {
+    vi.useFakeTimers();
+    const ask = vi.fn().mockResolvedValue({ ok: true, headers: new Headers({ 'content-type': 'text/html;charset=utf-8' }) });
+    vi.stubGlobal('fetch', ask);
+    const art = mount('/hub/ordinals/content/page-spec-i0');
+    art.onError();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(art.failed).toBe(true);
+    expect(art.retrying).toBe(false);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(art.current).toBeNull();
+    expect(ask).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
 });

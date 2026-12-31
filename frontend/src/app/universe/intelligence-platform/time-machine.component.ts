@@ -136,7 +136,7 @@ const FEE_RANGES: Record<string, string> = {
     h1 { font-weight: 700; margin-bottom: 1.5rem; }
     h2 { font-size: 1.25rem; font-weight: 700; margin: 0 0 1rem; }
     p { margin: 0; }
-    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: block; margin-bottom: 1rem; padding: 1.25rem; }
+    .card { border-top: 1px solid var(--u-border); display: block; margin-bottom: 1rem; padding: 1.25rem 0; }
     .notice { align-items: center; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; }
     .soft { color: var(--u-text-secondary); font-weight: 400; }
     .btn { min-height: 48px; }
@@ -146,9 +146,9 @@ const FEE_RANGES: Record<string, string> = {
     .step { align-items: center; background: var(--u-brand-subtle); border: 0; border-radius: 50%; color: var(--u-brand); display: flex; flex: none; height: 52px; justify-content: center; width: 52px; }
     .step:disabled { opacity: 0.35; }
     .line { appearance: none; background: transparent; cursor: pointer; display: block; height: 52px; margin: 0.75rem 0 0; width: 100%; }
-    .line::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--u-brand) var(--done), var(--u-surface-inset) var(--done)); border: 1px solid var(--u-border-strong); border-radius: 999px; height: 14px; }
-    .line::-moz-range-track { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: 999px; height: 12px; }
-    .line::-moz-range-progress { background: var(--u-brand); border-radius: 999px; height: 12px; }
+    .line::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--u-brand) var(--done), var(--u-surface-inset) var(--done)); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); height: 14px; }
+    .line::-moz-range-track { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); height: 12px; }
+    .line::-moz-range-progress { background: var(--u-brand); border-radius: var(--u-radius-sm); height: 12px; }
     .line::-webkit-slider-thumb { appearance: none; background: var(--u-brand); border: 4px solid var(--u-surface-raised); border-radius: 50%; box-shadow: 0 0 0 2px var(--u-brand); height: 32px; margin-top: -10px; width: 32px; }
     .line::-moz-range-thumb { background: var(--u-brand); border: 4px solid var(--u-surface-raised); border-radius: 50%; box-shadow: 0 0 0 2px var(--u-brand); height: 26px; width: 26px; }
     .ends { color: var(--u-text-secondary); display: flex; font-variant-numeric: tabular-nums; justify-content: space-between; }

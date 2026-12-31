@@ -37,7 +37,7 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, ShareR
     .unit span { font-weight: 600; }
     .form-control { min-height: 48px; }
     .amounts { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pick { background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-md); color: var(--u-text-primary); flex: 1 1 auto; font-weight: 600; min-height: 48px; padding-inline: 12px; white-space: nowrap; }
+    .pick { background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); flex: 1 1 auto; font-weight: 600; min-height: 48px; padding-inline: 12px; white-space: nowrap; }
     .pick[aria-pressed=true] { background: var(--u-brand-subtle); border-color: var(--u-brand); }
     form .btn { width: 100%; }
   `],

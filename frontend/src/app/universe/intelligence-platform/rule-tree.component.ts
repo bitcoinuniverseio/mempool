@@ -28,9 +28,9 @@ import type { Rule } from './script-words';
   `,
   styles: [`
     :host { display: block; max-width: 480px; text-align: left; width: 100%; }
-    .group { border: 2px solid var(--u-border-strong); border-radius: var(--u-radius-md); padding: 12px; }
+    .group { border-top: 1px solid var(--u-border); padding: 12px 0; }
     ul { display: grid; gap: 8px; list-style: none; margin: 8px 0 0; padding: 0; }
-    .leaf { align-items: center; background: var(--u-brand-subtle); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: flex; font-weight: 600; gap: 12px; min-height: 48px; padding: 8px 12px; }
+    .leaf { align-items: center; color: var(--u-text-primary); display: flex; font-weight: 600; gap: 12px; min-height: 48px; padding: 8px 0; }
     svg { fill: none; flex: none; height: 28px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 28px; }
   `],
 })

@@ -75,7 +75,6 @@ const FAMILY_ORDER = ['ORDINALS', 'RUNES', 'ALKANES', 'STAMPS', 'ATOMICALS', 'OP
 export class ProtocolDirectoryComponent implements OnInit {
   vm$: Observable<DirectoryViewModel>;
   skeletonRows = new Array(12);
-  statusFilter: 'all' | 'readable' | 'unavailable' = 'all';
   private retry$ = new BehaviorSubject<number>(0);
 
   constructor(
@@ -449,13 +448,11 @@ export class ProtocolDirectoryComponent implements OnInit {
     this.retry$.next(this.retry$.value + 1);
   }
 
-  setStatusFilter(filter: 'all' | 'readable' | 'unavailable'): void {
-    this.statusFilter = filter;
-  }
-
   /**
    * One grid, no family headings: the protocols people know lead, then the
-   * rest by how close they are to readable. The filter chips narrow it.
+   * rest by how close they are to readable. Those nobody can open yet follow
+   * under one "Coming soon" heading. A source that is slow or behind for a
+   * while is not news here; the protocol's own page says how far it reaches.
    */
   filteredGroups(vm: DirectoryViewModel): FamilyGroup[] {
     if (!vm.groups) {
@@ -463,18 +460,20 @@ export class ProtocolDirectoryComponent implements OnInit {
     }
     const sources = vm.sourcesByAuthority ?? null;
     const all = vm.groups.flatMap((group) => group.protocols);
-    const shown = this.statusFilter === 'all'
-      ? all
-      : all.filter((protocol) => this.isLive(protocol, sources) === (this.statusFilter === 'readable'));
     const known = (protocol: ExplorerProtocolDefinition): number => {
       const index = PROTOCOL_PROMINENCE.indexOf(protocol.id);
       return index >= 0 ? index : PROTOCOL_PROMINENCE.length;
     };
-    const protocols = shown
+    const protocols = all
       .map((protocol, i) => ({ protocol, i, k: known(protocol), r: this.rank(protocol, sources) }))
       .sort((a, b) => a.k - b.k || a.r - b.r || a.i - b.i)
       .map((entry) => entry.protocol);
-    return protocols.length ? [{ family: 'all', label: '', protocols }] : [];
+    const soon = protocols.filter((protocol) => this.isSoon(protocol, sources));
+    const open = protocols.filter((protocol) => !this.isSoon(protocol, sources));
+    return [
+      { family: 'open', label: '', protocols: open },
+      { family: 'soon', label: availabilityLabel('unconfigured'), protocols: soon },
+    ].filter((group) => group.protocols.length > 0);
   }
 
   /** Lower is closer to readable; a protocol with no source sorts last. */

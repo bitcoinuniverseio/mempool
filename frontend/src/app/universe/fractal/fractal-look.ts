@@ -6,7 +6,7 @@ import { formatAtomicAmount } from '../universe-evidence';
 
 export const FRACTAL_STYLES = `
   .page { padding-block: 2rem 4rem; }
-  .card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin: 0 auto 16px; max-width: clamp(760px, 66.5905vw, 1026px); padding: 24px 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); }
+  .card-box { border-top: 1px solid var(--u-border); color: var(--u-text-primary); margin: 0 auto 16px; max-width: clamp(760px, 66.5905vw, 1026px); padding: 24px 0; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); }
   .mid { align-items: center; display: flex; flex-direction: column; gap: 14px; text-align: center; }
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; text-align: center; }
   p { margin: 0; overflow-wrap: anywhere; }
@@ -17,7 +17,7 @@ export const FRACTAL_STYLES = `
   .go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: 100%; }
   .go .btn { flex: 1 1 200px; max-width: 300px; }
   .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); list-style: none; margin: 16px 0 0; padding: 0; text-align: center; }
-  .tiles li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); overflow-wrap: anywhere; padding: 14px 8px; }
+  .tiles li { background: var(--u-surface-inset); border-radius: 8px; overflow-wrap: anywhere; padding: 14px 8px; }
   .tiles b { display: block; font-size: 1.15rem; }
   details { width: 100%; }
   summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; justify-content: center; min-height: 44px; }

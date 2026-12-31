@@ -49,11 +49,11 @@ import { ECASH_STYLES, EcashHeadComponent, hostOf, worth } from './ecash-look';
     .go .btn { flex: 1 1 9rem; }
     .lock { align-items: center; color: var(--u-text-secondary); display: flex; gap: 8px; }
     .lock svg { fill: none; flex: none; height: 22px; stroke: currentColor; stroke-width: 1.800; width: 22px; }
-    .note { align-items: center; background: var(--u-brand-subtle); border: 3px solid var(--u-brand); border-radius: 16px; display: flex; flex-wrap: wrap; gap: 12px 16px; justify-content: center; max-width: 440px; padding: 24px 16px; width: 100%; }
+    .note { align-items: center; border-top: 1px solid var(--u-border); display: flex; flex-wrap: wrap; gap: 12px 16px; justify-content: center; max-width: 440px; padding: 24px 0; width: 100%; }
     .note strong { font-size: clamp(1.6rem, 8vw, 2.4rem); line-height: 1.15; min-width: 0; overflow-wrap: anywhere; }
     .panel p { overflow-wrap: anywhere; }
-    .warn { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 16px; width: 100%; }
-    img { border-radius: 14px; }
+    .warn { padding: 16px 0; width: 100%; }
+    img { border-radius: var(--u-radius-sm); }
     .other { text-align: center; }
     .btn-link { color: var(--u-text-primary); text-decoration: underline; }
   `],

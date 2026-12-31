@@ -86,11 +86,9 @@
 .u-soon {
   max-width: 520px;
   margin: 2rem auto;
-  padding: 2.25rem 1.5rem;
+  padding: 2.25rem 0;
   text-align: center;
-  border-radius: 20px;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
+  border-top: 1px solid var(--u-border);
 
   h1 {
     font-size: 1.4rem;
@@ -107,12 +105,7 @@
 .u-soon-icon {
   display: inline-grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 18px;
   color: var(--u-brand);
-  background: var(--u-brand-subtle);
-  animation: u-soon-float 3s ease-in-out infinite;
 }
 
 .u-soon-actions {
@@ -126,7 +119,7 @@
     display: inline-flex;
     align-items: center;
     padding-inline: 1.25rem;
-    border-radius: 999px;
+    border-radius: var(--u-radius-sm);
     font-weight: 600;
   }
 
@@ -137,28 +130,15 @@
   }
 }
 
-@keyframes u-soon-float {
-  50% { transform: translateY(-4px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .u-soon-icon { animation: none; }
-}
-
 /* Marks example input and results so they are never mistaken for live data. */
 .u-sample-badge {
   display: inline-flex;
   align-self: flex-start;
   width: fit-content;
   margin-bottom: 12px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px dashed var(--u-border-strong);
   color: var(--u-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
 }
 
 /* A wide table scrolls inside its own box. Without its own position, labels

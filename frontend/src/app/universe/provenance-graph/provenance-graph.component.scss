@@ -4,18 +4,18 @@ h2 { font-size: 1.2rem; font-weight: 700; margin: 0 0 12px; text-align: center; 
 p { margin: 0; overflow-wrap: anywhere; }
 ul { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
 .quiet { color: var(--u-text-secondary); }
-.card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin: 16px auto; max-width: clamp(760px, 66.5905vw, 1026px); padding: 20px 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); }
+.card-box { border-top: 1px solid var(--u-border); color: var(--u-text-primary); margin: 16px auto; max-width: clamp(760px, 66.5905vw, 1026px); padding: 20px 0; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); }
 .now { align-items: center; border-color: var(--u-state-pending); display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .mid { align-items: center; display: flex; flex-direction: column; gap: 12px; margin-top: 16px; text-align: center; }
 .flow { align-items: center; display: grid; gap: 16px; }
-.node { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: grid; gap: 6px; overflow-wrap: anywhere; padding: 14px; text-decoration: none; }
+.node { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 8px; color: var(--u-text-primary); display: grid; gap: 6px; overflow-wrap: anywhere; padding: 14px; text-decoration: none; }
 .node:hover { border-color: var(--u-brand); color: var(--u-text-primary); }
 .node b { font-size: 1.1rem; }
 .node > span:not(.bar) { color: var(--u-text-secondary); }
 .id { font-family: var(--u-font-mono, monospace); }
 .center { border: 3px solid var(--u-brand); justify-items: center; justify-self: center; min-width: 180px; text-align: center; }
 .new { justify-items: center; }
-.bar { background: var(--u-surface-inset); border-radius: 999px; display: block; height: 12px; overflow: hidden; }
+.bar { background: var(--u-surface-inset); border-radius: var(--u-radius-sm); display: block; height: 12px; overflow: hidden; }
 .bar i { background: var(--u-brand); display: block; height: 100%; min-width: 3px; }
 .arrow { fill: none; height: 28px; justify-self: center; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; transform: rotate(90deg); width: 56px; }
 .next { align-items: center; display: flex; font-weight: 600; gap: 6px; justify-content: center; min-height: 44px; }

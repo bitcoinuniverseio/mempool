@@ -58,7 +58,7 @@ h1 {
   /* Touch layouts take the 44px floor. */
   @media (pointer: coarse), (max-width: 991.98px) { min-height: var(--u-touch-target); }
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   border: 1px solid var(--u-border);
   background: var(--u-surface-sunken, transparent);
   color: var(--u-text-primary, inherit);
@@ -84,7 +84,7 @@ h1 {
 .legend-bar {
   width: 72px;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   background: linear-gradient(90deg, #5b2fa6 0%, #c40059 60%, #e0568f 100%);
   &.age-scale {
     background: linear-gradient(90deg, #4393a3 0%, #8a5100 55%, #c40059 100%);
@@ -127,6 +127,9 @@ h1 {
   @media (max-width: 575.98px) {
     .wide-only { display: none; }
     th, td { padding-left: 8px; padding-right: 8px; }
+    // The whole fee has to fit, so the id gives way.
+    .txid-cell a { display: block; max-width: 26vw; overflow: hidden; text-overflow: ellipsis; }
+    th:last-child, td:last-child { text-align: right; }
   }
   .txid-cell {
     font-family: monospace;

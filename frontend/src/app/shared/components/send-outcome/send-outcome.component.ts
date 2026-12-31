@@ -18,7 +18,7 @@ import { SendOutcome } from './send-outcome';
   `,
   styles: [`
     :host { display: block; }
-    section { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; margin: 1rem 0; padding: 1rem 1.25rem; text-align: left; }
+    section { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; margin: 1rem 0; padding: 1rem 0; text-align: left; }
     section.unknown { border-color: var(--u-state-pending); }
     svg { fill: none; flex: none; height: 48px; stroke: var(--u-state-unavailable); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 48px; }
     .unknown svg, .not-sent svg { stroke: var(--u-state-pending); }

@@ -51,15 +51,15 @@ import {
   styles: [
     `
       .wrap { display: flex; justify-content: center; padding: var(--u-space-6) var(--u-space-3); }
-      .panel { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: grid; gap: var(--u-space-3); max-width: 440px; padding: var(--u-space-6) var(--u-space-4); text-align: center; width: 100%; }
+      .panel { border-top: 1px solid var(--u-border); display: grid; gap: var(--u-space-3); max-width: 440px; padding: var(--u-space-6) 0; text-align: center; width: 100%; }
       .move { align-items: center; color: var(--u-brand); display: flex; gap: var(--u-space-3); justify-content: center; }
       svg { background: var(--u-brand-subtle); border-radius: 50%; fill: none; height: 64px; padding: 18px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 64px; }
       svg.arrow { background: none; color: var(--u-text-secondary); height: 28px; padding: 0; width: 28px; }
       h1 { font-size: var(--u-text-xl); margin: 0; }
       p { color: var(--u-text-secondary); margin: 0; }
       ul { display: flex; flex-wrap: wrap; gap: var(--u-space-2); justify-content: center; list-style: none; margin: 0; padding: 0; }
-      li { background: var(--u-surface-inset); border-radius: var(--u-radius-pill); color: var(--u-text-primary); padding: var(--u-space-2) var(--u-space-3); }
-      button, a { align-items: center; background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); cursor: pointer; display: flex; font-size: var(--u-text-base); justify-content: center; min-height: 48px; padding: 0 var(--u-space-4); text-decoration: none; }
+      li { color: var(--u-text-primary); padding: var(--u-space-2) 0; }
+      button, a { align-items: center; background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); cursor: pointer; display: flex; font-size: var(--u-text-base); justify-content: center; min-height: 48px; padding: 0 var(--u-space-4); text-decoration: none; }
       .primary { background: var(--u-brand); border-color: var(--u-brand); color: var(--u-brand-contrast); font-weight: var(--u-weight-bold); }
       button:disabled { cursor: default; opacity: 0.6; }
       button:focus-visible, a:focus-visible { outline: 3px solid var(--u-focus-ring); outline-offset: 2px; }

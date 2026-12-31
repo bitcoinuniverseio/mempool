@@ -194,10 +194,18 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get themeLabel(): string {
     switch (this.currentTheme) {
-      case 'dark': return 'Dark';
-      case 'contrast': return 'Contrast';
-      default: return 'Light';
+      case 'dark': return $localize`:@@mempool.header.dark:Dark`;
+      case 'contrast': return $localize`:@@mempool.header.contrast:Contrast`;
+      default: return $localize`:@@mempool.header.light:Light`;
     }
+  }
+
+  get themeSwitchLabel(): string {
+    return $localize`:@@mempool.header.switch-theme:Switch theme (current: ${this.themeLabel}:theme:)`;
+  }
+
+  get themeTitle(): string {
+    return $localize`:@@mempool.header.theme:Theme: ${this.themeLabel}:theme:`;
   }
 
   setDropdownVisibility(): void {

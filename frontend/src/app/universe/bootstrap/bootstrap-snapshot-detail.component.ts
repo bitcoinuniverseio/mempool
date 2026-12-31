@@ -32,7 +32,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
     </div>
   `,
   styles: [SNAPSHOT_STYLES, `
-    code { background: var(--u-surface-inset); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: block; font-size: 0.95rem; overflow-wrap: anywhere; padding: 16px; }
+    code { background: var(--u-surface-inset); border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: block; font-size: 0.95rem; overflow-wrap: anywhere; padding: 16px; }
     details .btn { margin-bottom: 8px; }
   `],
 })

@@ -43,7 +43,7 @@
 .panel {
   @include u.universe-surface;
 
-  padding: 1rem;
+  padding: 1rem 0;
   margin-bottom: 0.75rem;
 
   h2 {
@@ -83,7 +83,7 @@
 
 .copy-chip {
   padding: 0.15rem 0.5rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   border-radius: 6px;
   border: 1px solid var(--u-border);
@@ -142,8 +142,6 @@
 
 .protocol-name {
   font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   margin: 0 0 0.5rem;
   color: var(--u-text-muted);
 
@@ -206,8 +204,6 @@
   }
 
   .rarity {
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     font-weight: 700;
     color: var(--universe-protocol-ordinals);
   }

@@ -53,7 +53,7 @@
         white-space: nowrap;
       }
       &.hash, &.version {
-        font-size: 11px;
+        font-size: 12px;
         vertical-align: middle;
         text-align: center;
       }
@@ -79,7 +79,7 @@
 
     @media (max-width: 1080px) {
       th {
-        font-size: 11px;
+        font-size: 12px;
       }
 
       td, th {
@@ -105,7 +105,7 @@
 
     @media (max-width: 800px) {
       th {
-        font-size: 10px;
+        font-size: 12px;
       }
       td, th {
         &.hash {
@@ -116,7 +116,7 @@
     }
 
     @media (max-width: 670px) {
-      font-size: 11px;
+      font-size: 12px;
 
       td, th {
         &.hash {

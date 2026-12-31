@@ -136,7 +136,7 @@ import { WatchOnlyDiscoveryComponent } from '../accounts/watch-only-discovery.co
       }
       .selector:hover { background: var(--u-surface-raised, rgba(0,0,0,0.04)); }
       .accent { color: var(--u-brand, var(--u-primary, inherit)); }
-      .caret { font-size: 10px; opacity: 0.6; }
+      .caret { font-size: 12px; opacity: 0.6; }
       .selector-menu {
         position: absolute; top: calc(100% + 4px); left: 0; z-index: 30;
         min-width: 220px; background: var(--u-surface-raised);
@@ -169,8 +169,7 @@ import { WatchOnlyDiscoveryComponent } from '../accounts/watch-only-discovery.co
       .control[aria-pressed='true'] { border-color: var(--u-brand, var(--u-primary, inherit)); color: var(--u-brand, var(--u-primary, inherit)); }
       .refresh-strip {
         font-size: 12px; color: var(--u-fg-soft, inherit);
-        background: var(--u-partial-bg, rgba(180,120,0,0.06));
-        border-radius: 6px; padding: 4px 10px;
+         padding: 4px 0;
       }
       .shell-main { flex: 1; padding-top: 8px; }
       .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -34,14 +34,11 @@
 // stage, and a closing band.
 
 .cd-dot {
-  animation: cd-pulse 2s ease-in-out infinite;
   background: var(--u-state-proven);
   border-radius: 50%;
   height: 8px;
   width: 8px;
 }
-
-@keyframes cd-pulse { 50% { box-shadow: 0 0 0 5px var(--u-state-proven-surface); } }
 
 // The size of the number says it is the point of the tile; a line under it on
 // top of that reads as a mistake.
@@ -52,7 +49,7 @@
   color: inherit;
   display: inline-flex;
   gap: 8px;
-  justify-content: center;
+  justify-content: flex-start;
 
   &:hover, &:focus-visible { color: inherit; text-decoration: underline; }
 
@@ -67,12 +64,9 @@
 
 .cd-stats {
   --cd-number: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 20px;
-  box-shadow: var(--u-shadow-md);
+  border-top: 1px solid var(--u-border);
   display: grid;
-  gap: 1px;
+  gap: var(--u-space-3);
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   overflow: hidden;
@@ -81,14 +75,12 @@
 }
 
 .cd-stat {
-  padding: var(--u-space-4) var(--u-space-3);
+  padding: var(--u-space-3) 0;
   // The three numbers share a line even where one label takes two.
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  text-align: center;
-
-  + .cd-stat { border-left: 1px solid var(--u-divider); }
+  text-align: left;
 
   dt {
     color: var(--u-text-secondary);
@@ -112,7 +104,7 @@
   // The block height is the longest of the three, so on a phone it takes the
   // room the other two do not need, and the dot gives up its place.
   @media (max-width: 575.98px) {
-    padding: var(--u-space-3) var(--u-space-2);
+    padding: var(--u-space-2) 0;
 
     .cd-dot { display: none; }
   }
@@ -124,24 +116,17 @@
   border-radius: 6px;
   display: inline-block;
   height: 1.5rem;
-  justify-self: center;
+  justify-self: start;
   width: 4.5rem;
 }
 
 @keyframes cd-shimmer { 50% { opacity: .45; } }
 
 .cd-closing {
-  background:
-    radial-gradient(70% 120% at 50% 0%, color-mix(in srgb, var(--u-brand) 16%, transparent), transparent 70%),
-    var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 20px;
-  box-shadow: var(--u-shadow-md);
-  margin: var(--u-space-4) 0;
-  padding: var(--u-space-6) var(--u-space-4);
+  margin: var(--u-space-6) 0;
   text-align: center;
 
-  img { border-radius: 50%; box-shadow: var(--u-shadow-md); }
+  img { border-radius: 50%; }
 
   h2 {
     font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem);
@@ -151,36 +136,17 @@
   }
 
   p { color: var(--u-text-secondary); margin: 0 0 var(--u-space-4); }
-
-  @media (max-width: 575.98px) { padding: var(--u-space-5) var(--u-space-3); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cd-dot, .cd-skel { animation: none; }
+  .cd-skel { animation: none; }
 }
 
-// Live numbers projected into the dark showcase stage: glass, white type.
+// Live numbers under the stage title.
 .cd-livebar {
   margin-top: var(--u-space-5);
 
-  .cd-stats {
-    backdrop-filter: blur(10px);
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.14);
-    box-shadow: none;
-    color: #fff;
-    text-align: center;
-  }
-
-  .cd-stat {
-    padding: var(--u-space-3) var(--u-space-2);
-    + .cd-stat { border-left-color: rgba(255, 255, 255, 0.12); }
-    dt { color: rgba(255, 255, 255, 0.7); }
-    small { color: rgba(255, 255, 255, 0.66); }
-    strong { color: #fff; }
-  }
-
-  .cd-skel { background: rgba(255, 255, 255, 0.14); }
+  .cd-stats { border-top: 0; }
 }
 
 .chain-page-top { padding-top: var(--u-space-4); }

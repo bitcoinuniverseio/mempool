@@ -264,13 +264,11 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
       background-color: var(--u-brand, #c40059);
       color: #ffffff;
       font-weight: 500;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
     }
     .pqsb-card {
-      background: var(--u-surface-elevated, var(--bs-tertiary-bg, rgba(128, 128, 128, 0.06)));
-      border: 1px solid var(--u-border, rgba(128, 128, 128, 0.22));
-      border-radius: 0.75rem;
-      padding: 1rem 1.15rem;
+      border-top: 1px solid var(--u-border);
+      padding: 1rem 0;
     }
     .pqsb-accent {
       color: var(--u-brand, #c40059);
@@ -278,7 +276,7 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
     .pqsb-status-pill {
       display: inline-block;
       padding: 0.2rem 0.6rem;
-      border-radius: 999px;
+      border-radius: var(--u-radius-sm);
       font-size: 0.78rem;
       font-weight: 600;
     }
@@ -299,14 +297,14 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
     }
     .pqsb-layout-chip {
       padding: 0.15rem 0.5rem;
-      border-radius: 999px;
+      border-radius: var(--u-radius-sm);
       border: 1px solid var(--u-border, rgba(128, 128, 128, 0.25));
       font-size: 0.78rem;
     }
     .pqsb-filter-btn {
       min-height: 36px;
       padding: 0.3rem 0.75rem;
-      border-radius: 999px;
+      border-radius: var(--u-radius-sm);
       border: 1px solid var(--u-border, rgba(128, 128, 128, 0.28));
       background: transparent;
       color: inherit;

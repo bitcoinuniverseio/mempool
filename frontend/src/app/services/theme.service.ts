@@ -5,6 +5,19 @@ import { StorageService } from '@app/services/storage.service';
 import { StateService } from '@app/services/state.service';
 import { invalidateChartChrome } from '@app/shared/chart-theme';
 
+const THEME_KEY = 'theme-preference';
+
+/**
+ * The theme for a saved preference. 'light', 'dark' and 'contrast' are choices
+ * somebody made. Older versions saved 'default' on every first visit, so that
+ * value (like no value) means nobody chose yet: follow the device.
+ */
+export function themeForPreference(saved: string | null | undefined, deviceIsDark: boolean): string {
+  if (saved === 'dark' || saved === 'contrast') { return saved; }
+  if (saved === 'light') { return 'default'; }
+  return deviceIsDark ? 'dark' : 'default';
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -22,13 +35,7 @@ export class ThemeService {
     private storageService: StorageService,
     private stateService: StateService,
   ) {
-    let theme = this.stateService.env.customize?.theme || this.storageService.getValue('theme-preference') || 'default';
-    // theme preference must be a valid known public theme. 'default' is light,
-    // which lives on :root so it needs no stylesheet and cannot flash.
-    if (!this.stateService.env.customize?.theme && !ThemeService.PUBLIC_THEMES.includes(theme)) {
-      theme = 'default';
-      this.storageService.setValue('theme-preference', 'default');
-    }
+    const theme = this.stateService.env.customize?.theme || this.preferredTheme();
     this.themeState$ = new BehaviorSubject({ theme, loading: false });
     if (typeof document !== 'undefined') {
       this.style = document.getElementById('universe-theme-link') as HTMLLinkElement | null;
@@ -39,21 +46,44 @@ export class ThemeService {
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
       window.addEventListener('storage', (event: StorageEvent) => {
         if (this.stateService.env.customize?.theme) { return; }
-        if (event.key !== 'theme-preference') { return; }
-        const nextTheme = event.newValue && ThemeService.PUBLIC_THEMES.includes(event.newValue)
-          ? event.newValue
-          : 'default';
-        if (nextTheme !== this.theme) {
-          this.apply(nextTheme);
-        }
+        if (event.key !== THEME_KEY) { return; }
+        this.followPreference();
       });
+      // The device can switch at sunset while the page is open.
+      this.deviceDark()?.addEventListener?.('change', () => this.followPreference());
     }
+  }
+
+  private deviceDark(): MediaQueryList | null {
+    return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
+  }
+
+  private preferredTheme(): string {
+    return themeForPreference(this.storageService.getValue(THEME_KEY), !!this.deviceDark()?.matches);
+  }
+
+  private followPreference(): void {
+    if (this.stateService.env.customize?.theme) { return; }
+    const next = this.preferredTheme();
+    if (next !== this.theme) {
+      this.apply(next);
+    }
+  }
+
+  /** A choice made in the interface: kept, and stronger than the device setting. */
+  choose(theme: string): void {
+    if (!this.stateService.env.customize?.theme) {
+      this.storageService.setValue(THEME_KEY, theme === 'default' ? 'light' : theme);
+    }
+    this.apply(theme);
   }
 
   cycleTheme(): string {
     const idx = ThemeService.PUBLIC_THEMES.indexOf(this.theme);
     const next = ThemeService.PUBLIC_THEMES[(idx + 1) % ThemeService.PUBLIC_THEMES.length];
-    this.apply(next);
+    this.choose(next);
     return next;
   }
 
@@ -79,9 +109,6 @@ export class ThemeService {
         this.style.remove();
         this.style = null;
       }
-      if (!this.stateService.env.customize?.theme) {
-        this.storageService.setValue('theme-preference', theme);
-      }
       this.mempoolFeeColors = defaultMempoolFeeColors;
       invalidateChartChrome();
       this.themeState$.next({ theme, loading: false });
@@ -89,9 +116,6 @@ export class ThemeService {
     }
 
     // Load theme stylesheet
-    if (!this.stateService.env.customize?.theme) {
-      this.storageService.setValue('theme-preference', theme);
-    }
     this.themeState$.next({ theme, loading: true });
     try {
       if (!this.style) {

@@ -64,7 +64,7 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
   styles: [SNAPSHOT_STYLES, `
     details .field { margin-bottom: 16px; }
     .list { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; text-align: left; width: 100%; }
-    .list li { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: grid; gap: 12px; grid-template-columns: 24px 1fr; min-height: 48px; padding: 8px 14px; }
+    .list li { align-items: center; display: grid; gap: 12px; grid-template-columns: 24px 1fr; min-height: 48px; padding: 8px 0; }
   `],
 })
 export class BootstrapVerifyComponent implements OnInit, OnDestroy {

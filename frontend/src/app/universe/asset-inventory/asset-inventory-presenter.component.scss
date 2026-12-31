@@ -10,7 +10,7 @@
 .asset-inventory {
   @include u.universe-surface;
 
-  padding: 1rem;
+  padding: 1rem 0;
 }
 
 .inventory-header {
@@ -25,25 +25,10 @@
 }
 
 .status-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.1rem 0.5rem;
-  border-radius: var(--u-radius-sm);
-  border: 1px solid var(--u-state-neutral-border);
-  font-size: var(--u-text-xs);
-  font-weight: var(--u-weight-semibold);
+  color: var(--u-text-muted);
+  font-size: var(--u-text-sm);
 
-  &.status-complete {
-    color: var(--u-state-proven);
-    border-color: var(--u-state-proven-border);
-    background: var(--u-state-proven-surface);
-  }
-
-  &.status-partial {
-    color: var(--u-state-partial);
-    border-color: var(--u-state-partial-border);
-    background: var(--u-state-partial-surface);
-  }
+  &.status-partial { color: var(--u-state-partial); }
 }
 
 .panel.unavailable {
@@ -120,9 +105,8 @@
 }
 
 .asset-row {
-  border: 1px solid var(--u-divider);
-  border-radius: var(--u-radius-sm);
-  padding: 0.5rem 0.65rem;
+  border-top: 1px solid var(--u-border);
+  padding: 0.5rem 0;
   margin-bottom: 0.4rem;
 }
 
@@ -137,6 +121,7 @@
 }
 
 .asset-title { font-weight: 600; overflow-wrap: anywhere; }
+.held { margin-left: auto; text-align: right; }
 
 .facets {
   list-style: none;
@@ -183,11 +168,8 @@
 
 .block-effect,
 .rarity-chip {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  padding: 0 0.4rem;
-  border: 1px solid currentColor;
-  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .block-effect { color: var(--u-state-pending); }
@@ -220,7 +202,6 @@
 }
 
 @media (max-width: 575px) {
-  .asset-inventory { padding: 0.75rem; }
   .inventory-header .refresh { margin-left: 0; }
 }
 

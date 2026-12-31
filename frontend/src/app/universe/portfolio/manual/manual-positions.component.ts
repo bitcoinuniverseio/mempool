@@ -46,7 +46,7 @@ import { manualPositionError, manualPositionValue, type ManualPositionDraft } fr
     </section>
   `,
   styles: [`
-    .manual { border: 1px solid var(--u-separator, rgba(0,0,0,0.12)); border-radius: 12px; padding: 16px; }
+    .manual { border-top: 1px solid var(--u-border); padding: 16px 0; }
     h2 { font-size: 16px; margin: 0 0 8px; } .soft { color: var(--u-fg-soft, inherit); font-size: 13px; }
     .table-wrap { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--u-separator, rgba(0,0,0,0.12)); }

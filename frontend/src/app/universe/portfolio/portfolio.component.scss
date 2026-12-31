@@ -33,7 +33,7 @@
     display: inline-block;
     background: var(--u-surface-raised);
     border: 1px solid var(--u-border-strong);
-    border-radius: var(--u-radius-md);
+    border-radius: var(--u-radius-sm);
     color: var(--u-text-primary);
     font-size: var(--u-text-sm);
     padding: 0.15rem 0.6rem;
@@ -183,10 +183,8 @@
     display: flex;
     gap: 0.5rem;
     align-items: baseline;
-    background: var(--u-surface-raised);
-    border: 1px solid var(--u-border-strong);
-    border-radius: var(--u-radius-md);
-    padding: 0.35rem 0.7rem;
+    border-top: 1px solid var(--u-border);
+    padding: 0.35rem 0;
     font-size: var(--u-text-sm);
   }
 
@@ -202,10 +200,6 @@
 }
 
 .statement-row {
-  border: 1px solid var(--u-border-soft, var(--u-border-strong));
-  border-radius: var(--u-radius-md);
-  padding: 0.6rem 0.8rem;
-
   .statement-head {
     display: flex;
     flex-wrap: wrap;
@@ -237,7 +231,7 @@
 // tone is reinforcement.
 .state-chip {
   display: inline-block;
-  border-radius: var(--u-radius-md);
+  border-radius: var(--u-radius-sm);
   border: 1px solid var(--u-border-strong);
   padding: 0.1rem 0.5rem;
   font-size: var(--u-text-sm);
@@ -285,7 +279,7 @@
   .load-more {
     background: var(--u-surface-raised);
     border: 1px solid var(--u-border-strong);
-    border-radius: var(--u-radius-md);
+    border-radius: var(--u-radius-sm);
     color: var(--u-text-primary);
     font-size: var(--u-text-sm);
     padding: 0.5rem 1rem;
@@ -309,7 +303,7 @@
 .skeleton {
   .skeleton-bar {
     height: 1rem;
-    border-radius: var(--u-radius-md);
+    border-radius: 8px;
     background: var(--u-surface-raised);
     margin-top: 0.6rem;
 
@@ -405,7 +399,7 @@
 .watch-button {
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border-strong);
-  border-radius: var(--u-radius-md);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   font-size: var(--u-text-sm);
   padding: 0.4rem 0.9rem;
@@ -439,12 +433,8 @@
   }
 
   .label-group {
-    background: var(--u-surface-raised);
-    border: 1px solid var(--u-border-strong);
-    border-radius: var(--u-radius-md);
     color: var(--u-text-muted);
     font-size: var(--u-text-sm);
-    padding: 0.1rem 0.5rem;
   }
 }
 
@@ -462,7 +452,7 @@
   input[type='text'] {
     background: var(--u-surface-raised);
     border: 1px solid var(--u-border-strong);
-    border-radius: var(--u-radius-md);
+    border-radius: var(--u-radius-sm);
     color: var(--u-text-primary);
     padding: 0.45rem 0.6rem;
 
@@ -506,7 +496,7 @@
     height: 3rem;
     vertical-align: top;
     padding: 0.25rem 0.35rem;
-    border-radius: var(--u-radius-md);
+    border-radius: 8px;
     border: 1px solid transparent;
   }
 
@@ -558,10 +548,8 @@
 // Alerts sit above the summary because they are the reason somebody
 // came back to the page. Each kind carries a word as well as a tone.
 .alerts-panel {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border-strong);
-  border-radius: var(--u-radius-md);
-  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--u-border);
+  padding: 0.85rem 0;
   margin-bottom: 1rem;
 
   h2 {

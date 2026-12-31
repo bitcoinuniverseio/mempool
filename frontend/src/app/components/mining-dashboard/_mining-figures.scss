@@ -1,0 +1,31 @@
+// The figures under each heading of the mining page: a quiet label, the
+// number, and one line of context, on the same three columns everywhere.
+@mixin row($container) {
+  #{$container} {
+    display: grid;
+    gap: 0.75rem 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-height: 76px;
+
+    .item { min-width: 0; }
+
+    .card-title {
+      color: var(--u-text-secondary);
+      font-size: 0.8125rem;
+      font-weight: 400;
+      line-height: 1.25;
+      margin: 0 0 0.25rem;
+      overflow-wrap: break-word;
+    }
+
+    .card-text {
+      color: var(--u-text-primary);
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+      margin: 0;
+
+      @media (max-width: 430px) { font-size: 1.05rem; }
+    }
+  }
+}

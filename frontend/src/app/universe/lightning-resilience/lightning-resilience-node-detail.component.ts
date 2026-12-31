@@ -25,7 +25,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
     </div>
   `,
   styles: [`
-    article { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 12px; padding: 32px 16px; text-align: center; }
+    article { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 8px; display: flex; flex-direction: column; gap: 12px; padding: 32px 16px; text-align: center; }
     svg { max-width: 260px; width: 100%; }
     .line { stroke: var(--u-border-strong); stroke-width: 3; }
     .far circle { fill: var(--u-surface-inset); stroke: var(--u-text-muted); stroke-width: 2; }
@@ -37,7 +37,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
     .key { color: var(--u-text-secondary); overflow-wrap: anywhere; }
     .btn { min-height: 44px; min-width: 120px; }
     ul { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; list-style: none; margin: 0; padding: 0; }
-    li { background: var(--u-state-proven-surface); border-radius: 999px; padding: 6px 14px; }
+    li { }
     li.off { background: var(--u-surface-inset); }
   `],
 })

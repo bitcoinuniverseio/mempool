@@ -59,9 +59,9 @@ export const SHARED_WALLET_STYLES = `
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
   p { margin: 0; }
   .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin: 0; padding: 0; }
-  .panel { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; padding: 24px 16px; text-align: center; }
+  .panel { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; padding: 24px 0; text-align: center; }
   .picks { border: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(46%, 150px), 1fr)); margin: 0 0 16px; padding: 0; }
-  .pick { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: flex; flex-direction: column; font-weight: 700; justify-content: center; min-height: 64px; padding: 8px; }
+  .pick { align-items: center; background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: flex; flex-direction: column; font-weight: 700; justify-content: center; min-height: 64px; padding: 8px; }
   .pick small { font-size: 1rem; font-weight: 400; }
   .pick[aria-pressed=true] { background: var(--u-brand-subtle); border-color: var(--u-brand); }
   .pick:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }

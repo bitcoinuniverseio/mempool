@@ -34,7 +34,7 @@ import { LightOffComponent, serverGood, serverSays } from './light-client-look';
   styles: [`
     .back { align-items: center; display: inline-flex; font-weight: 600; gap: 6px; min-height: 44px; }
     .back svg { height: 20px; width: 20px; }
-    article { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 14px; margin-top: 8px; padding: 32px 16px; text-align: center; }
+    article { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 8px; display: flex; flex-direction: column; gap: 14px; margin-top: 8px; padding: 32px 16px; text-align: center; }
     svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
     .picture { color: var(--u-text-muted); max-width: clamp(380px, 36.1905vw, 532px); width: 100%; }
     .wire { stroke: var(--u-brand); }
@@ -46,7 +46,7 @@ import { LightOffComponent, serverGood, serverSays } from './light-client-look';
     .state.good span { background: var(--u-state-proven); }
     dl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0; max-width: clamp(720px, 63.0857vw, 972px); width: 100%; }
     @media (max-width: 575px) { dl { grid-template-columns: 1fr 1fr; } dl div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
-    dl div { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 14px; }
+    dl div { padding: 14px 0; }
     dt { color: var(--u-text-secondary); font-weight: 400; }
     dd { font-size: 1.2rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
     .btn { align-items: center; display: inline-flex; min-height: 48px; }

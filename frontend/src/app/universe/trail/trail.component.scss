@@ -28,24 +28,17 @@ li { align-items: center; display: flex; }
 
 .stop {
   align-items: center;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 999px;
   color: var(--u-text-primary);
   display: inline-flex;
   gap: 10px;
-  min-height: 48px;
-  padding: 5px 16px 5px 5px;
   text-decoration: none;
   transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
 
 a.stop:hover, a.stop:focus-visible {
   border-color: var(--u-brand);
-  box-shadow: 0 6px 18px -10px var(--u-brand);
   color: var(--u-text-primary);
   text-decoration: none;
-  transform: translateY(-1px);
 }
 
 .here .stop {
@@ -65,7 +58,7 @@ a.stop:hover, a.stop:focus-visible {
   overflow: hidden;
   width: 36px;
 
-  &.art { background: var(--u-surface-sunken, #222); border-radius: 10px; }
+  &.art { background: var(--u-surface-sunken, #222); border-radius: 8px; }
   img { height: 100%; object-fit: cover; width: 100%; }
 }
 
@@ -76,10 +69,8 @@ a.stop:hover, a.stop:focus-visible {
 
 small {
   color: var(--u-text-muted, var(--u-text-secondary));
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 b {
@@ -120,7 +111,7 @@ b {
   .stop { gap: 5px; min-height: 44px; padding: 4px 9px 4px 4px; }
   .ico { height: 30px; width: 30px; }
   b { font-size: 13px; }
-  small { font-size: 9.5px; letter-spacing: 0.02em; }
+  small { font-size: 12px; letter-spacing: 0.02em; }
   .link { margin: 0 1px; width: 8px; }
 }
 
@@ -134,7 +125,6 @@ b {
   .trail { margin: 0; }
 
   .stop {
-    backdrop-filter: blur(10px);
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.2);
     color: #fff;

@@ -100,10 +100,9 @@ import { TrackAddressComponent } from '@app/universe/track-address/track-address
     `
       .home { display: flex; justify-content: center; padding: 6vh 16px 24px; }
       .panel {
-        max-width: 460px; width: 100%; padding: 28px; border-radius: 14px;
-        background: var(--u-surface-raised);
+        max-width: 460px; width: 100%; padding: 28px 0; 
         color: var(--u-text-primary);
-        border: 1px solid var(--u-border);
+        border-top: 1px solid var(--u-border);
       }
       h1 { margin: 0 0 8px; font-size: 22px; color: var(--u-text-primary); }
       .intro {
@@ -116,7 +115,6 @@ import { TrackAddressComponent } from '@app/universe/track-address/track-address
       .perks { list-style: none; padding: 0; margin: 8px 0 20px; display: flex; flex-wrap: wrap; gap: 8px; }
       .perks li {
         display: inline-flex; align-items: center; gap: 8px; color: var(--u-text-primary); font-size: 14px;
-        padding: 4px 12px 4px 6px; border: 1px solid var(--u-border); border-radius: 999px; background: var(--u-surface-raised);
       }
       .perks li:first-child span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
       .perks li:first-child { padding-right: 6px; }
@@ -124,20 +122,15 @@ import { TrackAddressComponent } from '@app/universe/track-address/track-address
       .chains img { border-radius: 50%; border: 2px solid var(--u-surface-page); margin-left: -6px; }
       .chains img:first-child { margin-left: 0; }
       .perk-icon {
-        width: 26px; height: 26px; display: inline-grid; place-items: center; border-radius: 999px;
-        background: rgba(247,147,26,.14); color: #f7931a;
+        width: 26px; height: 26px; display: inline-grid; place-items: center; border-radius: var(--u-radius-sm);
+        color: var(--u-brand);
       }
       .preview {
-        margin: 0; padding: 20px; border-radius: 18px; border: 1px solid var(--u-border);
-        background: linear-gradient(160deg, rgba(247,147,26,.10), transparent 55%), var(--u-surface-raised);
-        box-shadow: 0 18px 48px rgba(0,0,0,.12);
-        transform: rotate(-1deg); transition: transform .25s ease;
+        margin: 0; padding: 0;
       }
-      .preview:hover { transform: rotate(0deg) translateY(-2px); }
       figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
       .sample-badge {
-        font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-        padding: 4px 10px; border-radius: 999px; border: 1px dashed var(--u-border-strong); color: var(--u-text-secondary);
+        font-size: 13px; font-weight: 400; color: var(--u-text-secondary);
       }
       .preview-total { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--u-text-primary); }
       .preview-total small { font-size: 13px; color: var(--u-text-secondary); font-weight: 600; }
@@ -155,22 +148,21 @@ import { TrackAddressComponent } from '@app/universe/track-address/track-address
       .intro-track ::ng-deep .track-hint { text-align: left; padding-left: 18px; }
       a.more-ways { border: 0; padding: 0 0 0 18px; min-height: 32px; color: var(--u-text-secondary); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
       a.more-ways:hover { color: var(--u-brand); transform: none; }
-      a { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--u-border-strong); color: var(--u-text-primary); min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; transition: transform .15s ease; }
-      a:hover { transform: translateY(-1px); text-decoration: none; }
-      a.primary { background: var(--u-brand); color: var(--u-brand-contrast); border: none; font-weight: 600; }
-      @media (prefers-reduced-motion: reduce) { .preview, a { transition: none; transform: none !important; } }
+      a { color: var(--u-text-primary); min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; transition: transform .15s ease; }
+      a:hover { text-decoration: none; }
+      a.primary { background: var(--u-brand); border-radius: var(--u-radius-md); padding: 0 18px; color: var(--u-brand-contrast); border: none; font-weight: 600; }
+      @media (prefers-reduced-motion: reduce) { a { transition: none; transform: none !important; } }
       label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 13px; color: var(--u-text-primary); }
       input { padding: 10px; border-radius: 8px; border: 1px solid var(--u-border-strong); background: var(--u-surface-page); color: var(--u-text-primary); min-height: 44px; }
       .error { color: #a02020; font-size: 13px; }
-      button.primary { background: var(--u-brand); color: var(--u-brand-contrast); border: none; padding: 10px 16px; border-radius: 9px; font-weight: 600; min-height: 44px; cursor: pointer; }
+      button.primary { background: var(--u-brand); color: var(--u-brand-contrast); border: none; padding: 10px 16px; border-radius: var(--u-radius-sm); font-weight: 600; min-height: 44px; cursor: pointer; }
       @media (max-width: 767px) {
         .intro { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-        .preview { transform: none; }
         .lede { font-size: 16px; }
       }
       @media (max-width: 599px) {
         .home { padding-top: 24px; }
-        .panel { padding: 22px; }
+        .panel { padding: 22px 0; }
         .actions { gap: 8px; margin-top: 14px; }
         a { padding-inline: 14px; }
       }

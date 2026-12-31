@@ -14,18 +14,18 @@ import { failureText } from '@app/universe/page-state/failure-text';
   selector: 'app-swaps-recover', standalone: true, imports: [CommonModule, RouterModule, FormsModule, SwapHeadComponent, SwapServicesComponent, SwapMarkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
-    .box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: grid; gap: 12px; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 20px 16px; }
+    .box { border-top: 1px solid var(--u-border); display: grid; gap: 12px; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 20px 0; }
     label { font-weight: 700; margin: 0 0 -6px; }
     .form-control { min-height: 48px; }
     form .btn { min-height: 52px; }
-    .wrong { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 12px 16px; }
+    .wrong { border-top: 1px solid var(--u-border); margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 12px 0; }
     .first { margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); }
     .or { font-size: 1.35rem; font-weight: 700; margin: 28px auto 12px; max-width: clamp(720px, 63.0857vw, 972px); }
     .answer { display: grid; gap: 1rem; }
     .say, .pay { align-items: center; display: flex; gap: 1rem; }
     .say h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }
     .say p { margin: 0; }
-    .pay { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 1rem; }
+    .pay { padding: 1rem 0; }
     .pay div { display: grid; min-width: 0; }
     .pay strong { font-size: 1.5rem; }
     .pay span { overflow-wrap: anywhere; }

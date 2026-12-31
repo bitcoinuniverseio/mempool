@@ -35,7 +35,7 @@ import { DLC_STYLES, DlcHeadComponent, DlcOffComponent, questionOf, signedSays }
   `,
   styles: [DLC_STYLES, `
     .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; list-style: none; margin: 0; padding: 0; }
-    .chips li { background: var(--u-surface-inset); border-radius: 999px; overflow-wrap: anywhere; padding: 8px 16px; }
+    .chips li { background: var(--u-surface-inset); border-radius: var(--u-radius-sm); overflow-wrap: anywhere; padding: 8px 16px; }
     .alarm { overflow-wrap: anywhere; }
   `],
 })

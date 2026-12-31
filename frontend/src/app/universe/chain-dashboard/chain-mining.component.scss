@@ -26,25 +26,21 @@
 
 .tiles {
   display: grid;
-  gap: var(--u-space-3);
+  gap: var(--u-space-5) var(--u-space-4);
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0 0 var(--u-space-3);
+  margin: var(--u-space-4) 0 var(--u-space-6);
 
   @media (min-width: 992px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .tile {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: 20px;
   min-width: 0;
-  padding: var(--u-space-4);
 
   dt {
     color: var(--u-text-secondary);
     font-size: var(--u-text-sm);
-    font-weight: 600;
-    margin-bottom: 6px;
+    font-weight: 400;
+    margin-bottom: 4px;
   }
 
   dd {
@@ -75,7 +71,7 @@
 
 .block-row {
   align-items: center;
-  border-radius: 12px;
+  border-radius: 8px;
   color: var(--u-text-primary);
   display: grid;
   gap: var(--u-space-3);
@@ -114,11 +110,13 @@
   .block-count { display: none; }
 }
 
+.block-count.unknown { visibility: hidden; }
+
 .miner-logo {
   align-items: center;
   background: #fff;
   border: 1px solid var(--u-border);
-  border-radius: 12px;
+  border-radius: 8px;
   color: #3b3340;
   display: flex;
   font-weight: 800;

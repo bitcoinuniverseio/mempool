@@ -29,7 +29,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
   `,
   styles: [`
     dl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin: 0 0 24px; }
-    dl div { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); padding: 16px; }
+    dl div { border-top: 1px solid var(--u-border); padding: 16px 0; }
     dt { color: var(--u-text-secondary); font-weight: 400; }
     dd { font-size: 1.75rem; font-weight: 700; margin: 0; }
     h2 { font-size: 1.35rem; font-weight: 700; }

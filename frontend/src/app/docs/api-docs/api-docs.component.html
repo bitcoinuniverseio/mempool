@@ -231,11 +231,11 @@
 </ng-container>
 
 <ng-template type="what-is-a-mempool">
-  <p>A mempool (short for "memory pool") is the queue of pending and unconfirmed transactions for a cryptocurrency network node. There is no one global mempool: every node on the network maintains its own mempool, so different nodes may hold different transactions in their mempools.</p>
+  <p i18n="@@faq.what-is-a-mempool.1">The waiting room for transactions that are not in a block yet. Each node keeps its own, so two nodes can show slightly different lists.</p>
 </ng-template>
 
 <ng-template type="what-is-a-mempool-explorer">
-  <p>A mempool explorer is a tool that enables you to view real-time and historical information about a node's mempool, visualize its transactions, and search and view those transactions.</p><p>This explorer visualizes a Bitcoin node's mempool as <b>projected blocks</b>: an estimate of how pending transactions would be arranged into the next blocks at current fee rates.</p><p>Projected blocks are on the left of the dotted white line, and confirmed blocks are on the right.</p>
+  <p i18n="@@faq.what-is-a-mempool-explorer.1">It shows waiting transactions grouped into the blocks we expect next. The line separates expected blocks from confirmed ones.</p>
   <div class="blockchain-wrapper" [dir]="timeLtr ? 'rtl' : 'ltr'" [class.time-ltr]="timeLtr">
     <div class="position-container">
       <span>
@@ -250,270 +250,152 @@
 </ng-template>
 
 <ng-template type="what-is-a-blockchain">
-  <p>A blockchain is a distributed ledger that records the transactions for a cryptocurrency network. Miners amend the blockchain ledger by mining new blocks.</p>
+  <p i18n="@@faq.what-is-a-blockchain.1">A shared public record of every transaction. Miners add to it one block at a time.</p>
 </ng-template>
 
 <ng-template type="what-is-a-block-explorer">
-  <p>A block explorer is a tool that enables you to explore real-time and historical information about the blockchain of a cryptocurrency. This includes data related to blocks, transactions, addresses, and more.</p>
+  <p i18n="@@faq.what-is-a-block-explorer.1">A search engine for a blockchain. Look up any block, transaction or address.</p>
 </ng-template>
 
 <ng-template type="what-is-mining">
-  <p>Mining is the process by which unconfirmed transactions in a mempool are confirmed into a block on a blockchain. Miners select unconfirmed transactions from their mempools and arrange them into a block such that they solve a particular math problem.<p>The first miner on the network to find a suitable block earns all the transaction fees from the transactions in that block. As a result, miners tend to prioritize transactions with higher transaction fees.</p>
+  <p i18n="@@faq.what-is-mining.1">Miners gather waiting transactions into a block and race to solve a hard puzzle. The first to solve it adds the block and earns the new coins and the fees.</p>
+  <p i18n="@@faq.what-is-mining.2">That is why transactions with higher fees usually go first.</p>
 </ng-template>
 
 <ng-template type="what-are-mining-pools">
-  Mining pools are groups of miners that combine their computational power in order to increase the probability of finding new blocks.
+  <p i18n="@@faq.what-are-mining-pools.1">Groups of miners who work together and share the rewards, so each one is paid more regularly.</p>
 </ng-template>
 
 <ng-template type="what-are-vb-wu">
-  <p>Virtual bytes (vB) and weight units (WU) are used to measure the size of transactions and blocks on the Bitcoin network.</p>
-  <p>A Bitcoin transaction's size in the blockchain is <i>not</i> determined how much bitcoin it transfers: instead, a transaction's size is determined by technical factors such as how many inputs and outputs it has, how many signatures it has, and the format it uses (legacy, SegWit, etc). Since space in the Bitcoin blockchain is limited, bigger transactions pay more in mining fees than smaller transactions.</p>
-  <p>Block sizes are limited to 4,000,000 WU (or 1,000,000 vB since 1 vB = 4 WU).</p>
-  <p>Transaction sizes and block sizes used to be measured in plain bytes, but virtual bytes and weight units were devised to maintain backward compatibility after the SegWit upgrade in 2017. See <a href="https://programmingbitcoin.com/understanding-segwit-block-size" target="_blank">this post</a> for more details.</p>
+  <p i18n="@@faq.what-are-vb-wu.1">They measure how much block space a transaction takes. 1 vB is 4 WU, and a block holds up to 4,000,000 WU.</p>
+  <p i18n="@@faq.what-are-vb-wu.2">Size depends on the number of inputs, outputs and signatures, not on the amount sent. Bigger transactions pay more.</p>
 </ng-template>
 
 <ng-template type="what-is-svb">
-  <p>The priority of a pending Bitcoin transaction is determined by its feerate. Feerates are measured in sat/vB.</p>
-  <p>Using a higher sat/vB feerate for a Bitcoin transaction will generally result in quicker confirmation than using a lower feerate. But feerates change all the time, so it's important to check suggested feerates right before making a transaction to <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="why-is-transaction-stuck-in-mempool">avoid it from getting stuck</a>.</p>
-  <p>There are feerate estimates on the top of <a [routerLink]="['/' | relativeUrl]">the main dashboard</a> you can use as a guide. See <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="looking-up-fee-estimates">this FAQ</a> for more on picking the right feerate.</p>
+  <p i18n="@@faq.what-is-svb.1">The fee rate: how many satoshis you pay for each virtual byte. A higher rate usually confirms sooner.</p>
+  <p i18n="@@faq.what-is-svb.2">Rates change all the time. Check the <a [routerLink]="['/' | relativeUrl]">current fees</a> before you send.</p>
 </ng-template>
 
 <ng-template type="why-is-transaction-stuck-in-mempool">
-  <p>If it's been a while and your transaction hasn't confirmed, your transaction is probably using a lower feerate relative to other transactions currently in the mempool. Depending on how you made your transaction, there may be <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="how-to-get-transaction-confirmed-quickly">ways to accelerate the process</a>.</p><p>There's no need to panic: a Bitcoin transaction will always either confirm completely (or not at all) at some point. As long as you have your transaction's ID, you can always see where your funds are.</p><p>This site only provides data about the Bitcoin network. To get help with a transaction, get in touch with the entity that helped make the transaction (wallet software, exchange company, etc).</p>
+  <p i18n="@@faq.why-is-transaction-stuck-in-mempool.1">Its fee rate is probably lower than what others are paying right now. It either confirms in full or not at all, so it can never be half done.</p>
+  <p i18n="@@faq.why-is-transaction-stuck-in-mempool.2">You can wait, or <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="how-to-get-transaction-confirmed-quickly">speed it up</a>.</p>
 </ng-template>
 
 <ng-template type="how-to-get-transaction-confirmed-quickly">
-  <p>To get your transaction confirmed quicker, you will need to increase its effective feerate.</p><p>If your transaction was created with RBF enabled, your stuck transaction can simply be replaced with a new one that has a higher fee. Otherwise, if you control any of the stuck transaction's outputs, you can use CPFP to increase your stuck transaction's effective feerate.</p><p>If you are not sure how to do RBF or CPFP, work with the tool you used to make the transaction (wallet software, exchange company, etc).</p>
+  <p i18n="@@faq.how-to-get-transaction-confirmed-quickly.1">Raise its fee in the wallet you sent it from:</p>
+  <ul>
+    <li i18n="@@faq.how-to-get-transaction-confirmed-quickly.2"><b>Replace it (RBF).</b> Send the same payment again with a higher fee.</li>
+    <li i18n="@@faq.how-to-get-transaction-confirmed-quickly.3"><b>Pull it along (CPFP).</b> Spend coins you received in it, with a high fee that covers both.</li>
+  </ul>
+  <p i18n="@@faq.how-to-get-transaction-confirmed-quickly.4">Not sure how? Ask your wallet or exchange.</p>
 </ng-template>
 
 <ng-template type="how-prevent-stuck-transaction">
-  <p>You must use an adequate transaction fee commensurate with how quickly you need the transaction to be confirmed. See Mempool's fee estimates on the <a [routerLink]="['/' | relativeUrl]">front page</a>.</p><p>Also consider using RBF (if your wallet supports it) so that you can bump the feerate on your transaction if it does end up getting stuck.</p>
+  <p i18n="@@faq.how-prevent-stuck-transaction.1">Check the <a [routerLink]="['/' | relativeUrl]">current fees</a> and pick the speed you need. If your wallet offers RBF, turn it on so you can raise the fee later.</p>
 </ng-template>
 
 <ng-template type="looking-up-transactions">
-  Search for the transaction ID in the search box at the top-right of this website.
+  <p i18n="@@faq.looking-up-transactions.1">Paste its transaction ID into the search box.</p>
 </ng-template>
 
 <ng-template type="looking-up-addresses">
-  Search for the address in the search box at the top-right of this website.
+  <p i18n="@@faq.looking-up-addresses.1">Paste the address into the search box.</p>
 </ng-template>
 
 <ng-template type="looking-up-blocks">
-  Search for the block number (or block hash) in the search box at the top-right of this website.
+  <p i18n="@@faq.looking-up-blocks.1">Type its number or paste its hash into the search box.</p>
 </ng-template>
 
 <ng-template type="looking-up-fee-estimates">
-  <p>See real-time fee estimates on <a [routerLink]="['/' | relativeUrl]">the main dashboard</a>.</p><p>Here is an overview of Mempool's feerate suggestions:</p><ul> <li><b>High Priority.</b> This figure is the median feerate of transactions in the <a [routerLink]="['/mempool-block/0' | relativeUrl]">first mempool block</a>. Consider using this feerate if you want confirmation as soon as possible.</li><li><b>Medium Priority.</b> This figure is the average of the median feerate of the <a [routerLink]="['/mempool-block/0' | relativeUrl]">first mempool block</a> and the median feerate of the <a [routerLink]="['/mempool-block/1' | relativeUrl]">second mempool block</a>.</li><li><b>Low Priority.</b> This figure is the average of the Medium Priority feerate and the median feerate of the <a [routerLink]="['/mempool-block/2' | relativeUrl]">third mempool block</a>. Consider using this feerate if you want confirmation soon but don't need it particularly quickly.</li><li><b>No Priority.</b> This figure is either 2x the minimum feerate, or the Low Priority feerate (whichever is lower). Consider using this feerate if you are in no rush and don't mind if confirmation takes a while.</li></ul><p>In all cases, the suggested feerate is adjusted lower if any of the mempool blocks involved in the calculation are not full (example: if there is only 1 mempool block that's less than half-full, Mempool will suggest a feerate of 1 sat/vB: not the median feerate of transactions in the block).</p><p>Mempool blocks use feerates, transaction sizes, and other metrics to <b>forecast</b> which transactions will be in future blocks. Actual blocks will turn out to be different: miners have their own views of the mempool, their own algorithms for determining which transactions to include in a block, etc.</p><p>Ultimately, the Bitcoin network is not perfectly predictable, so fee estimation cannot be perfectly precise.</p><p><b>Use Mempool's feerate suggestions as a guide, and understand that they do not guarantee transaction confirmation in any period of time.</b></p>
+  <p i18n="@@faq.looking-up-fee-estimates.1">They are on the <a [routerLink]="['/' | relativeUrl]">home page</a>. Pick by how long you can wait:</p>
+  <ul>
+    <li i18n="@@faq.looking-up-fee-estimates.2"><b>Next block:</b> the middle rate of the first expected block.</li>
+    <li i18n="@@faq.looking-up-fee-estimates.3"><b>About 30 min and about 1 hour:</b> lower rates, based on the blocks after it.</li>
+    <li i18n="@@faq.looking-up-fee-estimates.4"><b>Cheapest:</b> for when you are in no rush.</li>
+  </ul>
+  <p i18n="@@faq.looking-up-fee-estimates.5">These are estimates. No fee guarantees a time.</p>
 </ng-template>
 
 <ng-template type="looking-up-historical-trends">
-  See the <a [routerLink]="['/graphs' | relativeUrl]">graphs page</a> for aggregate trends over time: mempool size over time and incoming transaction velocity over time.
+  <p i18n="@@faq.looking-up-historical-trends.1">Open <a [routerLink]="['/graphs' | relativeUrl]">Charts</a> to see the mempool and transactions over time.</p>
 </ng-template>
 
 <ng-template type="what-is-full-mempool">
-  <p>When a Bitcoin transaction is made, it is stored in a Bitcoin node's mempool before it is confirmed into a block. When the rate of incoming transactions exceeds the rate transactions are confirmed, the mempool grows in size.</p><p>By default, Bitcoin Core allocates 300MB of memory for its mempool, so when a node's mempool grows big enough to use all 300MB of allocated memory, we say it's "full".</p><p>Once a node's mempool is using all of its allocated memory, it will start rejecting new transactions below a certain feerate threshold: so when this is the case, be extra sure to set a feerate that (at a minimum) exceeds that threshold. The current threshold feerate (and memory usage) are displayed right on Mempool's front page.</p>
+  <p i18n="@@faq.what-is-full-mempool.1">Most nodes keep up to 300 MB of waiting transactions. Past that they drop the cheapest ones and raise their minimum fee.</p>
+  <p i18n="@@faq.what-is-full-mempool.2">When it is full, pay more than the minimum fee shown on the <a [routerLink]="['/' | relativeUrl]">home page</a>.</p>
 </ng-template>
 
 <ng-template type="how-big-is-mempool-used-by-mempool-space">
-  <p>This explorer uses Bitcoin nodes operated by Bitcoin Universe to obtain data: some with the default 300MB mempool memory limit (call these Small Nodes) and others with a much larger mempool memory limit (call these Big Nodes).</p>
-  <p>Many nodes on the Bitcoin network are configured to run with the default 300MB mempool memory setting. When all 300MB of memory are used up, such nodes will reject transactions below a certain threshold feerate. Running Small Nodes shows what this threshold feerate is: the "Purging" feerate that shows on the front page when mempools are full, which you can use to be reasonably sure that your transaction will be widely propagated.</p>
-    <p>Big Node mempools are so big that they don't need to reject (or purge) transactions. Such nodes can report any pending transaction they have received, no matter how congested the mempool is and no matter how low the fee rate is.</p>
+  <p i18n="@@faq.how-big-is-mempool-used-by-mempool-space.1">Much larger than the usual 300 MB, so cheap transactions stay visible even when the network is busy. We also run nodes with the usual limit to know the lowest fee most nodes accept.</p>
 </ng-template>
 
 <ng-template type="what-is-memory-usage">
-  <p>Memory usage on the front page refers to the real-time amount of system memory used by a Bitcoin node's mempool. This memory usage number is always higher than the total size of all pending transactions in the mempool due to indexes, pointers, and other overhead used by Bitcoin Core for storage and processing.</p>
-  <p>This explorer shows the memory usage of a Bitcoin node with a very high mempool memory limit. When mempools fill up, that figure can go beyond 300MB. That is not a mistake: the figure is high because it's for a Bitcoin node that isn't rejecting (or evicting) transactions. Consider it to be another data point to give you an idea of how congested the mempool is relative to the default memory limit of 300MB.</p>
-  <p>A Bitcoin node running the default 300MB mempool memory limit, like most Raspberry Pi nodes, will never go past 300MB of memory usage.</p>
+  <p i18n="@@faq.what-is-memory-usage.1">The memory our node uses to hold waiting transactions. It is always more than their combined size, and it can pass 300 MB because our node has a higher limit.</p>
 </ng-template>
 
 <ng-template type="why-empty-blocks">
-  <p>When a new block is found, mining pools often send miners new block templates prior to fully validating the new block, often before they've even received the new block. During this time, it is not possible to select transactions for the next block as a pool isn't sure which transactions conflict with transactions already mined.</p><p>While empty blocks do not add additional transactions to the blockchain, they do contribute to the overall security of transactions already in the chain.</p>
+  <p i18n="@@faq.why-empty-blocks.1">Right after a block is found, pools start on the next one before they have checked which transactions are still waiting. If they find it in those first moments, it is empty. It still helps secure the chain.</p>
 </ng-template>
 
 <ng-template type="why-block-timestamps-dont-always-increase">
-  <p>Block validation rules do not strictly require that a block's timestamp be more recent than the timestamp of the block preceding it. Without a central authority, it's impossible to know what the exact correct time is. Instead, the Bitcoin protocol requires that a block's timestamp meet certain requirements. One of those requirements is that a block's timestamp cannot be older than the median timestamp of the 12 blocks that came before it. See more details <a href="https://en.bitcoin.it/wiki/Block_timestamp" target="_blank">here</a>.</p><p>As a result, timestamps are only accurate to within an hour or so, which sometimes results in blocks with timestamps that appear out of order.</p>
+  <p i18n="@@faq.why-block-timestamps-dont-always-increase.1">Miners set the time themselves. It only has to be later than the median of the last 11 blocks and at most two hours ahead, so two blocks can look out of order.</p>
 </ng-template>
 
 <ng-template type="why-dont-fee-ranges-match">
-  <p>Mempool aims to show you the <i>effective feerate</i> range for blocks: how much would you actually need to pay to get a transaction included in a block.</p>
-  <p>A transaction's effective feerate is not always the same as the feerate explicitly set for it. For example, if you see a 1 s/vb transaction in a block with a displayed feerate range of 5 s/vb to 72 s/vb, chances are that 1 s/vb transaction had a high-feerate child transaction that boosted its effective feerate to 5 s/vb or higher (this is how CPFP fee-bumping works). In such a case, it would be misleading to use 1 s/vb as the lower bound of the block's feerate range since it actually required more than 1 s/vb to confirm that transaction in that block.</p>
-  <p>You can find a transaction's feerate on its transaction details page. If the transaction has any CPFP relationships, the page will also show the transaction's effective feerate along with links to descendent and/or ancestor transactions.</p>
+  <p i18n="@@faq.why-dont-fee-ranges-match.1">We show the rate that was really needed to get in. A cheap transaction can get in because a later one paid extra for both (CPFP), so we count their combined rate.</p>
 </ng-template>
 
 <ng-template type="how-do-block-audits-work">
-  <p>A block audit visually compares Mempool's expected block to the actual block for a particular block height.</p>
-  <p>How is the expected block determined? Mempool monitors its view of the mempool and runs a re-implementation of Bitcoin Core's transaction selection algorithm to determine the transactions it expects to see in upcoming blocks (<a href="https://github.com/mempool/mempool/blob/master/backend/src/api/mempool-blocks.ts" target="_blank">source code here</a>). Since there is a continual flow of new transactions, this algorithm runs every 2 seconds, and as a result, you will see the transactions <a href="/mempool-block/0">projected to be in upcoming blocks</a> change in near real-time.</p>
-  <p>At the moment a new block is mined, Mempool saves a snapshot of its projected block template for the next block. We call this snapshot the <b>expected block</b> for the block height in question, and it serves as the basis for the block audit.</p>
-  <p>When details for an expected block and actual block are available, we can compare them. <b>The purpose of block audits is to deduce when miners intentionally include or exclude transactions from blocks they mine.</b> Since this information cannot be precisely known, Mempool uses a handful of heuristics to accomplish this.</p>
-  <p>Block audits highlight transactions in different colors to convey these heuristics:</p>
+  <p i18n="@@faq.how-do-block-audits-work.1">We compare the block we expected with the block that was mined. Differences can hint that a miner added or left out transactions on purpose. Colors show why:</p>
   <ul class="no-bull block-audit">
-    <li><span class="block-audit-highlight-color added">■</span><code>Added</code><p>A transaction is highlighted blue if it is not present in the expected block, present in the actual block, and also either:</p>
-    <ul>
-      <li>far out of the expected feerate range, meaning the miner may have intentionally prioritized the transaction</li>
-      <li>not in the mempool at all, meaning the miner may have accepted the transaction out-of-band</li>
-    </ul>
-    <p>Added transactions do not negatively affect <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="what-is-block-health">block health</a>.</p></li>
-    <li><span class="block-audit-highlight-color recent">■</span><code>Recently broadcasted</code><p>A transaction is highlighted dark pink if it is present in the expected block, not present in the actual block, and was first seen by Mempool's Bitcoin node within 3 minutes of the block being mined.</p><p>Due to network latency and other factors, it can take time for a miner's Bitcoin nodes to receive a transaction, so we do not assume a miner has intentionally excluded such a transaction from a block.</p><p>Recently-broadcasted transactions do not negatively affect <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="what-is-block-health">block health</a>.</p></li>
-    <li><span class="block-audit-highlight-color marginal">■</span><code>Marginal fee</code>
-    <p>A transaction is darkened if it is in the low end of the expected feerate range and missing in either the expected block or the actual block.</p><p>Such a transaction may have been displaced by an added transaction, or it may have been displaced by another transaction from the mempool that was also at the low end of the expected feerate range for the block. In either case, the deviation is not considered notable.</p>
-    <p>Marginal fee transactions do not negatively affect <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="what-is-block-health">block health</a>.</p></li>
-    <li><span class="block-audit-highlight-color removed">■</span><code>Removed</code><p>A transaction is highlighted bright pink if it is present in the expected block, not present in the actual block, and qualifies as neither recently-broadcasted nor marginal-fee. In other words, it has been in the mempool long enough to be widely propagated and has a feerate that is well within the range expected for the block. There is a chance such a transaction may have been intentionally excluded from the block.<p>Removed transactions do negatively affect <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="what-is-block-health">block health</a>.</p></li>
+    <li><span class="block-audit-highlight-color added">■</span>&ngsp;<span i18n="@@faq.how-do-block-audits-work.2"><b>Added.</b> In the block, but we did not expect it.</span></li>
+    <li><span class="block-audit-highlight-color recent">■</span>&ngsp;<span i18n="@@faq.how-do-block-audits-work.3"><b>Recently broadcasted.</b> Seen under 3 minutes before the block, so the miner may not have had it.</span></li>
+    <li><span class="block-audit-highlight-color marginal">■</span>&ngsp;<span i18n="@@faq.how-do-block-audits-work.4"><b>Marginal fee.</b> Its fee was on the edge, so either result is normal.</span></li>
+    <li><span class="block-audit-highlight-color removed">■</span>&ngsp;<span i18n="@@faq.how-do-block-audits-work.5"><b>Removed.</b> Expected with a good fee, but missing. The miner may have left it out on purpose.</span></li>
   </ul>
-  <p>See how results of the block audit are used to devise the block health score <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="what-is-block-health">below</a>.</p>
-    <p class='note'>This feature has high resource and availability requirements and may not be enabled on every instance.</p>
+  <p i18n="@@faq.how-do-block-audits-work.6">Only removed transactions lower <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="what-is-block-health">block health</a>.</p>
 </ng-template>
 
 <ng-template type="what-is-block-health">
-  <p>Block health is a measure of how many transactions appear to be intentionally excluded from a block: a block without any transactions that appear intentionally excluded will have 100% health, while a block with 1 or more transactions that appear intentionally excluded will have sub-100% health.</p>
-  <p>How is it calculated? Let <span class='math'>s<sub>expected</sub></span> be the set of all transactions in Mempool's expected block and let <span class='math'>s<sub>actual</sub></span> be the set of all transactions in the actual block. Then let <span class='math'>n</span> be the number of all transactions in both <span class='math'>s<sub>expected</sub></span> and <span class='math'>s<sub>actual</sub></span>.</p>
-  <p>Furthermore, let <span class='math'>r</span> be the number of transactions Mempool deduces were <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="how-do-block-audits-work">intentionally excluded</a> from <span class='math'>s<sub>actual</sub></span>.</p>
-  <p>Block health is calculated as <span class='math'>n / ( n + r</span> ).</p>
-  <p>The number of transactions appearing in both <span class='math'>s<sub>expected</sub></span> and <span class='math'>s<sub>actual</sub></span> is used (instead of a block's full transaction count) in order to minimize chances that block health is inadvertently impacted by transactions that were most likely not intentionally excluded:</p>
-  <ul>
-    <li>recently-broadcast transactions, since the miner may simply not have received them</li>
-    <li>certain low-feerate transactions, since the miner may have opted to replace them with more profitable out-of-band transactions</li>
-  </ul>
-  <p>As a result, block health is <i>not</i> intended to be a measure of how closely an expected block resembles an actual block. The actual block can be vastly different from the expected block, but if no transactions appear to be intentionally excluded, it will have a high health rating (<a [routerLink]="['/block/0000000000000000000515e202c8ae73c8155fc472422d7593af87aa74f2cf3d']">extreme example</a>).</p>
-  <p>See more context in our FAQ on <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="how-do-block-audits-work">block audits</a>.</p>
-    <p class='note'>This feature has high resource and availability requirements and may not be enabled on every instance.</p>
+  <p i18n="@@faq.what-is-block-health.1">How complete a block is. 100% means nothing seems to have been left out on purpose.</p>
+  <p i18n="@@faq.what-is-block-health.2">We divide the expected transactions that made it in by that number plus the <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="how-do-block-audits-work">removed</a> ones. Very new and marginal transactions do not count against it.</p>
 </ng-template>
 
-<ng-template type="how-do-mempool-goggles-work">
-  <p>Universe Lens is a set of filters that can be applied to the <a [routerLink]="['/mempool-block/0' | relativeUrl]">mempool block visualizations</a> to highlight different types of transactions.</p>
-  <p>There are currently 25 different Universe Lens filters, grouped into six categories:</p>
-  <dl>
-    <dt>Features</dt>
-    <dd>
-      <dl>
-        <dt>RBF enabled</dt>
-        <dd>The transaction opts-in to BIP-125 replaceability.</dd>
-        <dt>RBF disabled</dt>
-        <dd>The transaction does not opt-in to BIP-125 replaceability.</dd>
-        <dt>Version 1</dt>
-        <dd>The default version for most transactions.</dd>
-        <dt>Version 2</dt>
-        <dd>Required for transactions which use OP_CHECKSEQUENCEVERIFY relative timelocks.</dd>
-      </dl>
-    </dd>
-
-    <dt>Address Types</dt>
-    <dd>
-      <dl>
-        <dt>P2PK</dt>
-        <dd>Pay-to-public-key. A legacy output format most commonly found in old coinbase transactions.</dd>
-        <dt>Bare multisig</dt>
-        <dd>A legacy form of multisig, most commonly used for data embedding schemes (see also "Fake pubkey").</dd>
-        <dt>P2PKH</dt>
-        <dd>Pay-to-public-key-hash. A legacy address type that locks outputs to a public key.</dd>
-        <dt>P2SH</dt>
-        <dd>Pay-to-script-hash. A legacy address type that locks outputs to a <em>redeem script</em>.</dd>
-        <dt>P2WPKH</dt>
-        <dd>Pay-to-witness-public-key-hash. The SegWit version of P2PKH.</dd>
-        <dt>P2WSH</dt>
-        <dd>Pay-to-witness-script-hash. The SegWit version of P2SH.</dd>
-        <dt>Taproot</dt>
-        <dd>Addresses using the SegWit V1 format added in the Taproot upgrade.</dd>
-      </dl>
-    </dd>
-
-    <dt>Behavior</dt>
-    <dd>
-      <dl>
-        <dt>Paid for by child</dt>
-        <dd>The transaction's effective fee rate has been increased by a higher rate CPFP child.</dd>
-        <dt>Pays for parent</dt>
-        <dd>The transaction bumps the effective fee rate of a lower rate CPFP ancestor.</dd>
-        <dt>Replacement</dt>
-        <dd>The transaction replaced a prior version via RBF.</dd>
-      </dl>
-    </dd>
-
-    <dt>Data</dt>
-    <dd>
-      Different methods of embedding arbitrary data in a Bitcoin transaction.
-      <dl>
-        <dt>OP_RETURN</dt>
-        <dt>Fake pubkey</dt>
-        <dd>Data may be embedded in an invalid public key in a P2PK or Bare multisig output. This is a heuristic filter and can be prone to false positives and false negatives.</dd>
-        <dt>Inscription</dt>
-        <dd>Data is embedded in the witness script of a taproot input.</dd>
-      </dl>
-    </dd>
-
-    <dt>Heuristics</dt>
-    <dd>
-      These filters match common types of transactions according to subjective criteria.
-      <dl>
-        <dt>Coinjoin</dt>
-        <dd>A type of collaborative privacy-improving transaction.</dd>
-        <dt>Consolidation</dt>
-        <dd>The transaction condenses many inputs into a few outputs.</dd>
-        <dt>Batch payment</dt>
-        <dd>The transaction sends coins from a few inputs to many outputs.</dd>
-      </dl>
-    </dd>
-
-    <dt>Sighash Flags</dt>
-    <dd>
-      Different ways of signing inputs to Bitcoin transactions. Note that selecting multiple sighash filters will highlight transactions in which each sighash flag is used, but not necessarily in the same input.
-      <dl>
-        <dt>sighash_all</dt>
-        <dt>sighash_none</dt>
-        <dt>sighash_single</dt>
-        <dt>sighash_default</dt>
-        <dt>sighash_anyonecanpay</dt>
-      </dl>
-    </dd>
-  </dl>
+<ng-template type="how-do-mempool-lens-work">
+  <p i18n="@@faq.how-do-mempool-lens-work.1">Open a <a [routerLink]="['/mempool-block/0' | relativeUrl]">block</a>, tap the lens and pick filters. Matching transactions light up. The less obvious filters:</p>
+  <ul>
+    <li i18n="@@faq.how-do-mempool-lens-work.2"><b>RBF enabled:</b> the sender can still raise the fee.</li>
+    <li i18n="@@faq.how-do-mempool-lens-work.3"><b>Replacement:</b> took the place of an earlier version.</li>
+    <li i18n="@@faq.how-do-mempool-lens-work.4"><b>Paid for by child:</b> a later transaction paid extra to speed it up.</li>
+    <li i18n="@@faq.how-do-mempool-lens-work.5"><b>Pays for parent:</b> pays extra to speed up an earlier one.</li>
+    <li i18n="@@faq.how-do-mempool-lens-work.6"><b>Fake pubkey:</b> data hidden inside an address key. This is a best guess.</li>
+    <li i18n="@@faq.how-do-mempool-lens-work.7"><b>Coinjoin:</b> several people mix coins for privacy.</li>
+    <li i18n="@@faq.how-do-mempool-lens-work.8"><b>Consolidation:</b> many small coins joined into a few.</li>
+    <li i18n="@@faq.how-do-mempool-lens-work.9"><b>Batch payment:</b> one transaction that pays many people.</li>
+  </ul>
 </ng-template>
 
 <ng-template type="what-are-sigops">
-  <p>A "sigop" is a way of accounting for the cost of "signature operations" in Bitcoin script, like <code>OP_CHECKSIG</code>, <code>OP_CHECKSIGVERIFY</code>, <code>OP_CHECKMULTISIG</code> and <code>OP_CHECKMULTISIGVERIFY</code></p>
-  <p>These signature operations incur different costs depending on whether they are single or multi-sig operations, and on where they appear in a Bitcoin transaction.</p>
-  <p>By consensus, each Bitcoin block is permitted to include a maximum of 80,000 sigops.</p>
+  <p i18n="@@faq.what-are-sigops.1">Signature checks. Every node must run them, so each block may hold 80,000 at most.</p>
 </ng-template>
 
 <ng-template type="what-is-adjusted-vsize">
-  <p>Bitcoin blocks have two independent consensus-enforced resource constraints - a 4MWU weight limit, and the 80,000 sigop limit.</p>
-  <p>Most transactions use more of the weight limit than the sigop limit. However, some transactions use a disproportionate number of sigops compared to their weight.</p>
-  <p>To account for this, Bitcoin Core calculates and uses an "adjusted vsize" equal 5 times the number of sigops, or the unadjusted vsize, whichever is larger.</p>
-  <p>Then, during block template construction, Bitcoin Core selects transactions in descending order of fee rate measured in satoshis per <i>adjusted vsize</i></p>
-  <p>Effective fee rates for unconfirmed transactions are measured in terms of satoshis per adjusted vsize, after accounting for CPFP relationships and other dependencies.</p>
+  <p i18n="@@faq.what-is-adjusted-vsize.1">A transaction with many <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="what-are-sigops">signature checks</a> uses up a block faster than its size suggests. Its adjusted size is its normal size or 5 times its sigops, whichever is larger. Fee rates use this number.</p>
 </ng-template>
 
 <ng-template type="why-do-the-projected-block-fee-ranges-overlap">
-  <p>The projected mempool blocks represent what we expect the next blocks would look like if they were mined right now, and so each projected block follows all of the same rules and constraints as real mined blocks.</p>
-  <p>Those constraints can sometimes cause transactions with lower fee rates to be included "ahead" of transactions with higher rates.</p>
-  <p>For example, if one projected block has a very small amount of space left, it might be able to fit one more tiny low fee rate transaction, while larger higher fee rate transactions have to wait for the following block.</p>
-  <p>A similar effect can occur when there are a large number of transactions with very many sigops. In that scenario, each projected block can only include up to 80,000 sigops worth of transactions, after which the remaining space can only be filled by potentially much lower fee transactions with zero sigops.</p>
-  <p>In extreme cases this can produce several projected blocks in a row with overlapping fee ranges, as a result of each projected block containing both high-feerate high-sigop transactions and lower feerate zero-sigop transactions.</p>
+  <p i18n="@@faq.why-do-the-projected-block-fee-ranges-overlap.1">The last gap in a block may only fit a small, cheaper transaction, while a bigger one that pays more waits for the next block. Blocks that reach the <a [routerLink]="['/docs/faq' | relativeUrl]" fragment="what-are-sigops">sigop limit</a> also fill up with cheaper transactions.</p>
 </ng-template>
 
 <ng-template type="who-runs-this-website">
-  This website is Universe Explorer, an independent instance of the AGPL-licensed Mempool Open Source Project codebase, operated for the Bitcoin Universe ecosystem. It is not affiliated with or endorsed by mempool.space.
-</ng-template>
-
-<ng-template type="host-my-own-instance-raspberry-pi">
-  We support one-click installation on a number of Raspberry Pi full-node distros including Umbrel, RaspiBlitz, MyNode, RoninDojo, and StartOS.
-</ng-template>
-
-<ng-template type="host-my-own-instance-server">
-  <p>You can install this explorer on your own server. It expects advanced sysadmin skills, since you configure every component yourself. The repository ships Docker images and deployment notes.</p>
-  <p>For casual users, we strongly suggest installing Mempool using one of the <a href="https://github.com/mempool/mempool#one-click-installation" target="_blank">1-click install methods</a>.</p>
-</ng-template>
-
-<ng-template type="install-mempool-with-docker">
-  Yes, we publish Docker images (or you can build your own). Check out <a href="https://github.com/mempool/mempool/tree/master/docker" target="_blank">the documentation</a> for details.
+  <p i18n="@@faq.who-runs-this-website.1">Bitcoin Universe. It is an independent site built on the open source Mempool project (AGPL license), not affiliated with or endorsed by that project.</p>
 </ng-template>
 
 <ng-template type="address-lookup-issues">
-  <p>Two very different things can go wrong on an address page, and the page tells you which one it is. They used to look the same, and that was a bug in this explorer rather than anything to do with your address.</p>
-  <h4>The address index is unavailable or still catching up</h4>
-  <p>Address balances, history and unspent outputs are answered by a Bitcoin address index that Universe runs on its own hardware, alongside its own Bitcoin Core node. Nothing about an address page is fetched from a third party.</p>
-  <p>While that index is restarting, rebuilding, or still catching up with the chain, address pages say so, and say how far through the chain the index has got. That is a statement about our infrastructure. Your address is fine, the page will work again on its own, and nothing about your balance has changed.</p>
-  <h4>The address has more history than one lookup can return</h4>
-  <p>A small number of addresses on Bitcoin have millions of transactions. Handing an entire history like that to a browser in one response would be slow for you and expensive for everybody else, so the index answers a bounded page at a time and the explorer loads more as you scroll.</p>
-  <p>Above a configured limit, a single lookup is refused outright rather than attempted. When that happens the page says the address has more history than a lookup can return. That one is genuinely about the address, and it is the only case where that is true.</p>
-  <h4>The address is not valid</h4>
-  <p>A mistyped or truncated address fails its own checksum and is not an address at all. The page says exactly that rather than trying to look it up.</p>
+  <p i18n="@@faq.address-lookup-issues.1">The page tells you which one it is. Your coins are not affected.</p>
+  <ul>
+    <li i18n="@@faq.address-lookup-issues.2"><b>Still catching up.</b> Our address data is updating. The page works again by itself.</li>
+    <li i18n="@@faq.address-lookup-issues.3"><b>Too much history.</b> A few addresses have millions of transactions, more than one lookup can return.</li>
+    <li i18n="@@faq.address-lookup-issues.4"><b>Not a valid address.</b> Check for a typo or a missing character.</li>
+  </ul>
 </ng-template>
