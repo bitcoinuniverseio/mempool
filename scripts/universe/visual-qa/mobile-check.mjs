@@ -618,6 +618,8 @@ async function mobileProbe(floors) {
   if (reachedEnd && barIsFixed && barRect) {
     const candidates = document.querySelectorAll('main a[href], main button, main td, main p, main h2, main h3');
     for (const el of candidates) {
+      // What a closed <details> holds has a place in current browsers, but nobody sees it.
+      if (el.checkVisibility?.() === false) continue;
       const rect = el.getBoundingClientRect();
       if (rect.height === 0 || rect.width === 0) continue;
       if (rect.top >= window.innerHeight || rect.bottom <= 0) continue;

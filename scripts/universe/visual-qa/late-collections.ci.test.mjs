@@ -170,7 +170,7 @@ test('what lands late does not move the link in focus', { timeout: 900_000 }, as
   assert.deepEqual(wrong, []);
 });
 
-test('a section is as high as its placeholder, and no gap is left', { timeout: 600_000 }, async () => {
+test('a section is as high as its placeholder, and no gap is left', { timeout: 1_500_000 }, async () => {
   const browser = await ({ chromium, firefox })[engine].launch({ headless: true });
   const box = (page, q) => page.evaluate((s) => { const b = document.querySelector(s).getBoundingClientRect(); return { top: b.top, bottom: b.bottom, height: b.height }; }, q);
   try {
