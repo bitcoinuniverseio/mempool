@@ -48,7 +48,7 @@ const btc = (sats: bigint): number => Number(sats) / 1e8;
     </section>
   `,
   styles: [`
-    .made, .eras { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(760px, 66.5905vw, 1026px); padding: 24px 16px; }
+    .made, .eras { border-top: 1px solid var(--u-border); color: var(--u-text-primary); margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(760px, 66.5905vw, 1026px); padding: 24px 0; }
     .made { align-items: center; display: flex; flex-wrap: wrap; gap: 24px 40px; justify-content: center; text-align: center; }
     .ring svg { display: block; width: 190px; }
     circle { fill: none; stroke: var(--u-surface-inset); stroke-width: 16; }

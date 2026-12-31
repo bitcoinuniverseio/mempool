@@ -85,8 +85,8 @@ either one closer fails the build.
 | `--u-brand-contrast` | `#ffffff` | `#2a0a18` | The foreground every brand fill declares. |
 | `--u-brand-accent` | `#ff0066` | `#ff2a85` | The identity anchor. Borders, rings, rules, display type. |
 | `--u-brand-subtle` | `#fde9f1` | `#2e1226` | Brand-tinted surface. |
-| `--u-magenta` | `#a3006b` | `#ff6fd0` | Second stop of the house sweep. |
-| `--u-fuchsia` | `#8b2fb5` | `#d98cf5` | Third stop of the house sweep. |
+| `--u-magenta` | `#a3006b` | `#ff6fd0` | A second brand hue, for charts and marks. |
+| `--u-fuchsia` | `#8b2fb5` | `#d98cf5` | A third brand hue, for charts and marks. |
 | `--u-lavender` | `#5b2fa6` | `#c4a7ff` | The secondary accent, and the focus ring. |
 | `--u-chrome` | `#6b6280` | `#b9bed6` | Metal, as readable ink. |
 | `--u-chrome-rim` | `#c9cddf` | `#4a4560` | Metal, as a hairline. Carries no text. |
@@ -103,29 +103,20 @@ measures 3.85:1 and misses AA. That is the entire reason `--u-brand` and
 Every strong fill declares what goes on it. A component never guesses.
 
 ```scss
-background-image: var(--u-gloss), var(--u-gradient-brand);
+background: var(--u-brand);
 color: var(--u-brand-contrast);
 ```
 
-`check-palettes.mjs` measures that foreground against **every stop** of the
-gradient, **through** the gloss layer. That check is not decorative: a 0.24
-gloss put a white label at 4.06:1 on the violet end of the sweep, which is why
-the gloss is 0.16.
+`check-palettes.mjs` measures that foreground against the fill, its hover and
+its pressed value, in every theme.
 
-### Gloss, glow, and the sweep
+### Plain by default
 
-Three finishes, and a rule for each.
-
-| Token | What it is | Where it is allowed |
-|---|---|---|
-| `--u-gradient-brand` | hot pink to magenta to fuchsia | The mark, the primary action, live surfaces |
-| `--u-gloss` | a top specular highlight | Filled brand controls only |
-| `--u-glow-brand` | a soft brand shadow | The primary action, and singleton surfaces |
-| `--u-gradient-chrome` | pearl to chrome to steel | Metallic frames, never behind body text |
-| `--u-gradient-pride` | a refined spectrum | At most one rule per screen, never a fill |
-
-The pride rule is a rule, not a wash. It appears as a hairline under a single
-divider and nowhere else. Applied broadly it stops meaning anything.
+There is no gloss, glow, gradient text, pill, badge or framed card in this
+product. A fill is one solid colour. A section is a hairline and its content,
+level with the page. A status is a word in the ink of its state. Art, logos,
+charts and the block cubes are the only things that carry their own look, and
+only a layer that really floats (a menu, a dialog) has a surface and a shadow.
 
 ### Surfaces
 

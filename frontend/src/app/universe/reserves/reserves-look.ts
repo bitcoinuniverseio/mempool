@@ -100,10 +100,10 @@ export class ReserveBarsComponent {
   `,
   styles: [`
     ul { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); list-style: none; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(960px, 84.1143vw, 1296px); padding: 0; }
-    li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 18px; max-width: 520px; padding: 20px 16px 12px; width: 100%; justify-self: center; }
+    li { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: grid; gap: 18px; max-width: 520px; padding: 20px 0 12px; width: 100%; justify-self: center; }
     .who { align-items: center; display: flex; gap: 12px; min-width: 0; }
     .who > span:last-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
-    .face { background: var(--u-brand-subtle); border-radius: 14px; color: var(--u-brand); display: grid; flex: none; font-size: 1.4rem; font-weight: 700; height: 48px; place-items: center; width: 48px; }
+    .face { background: var(--u-brand-subtle); border-radius: 8px; color: var(--u-brand); display: grid; flex: none; font-size: 1.4rem; font-weight: 700; height: 48px; place-items: center; width: 48px; }
     b { font-size: 1.2rem; }
     small { color: var(--u-text-secondary); font-size: 1rem; }
     a { align-items: center; color: var(--u-text-primary); display: inline-flex; font-weight: 600; min-height: 44px; text-decoration: underline; }
@@ -117,13 +117,13 @@ export class ReserveCompaniesComponent {
 export const RESERVES_STYLES = `
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
   p { margin: 0; }
-  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
+  .panel { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 0; text-align: center; }
   .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; }
   .btn + .btn { margin-left: 0; }
   .none { color: var(--u-text-secondary); margin: 8px 0 24px; text-align: center; }
   .u-sample-badge { align-self: center; }
   .checks { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; text-align: left; width: 100%; }
-  .checks li { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: flex; font-weight: 600; gap: 12px; min-height: 56px; padding: 12px 14px; }
+  .checks li { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-sm); display: flex; font-weight: 600; gap: 12px; min-height: 56px; padding: 12px 14px; }
   .checks li::before { border: 2px solid currentColor; border-radius: 50%; content: '?'; display: grid; flex: none; height: 28px; line-height: 1; place-items: center; width: 28px; }
   .checks li.good::before { content: '\\2713'; }
   .checks li.bad::before { content: '!'; }

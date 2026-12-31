@@ -65,9 +65,9 @@
 
 .panel {
   @include u.universe-surface;
-  padding: 1.25rem;
+  padding: 1.25rem 0;
   margin-bottom: 1rem;
-  border-radius: var(--u-radius-md, 5px);
+  
 
   h2 {
     font-size: 1.15rem;
@@ -92,16 +92,13 @@
 
 .metric-card {
   @include u.universe-surface;
-  padding: 1rem;
-  border-radius: var(--u-radius-md, 5px);
+  padding: 1rem 0;
   display: flex;
   flex-direction: column;
 
   .metric-label {
     font-size: 0.8rem;
     color: var(--u-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     margin-bottom: 0.35rem;
   }
 
@@ -135,9 +132,7 @@
   th {
     color: var(--u-text-muted);
     font-weight: 500;
-    text-transform: uppercase;
     font-size: 0.75rem;
-    letter-spacing: 0.04em;
   }
 
   tr:hover td {
@@ -199,10 +194,8 @@
         margin-bottom: 0.15rem;
         color: var(--u-text-muted);
         font-family: inherit;
-        font-size: 0.72rem;
+        font-size: 0.75rem;
         font-weight: 500;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
       }
     }
   }
@@ -245,10 +238,8 @@
         margin-bottom: 0.2rem;
         color: var(--u-text-muted);
         font-family: inherit;
-        font-size: 0.72rem;
+        font-size: 0.75rem;
         font-weight: 500;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
       }
     }
   }
@@ -260,7 +251,6 @@
   font-size: 0.75rem;
   font-weight: 600;
   border-radius: var(--u-radius-sm, 3px);
-  text-transform: uppercase;
 
   &.badge-success {
     background: var(--u-surface-hover);

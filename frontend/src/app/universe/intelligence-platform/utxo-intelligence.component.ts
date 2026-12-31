@@ -79,7 +79,7 @@ import { UtxoEvidenceService,UtxoEvidence } from '../utxo-set/utxo-evidence.serv
     .flow li { display: grid; gap: 4px; }
     .flow a { align-items: center; display: inline-flex; font-weight: 700; justify-self: start; min-height: 44px; }
     .flow li > span { align-items: center; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) 4.5rem; }
-    .flow i { border-radius: 999px; height: 14px; min-width: 3px; }
+    .flow i { border-radius: var(--u-radius-sm); height: 14px; min-width: 3px; }
     .flow b { font-variant-numeric: tabular-nums; text-align: right; }
   `],
 })

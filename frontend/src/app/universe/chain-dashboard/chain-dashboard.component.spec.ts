@@ -9,7 +9,7 @@ const template = readFileSync(
 describe('chain dashboard template', () => {
   it('opens with the chain showcase stage, then the block cubes, then the showcase sections', () => {
     // The owner asked for the block cubes directly under the first banner on
-    // every network: stage (logo orbit and live bar) first, cubes next.
+    // every network: stage (logo and live bar) first, cubes next.
     const stage = template.indexOf('<app-chain-showcase [chain]="chain" part="stage">');
     const timeline = template.indexOf('class="panel timeline-panel"');
     const sections = template.indexOf('<app-chain-showcase [chain]="chain" part="sections">');

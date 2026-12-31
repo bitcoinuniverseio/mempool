@@ -111,25 +111,29 @@
 
   // --- Cards -----------------------------------------------------------------
 
+  // A card is a section of the page: a rule above it and its content, level
+  // with everything around it.
   .card {
-    background-color: var(--u-surface-raised);
-    border: 1px solid var(--u-border);
-    border-radius: var(--u-radius-lg);
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    border-top: 1px solid var(--u-border);
     color: var(--u-text-primary);
   }
 
-  .card > .card-header:first-child { border-radius: calc(var(--u-radius-lg) - 1px) calc(var(--u-radius-lg) - 1px) 0 0; }
+  .card-body { padding: 1rem 0; }
 
   .card-header,
   .card-footer {
-    background-color: var(--u-surface-sunken);
+    background-color: transparent;
     border-color: var(--u-border);
+    padding-inline: 0;
   }
 
   .card.bg-dark,
   .intelligence-page .bg-dark,
   .bg-body-tertiary {
-    background-color: var(--u-surface-raised) !important;
+    background-color: transparent !important;
   }
 
   .bg-body {
@@ -309,7 +313,7 @@
   .btn-secondary,
   .btn-success,
   .btn-danger {
-    border-radius: var(--u-radius-pill);
+    border-radius: var(--u-radius-sm);
     font-weight: var(--u-weight-semibold);
   }
 
@@ -393,7 +397,7 @@
   .btn-outline-secondary {
     background-color: transparent;
     border-color: var(--u-border-strong);
-    border-radius: 999px;
+    border-radius: var(--u-radius-sm);
     color: var(--u-text-primary);
     font-weight: var(--u-weight-semibold);
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -455,56 +459,15 @@
 
   // --- Badges ----------------------------------------------------------------
   //
-  // Bootstrap badges arrive as flat colour blocks with no words of their own.
-  // Every status treatment in this product pairs a tint with a border so it stays
-  // legible where colour alone would not carry, including in print.
+  // A status is a word in its own ink, not a coloured block. The inks clear the
+  // body contrast floor on every surface, so nothing is needed behind them.
 
-  .badge-primary {
-    border: 1px solid;
+  .badge {
+    border: 0;
+    border-radius: 0;
+    font-size: var(--u-text-xs);
     font-weight: var(--u-weight-semibold);
-    background-color: var(--u-brand-subtle);
-    border-color: var(--u-brand-border);
-    color: var(--u-brand);
-  }
-
-  .badge-secondary {
-    border: 1px solid;
-    font-weight: var(--u-weight-semibold);
-    background-color: var(--u-state-neutral-surface);
-    border-color: var(--u-state-neutral-border);
-    color: var(--u-state-neutral);
-  }
-
-  .badge-success {
-    border: 1px solid;
-    font-weight: var(--u-weight-semibold);
-    background-color: var(--u-state-proven-surface);
-    border-color: var(--u-state-proven-border);
-    color: var(--u-state-proven);
-  }
-
-  .badge-info {
-    border: 1px solid;
-    font-weight: var(--u-weight-semibold);
-    background-color: var(--u-state-pending-surface);
-    border-color: var(--u-state-pending-border);
-    color: var(--u-state-pending);
-  }
-
-  .badge-warning {
-    border: 1px solid;
-    font-weight: var(--u-weight-semibold);
-    background-color: var(--u-state-partial-surface);
-    border-color: var(--u-state-partial-border);
-    color: var(--u-state-partial);
-  }
-
-  .badge-danger {
-    border: 1px solid;
-    font-weight: var(--u-weight-semibold);
-    background-color: var(--u-state-unavailable-surface);
-    border-color: var(--u-state-unavailable-border);
-    color: var(--u-state-unavailable);
+    padding: 0;
   }
 
   // Keep unavailable actions visually quiet without fading their labels.
@@ -517,20 +480,18 @@
   }
 
   // Bootstrap 5 badge markup uses background utilities instead of the older
-  // badge-* variants. Pair both the ink and fill, including explicit text-dark.
+  // badge-* variants. Both take the ink alone.
   @each $variant, $state in (secondary: neutral, success: proven, info: pending, warning: partial, danger: unavailable) {
     .badge-#{$variant},
     .badge.bg-#{$variant} {
-      background-color: var(--u-state-#{$state}-surface) !important;
-      border: 1px solid var(--u-state-#{$state}-border);
+      background-color: transparent !important;
       color: var(--u-state-#{$state}) !important;
     }
   }
 
   .badge-primary,
   .badge.bg-primary {
-    background-color: var(--u-brand-subtle) !important;
-    border: 1px solid var(--u-brand-border);
+    background-color: transparent !important;
     color: var(--u-brand) !important;
   }
 
@@ -571,7 +532,7 @@
   // --- Navigation ------------------------------------------------------------
 
   .nav.nav-pills .nav-link {
-    border-radius: var(--u-radius-pill) !important;
+    border-radius: var(--u-radius-sm) !important;
     color: var(--u-text-secondary);
 
     &:hover { color: var(--u-brand); }
@@ -579,10 +540,9 @@
 
   .nav-pills .nav-link.active,
   .nav-pills .show > .nav-link {
-    // Component styles also set a literal white foreground. The paired token
-    // must win when the dark theme switches the fill to a pale brand colour.
-    background-color: var(--u-brand) !important;
-    color: var(--u-brand-contrast) !important;
+    // Component styles also set a literal white foreground, which must lose.
+    background-color: var(--u-surface-inset) !important;
+    color: var(--u-text-primary) !important;
   }
 
   .nav-tabs {
@@ -597,8 +557,8 @@
       }
 
       &.active {
-        background-color: var(--u-surface-raised);
-        border-color: var(--u-border) var(--u-border) var(--u-surface-raised);
+        background-color: transparent;
+        border-color: transparent transparent var(--u-brand);
         color: var(--u-text-primary);
       }
     }
@@ -608,9 +568,9 @@
     gap: 4px;
 
     .page-link {
-      background-color: var(--u-surface-raised);
-      border-color: var(--u-border);
-      border-radius: var(--u-radius-sm, 8px) !important;
+      background-color: transparent;
+      border-color: transparent;
+      border-radius: var(--u-radius-sm) !important;
       color: var(--u-brand);
       font-variant-numeric: tabular-nums;
       font-weight: 600;
@@ -634,8 +594,8 @@
     }
 
     .page-item.disabled .page-link {
-      background-color: var(--u-surface-inset);
-      border-color: var(--u-border);
+      background-color: transparent;
+      border-color: transparent;
       color: var(--u-text-muted);
     }
   }

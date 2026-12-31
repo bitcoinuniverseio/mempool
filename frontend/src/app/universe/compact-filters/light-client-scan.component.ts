@@ -64,7 +64,7 @@ interface Seen { height: number; hash: string | null }
     .private { font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(760px, 66.5905vw, 1026px); padding-bottom: 4rem; padding-top: 2rem; }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
-    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: block; margin-bottom: 1rem; padding: 1.25rem; }
+    .card { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: block; margin-bottom: 1rem; padding: 1.25rem 0; }
     .problem { border: 2px solid var(--u-state-unavailable); font-weight: 600; }
     label { display: block; font-size: 1rem; font-weight: 600; margin: 1rem 0 4px; }
     form > label:first-child, .range label { margin-top: 0; }
@@ -79,11 +79,11 @@ interface Seen { height: number; hash: string | null }
     .btn small { font-size: .875rem; font-weight: 400; }
     .btn:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     .chain { display: grid; gap: 6px; grid-template-columns: repeat(16, 1fr); margin: 1rem 0; }
-    .chain span { aspect-ratio: 1; background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: 4px; }
+    .chain span { aspect-ratio: 1; border-top: 1px solid var(--u-border); }
     .chain .wait { background: transparent; border-style: dashed; }
     .chain .hit { background: #f7931a; border-color: #f7931a; box-shadow: 0 0 0 3px var(--u-surface-raised), 0 0 0 5px #f7931a; }
     ul { display: grid; gap: .5rem; list-style: none; margin: 0; padding: 0; }
-    li a { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: flex; gap: 1rem; min-height: 64px; padding: .5rem 1rem; text-decoration: none; }
+    li a { align-items: center; color: var(--u-text-primary); display: flex; gap: 1rem; min-height: 64px; padding: .5rem 0; text-decoration: none; }
     li a:hover { background: var(--u-brand-subtle); }
     li strong { flex: 1; font-size: 1.125rem; }
     li svg { fill: none; height: 24px; stroke: currentColor; stroke-linecap: round; stroke-width: 2; width: 24px; }

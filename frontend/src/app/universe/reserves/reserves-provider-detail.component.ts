@@ -36,7 +36,7 @@ import { Cover, RESERVES_STYLES, ReserveBarsComponent, ReservesHeadComponent, co
     .panel { padding: 24px 20px; text-align: left; }
     .mid { margin: 8px 0 16px; text-align: center; }
     .proofs { display: grid; gap: 12px; list-style: none; margin: 0 auto; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 0; }
-    .proofs a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 12px; min-height: 72px; padding: 12px 16px; text-decoration: none; }
+    .proofs a { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; gap: 12px; min-height: 72px; padding: 12px 0; text-decoration: none; }
     .proofs a:hover { border-color: var(--u-brand); }
     .proofs span { display: grid; min-width: 0; }
     .proofs small { color: var(--u-text-secondary); font-size: 1rem; white-space: nowrap; }

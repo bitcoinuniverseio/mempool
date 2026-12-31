@@ -28,12 +28,10 @@
 }
 
 .graph-nav-link {
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   flex: none;
   text-decoration: none;
   white-space: nowrap;
-  background: var(--u-surface-raised);
   color: var(--u-text-secondary);
   font-size: var(--u-text-sm);
   padding: 0.3rem 0.8rem;
@@ -42,14 +40,12 @@
   @include u.universe-motion(all, var(--u-duration-fast));
 
   &:hover {
-    border-color: var(--u-brand-border);
-    color: var(--u-brand);
+    color: var(--u-text-primary);
   }
 
   &.active {
-    background: var(--u-brand-subtle);
-    border-color: var(--u-brand-border);
-    color: var(--u-brand);
+    background: var(--u-surface-raised);
+    color: var(--u-text-primary);
     font-weight: var(--u-weight-semibold);
   }
 

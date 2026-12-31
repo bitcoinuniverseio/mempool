@@ -38,11 +38,8 @@ app-graphs {
     flex-wrap: nowrap;
     gap: 2px;
     max-width: 100%;
-    padding: 3px;
+    padding: 0;
     overflow-x: auto;
-    border-radius: 999px;
-    border: 1px solid var(--u-border);
-    background: var(--u-surface-sunken);
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
@@ -55,7 +52,7 @@ app-graphs {
       min-height: 36px;
       padding: 0 0.7rem;
       border: 0 !important;
-      border-radius: 999px !important;
+      border-radius: var(--u-radius-sm) !important;
       background: transparent !important;
       color: var(--u-text-secondary) !important;
       font-size: 0.8rem;
@@ -67,7 +64,7 @@ app-graphs {
       &.active {
         background: var(--u-surface-raised) !important;
         color: var(--u-text-primary) !important;
-        box-shadow: var(--u-shadow-md) !important;
+        box-shadow: none !important;
       }
 
       &:focus-within {
@@ -85,11 +82,9 @@ app-docs .nav-tabs {
   gap: 2px;
   max-width: 100%;
   margin: 0.5rem auto 1.5rem;
-  padding: 3px;
+  padding: 0;
   overflow-x: auto;
-  border: 1px solid var(--u-border) !important;
-  border-radius: 999px;
-  background: var(--u-surface-sunken);
+  border: 0 !important;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -105,7 +100,7 @@ app-docs .nav-tabs {
     min-height: 40px;
     padding: 0 1.1rem;
     border: 0 !important;
-    border-radius: 999px !important;
+    border-radius: var(--u-radius-sm) !important;
     background: transparent !important;
     color: var(--u-text-secondary) !important;
     font-size: 0.875rem;
@@ -122,7 +117,6 @@ app-docs .nav-tabs {
     &.active {
       background: var(--u-surface-raised) !important;
       color: var(--u-text-primary) !important;
-      box-shadow: var(--u-shadow-md);
     }
 
     &:focus-visible {

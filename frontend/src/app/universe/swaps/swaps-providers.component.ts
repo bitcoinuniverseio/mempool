@@ -16,7 +16,7 @@ import { providerFacts } from './swap-status';
   styles: [`
     h2 { font-size: 1.35rem; font-weight: 700; margin: 32px 0 12px; }
     ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); list-style: none; margin: 0; padding: 0; }
-    li a { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: block; height: 100%; padding: 18px 16px; text-decoration: none; }
+    li a { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: block; height: 100%; padding: 18px 0; text-decoration: none; }
     li a:hover { border-color: var(--u-brand); }
     li a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     li b { font-size: 1.15rem; }

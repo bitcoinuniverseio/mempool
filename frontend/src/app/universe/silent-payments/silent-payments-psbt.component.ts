@@ -53,7 +53,7 @@ const BAD = $localize`:@@mempool.silent.p-bad:This is not a valid PSBT.`;
     h1 { font-weight: 700; margin: 0; }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
-    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: block; margin-bottom: 1rem; padding: 1.25rem; }
+    .card { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: block; margin-bottom: 1rem; padding: 1.25rem 0; }
     .go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
     .btn { align-items: center; display: inline-flex; flex: 1 1 10rem; justify-content: center; min-height: 48px; }
     .problem { border: 2px solid var(--u-state-unavailable); font-weight: 600; }

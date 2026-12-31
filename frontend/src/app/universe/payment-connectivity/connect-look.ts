@@ -28,9 +28,9 @@ export const CONNECT_STYLES = `
   .u-sample-badge { align-self: center; }
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
   p { margin: 0; }
-  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
+  .panel { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 0; text-align: center; }
   .tiles { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; margin: 0; padding: 0; width: 100%; }
-  .tiles li { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: flex; flex: 1 1 calc(33% - 12px); flex-direction: column; font-weight: 600; gap: 10px; min-width: 128px; padding: 18px 8px; }
+  .tiles li { align-items: center; background: var(--u-surface-inset); border-radius: 8px; display: flex; flex: 1 1 calc(33% - 12px); flex-direction: column; font-weight: 600; gap: 10px; min-width: 128px; padding: 18px 8px; }
   svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
   .tiles svg { color: var(--u-brand); height: 40px; width: 40px; }
   .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; }
@@ -45,6 +45,6 @@ export const CONNECT_STYLES = `
   dt { color: var(--u-text-secondary); font-weight: 400; }
   dd { overflow-wrap: anywhere; }
   .seen { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); list-style: none; margin: 16px auto 0; max-width: clamp(720px, 63.0857vw, 972px); padding: 0; }
-  .seen li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); padding: 16px; }
+  .seen li { border-top: 1px solid var(--u-border); padding: 16px 0; }
   .seen b { display: block; overflow-wrap: anywhere; }
 `;

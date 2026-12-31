@@ -165,18 +165,17 @@ type RangeKey = '24h' | '7d' | '30d' | '90d' | '1y' | 'all';
       .overview { display: flex; flex-direction: column; gap: 20px; }
       .hero {
         display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap;
-        padding: 24px; border-radius: 16px;
-        background: var(--u-hero-surface, linear-gradient(160deg, rgba(128,128,128,0.05), transparent 60%));
-        border: 1px solid var(--u-separator, rgba(0,0,0,0.06));
+        padding: 24px 0; 
+        border-top: 1px solid var(--u-border);
       }
-      .hero-label { margin: 0 0 4px; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--u-fg-soft, inherit); }
+      .hero-label { margin: 0 0 4px; font-size: 12.5px; color: var(--u-fg-soft, inherit); }
       .hero-value { margin: 0; font-size: 34px; font-variant-numeric: tabular-nums; }
       .hero-value .quote { font-size: 14px; margin-left: 6px; color: var(--u-fg-soft, inherit); }
       .masked { letter-spacing: 2px; }
       .hero-sub { display: flex; gap: 10px; align-items: center; margin: 8px 0 0; }
       .local-state { font-size: 12px; white-space: nowrap; }
       .hero-stats { display: grid; grid-template-columns: repeat(2, auto); gap: 8px 28px; margin: 0; align-content: center; }
-      .hero-stats dt { font-size: 11.5px; color: var(--u-fg-soft, inherit); }
+      .hero-stats dt { font-size: 12px; color: var(--u-fg-soft, inherit); }
       .hero-stats dd { margin: 2px 0 0; font-size: 15px; font-variant-numeric: tabular-nums; }
       .chart-region { padding: 8px 4px; }
       .range-picker { display: flex; gap: 4px; margin-bottom: 6px; }
@@ -187,11 +186,11 @@ type RangeKey = '24h' | '7d' | '30d' | '90d' | '1y' | 'all';
       .range-picker button.active { background: var(--u-selected-bg, rgba(128,128,128,0.1)); color: var(--u-brand, var(--u-primary, inherit)); font-weight: 600; }
       .chart { height: 320px; }
       .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-      .panel { border: 1px solid var(--u-separator, rgba(0,0,0,0.07)); border-radius: 12px; padding: 14px 16px; }
-      .panel h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--u-fg-soft, inherit); }
+      .panel { border-top: 1px solid var(--u-border); padding: 14px 0; }
+      .panel h2 { margin: 0 0 10px; font-size: 13px; color: var(--u-fg-soft, inherit); }
       table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13.5px; }
       th, td { text-align: left; padding: 5px 4px; }
-      th { font-size: 11.5px; color: var(--u-fg-soft, inherit); font-weight: 500; }
+      th { font-size: 12px; color: var(--u-fg-soft, inherit); font-weight: 500; }
       .drivers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
       .drivers li { display: flex; justify-content: space-between; gap: 10px; }
       .driver-value { font-variant-numeric: tabular-nums; }

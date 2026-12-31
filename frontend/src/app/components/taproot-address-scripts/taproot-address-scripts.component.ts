@@ -383,7 +383,7 @@ export class TaprootAddressScriptsComponent implements OnChanges {
               upperBoundHtml = `2<sup style="font-size: 0.85em;">${remaining}</sup>`;
             }
             hiddenScriptsMessage = `
-              <div style="margin-top: 8px; color: var(--u-text-secondary); font-size: 11px; line-height: 1.3; font-style: italic; border-top: 1px solid var(--u-border); padding-top: 6px; word-break: break-word; white-space: normal">
+              <div style="margin-top: 8px; color: var(--u-text-secondary); font-size: 12px; line-height: 1.3; font-style: italic; border-top: 1px solid var(--u-border); padding-top: 6px; word-break: break-word; white-space: normal">
                 This node might commit to ${upperBoundHtml === '1' ? 'exactly 1 script' : `at most ${upperBoundHtml} scripts`}.
               </div>`;
           }

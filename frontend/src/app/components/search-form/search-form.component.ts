@@ -106,11 +106,11 @@ export class SearchFormComponent implements OnInit {
   get placeholderText(): string {
     if (this.activeChain !== 'bitcoin') {
       const chainLabel = this.activeChain.charAt(0).toUpperCase() + this.activeChain.slice(1);
-      return `Search ${chainLabel}`;
+      return $localize`:@@mempool.search.chain:Search ${chainLabel}:chain:`;
     }
     return this.isCompactViewport
-      ? 'Search tx, block, address'
-      : 'Search transaction, block, address or asset';
+      ? $localize`:@@mempool.search.short:Search tx, block, address`
+      : $localize`:@@mempool.search.long:Search transaction, block, address or asset`;
   }
 
   regexAddress = getRegex('address', 'mainnet'); // Default to mainnet

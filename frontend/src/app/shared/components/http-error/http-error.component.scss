@@ -5,12 +5,9 @@
   gap: 0.5rem;
   max-width: 34rem;
   margin: 1.5rem auto;
-  padding: 2rem 1.5rem 1.5rem;
+  padding: 2rem 0 1.5rem;
   text-align: center;
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-lg, 14px);
-  background: var(--u-surface-raised);
-  box-shadow: var(--u-shadow-md);
+  border-top: 1px solid var(--u-border);
   animation: http-error-in 240ms ease-out both;
 }
 
@@ -49,7 +46,7 @@
   align-items: center;
   min-height: 44px;
   padding: 0 1.25rem;
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   border: 1px solid var(--u-border-strong);
   background: transparent;
   color: var(--u-text-primary);

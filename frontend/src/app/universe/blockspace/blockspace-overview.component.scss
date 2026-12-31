@@ -12,27 +12,27 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 
 .switch {
   background: var(--u-surface-sunken);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   display: flex;
   padding: 4px;
 
   button {
     background: transparent;
     border: 0;
-    border-radius: var(--u-radius-pill);
+    border-radius: var(--u-radius-sm);
     color: var(--u-text-secondary);
     font-weight: var(--u-weight-semibold);
     min-height: 44px;
     padding: 0 var(--u-space-4);
   }
 
-  button[aria-pressed='true'] { background-color: var(--u-surface-raised); box-shadow: var(--u-shadow-md); color: var(--u-text-primary); }
+  button[aria-pressed='true'] { background-color: var(--u-surface-raised); color: var(--u-text-primary); }
 }
 
 .fee { align-items: center; color: var(--u-text-secondary); display: flex; flex-wrap: wrap; gap: var(--u-space-2); min-height: 2.75rem; text-decoration: none; }
 .fee strong { color: var(--u-text-primary); font-size: var(--u-text-lg); }
 
-.level { border: 1px solid currentColor; border-radius: var(--u-radius-pill); font-size: var(--u-text-sm); font-weight: var(--u-weight-semibold); padding: 0 var(--u-space-3); }
+.level { font-size: var(--u-text-sm); font-weight: var(--u-weight-semibold); }
 .level.low { color: var(--success); }
 .level.mid { color: var(--u-text-secondary); }
 .level.high { color: var(--u-state-pending); }
@@ -40,14 +40,14 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .map { aspect-ratio: 2.6; margin-bottom: var(--u-space-4); position: relative; }
 .map li { padding: 3px; position: absolute; transition: left 350ms ease, top 350ms ease, width 350ms ease, height 350ms ease; }
 
-.waiting { animation: bs-wait 1.4s ease-in-out infinite alternate; background: var(--u-surface-sunken); border-radius: var(--u-radius-lg); }
+.waiting { animation: bs-wait 1.4s ease-in-out infinite alternate; }
 @keyframes bs-wait { to { background-color: var(--u-surface-raised); } }
 
 .tile {
   align-items: flex-start;
   background: color-mix(in srgb, var(--kind) 20%, var(--u-surface-raised));
   border: 1px solid color-mix(in srgb, var(--kind) 55%, var(--u-surface-raised));
-  border-radius: var(--u-radius-lg);
+  border-radius: 8px;
   color: var(--u-text-primary);
   display: flex;
   flex-direction: column;
@@ -66,7 +66,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 
 button:focus-visible, a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
 
-.tile img, .who img { border-radius: 10px; }
+.tile img, .who img { border-radius: var(--u-radius-sm); }
 .tile svg, .who svg { fill: none; flex-shrink: 0; height: 36px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 36px; }
 
 // A tile shows what fits: everything, then no name, then the figure alone. The
@@ -85,7 +85,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--u-focus-ring); 
 
 .tile.tiny img, .tile.tiny svg { display: none; }
 
-.panel { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); margin-bottom: var(--u-space-4); padding: var(--u-space-4) var(--u-space-5); }
+.panel { border-top: 1px solid var(--u-border); margin-bottom: var(--u-space-4); padding: var(--u-space-4) 0; }
 .panel h2 { font-size: var(--u-text-lg); margin: 0; }
 
 .detail { align-items: center; display: grid; gap: var(--u-space-4) var(--u-space-6); grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto; }
@@ -98,7 +98,7 @@ dl > div, dd { align-items: center; display: flex; gap: var(--u-space-3); }
 dt { color: var(--u-text-secondary); font-weight: 400; width: 3.5rem; }
 dd { flex: 1; margin: 0; }
 dd b { min-width: 3.5rem; text-align: right; }
-.track { background: var(--u-surface-sunken); border-radius: var(--u-radius-pill); flex: 1; height: 12px; overflow: hidden; }
+.track { background: var(--u-surface-sunken); border-radius: var(--u-radius-sm); flex: 1; height: 12px; overflow: hidden; }
 .track i { background: var(--kind); border-radius: inherit; display: block; height: 100%; transition: width 350ms ease; }
 
 .key { color: var(--u-text-secondary); display: flex; flex-wrap: wrap; font-size: var(--u-text-sm); gap: var(--u-space-1) var(--u-space-4); }
@@ -119,7 +119,7 @@ dd b { min-width: 3.5rem; text-align: right; }
   .tile { padding: var(--u-space-3); }
   .detail { grid-template-columns: minmax(0, 1fr); }
   .count b { display: inline; font-size: inherit; }
-  .panel { padding: var(--u-space-4); }
+  .panel { padding: var(--u-space-4) 0; }
 }
 
 // Rows on a touch screen, so every block is wide enough for a thumb.

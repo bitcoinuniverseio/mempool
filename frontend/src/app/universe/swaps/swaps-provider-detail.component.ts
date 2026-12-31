@@ -15,10 +15,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule, SwapHeadComponent, PageStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
-    section { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); margin: 0 auto; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
+    section { border-top: 1px solid var(--u-border); margin: 0 auto; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 0; text-align: center; }
     h2 { font-size: 1.4rem; font-weight: 700; margin: 0; }
     dl { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
-    dl div { flex: 1 1 140px; background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 16px 8px; }
+    dl div { flex: 1 1 140px; padding: 16px 0; }
     dt { color: var(--u-text-secondary); font-weight: 400; }
     dd { font-size: 1.2rem; font-weight: 700; margin: 0; }
     summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; justify-content: center; margin-top: 12px; min-height: 44px; }

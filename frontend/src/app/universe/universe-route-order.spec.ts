@@ -99,4 +99,12 @@ describe('reserved Universe routes through the Angular router', () => {
     expect(leaf(router).component).toBe(ProtocolDetailComponent);
     expect(leaf(router).params).toEqual({ id: 'ordinals' });
   });
+
+  it.each(['runes', 'ordinals', 'brc20', 'stamps', 'alkanes'])('opens the protocol page for the typed address /%s', async id => {
+    TestBed.configureTestingModule({ providers: [provideRouter(masterPageRoutes)] });
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/' + id);
+    expect(router.url).toBe('/protocols/' + id);
+    expect(leaf(router).params).toEqual({ id });
+  });
 });

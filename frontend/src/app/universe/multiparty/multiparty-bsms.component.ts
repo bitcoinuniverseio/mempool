@@ -31,7 +31,7 @@ import { SHARED_WALLET_STYLES, SharedWalletHeadComponent } from './shared-wallet
     ol { list-style: none; }
     .panel svg { fill: none; height: 130px; margin: 0 auto; max-width: 100%; stroke: var(--u-text-muted); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
     .panel .hot { stroke: var(--u-brand); }
-    .maker { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-brand); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 16px; margin: 16px auto 0; max-width: 480px; padding: 16px; text-decoration: none; }
+    .maker { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; gap: 16px; margin: 16px auto 0; max-width: 480px; padding: 16px 0; text-decoration: none; }
     .maker:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     .maker span { flex: 1; min-width: 0; }
     .maker b { display: block; font-size: 1.15rem; }

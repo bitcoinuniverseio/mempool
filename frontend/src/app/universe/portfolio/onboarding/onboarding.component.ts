@@ -231,16 +231,15 @@ function addressContext(address: string): { chain: string; network: string } | n
         column-gap: 14px; row-gap: 2px; align-items: center; padding: 14px 16px;
         transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
       }
-      .choices button.choice:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,0,0,.08); }
       .choices button.choice .ico {
-        grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+        grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: var(--u-radius-sm); display: grid; place-items: center;
         background: rgba(247,147,26,.14); color: #f7931a;
       }
       .choice strong { grid-column: 2; }
       .choice > span:not(.ico) { grid-column: 2; }
       .choice .badge {
-        grid-column: 3; grid-row: 1 / span 2; font-style: normal; font-size: 11px; font-weight: 700;
-        padding: 3px 10px; border-radius: 999px; background: var(--u-brand); color: var(--u-brand-contrast);
+        grid-column: 3; grid-row: 1 / span 2; font-style: normal; font-size: 12px; font-weight: 700;
+        padding: 3px 10px; border-radius: var(--u-radius-sm); background: var(--u-brand); color: var(--u-brand-contrast);
       }
       .choice.featured { border-color: var(--u-brand); }
       .more-ways > summary {
@@ -259,7 +258,7 @@ function addressContext(address: string): { chain: string; network: string } | n
       .stepper li { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--u-text-muted); }
       .stepper li + li::before { content: ''; width: 18px; height: 1px; background: var(--u-border-strong); margin-right: 2px; }
       .stepper .dot {
-        width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700;
+        width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700;
         border: 1px solid var(--u-border-strong); color: var(--u-text-secondary);
       }
       .stepper li.current { color: var(--u-text-primary); font-weight: 600; }
@@ -267,7 +266,7 @@ function addressContext(address: string): { chain: string; network: string } | n
       .stepper li.done .dot { background: var(--u-state-proven-surface, rgba(28,124,49,.12)); border-color: transparent; color: var(--u-state-proven, #1c7c31); }
       @media (prefers-reduced-motion: reduce) { .choices button.choice { transition: none; transform: none !important; } }
       .choices button, .choices a.choice-link, .panel {
-        text-align: left; padding: 16px; border-radius: 12px;
+        text-align: left; padding: 16px; border-radius: var(--u-radius-sm);
         border: 1px solid var(--u-border);
         background: var(--u-surface-raised);
         color: var(--u-text-primary);
@@ -277,7 +276,7 @@ function addressContext(address: string): { chain: string; network: string } | n
       .choices button:hover, .choices a.choice-link:hover { border-color: var(--u-brand); }
       .choices button strong, .choices a.choice-link strong { font-size: 14.5px; color: var(--u-text-primary); }
       .choices button span, .choices a.choice-link span { font-size: 12.5px; color: var(--u-text-muted); }
-      .panel { cursor: default; }
+      .panel { background: none; border: 0; cursor: default; padding: 16px 0; }
       h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.01em; color: var(--u-text-primary); }
       h2 { margin: 0 0 8px; font-size: 16px; color: var(--u-text-primary); }
       label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 13px; color: var(--u-text-primary); }
@@ -290,7 +289,7 @@ function addressContext(address: string): { chain: string; network: string } | n
       }
       textarea { font-family: monospace; font-size: 12.5px; }
       .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-      button.primary, button { border-radius: 9px; border: 1px solid var(--u-border-strong); background: var(--u-surface-raised); color: var(--u-text-primary); padding: 10px 16px; min-height: 44px; cursor: pointer; }
+      button.primary, button { border-radius: var(--u-radius-sm); border: 1px solid var(--u-border-strong); background: var(--u-surface-raised); color: var(--u-text-primary); padding: 10px 16px; min-height: 44px; cursor: pointer; }
       button.primary { background: var(--u-brand); color: var(--u-brand-contrast); border: none; font-weight: 600; }
       button:disabled { background: var(--u-surface-hover); color: var(--u-text-muted); cursor: not-allowed; }
       .error { color: var(--u-danger, #d93025); font-size: 13px; }

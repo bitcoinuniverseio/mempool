@@ -313,7 +313,7 @@ describe('Protocol detail availability', () => {
     expect(vm.live).toBe(false);
     expect(component.availabilityLabel(vm.availability)).toBe('Paused');
     expect(component.availabilityTone(vm.availability)).toBe('neutral');
-    expect(component.limitation(vm)).toContain('Paused');
+    expect(component.limitation(vm)).toBeNull();
     // The release status is still stated, as a qualifier.
     expect(component.statusLabel(vm.protocol)).toBe('Readable in this explorer');
   });

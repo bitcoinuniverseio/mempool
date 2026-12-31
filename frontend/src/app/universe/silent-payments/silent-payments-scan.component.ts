@@ -76,7 +76,7 @@ const MOST = 144;
     h1 { font-weight: 700; margin: 0; }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
-    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: block; margin-bottom: 1rem; padding: 1.25rem; }
+    .card { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: block; margin-bottom: 1rem; padding: 1.25rem 0; }
     .problem { border: 2px solid var(--u-state-unavailable); font-weight: 600; }
     label, legend { display: block; font-size: 1rem; font-weight: 600; margin: 1rem 0 4px; }
     form > label:first-child, legend { margin-top: 0; }
@@ -102,7 +102,7 @@ const MOST = 144;
     .ring .done { stroke: var(--u-brand); }
     .ring text { fill: var(--u-text-primary); font-size: 15px; font-weight: 700; stroke: none; }
     ul { display: grid; gap: .5rem; list-style: none; margin: 1rem 0 0; padding: 0; }
-    li a { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: flex; gap: 1rem; min-height: 64px; padding: .5rem 1rem; text-decoration: none; }
+    li a { align-items: center; color: var(--u-text-primary); display: flex; gap: 1rem; min-height: 64px; padding: .5rem 0; text-decoration: none; }
     li a:hover { background: var(--u-brand-subtle); }
     li span { display: grid; flex: 1; min-width: 0; }
     li strong { font-size: 1.125rem; }

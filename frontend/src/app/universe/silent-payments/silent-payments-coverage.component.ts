@@ -53,7 +53,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
     h1 { font-weight: 700; margin: 0; }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
-    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: block; margin-bottom: 1rem; padding: 1.25rem; }
+    .card { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: block; margin-bottom: 1rem; padding: 1.25rem 0; }
     .go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
     .btn { align-items: center; display: inline-flex; flex: 1 1 10rem; justify-content: center; min-height: 48px; }
     .bar { display: flex; gap: 4px; height: 28px; margin-top: 1rem; }
@@ -66,7 +66,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
     .dot { border-radius: 4px; height: 16px; width: 16px; }
     ul { display: grid; gap: .5rem; list-style: none; margin: 1rem 0 0; padding: 0; }
     @media (min-width: 768px) { ul { grid-template-columns: 1fr 1fr; } }
-    li a { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: flex; gap: 1rem; min-height: 64px; padding: .5rem 1rem; text-decoration: none; }
+    li a { align-items: center; color: var(--u-text-primary); display: flex; gap: 1rem; min-height: 64px; padding: .5rem 0; text-decoration: none; }
     li a:hover { background: var(--u-brand-subtle); }
     li strong { flex: 1; font-size: 1.125rem; }
     li svg { fill: none; height: 24px; stroke: currentColor; stroke-linecap: round; stroke-width: 2; width: 24px; }

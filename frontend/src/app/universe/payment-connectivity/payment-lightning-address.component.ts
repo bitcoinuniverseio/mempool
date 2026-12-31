@@ -31,9 +31,9 @@ export function lightningAddress(typed: string): { name: string; host: string } 
     </div>
   `,
   styles: [CONNECT_STYLES, `
-    .code { align-items: center; background: #fff; border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; height: 272px; justify-content: center; max-width: 100%; padding: 16px; width: 272px; }
+    .code { align-items: center; border-top: 1px solid var(--u-border); display: flex; height: 272px; justify-content: center; max-width: 100%; padding: 16px 0; width: 272px; }
     .code.empty { background: var(--u-surface-inset); border-style: dashed; border-width: 2px; }
-    .code img { border-radius: 24px; }
+    .code img { border-radius: var(--u-radius-sm); }
     h2 { overflow-wrap: anywhere; }
     .field { display: grid; gap: 12px; text-align: left; width: 100%; }
     .go { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }

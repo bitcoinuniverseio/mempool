@@ -32,14 +32,11 @@
 // not the visitor's problem and are logged, not shown.
 .strip-state {
   align-items: center;
-  background: var(--u-state-proven-surface);
-  border-radius: var(--u-radius-pill);
   color: var(--u-state-proven);
   display: inline-flex;
   font-size: var(--u-text-xs);
   font-weight: var(--u-weight-semibold);
   gap: 6px;
-  padding: 2px 10px 2px 8px;
 }
 
 .strip-state-dot {
@@ -71,7 +68,7 @@
   align-items: center;
   background: var(--u-surface-sunken);
   border: 1px solid transparent;
-  border-radius: var(--u-radius-lg);
+  border-radius: 8px;
   color: var(--u-text-primary);
   display: flex;
   gap: var(--u-space-3);
@@ -85,7 +82,6 @@
   &:focus-visible {
     background: var(--u-surface-raised);
     border-color: var(--u-brand-border);
-    box-shadow: var(--u-shadow-md);
     color: var(--u-text-primary);
     text-decoration: none;
 
@@ -99,7 +95,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
 
   img { width: 32px; height: 32px; object-fit: contain; }

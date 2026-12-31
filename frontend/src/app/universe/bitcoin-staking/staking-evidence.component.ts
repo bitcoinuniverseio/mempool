@@ -65,7 +65,7 @@ const SAMPLE_SIG_B = '3045022100a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4
     label { font-weight: 700; margin: 6px 0 0; }
     input { min-height: 48px; }
     .u-sample-badge { justify-self: center; }
-    .result { background: var(--u-surface-inset); border-radius: var(--u-radius-md); margin: 0 0 16px; padding: 16px; }
+    .result { margin: 0 0 16px; padding: 16px 0; }
   `],
 })
 export class StakingEvidenceComponent implements OnInit, OnDestroy {

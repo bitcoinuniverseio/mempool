@@ -61,7 +61,6 @@ export function aboutHowLong(blocks: number): string {
     .hot { stroke: var(--u-brand); }
     .fill { fill: var(--u-brand-subtle); }
     ol { display: grid; font-weight: 600; grid-template-columns: repeat(3, 1fr); list-style: none; margin: -8px 0 0; max-width: 440px; padding: 0; width: 100%; }
-    .answer p::first-letter { text-transform: uppercase; }
     .answer { align-content: center; display: grid; gap: 4px; min-height: 60px; }
   `],
 })

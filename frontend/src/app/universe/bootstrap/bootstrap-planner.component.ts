@@ -80,7 +80,7 @@ const GIB = 1073741824;
     nav { gap: 2px; margin: 16px 0 24px; }
     .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 7px; }
     @media (min-width: 480px) { .nav-link { padding-inline: 14px; } }
-    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; padding: 28px 16px; text-align: center; }
+    .panel { align-items: center; border-top: 1px solid var(--u-border); display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; padding: 28px 0; text-align: center; }
     .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 48px; min-width: 180px; }
     details { max-width: clamp(640px, 56.0762vw, 864px); width: 100%; }
     summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; gap: 8px; justify-content: center; list-style: none; min-height: 44px; }
@@ -94,8 +94,8 @@ const GIB = 1073741824;
     .answer svg.good { stroke: var(--u-state-proven); }
     .disk { max-width: clamp(480px, 45.7143vw, 672px); width: 100%; }
     .disk p { display: flex; flex-wrap: wrap; font-size: 1.1rem; justify-content: space-between; }
-    .bar { background: var(--u-surface-inset); border-radius: 999px; height: 16px; margin-top: 8px; overflow: hidden; }
-    .bar i { background: var(--u-brand); border-radius: 999px; display: block; height: 100%; min-width: 8px; }
+    .bar { background: var(--u-surface-inset); border-radius: var(--u-radius-sm); height: 16px; margin-top: 8px; overflow: hidden; }
+    .bar i { background: var(--u-brand); border-radius: var(--u-radius-sm); display: block; height: 100%; min-width: 8px; }
     .time { font-size: 1.1rem; }
     dl { margin: 0; text-align: left; }
     dt { color: var(--u-text-secondary); font-weight: 400; margin-top: 10px; }

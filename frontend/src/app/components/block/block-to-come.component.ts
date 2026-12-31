@@ -35,9 +35,9 @@ export function stillToCome(asked: number | null, tip: number, newest: readonly 
     </section>
   `,
   styles: [`
-    .to-come { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin: 1.5rem auto; max-width: 34rem; padding: 2rem 1rem; text-align: center; }
+    .to-come { border-top: 1px solid var(--u-border); color: var(--u-text-primary); margin: 1.5rem auto; max-width: 34rem; padding: 2rem 0; text-align: center; }
     .way { align-items: center; display: flex; justify-content: center; margin-bottom: 1.5rem; }
-    .cube { align-items: center; background: var(--u-brand); border: 2px solid var(--u-brand); border-radius: var(--u-radius-md); color: var(--u-brand-contrast); display: flex; font-weight: 700; justify-content: center; font-variant-numeric: tabular-nums; max-width: 45%; min-height: 6rem; min-width: 6rem; overflow-wrap: break-word; padding: .25rem; }
+    .cube { align-items: center; background: var(--u-brand); border: 2px solid var(--u-brand); border-radius: 8px; color: var(--u-brand-contrast); display: flex; font-weight: 700; justify-content: center; font-variant-numeric: tabular-nums; max-width: 45%; min-height: 6rem; min-width: 6rem; overflow-wrap: break-word; padding: .25rem; }
     .later { background: transparent; border-color: var(--u-border-strong); border-style: dashed; color: var(--u-text-primary); }
     i { border-top: 3px dotted var(--u-border-strong); flex: 0 1 6rem; margin: 0 .5rem; min-width: 1.5rem; }
     h2 { font-size: 1.5rem; font-weight: 700; margin: 0 0 .5rem; }

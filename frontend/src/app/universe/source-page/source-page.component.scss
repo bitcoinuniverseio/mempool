@@ -8,18 +8,15 @@ h1 { margin: 0; }
 
 .cards a {
   align-items: center;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-lg);
+  border-top: 1px solid var(--u-border);
   color: var(--u-text-primary);
   display: flex;
   flex-direction: column;
   gap: var(--u-space-2);
   height: 100%;
-  padding: var(--u-space-6) var(--u-space-4);
+  padding: var(--u-space-6) 0;
   text-decoration: none;
 
-  &:hover { border-color: var(--u-brand); }
   &:focus-visible { outline: 3px solid var(--u-focus-ring); outline-offset: 2px; }
 }
 

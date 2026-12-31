@@ -11,7 +11,7 @@
 .block-assets {
   @include u.universe-surface;
 
-  padding: 1rem;
+  padding: 1rem 0;
 }
 
 .block-assets-header {
@@ -32,7 +32,7 @@
     place-items: center;
     width: 2rem;
     height: 2rem;
-    border-radius: 999px;
+    border-radius: var(--u-radius-sm);
     border: 1px solid var(--u-divider);
     background: transparent;
     color: var(--u-text-muted);
@@ -59,7 +59,7 @@
 .progress-mini {
   flex: 0 1 8rem;
   height: 0.3rem;
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   background: var(--u-divider);
   overflow: hidden;
 
@@ -85,7 +85,7 @@
     gap: 0.4rem;
     padding: 0.2rem 0.6rem 0.2rem 0.25rem;
     border: 1px solid var(--u-divider);
-    border-radius: 999px;
+    border-radius: var(--u-radius-sm);
     text-decoration: none;
     color: inherit;
 
@@ -112,7 +112,7 @@
     min-height: 44px;
     padding: 0 0.9rem;
     border: 1px solid var(--u-divider);
-    border-radius: 999px;
+    border-radius: var(--u-radius-sm);
     font-size: 0.85rem;
     color: var(--u-text-muted);
     cursor: pointer;
@@ -140,7 +140,7 @@
     font-family: var(--u-font-data);
     font-size: 0.75rem;
     padding: 0 0.4rem;
-    border-radius: 999px;
+    border-radius: var(--u-radius-sm);
     background: var(--u-divider);
   }
 }
@@ -157,9 +157,6 @@
 
   .limit-name {
     font-size: 0.8rem;
-    padding: 0 0.45rem;
-    border-radius: 999px;
-    border: 1px solid var(--u-divider);
   }
 }
 
@@ -241,9 +238,8 @@
   margin: 0 0 0.75rem;
 
   .stat {
-    border: 1px solid var(--u-divider);
-    border-radius: var(--u-radius-sm);
-    padding: 0.5rem 0.65rem;
+    border-top: 1px solid var(--u-border);
+    padding: 0.5rem 0;
   }
 
   dt {

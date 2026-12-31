@@ -36,7 +36,7 @@ import { LightHeadComponent, LightOffComponent, serverGood, serverSays } from '.
     ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); list-style: none; margin: 0; padding: 0; }
     ul > li:only-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 480px); }
     li:only-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 480px); }
-    li a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 14px; min-height: 76px; padding: 14px 16px; text-decoration: none; }
+    li a { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; gap: 14px; min-height: 76px; padding: 14px 0; text-decoration: none; }
     li a:hover { border-color: var(--u-brand); }
     li span { min-width: 0; }
     li b { display: block; font-size: 1.1rem; overflow-wrap: anywhere; }

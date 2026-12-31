@@ -25,8 +25,8 @@ export const LOCAL_RPC_EXAMPLE =
   `,
   styles: [NODE_SAFE_STYLES, `
     .keep h2 { font-size: 1.15rem; }
-    .keep svg { background: var(--u-brand-subtle); border-radius: var(--u-radius-md); color: var(--u-brand); fill: none; height: 72px; padding: 12px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 72px; }
-    pre { background: var(--u-surface-inset); border-radius: var(--u-radius-md); color: var(--u-text-primary); font-size: 0.95rem; margin: 0; overflow-wrap: anywhere; padding: 16px; text-align: left; white-space: pre-wrap; width: 100%; }
+    .keep svg { background: var(--u-brand-subtle); border-radius: var(--u-radius-sm); color: var(--u-brand); fill: none; height: 72px; padding: 12px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 72px; }
+    pre { background: var(--u-surface-inset); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font-size: 0.95rem; margin: 0; overflow-wrap: anywhere; padding: 16px; text-align: left; white-space: pre-wrap; width: 100%; }
   `],
 })
 export class NodeSecurityConfigurationComponent {
