@@ -1,7 +1,7 @@
 import { Subject as ScopeSubject } from 'rxjs';
 import { lightningReadScope } from '../lightning-read-scope';
 import { ChangeDetectionStrategy, Component, Inject, Input, LOCALE_ID, OnInit, HostBinding, OnChanges, SimpleChanges , OnDestroy } from '@angular/core';
-import { echarts, EChartsOption, LineSeriesOption } from '@app/graphs/echarts';
+import type { EChartsOption, LineSeriesOption } from '@app/graphs/echarts';
 import { Observable } from 'rxjs';
 import { map, startWith, tap } from 'rxjs/operators';
 import { formatNumber } from '@angular/common';
@@ -14,7 +14,7 @@ import { LightningApiService } from '@app/lightning/lightning-api.service';
 import { AmountShortenerPipe } from '@app/shared/pipes/amount-shortener.pipe';
 import { isMobile } from '@app/shared/common.utils';
 import { StateService } from '@app/services/state.service';
-import { chartChrome, chartDataZoomStyle, rampStops } from '@app/shared/chart-theme';
+import { chartChrome, chartDataZoomStyle, rampStops, linearGradient } from '@app/shared/chart-theme';
 
 @Component({
   selector: 'app-nodes-networks-chart',
@@ -174,7 +174,7 @@ export class NodesNetworksChartComponent implements OnDestroy, OnInit, OnChanges
           opacity: 0.5,
         },
         stack: 'Total',
-        color: new echarts.graphic.LinearGradient(0, 0.75, 0, 1, rampStops('a', 'AA')),
+        color: linearGradient(0, 0.75, 0, 1, rampStops('a', 'AA')),
 
         smooth: false,
       },
@@ -193,7 +193,7 @@ export class NodesNetworksChartComponent implements OnDestroy, OnInit, OnChanges
           opacity: 0.5,
         },
         stack: 'Total',
-        color: new echarts.graphic.LinearGradient(0, 0.75, 0, 1, rampStops('b', 'AA')),
+        color: linearGradient(0, 0.75, 0, 1, rampStops('b', 'AA')),
         smooth: false,
       },
       {
@@ -211,7 +211,7 @@ export class NodesNetworksChartComponent implements OnDestroy, OnInit, OnChanges
           opacity: 0.5,
         },
         stack: 'Total',
-        color: new echarts.graphic.LinearGradient(0, 0.75, 0, 1, rampStops('c', 'AA')),
+        color: linearGradient(0, 0.75, 0, 1, rampStops('c', 'AA')),
         smooth: false,
       },
       {
@@ -229,7 +229,7 @@ export class NodesNetworksChartComponent implements OnDestroy, OnInit, OnChanges
           opacity: 0.5,
         },
         stack: 'Total',
-        color: new echarts.graphic.LinearGradient(0, 0.75, 0, 1, rampStops('a', 'AA')),
+        color: linearGradient(0, 0.75, 0, 1, rampStops('a', 'AA')),
         smooth: false,
       },
     ];

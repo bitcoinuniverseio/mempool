@@ -8,7 +8,7 @@ import { NodesPerISPChartComponent } from '../lightning/nodes-per-isp-chart/node
 import { NodesChannelsMap } from '../lightning/nodes-channels-map/nodes-channels-map.component';
 // These ownership tests inspect actual derived data and request observers;
 // native ECharts rendering is qualified separately in the browser.
-vi.mock('@app/graphs/echarts', () => ({ echarts: { registerMap: vi.fn() } }));
+vi.mock('@app/graphs/world-map', () => ({ registerWorldMap: (worldMap$: unknown) => worldMap$ }));
 
 const kinds = ['capacity', 'networks', 'isp', 'map'] as const;
 function setup(kind: typeof kinds[number], initialNetworkEvent = true) {
