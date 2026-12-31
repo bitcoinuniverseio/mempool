@@ -16,6 +16,7 @@ const DRAW = 'document.body.innerHTML = "<main><h1>Blocks</h1></main>";';
 async function check(body) {
   const server = createServer((request, response) => {
     if (request.url === '/draw.js') return response.setHeader('content-type', 'text/javascript').end(DRAW);
+    if (request.url === '/late.js') return response.setHeader('content-type', 'text/javascript').end(`setTimeout(() => { ${DRAW} }, 6000);`);
     response.setHeader('content-type', 'text/html');
     response.setHeader('content-security-policy', "default-src 'self'; upgrade-insecure-requests");
     return response.end(`${HEAD}<body>${body}</body></html>`);
@@ -44,4 +45,8 @@ test(`${ENGINE}: a page that shows nothing fails the phone check`, async () => {
 
 test(`${ENGINE}: a page drawn by its own script is seen over plain http`, async () => {
   assert.equal((await check('<script src="/draw.js"></script>')).blank, 0);
+});
+
+test(`${ENGINE}: a page that draws late on a busy machine is waited for`, async () => {
+  assert.equal((await check('<script src="/late.js"></script>')).blank, 0);
 });
