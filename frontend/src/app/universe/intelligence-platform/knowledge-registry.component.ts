@@ -95,7 +95,7 @@ const FIRST_SHOWN = 24;
     .wn-search::placeholder { color: var(--u-text-secondary); opacity: 1; }
     .wn-grid { display: grid; gap: var(--u-space-3); grid-auto-flow: dense; grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - var(--u-space-3)), 9.5rem), 1fr)); list-style: none; margin: 0; padding: 0; }
     .wn-grid > li { display: grid; min-width: 0; }
-    .wn-tile { align-content: start; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 8px; color: var(--u-text-primary); display: grid; gap: var(--u-space-1); justify-items: center; padding: var(--u-space-3); text-align: center; }
+    .wn-tile { align-content: start; background: none; border: 1px solid transparent; border-radius: 8px; color: var(--u-text-primary); display: grid; gap: var(--u-space-1); justify-items: center; padding: var(--u-space-3); text-align: center; }
     .big .wn-tile { padding: var(--u-space-4) var(--u-space-3); }
     .wn-tile:hover { background: var(--u-surface-hover); }
     .wn-tile[aria-expanded='true'] { border-color: var(--u-brand); box-shadow: inset 0 0 0 1px var(--u-brand); }

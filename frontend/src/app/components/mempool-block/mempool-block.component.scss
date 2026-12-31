@@ -127,6 +127,9 @@ h1 {
   @media (max-width: 575.98px) {
     .wide-only { display: none; }
     th, td { padding-left: 8px; padding-right: 8px; }
+    // The whole fee has to fit, so the id gives way.
+    .txid-cell a { display: block; max-width: 26vw; overflow: hidden; text-overflow: ellipsis; }
+    th:last-child, td:last-child { text-align: right; }
   }
   .txid-cell {
     font-family: monospace;

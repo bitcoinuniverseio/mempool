@@ -76,8 +76,8 @@ import { sourceOff } from '@app/universe/page-state/source-off';
     svg { fill: none; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
     .how { border-top: 1px solid var(--u-border); padding: 24px 0; }
     ol { display: grid; gap: 20px; list-style: none; margin: 0; padding: 0; }
-    ol li { align-items: center; display: grid; gap: 0 16px; grid-template-columns: 72px 1fr; }
-    ol svg { background: var(--u-brand-subtle); border-radius: var(--u-radius-sm); grid-row: 1 / 3; height: 72px; padding: 12px; width: 72px; }
+    ol li { align-items: center; display: grid; gap: 0 16px; grid-template-columns: 56px 1fr; }
+    ol svg { grid-row: 1 / 3; height: 56px; width: 56px; }
     ol b { align-self: end; font-size: 1.15rem; }
     ol span { align-self: start; color: var(--u-text-secondary); }
     .go { display: grid; gap: 12px; margin-top: 24px; }
@@ -90,7 +90,7 @@ import { sourceOff } from '@app/universe/page-state/source-off';
     ul a b { display: block; font-size: 1.1rem; }
     ul svg { flex: none; height: 40px; stroke: var(--u-text-muted); stroke-width: 2; width: 40px; }
     ul svg.good { stroke: var(--u-state-proven); }
-    .node { flex-direction: column; gap: 8px; }
+    .node { background: none; border: 0; flex-direction: column; gap: 8px; padding: 16px 0; }
     .bar { background: var(--u-surface-inset); border-radius: var(--u-radius-sm); height: 12px; overflow: hidden; }
     .bar i { background: var(--u-brand); border-radius: var(--u-radius-sm); display: block; height: 100%; }
     @media (min-width: 768px) {
@@ -98,7 +98,7 @@ import { sourceOff } from '@app/universe/page-state/source-off';
       ol { grid-template-columns: repeat(3, 1fr); }
       ol li { display: flex; flex-direction: column; gap: 6px; text-align: center; }
       ol b, ol span { align-self: center; }
-      ol svg { height: 104px; padding: 18px; width: 104px; }
+      ol svg { height: 72px; width: 72px; }
       .go { display: flex; justify-content: center; }
     }
   `],

@@ -17067,12 +17067,12 @@
         <target>Buscando más…</target>
       </trans-unit>
       <trans-unit id="mempool.absp.kept-some" datatype="html">
-        <source>Last read <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. We can’t get an update right now, so some may be missing.</source>
-        <target>Última lectura: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. Ahora no podemos actualizar, así que pueden faltar algunos.</target>
+        <source>Last read <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. Some may be missing.</source>
+        <target>Última lectura: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. Pueden faltar algunos.</target>
       </trans-unit>
       <trans-unit id="mempool.absp.maybe-more" datatype="html">
-        <source>There may be more. New tokens are not being picked up yet.</source>
-        <target>Puede haber más. Los tokens nuevos aún no se incorporan.</target>
+        <source>There may be more.</source>
+        <target>Puede haber más.</target>
       </trans-unit>
       <trans-unit id="mempool.absp.block-on" datatype="html">
         <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> on BNB Smart Chain</source>

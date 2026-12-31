@@ -930,7 +930,7 @@ html:lang(ru) .card-title {
   width: 200px;
   thead {
     th {
-      font-size: 9px;
+      font-size: 12px;
       color: var(--tooltip-grey);
       text-align: right;
       &:first-child {
@@ -978,14 +978,14 @@ html:lang(ru) .card-title {
       text-align: right;
       .symbol {
         color: var(--u-text-muted);
-        font-size: 9px !important;
+        font-size: 12px !important;
       }
     }
     .symbol {
-      font-size: 9px;
+      font-size: 12px;
     }
     .total-partial {
-      font-size: 10px;
+      font-size: 12px;
       width: 58px;
       text-align: right;
     }
@@ -1014,14 +1014,14 @@ html:lang(ru) .card-title {
     }
     .symbol {
       margin-left: 3px;
-      font-size: 9px;
+      font-size: 12px;
       position: relative;
       top: 2px;
     }
   }
   thead {
     th {
-      font-size: 9px;
+      font-size: 12px;
       color: var(--tooltip-grey);
       text-align: right;
       &:first-child {
@@ -1051,10 +1051,10 @@ html:lang(ru) .card-title {
     margin: 5px auto 5px;
     padding-left: 0px;
     span {
-      font-size: 10px;
+      font-size: 12px;
     }
     .symbol {
-      font-size: 9px;
+      font-size: 12px;
     }
     .total-percentage-bar {
       width: 100%;
@@ -1087,7 +1087,7 @@ html:lang(ru) .card-title {
 
 .fees-wrapper-tooltip-chart {
   .item {
-    font-size: 9px;
+    font-size: 12px;
     line-height: 0.8;
     margin: 0px;
   }
@@ -1120,15 +1120,15 @@ html:lang(ru) .card-title {
   }
   .item {
     line-height: 1.25;
-    font-size: 11px;
+    font-size: 12px;
     .value {
       width: 60px;
       .symbol {
-        font-size: 9px !important;
+        font-size: 12px !important;
       }
     }
     .total-partial {
-      font-size: 10px;
+      font-size: 12px;
       width: 58px;
       text-align: right;
     }
@@ -1171,7 +1171,7 @@ html:lang(ru) .card-title {
     text-align: right;
     margin: 5px auto 5px;
     span {
-      font-size: 10px;
+      font-size: 12px;
     }
     .total-percentage-bar {
       width: 100%;
@@ -1422,7 +1422,7 @@ th {
     margin-top: 0px;
   }
   .btn-sm {
-    font-size: 9px;
+    font-size: 12px;
     @media (min-width: 830px) {
       font-size: 14px;
     }

@@ -35,7 +35,7 @@ small { color: var(--u-text-secondary); font-size: var(--u-text-sm); }
 .ab-grid { display: grid; gap: var(--u-space-3); grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - var(--u-space-3)), 10rem), 1fr)); list-style: none; margin: var(--u-space-4) 0 0; padding: 0;
   li { display: grid; min-width: 0; }
 }
-.ab-tile { align-content: start; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 8px; color: var(--u-text-primary); display: grid; gap: var(--u-space-1); justify-items: center; overflow-wrap: anywhere; padding: var(--u-space-4) var(--u-space-3); text-align: center; text-decoration: none; }
+.ab-tile { align-content: start; border-radius: 8px; color: var(--u-text-primary); display: grid; gap: var(--u-space-1); justify-items: center; overflow-wrap: anywhere; padding: var(--u-space-4) var(--u-space-3); text-align: center; text-decoration: none; }
 a.ab-tile:hover { background: var(--u-surface-hover); color: var(--u-text-primary); }
 
 .ab-card { border-top: 1px solid var(--u-border); margin-top: var(--u-space-5); padding: var(--u-space-4) 0; }
@@ -60,7 +60,7 @@ a.ab-tile:hover { background: var(--u-surface-hover); color: var(--u-text-primar
 .dot { border-radius: 50%; display: inline-block; height: 0.7rem; margin-right: var(--u-space-2); width: 0.7rem; }
 .dot.all { background: var(--u-chart-1); }
 .dot.gone { background: var(--u-chart-3); }
-.ab-note { border-left: 3px solid var(--u-border-strong); margin-top: var(--u-space-4); padding-left: var(--u-space-3); }
+.ab-note { margin-top: var(--u-space-4); }
 
 .ab-mono { font-family: var(--u-font-data, monospace); overflow-wrap: anywhere; }
 .ab-copy { align-items: center; display: flex; flex-wrap: wrap; gap: var(--u-space-3); justify-content: space-between; }

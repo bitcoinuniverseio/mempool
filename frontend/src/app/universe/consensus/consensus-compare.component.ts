@@ -85,7 +85,7 @@ import { plainSummary, rulesLabel } from './proposal-view';
       @media (max-width: 767px) {
         .compare, .compare tbody { background: none; border: 0; display: block; }
         .compare thead { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }
-        .compare tr { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-sm); display: block; margin-bottom: 16px; padding: 16px; }
+        .compare tr { border-top: 1px solid var(--u-border); display: block; padding: 20px 0; }
         .compare tbody th, .compare tbody td { border: 0; display: block; padding: 0 0 12px; }
         .compare tbody td:last-child { padding: 0; }
         .compare td { display: flex !important; justify-content: space-between; }

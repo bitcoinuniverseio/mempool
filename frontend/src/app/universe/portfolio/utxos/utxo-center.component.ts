@@ -99,7 +99,7 @@ import type { PortfolioUtxo } from '@app/shared/universe-portfolio-v2.types';
       .table-wrap { overflow-x: auto; }
       table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
       th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--u-separator, rgba(0,0,0,0.06)); }
-      th { font-size: 11.5px; color: var(--u-fg-soft, inherit); }
+      th { font-size: 12px; color: var(--u-fg-soft, inherit); }
       .num { text-align: right; }
       .mono { font-family: monospace; font-size: 12.5px; }
       .note { border-top: 1px solid var(--u-border); padding: 12px 0; }

@@ -79,7 +79,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .you::after { background: var(--mood); border: 3px solid var(--u-surface-raised); border-radius: 50%; bottom: calc(3.25rem - 11px); box-shadow: 0 0 0 2px var(--mood); height: 22px; transform: translateX(-50%); width: 22px; }
 
 .ways { display: grid; gap: var(--u-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); margin-bottom: var(--u-space-4); }
-article { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 8px; padding: var(--u-space-5); position: relative; }
+article { border-top: 1px solid var(--u-border); padding: var(--u-space-4) 0; position: relative; }
 article h3 { font-size: var(--u-text-lg); margin: var(--u-space-2) 0 0; }
 article p { margin: 0 0 var(--u-space-2); }
 .art { color: var(--u-brand); height: 2rem; width: 2rem; }

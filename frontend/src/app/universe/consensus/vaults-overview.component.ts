@@ -43,7 +43,7 @@ import { VaultPathComponent } from './vault-path.component';
   `,
   styles: [`
       .plan { border-top: 1px solid var(--u-border); font-weight: 600; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 12px 0; text-align: center; }
-    .vaults { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); list-style: none; margin: 0; padding: 0; }
+    .vaults { display: grid; gap: 16px 56px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); list-style: none; margin: 0; padding: 0; }
     .vaults > li { border-top: 1px solid var(--u-border); display: flex; flex-direction: column; padding: 16px 0; }
     .vaults h2 { font-size: 18px; font-weight: 700; margin: 0 0 16px; }
     .vaults dl { margin: 8px 0; }

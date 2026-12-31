@@ -238,7 +238,7 @@ function addressContext(address: string): { chain: string; network: string } | n
       .choice strong { grid-column: 2; }
       .choice > span:not(.ico) { grid-column: 2; }
       .choice .badge {
-        grid-column: 3; grid-row: 1 / span 2; font-style: normal; font-size: 11px; font-weight: 700;
+        grid-column: 3; grid-row: 1 / span 2; font-style: normal; font-size: 12px; font-weight: 700;
         padding: 3px 10px; border-radius: var(--u-radius-sm); background: var(--u-brand); color: var(--u-brand-contrast);
       }
       .choice.featured { border-color: var(--u-brand); }
@@ -258,7 +258,7 @@ function addressContext(address: string): { chain: string; network: string } | n
       .stepper li { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--u-text-muted); }
       .stepper li + li::before { content: ''; width: 18px; height: 1px; background: var(--u-border-strong); margin-right: 2px; }
       .stepper .dot {
-        width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700;
+        width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700;
         border: 1px solid var(--u-border-strong); color: var(--u-text-secondary);
       }
       .stepper li.current { color: var(--u-text-primary); font-weight: 600; }
@@ -276,7 +276,7 @@ function addressContext(address: string): { chain: string; network: string } | n
       .choices button:hover, .choices a.choice-link:hover { border-color: var(--u-brand); }
       .choices button strong, .choices a.choice-link strong { font-size: 14.5px; color: var(--u-text-primary); }
       .choices button span, .choices a.choice-link span { font-size: 12.5px; color: var(--u-text-muted); }
-      .panel { cursor: default; }
+      .panel { background: none; border: 0; cursor: default; padding: 16px 0; }
       h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.01em; color: var(--u-text-primary); }
       h2 { margin: 0 0 8px; font-size: 16px; color: var(--u-text-primary); }
       label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 13px; color: var(--u-text-primary); }

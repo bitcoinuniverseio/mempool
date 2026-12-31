@@ -17067,12 +17067,12 @@
         <target>正在查找更多…</target>
       </trans-unit>
       <trans-unit id="mempool.absp.kept-some" datatype="html">
-        <source>Last read <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. We can’t get an update right now, so some may be missing.</source>
-        <target>上次读取：<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC。目前无法更新，可能有遗漏。</target>
+        <source>Last read <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. Some may be missing.</source>
+        <target>上次读取：<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC。可能有遗漏。</target>
       </trans-unit>
       <trans-unit id="mempool.absp.maybe-more" datatype="html">
-        <source>There may be more. New tokens are not being picked up yet.</source>
-        <target>可能还有更多，新代币暂未收录。</target>
+        <source>There may be more.</source>
+        <target>可能还有更多。</target>
       </trans-unit>
       <trans-unit id="mempool.absp.block-on" datatype="html">
         <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> on BNB Smart Chain</source>

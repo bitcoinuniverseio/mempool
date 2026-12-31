@@ -136,7 +136,7 @@ import { WatchOnlyDiscoveryComponent } from '../accounts/watch-only-discovery.co
       }
       .selector:hover { background: var(--u-surface-raised, rgba(0,0,0,0.04)); }
       .accent { color: var(--u-brand, var(--u-primary, inherit)); }
-      .caret { font-size: 10px; opacity: 0.6; }
+      .caret { font-size: 12px; opacity: 0.6; }
       .selector-menu {
         position: absolute; top: calc(100% + 4px); left: 0; z-index: 30;
         min-width: 220px; background: var(--u-surface-raised);

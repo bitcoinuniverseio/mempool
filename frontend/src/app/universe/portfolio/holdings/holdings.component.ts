@@ -159,11 +159,11 @@ type GroupMode = 'asset' | 'account' | 'chain' | 'protocol' | 'priced';
       .table-wrap { overflow-x: auto; }
       table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
       th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--u-separator, rgba(0,0,0,0.06)); }
-      th { font-size: 11.5px; color: var(--u-fg-soft, inherit); }
+      th { font-size: 12px; color: var(--u-fg-soft, inherit); }
       .num { text-align: right; }
       tbody tr.clickable { cursor: pointer; }
       tbody tr.clickable:hover { background: var(--u-surface-raised, rgba(0,0,0,0.03)); }
-      .sub { display: block; font-size: 11.5px; color: var(--u-fg-soft, inherit); }
+      .sub { display: block; font-size: 12px; color: var(--u-fg-soft, inherit); }
       .expanded-row td { background: var(--u-surface-raised, rgba(0,0,0,0.03)); }
       .expansion { padding: 8px 4px; }
       .expansion-title { margin: 0 0 6px; font-size: 12px; color: var(--u-fg-soft, inherit); }

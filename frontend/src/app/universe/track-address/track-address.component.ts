@@ -107,7 +107,7 @@ input {
   &:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
 }
 
-// On a phone the arrow alone leaves room for the hint. The word stays for screen readers.
+/* On a phone the arrow alone leaves room for the hint. The word stays for screen readers. */
 @media (max-width: 480px) {
   .track-go { justify-content: center; padding: 0; width: 44px; }
   .track-word { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }

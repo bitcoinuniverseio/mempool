@@ -122,7 +122,7 @@ import type { PortfolioDelta } from '@app/shared/universe-portfolio-v2.types';
       .label { margin: 0; font-size: 12px; color: var(--u-fg-soft, inherit); }
       .value { margin: 4px 0 0; font-size: 24px; font-variant-numeric: tabular-nums; }
       .effects { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 20px; margin-top: 14px; }
-      dt { font-size: 11.5px; color: var(--u-fg-soft, inherit); }
+      dt { font-size: 12px; color: var(--u-fg-soft, inherit); }
       dd { margin: 2px 0 0; font-size: 15px; font-variant-numeric: tabular-nums; }
       .movements { margin-top: 12px; font-size: 13.5px; }
       .movements p { margin: 2px 0; }

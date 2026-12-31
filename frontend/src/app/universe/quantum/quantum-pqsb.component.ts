@@ -264,7 +264,7 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
       background-color: var(--u-brand, #c40059);
       color: #ffffff;
       font-weight: 500;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
     }
     .pqsb-card {
       border-top: 1px solid var(--u-border);

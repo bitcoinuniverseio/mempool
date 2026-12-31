@@ -173,7 +173,7 @@ type ValueMode = 'absolute' | 'percentages';
         .builder { max-width: none; margin: 0; padding: 10mm; }
         .options, .actions, .share-controls { display: none; }
         .table-wrap { overflow: visible; }
-        .manual-preview table { font-size: 10px; }
+        .manual-preview table { font-size: 12px; }
         h1, h2 { break-after: avoid; }
         tr { break-inside: avoid; }
       }
