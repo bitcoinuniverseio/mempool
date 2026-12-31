@@ -82,17 +82,20 @@ import { plainSummary, rulesLabel } from './proposal-view';
       .compare th span { color: var(--u-text-secondary); display: block; font-weight: 400; }
       .compare app-proposal-stage { display: block; min-width: 220px; }
       .compare i { display: none; }
-      @media (max-width: 767px) {
+      /* The table needs about 1000px. A phone held sideways has less, so it gets the cards too. */
+      @media (max-width: 1099px) {
         .compare, .compare tbody { background: none; border: 0; display: block; }
         .compare thead { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }
         .compare tr { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: block; margin-bottom: 16px; padding: 16px; }
         .compare tbody th, .compare tbody td { border: 0; display: block; padding: 0 0 12px; }
         .compare tbody td:last-child { padding: 0; }
         .compare td { display: flex !important; justify-content: space-between; }
-        .what { align-items: stretch; flex-direction: column; gap: 8px; }
-        .what app-proposal-picture { flex: none; }
         .compare app-proposal-stage { flex: 1; }
         .compare i { color: var(--u-text-secondary); display: inline; font-style: normal; }
+      }
+      @media (max-width: 767px) {
+        .what { align-items: stretch; flex-direction: column; gap: 8px; }
+        .what app-proposal-picture { flex: none; }
       }
     `,
   ],
