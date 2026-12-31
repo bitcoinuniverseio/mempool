@@ -2,17 +2,18 @@ import http from 'http';
 const { JsonRPC } = require('../rpc-api/jsonrpc');
 
 describe('RPC complete lifecycle', () => {
-  async function serve(handler, run) {
+  // Long unless the test is about the deadline: a busy machine can take 100 ms for one answer.
+  async function serve(handler, run, timeout = 4_000) {
     const server = http.createServer(handler);
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
-    const client = new JsonRPC({host:'127.0.0.1',port:(server.address() as any).port,timeout:100});
+    const client = new JsonRPC({host:'127.0.0.1',port:(server.address() as any).port,timeout});
     try { await run(client); } finally { client.agent.destroy(); server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); }
   }
   it('keeps the absolute deadline through trickling response bytes', async () => {
     await serve((_req, res) => {
       res.writeHead(200); res.write('{');
       const timer = setInterval(() => res.write(' '), 10); res.on('close', () => clearInterval(timer));
-    }, async client => { await expect(client.call('getblockcount', [])).rejects.toMatchObject({code:'ETIMEDOUT'}); });
+    }, async client => { await expect(client.call('getblockcount', [])).rejects.toMatchObject({code:'ETIMEDOUT'}); }, 100);
   });
   it('settles a response aborted after headers', async () => {
     await serve((_req, res) => { res.writeHead(200); res.write('{'); setTimeout(() => res.destroy(), 10); },

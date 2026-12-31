@@ -23,9 +23,13 @@ test('counts once per update, and not before the mempool is loaded', () => {
   synced = true; expect(cache.get(source)).toEqual([[2, 100]]); cache.get(source); expect(source.getMempool).toHaveBeenCalledTimes(1);
   pool.a = tx(3, 200); at = 2; expect(cache.get(source)).toEqual([[3, 200]]);
 });
-test('a mempool of 150,000 transactions takes a small part of a second', () => {
-  const pool = Array.from({ length: 150_000 }, (_, n) => tx(0.1 + (n * 7919 % 100_003) / 1000, 141));
-  // Processor time, best of five: waiting for a busy machine and a cold compiler do not count.
-  const times = Array.from({ length: 5 }, () => { const started = process.cpuUsage(); feeHistogram(pool); return process.cpuUsage(started).user / 1e3; });
-  expect(Math.min(...times)).toBeLessThan(500);
+test('reads each of 150,000 transactions once and sorts only the different rates', () => {
+  // Work, not time: a time limit failed on a busy machine however it was measured.
+  const COUNT = 150_000, RATES = 700; let reads = 0, sorted = 0;
+  const pool = Array.from({ length: COUNT }, (_, n) => ({ get feePerVsize(): number { reads++; return 0.1 + (n % RATES) / 100; }, get vsize(): number { reads++; return 141; } }));
+  const lists = [Array.prototype, Object.getPrototypeOf(Float64Array.prototype)], own = lists.map(list => list.sort);
+  lists.forEach((list, n) => { list.sort = function(...args: unknown[]): unknown { sorted += this.length; return own[n].apply(this, args); }; });
+  try { feeHistogram(pool); } finally { lists.forEach((list, n) => { list.sort = own[n]; }); }
+  expect(reads).toBe(2 * COUNT);
+  expect(sorted).toBeGreaterThan(0); expect(sorted).toBeLessThanOrEqual(RATES);
 });

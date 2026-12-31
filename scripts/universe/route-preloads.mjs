@@ -23,7 +23,6 @@ const SHELL_MODULE = 'MasterPageModule';
 const HOME_DATA = [
   '/hub/collection-cache/catalog/ordinals',
   '/hub/runes/market?duration=7d',
-  '/api/v1/art/recent',
 ];
 
 /** Chunk number to file name, from the runtime's own table. */
