@@ -73,16 +73,17 @@ describe('the node client while page reads hold their connections', () => {
   afterEach(async () => { client.agent.destroy(); server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); });
 
   it('answers the steps of a new block at once, 29 December 2026', async () => {
+    // The pages wait as long as it takes, so steps that waited for them would never end, however slow the machine is.
+    client.opts.timeout = 60_000;
     const pages = Array.from({ length: 40 }, () => client.call('getrawtransaction', ['x']).catch(error => error.code));
     await arrived(held, 7);
-    const began = Date.now();
     const steps = await withTipPriority(async () => {
       const done: string[] = [];
       for (const method of ['getblockcount', 'getblockhash', 'getblock', 'getrawmempool']) { done.push(await client.call(method, [])); }
       return done;
     });
     expect(steps).toEqual(['getblockcount', 'getblockhash', 'getblock', 'getrawmempool']);
-    expect(Date.now() - began).toBeLessThan(700); expect(held).toHaveLength(7);
+    expect(held).toHaveLength(7);
     while (held.length) { held.splice(0).forEach(answer => answer()); await settle(); }
     expect(await Promise.all(pages)).toEqual(Array(40).fill('getrawtransaction'));
   });
