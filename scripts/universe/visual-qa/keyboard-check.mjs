@@ -20,6 +20,7 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as playwright from 'playwright';
+import { CHROMIUM_ARGS } from './chromium-args.mjs';
 import { addressFixtures, detailFixtures, fixtures } from './fixtures.mjs';
 import { readArgs } from './qa-args.mjs';
 
@@ -101,7 +102,7 @@ function movingElements() {
 }
 
 const browser = await playwright.chromium.launch({
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  args: CHROMIUM_ARGS,
 });
 
 let unnamed = 0;

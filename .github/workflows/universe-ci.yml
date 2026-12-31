@@ -174,8 +174,13 @@ jobs:
     # Every job group below waits in line (`queue: max`). By default GitHub keeps
     # one waiting job per group and cancels it when the next pull request
     # arrives, so a required check ended "cancelled" without ever starting.
+    #
+    # The groups are named `universe-ci-line-*` because a group is shared by
+    # every branch, and a workflow copy without `queue: max` (main's, on 30
+    # December) still cancelled the jobs waiting under the old names: run
+    # 52830473888 lost its backend job that way without starting it.
     concurrency:
-      group: universe-ci-backend
+      group: universe-ci-line-backend
       cancel-in-progress: false
       queue: max
     # The universe runners share one 32-core host with the other Universe
@@ -327,7 +332,7 @@ jobs:
     # workflow. Do not run the main and develop builds simultaneously on a
     # multi-runner host.
     concurrency:
-      group: universe-ci-frontend
+      group: universe-ci-line-frontend
       cancel-in-progress: false
       queue: max
     # This builds the site, gates the bundle and keeps the one build. The walk
@@ -495,15 +500,18 @@ jobs:
     name: Every route (${{ matrix.slice }} of 3)
     needs: frontend-build
     concurrency:
-      group: universe-ci-routes-${{ matrix.slice }}
+      group: universe-ci-line-routes-${{ matrix.slice }}
       cancel-in-progress: false
       queue: max
     runs-on: [self-hosted, Linux, X64, universe]
     timeout-minutes: 90
     strategy:
-      # A broken page in one slice says nothing about the other two.
+      # A broken page in one slice says nothing about the other two. The three
+      # run side by side: the visual and mobile jobs wait for all of them, and
+      # one after another they held every run back for about three hours. The
+      # group above still allows one job per slice across all runs, so no more
+      # than three of these run at any time.
       fail-fast: false
-      max-parallel: 1
       matrix:
         slice: [1, 2, 3]
     steps:
@@ -653,7 +661,7 @@ jobs:
     # miss falls back to building rather than failing.
     needs: frontend
     concurrency:
-      group: universe-ci-visual-${{ matrix.shard }}
+      group: universe-ci-line-visual-${{ matrix.shard }}
       cancel-in-progress: false
       queue: max
     # The old Ultra group is empty and its replacement is restricted to other
@@ -831,7 +839,7 @@ jobs:
     # makes exactly one build.
     needs: frontend
     concurrency:
-      group: universe-ci-mobile
+      group: universe-ci-line-mobile
       cancel-in-progress: false
       queue: max
     runs-on: [self-hosted, Linux, X64, universe]
@@ -1005,15 +1013,14 @@ jobs:
   # nothing about the platform half this work was written for.
   mobile-engines:
     name: WebKit and Firefox
-    # Last, and alone. This job runs in a container, and when another job of the
-    # same run ends, the build host's clean-up takes the container's processes
-    # for that job's leftovers. It stopped runs 51706062839 and 51741324648 that
-    # way, half way through and with no fault found. A failure in
-    # another job does not skip this one, so one run still reports everything.
-    needs: [docs, backend, frontend, visual, mobile]
-    if: ${{ !cancelled() && needs.frontend.result == 'success' }}
+    # Starts with the build, beside the other browser jobs. It is the longest
+    # job of the run. From 25 December it waited for all others, because the build
+    # host's clean-up stopped this container when another job of the run ended.
+    # That clean-up was repaired the same day and now stops only what its own
+    # runner started.
+    needs: frontend-build
     concurrency:
-      group: universe-ci-mobile-engines
+      group: universe-ci-line-mobile-engines
       cancel-in-progress: false
       queue: max
     runs-on: [self-hosted, Linux, X64, universe]

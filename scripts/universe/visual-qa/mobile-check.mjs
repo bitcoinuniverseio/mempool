@@ -40,6 +40,7 @@ import { mkdirSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
+import { CHROMIUM_ARGS } from './chromium-args.mjs';
 import { ROUTES, installFixtures } from './capture.mjs';
 import { readArgs, selectIds } from './qa-args.mjs';
 import { afterLostBrowser } from './lost-browser.mjs';
@@ -92,7 +93,7 @@ function mobileBrowserLaunchOptions(browser, engineName = 'chromium', executable
     ...(executablePath ? { executablePath } : windowsChromium ? { executablePath: browser.executablePath() } : {}),
     args: engineName === 'chromium' ? [
       ...(windowsChromium ? ['--window-size=1440,1000', '--window-position=0,0'] : []),
-      '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+      ...CHROMIUM_ARGS,
     ] : [],
   };
 }
@@ -1020,16 +1021,17 @@ async function run() {
             page = await gotoWithOneRetry(page, BASE + route.path);
             page.on('request', watchReloads);
             await page.waitForTimeout(2_400);
-            // On a busy machine that can still be an empty page or the loading
-            // placeholders, and measuring those says nothing about the page. This
-            // only ever waits longer: a page still loading afterwards is measured
-            // as it stands, and named, so it is not mistaken for one that was read
-            // in full. A page that stays empty still fails below.
+            // On a busy machine that can still be the loading placeholders, and
+            // measuring those says nothing about the page. This only ever waits
+            // longer: a page still loading afterwards is measured as it stands,
+            // and named, so it is not mistaken for one that was read in full.
             // Asked from out here, because waitForFunction polls with eval, which
             // the site's own content policy refuses.
+            // An empty page is loading too: the site's own script has not drawn
+            // anything yet, so there is no placeholder to say so.
             const loading = () => page.evaluate(() => !document.querySelector('main')?.innerText.trim()
               || Boolean(document.querySelector('main [aria-busy="true"]')));
-            const patience = Date.now() + 30_000;
+            const patience = Date.now() + 15_000;
             while (await loading()) {
               if (Date.now() > patience) {
                 console.log(`[${ENGINE_NAME}] ${scope} was still loading when it was measured`);
