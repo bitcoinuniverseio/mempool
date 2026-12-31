@@ -354,25 +354,30 @@
   // brand pink, which is the useful thing about a loud colour: it shows you
   // where the hierarchy was already broken.
   //
-  // Inside a group, the options nobody picked go quiet. The fill goes back to
-  // meaning "this is the one". Standalone primary buttons are untouched,
-  // because those are actions rather than answers.
+  // Inside a group every option is a plain word and the chosen one has a line
+  // under it. Standalone primary buttons keep their fill, because those are
+  // actions rather than answers.
   .btn-group,
   .btn-group-toggle,
   .btn-toggle-rows,
   .menu {
     > .btn-primary:not(.active),
     > * > .btn-primary:not(.active) {
-      background-color: var(--u-surface-raised);
-      border-color: var(--u-border-strong);
+      background-color: transparent;
+      border-color: transparent;
       color: var(--u-text-secondary);
 
       &:hover,
-      &:focus {
-        background-color: var(--u-surface-hover);
-        border-color: var(--u-brand-border);
-        color: var(--u-brand);
-      }
+      &:focus { color: var(--u-text-primary); }
+    }
+
+    > .btn-primary.active,
+    > * > .btn-primary.active {
+      background-color: transparent;
+      border-color: transparent;
+      border-radius: 0;
+      box-shadow: inset 0 -2px 0 var(--u-brand);
+      color: var(--u-text-primary);
     }
   }
 
@@ -541,7 +546,9 @@
   .nav-pills .nav-link.active,
   .nav-pills .show > .nav-link {
     // Component styles also set a literal white foreground, which must lose.
-    background-color: var(--u-surface-inset) !important;
+    background-color: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: inset 0 -2px 0 var(--u-brand);
     color: var(--u-text-primary) !important;
   }
 
@@ -588,9 +595,11 @@
     }
 
     .page-item.active .page-link {
-      background-color: var(--u-brand);
-      border-color: var(--u-brand);
-      color: var(--u-brand-contrast);
+      background-color: transparent;
+      border-color: transparent;
+      border-radius: 0;
+      box-shadow: inset 0 -2px 0 var(--u-brand);
+      color: var(--u-text-primary);
     }
 
     .page-item.disabled .page-link {

@@ -63,7 +63,7 @@
   gap: 2px;
 }
 
-// Words, and the chosen one on a quiet ground.
+// Words, and the chosen one over a line.
 .chip {
   align-items: center;
   background: transparent;
@@ -87,7 +87,9 @@
   &:hover { color: var(--u-text-primary); }
 
   &.active {
-    background: var(--u-surface-inset);
+    background: none;
+    border-radius: 0;
+    box-shadow: inset 0 -2px 0 var(--u-brand);
     color: var(--u-text-primary);
   }
 }

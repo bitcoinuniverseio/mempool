@@ -101,12 +101,12 @@ const COLUMN: Record<string, string> = {
   styles: [`
     h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); margin-bottom: 20px; }
     h2 { font-size: 1.2rem; font-weight: 700; margin: 24px 0 8px; }
-    .asks { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); list-style: none; margin: 0 0 24px; padding: 0; }
-    .ask { align-items: center; background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: flex; font-size: 1.1rem; font-weight: 700; gap: 14px; height: 100%; min-height: 80px; padding: 14px 16px; text-align: left; text-decoration: none; width: 100%; }
-    .ask:hover, .ask.on { border-color: var(--u-brand); }
-    .ask.on { background: var(--u-brand-subtle); }
-    .ask svg { background: var(--u-brand-subtle); border-radius: var(--u-radius-sm); fill: none; flex: none; height: 52px; padding: 11px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 52px; }
-    @media (min-width: 768px) { .asks { grid-template-columns: repeat(5, 1fr); } .ask { flex-direction: column; justify-content: center; padding: 22px 0; text-align: center; } .ask svg { height: 68px; padding: 15px; width: 68px; } }
+    .asks { display: grid; gap: 0 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); list-style: none; margin: 0 0 24px; padding: 0; }
+    .ask { align-items: center; background: transparent; border: 0; border-bottom: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; font-size: 1.1rem; font-weight: 700; gap: 16px; height: 100%; min-height: 64px; padding: 12px 0; text-align: left; text-decoration: none; width: 100%; }
+    .ask:hover { color: var(--u-brand); }
+    .ask.on { box-shadow: inset 0 -2px 0 var(--u-brand); }
+    .ask svg { fill: none; flex: none; height: 32px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 32px; }
+    @media (min-width: 768px) { .asks { grid-template-columns: repeat(5, 1fr); } .ask { border-bottom: 0; flex-direction: column; justify-content: flex-start; padding: 22px 0; text-align: center; } .ask svg { height: 48px; width: 48px; } }
     .wrong { border-top: 1px solid var(--u-border); padding: 14px 0; }
     .wrong b { display: block; }
     .result { border-top: 1px solid var(--u-border); margin-bottom: 16px; padding: 12px 0; text-align: center; }

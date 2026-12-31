@@ -18,9 +18,9 @@
 }
 
 .range-option {
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-sm);
-  background: var(--u-surface-raised);
+  border: 0;
+  border-radius: 0;
+  background: none;
   color: var(--u-text-secondary);
   font-size: var(--u-text-sm);
   padding: 0.3rem 0.8rem;
@@ -29,14 +29,12 @@
   @include u.universe-motion(all, var(--u-duration-fast));
 
   &:hover:not(:disabled) {
-    border-color: var(--u-brand-border);
-    color: var(--u-brand);
+    color: var(--u-text-primary);
   }
 
   &.active {
-    background: var(--u-brand-subtle);
-    border-color: var(--u-brand-border);
-    color: var(--u-brand);
+    box-shadow: inset 0 -2px 0 var(--u-brand);
+    color: var(--u-text-primary);
     font-weight: var(--u-weight-semibold);
   }
 

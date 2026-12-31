@@ -216,11 +216,14 @@ h1 {
   cursor: pointer;
 
   &.active {
-    background: var(--box-bg);
+    background: none;
+    border-radius: 0;
+    box-shadow: inset 0 -2px 0 var(--u-brand);
+    color: var(--u-text-primary);
   }
 
-  &.active, &:hover {
-    border-color: var(--u-border-strong);
+  &:hover {
+    color: var(--u-text-primary);
   }
 }
 

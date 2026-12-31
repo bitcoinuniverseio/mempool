@@ -116,6 +116,18 @@ describe('asset inventory template', () => {
     expect(element.textContent).toContain('1 asset found');
   });
 
+  it('shows one amount when nothing is reserved', () => {
+    const ordi = fungibleAsset('brc20', 'ordi', 18, 'ordi');
+    const element = render('address', ADDRESS, inventory('address', {
+      assets: [ordi],
+      groups: [{ protocolId: 'brc20', subprotocolId: null, assetKeys: [ordi.key], eventCount: 0 }],
+      balances: [{ assetKey: ordi.key, overallAtomic: '5000000000000000000', availableAtomic: '5000000000000000000', reservedAtomic: '0', outpoints: [] }],
+      page: { cursor: null, nextCursor: null, fromIndex: 0, toIndex: 0, totalItems: 0 },
+    }));
+    expect(element.querySelector('dl.amounts')).toBeNull();
+    expect(element.querySelector('.held')?.textContent?.trim()).toBe('5 ordi');
+  });
+
   it('leaves an address that holds nothing to the one line on the address page', () => {
     const unchecked = inventory('address', { complete: false });
     for (const row of unchecked.coverage) { row.state = 'unconfigured'; }

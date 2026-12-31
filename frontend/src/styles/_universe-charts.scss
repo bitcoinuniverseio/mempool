@@ -62,9 +62,10 @@ app-graphs {
       transition: background-color 160ms ease, color 160ms ease;
 
       &.active {
-        background: var(--u-surface-raised) !important;
+        background: transparent !important;
+        border-radius: 0 !important;
+        box-shadow: inset 0 -2px 0 var(--u-brand) !important;
         color: var(--u-text-primary) !important;
-        box-shadow: none !important;
       }
 
       &:focus-within {
@@ -115,7 +116,9 @@ app-docs .nav-tabs {
     }
 
     &.active {
-      background: var(--u-surface-raised) !important;
+      background: transparent !important;
+      border-radius: 0 !important;
+      box-shadow: inset 0 -2px 0 var(--u-brand) !important;
       color: var(--u-text-primary) !important;
     }
 

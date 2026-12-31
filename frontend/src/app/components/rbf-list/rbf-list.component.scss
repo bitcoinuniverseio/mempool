@@ -19,12 +19,8 @@
 }
 
 .mode-toggle {
-  background: var(--u-surface-sunken);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-sm);
   display: inline-flex;
   margin-inline-start: auto;
-  padding: 3px;
 
   button {
     background: transparent;
@@ -41,7 +37,9 @@
     &:hover { color: var(--u-brand); }
 
     &.active {
-      background: var(--u-surface-raised);
+      background: none;
+      border-radius: 0;
+      box-shadow: inset 0 -2px 0 var(--u-brand);
       color: var(--u-text-primary);
     }
   }

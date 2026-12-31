@@ -364,6 +364,11 @@ function sideTotals(placements: readonly InventoryPlacement[], decimals: number 
   return { input: of('input'), output: of('output'), fee: of('fee') };
 }
 
+/** Available and reserved are worth reading only when some of the balance is held back. */
+export function isSplit(balance: BalanceRow): boolean {
+  return /[1-9]/.test(balance.reserved?.exact ?? '') || (balance.available !== null && balance.available.exact !== balance.overall.exact);
+}
+
 function balanceRow(balance: InventoryBalance, decimals: number | null): BalanceRow {
   return {
     overall: presentQuantity(balance.overallAtomic, decimals),

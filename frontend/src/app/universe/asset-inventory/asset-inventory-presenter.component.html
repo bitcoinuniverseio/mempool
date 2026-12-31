@@ -70,6 +70,7 @@
               <span *ngIf="row.showKind && !row.compact" class="asset-kind">{{ row.kindLabel }}</span>
               <span *ngIf="row.subtitle && !row.compact" class="asset-id" [attr.title]="row.nativeId">{{ row.subtitle }}</span>
               <span *ngIf="row.sat" class="rarity-chip" [ngClass]="'rarity-' + row.sat.rarity">{{ row.sat.rarity }}</span>
+              <ng-container *ngIf="!row.compact && row.balance as b"><span *ngIf="!isSplit(b)" class="quantity held" [attr.title]="b.overall.exact">{{ quantityText(b.overall, row.unit) }}</span></ng-container>
             </div>
 
             <ul class="facets" *ngIf="(row.compact ? row.facets : row.classifications).length" aria-label="Classifications" i18n-aria-label="universe.inventory.classifications">
@@ -88,12 +89,12 @@
               <div *ngIf="t.fee"><dt i18n="universe.inventory.fee">To fee</dt><dd class="quantity" [attr.title]="t.fee.exact">{{ quantityText(t.fee, row.unit) }}</dd></div>
             </dl>
 
-            <!-- Address ledger: overall, available and reserved are separate facts -->
-            <dl class="amounts" *ngIf="!row.compact && row.balance as b">
+            <!-- Address ledger: overall, available and reserved are separate facts, named only when they differ -->
+            <ng-container *ngIf="!row.compact && row.balance as b"><dl class="amounts" *ngIf="isSplit(b)">
               <div><dt i18n="universe.inventory.overall">Overall</dt><dd class="quantity" [attr.title]="b.overall.exact">{{ quantityText(b.overall, row.unit) }}</dd></div>
               <div *ngIf="b.available"><dt i18n="universe.inventory.available">Available</dt><dd class="quantity" [attr.title]="b.available.exact">{{ quantityText(b.available, row.unit) }}</dd></div>
               <div *ngIf="b.reserved"><dt i18n="universe.inventory.reserved">Reserved</dt><dd class="quantity" [attr.title]="b.reserved.exact">{{ quantityText(b.reserved, row.unit) }}</dd></div>
-            </dl>
+            </dl></ng-container>
 
             <details class="placements" *ngIf="!row.compact && row.placements.length">
               <summary i18n="universe.inventory.placements">Where it is ({{ row.placements.length }})</summary>

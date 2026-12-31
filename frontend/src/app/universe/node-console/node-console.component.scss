@@ -231,10 +231,10 @@ section {
   &:hover { background: var(--u-surface-sunken); }
 
   // Chosen is carried by aria-pressed as well, so it does not rest on the
-  // border alone.
+  // line alone.
   &.chosen {
-    border-color: var(--universe-state-proven-border);
-    background: var(--u-surface-sunken);
+    border-radius: 0;
+    box-shadow: inset 2px 0 0 var(--u-brand);
   }
 }
 

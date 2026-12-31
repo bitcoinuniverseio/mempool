@@ -93,18 +93,16 @@
 
 .filter-chip {
   padding: 0.3rem 0.7rem;
-  border-radius: var(--u-radius-sm);
-  border: 1px solid var(--u-border);
-  background: var(--u-surface-raised);
-  color: var(--u-text-primary);
+  border: 0;
+  background: none;
+  color: var(--u-text-secondary);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
 
   &.active {
-    background: var(--u-brand);
-    border-color: var(--u-brand);
-    color: var(--u-brand-contrast);
+    box-shadow: inset 0 -2px 0 var(--u-brand);
+    color: var(--u-text-primary);
   }
 }
 

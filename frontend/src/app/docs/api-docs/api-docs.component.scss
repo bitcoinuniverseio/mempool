@@ -195,12 +195,11 @@ h3 {
 
 .endpoint-container .section-header {
   display: block;
-  background-color: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
+  background-color: var(--u-surface-page);
+  border-top: 1px solid var(--u-border);
   color: var(--u-text-primary);
-  padding: 1rem 1.3rem 1rem 1.3rem;
+  padding: 1rem 0;
   font-weight: bold;
-  border-radius: 0.25rem;
   margin: 20px 0 20px 0;
   font-size: 24px;
   position: relative;
@@ -211,14 +210,10 @@ h3 {
 }
 
 .endpoint-container .section-header span {
-  // A filled brand chip needs the ink that reads on brand, not the page
-  // foreground, which became near-black when light became the default.
-  color: var(--u-brand-contrast);
-  background-color: var(--u-brand);
+  color: var(--u-text-secondary);
   font-size: 12px;
   font-weight: 400;
-  padding: 8px 10px;
-  border-radius: 0.25rem;
+  padding: 8px 0;
   font-family: monospace;
   float: right;
   white-space: nowrap;
