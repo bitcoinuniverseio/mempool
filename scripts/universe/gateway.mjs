@@ -631,6 +631,20 @@ function wantHubData(route, now) {
 const HUB_COLLECTION_FRESH_MS = 20 * 60_000;
 const HUB_COLLECTION_STALE_MS = 24 * 60 * 60_000;
 const HUB_COLLECTION_PER_PASS = 12;
+/*
+ * Reads that carry prices. The hub takes each of them for a visitor: it asks
+ * the outside marketplaces for that collection and goes on asking for half an
+ * hour. Reading every collection ahead every 20 minutes kept it asking all day
+ * for pages nobody had open. These reads are now made ahead twice a day and
+ * followed for half an hour after a visit, and the older copy is good for the
+ * pictures only: a visitor then waits a moment for current prices, and sees
+ * none rather than old ones when they do not come in time.
+ */
+const HUB_PRICED_PATH = /^\/(?:collection-cache\/collections\/[^/?]+\/market-items|satflow\/collection-stats\/floors\?type=ordinals&slugs=[A-Za-z0-9_.-]+$)/;
+const HUB_PRICED_FRESH_MS = 12 * 60 * 60_000;
+const HUB_PRICED_WINDOW_MS = 30 * 60_000;
+const HUB_PRICE_MAX_AGE_MS = 30 * 60_000;
+const HUB_PRICE_WAIT_MS = 6_000;
 const HUB_CATALOG_PATH = '/collection-cache/catalog/ordinals';
 const hubPinned = new Map();
 let hubPinnedFrom = null;
@@ -661,7 +675,8 @@ function pinCollectionPages() {
   for (const row of rows) {
     if (typeof row?.slug !== 'string' || !/^[A-Za-z0-9_.-]{1,80}$/.test(row.slug)) continue;
     for (const path of collectionPagePaths(row.slug)) {
-      hubPinned.set(path, { upstream: HUB, path, hub: 'data', freshMs: HUB_COLLECTION_FRESH_MS, staleMs: HUB_COLLECTION_STALE_MS });
+      const freshMs = HUB_PRICED_PATH.test(path) ? HUB_PRICED_FRESH_MS : HUB_COLLECTION_FRESH_MS;
+      hubPinned.set(path, { upstream: HUB, path, hub: 'data', freshMs, staleMs: HUB_COLLECTION_STALE_MS });
     }
   }
 }
@@ -672,14 +687,41 @@ export function pinnedHubCount() {
   return hubPinned.size;
 }
 
+/** The same answer without its prices: the pictures and names of a market, no floor. */
+function withoutPrices(entry) {
+  try {
+    const answer = JSON.parse(entry.body.toString('utf8'));
+    if (Array.isArray(answer.items)) {
+      answer.items = answer.items.map((item) => ({ ...item, price: null, unitPrice: null, totalPrice: null, listingData: undefined }));
+    } else if (Array.isArray(answer.data)) {
+      answer.data = [];
+    } else {
+      return null;
+    }
+    return { ...entry, body: Buffer.from(JSON.stringify(answer)) };
+  } catch {
+    return null;
+  }
+}
+
+/** A complete answer that arrives within the wait, else null. */
+async function hubAnswerWithin(pending, waitMs) {
+  let timer;
+  const late = new Promise((resolve) => { timer = setTimeout(resolve, waitMs, null); });
+  const entry = await Promise.race([pending.catch(() => null), late]);
+  clearTimeout(timer);
+  return entry?.status === 200 ? entry : null;
+}
+
 /**
  * One warm pass: refreshes, one at a time, every wanted read that is missing
- * or past its fresh window, and forgets reads nobody asked for in six hours.
+ * or past its fresh window, and forgets reads nobody asked for in six hours
+ * (half an hour for prices).
  * Then refreshes up to a dozen of the pinned collection page reads.
  */
 export async function warmHubData(now = Date.now) {
   for (const [key, want] of [...hubWanted]) {
-    if (key !== HUB_CATALOG_PATH && now() - want.askedAt > HUB_WARM_WINDOW_MS) {
+    if (key !== HUB_CATALOG_PATH && now() - want.askedAt > (HUB_PRICED_PATH.test(key) ? HUB_PRICED_WINDOW_MS : HUB_WARM_WINDOW_MS)) {
       hubWanted.delete(key);
       continue;
     }
@@ -816,16 +858,23 @@ export function startHubWarm(now = Date.now, file = null) {
 }
 
 /** Answers a hub data read from the cache, refreshing it in the background. */
-export async function serveHubData(request, response, route, now = Date.now) {
+export async function serveHubData(request, response, route, now = Date.now, priceWaitMs = HUB_PRICE_WAIT_MS) {
   wantHubData(route, now);
   const hit = hubCache.get(route.path);
   const age = hit ? now() - hit.at : Infinity;
   let entry = null;
   let state = 'miss';
-  if (hit && (route.path === HUB_CATALOG_PATH || age < (route.staleMs ?? HUB_STALE_MS))) {
+  const priced = HUB_PRICED_PATH.test(route.path);
+  if (hit && (route.path === HUB_CATALOG_PATH || age < (priced ? HUB_PRICE_MAX_AGE_MS : route.staleMs ?? HUB_STALE_MS))) {
     entry = hit;
     state = age < (route.freshMs ?? HUB_FRESH_MS) ? 'fresh' : 'stale';
     if (state === 'stale' && !hubPaused(route, now)) refreshHubData(route, now).catch(() => {});
+  } else if (priced && age < HUB_COLLECTION_STALE_MS) {
+    entry = hubPaused(route, now) ? null : await hubAnswerWithin(refreshHubData(route, now), priceWaitMs);
+    if (!entry) {
+      entry = withoutPrices(hit);
+      state = 'unpriced';
+    }
   } else {
     try {
       entry = await refreshHubData(route, now);
@@ -845,6 +894,8 @@ export async function serveHubData(request, response, route, now = Date.now) {
     entry.status,
   );
   if (route.cacheControl && entry.status === 200 && (!route.keep || route.keep(entry))) headers['cache-control'] = route.cacheControl;
+  // An answer without its prices is not worth keeping: the next read has them.
+  if (state === 'unpriced') headers['cache-control'] = 'no-store';
   headers['x-hub-cache'] = state;
   response.writeHead(entry.status, headers);
   response.end(request.method === 'HEAD' ? undefined : entry.body);
