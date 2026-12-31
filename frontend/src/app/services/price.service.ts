@@ -93,6 +93,8 @@ export interface ConversionDict {
 const PRICE_REACH_SECONDS = 8 * 86400;
 /** How old a block may be and still be worth about what bitcoin is worth now. */
 const LIVE_PRICE_REACH_SECONDS = 86400;
+/** Stored prices are an hour apart while the feed runs. With a longer gap the live price is the closer one for a new block. */
+const STORED_PRICE_GAP_SECONDS = 2 * 3600;
 
 @Injectable({
   providedIn: 'root'
@@ -105,8 +107,9 @@ export class PriceService {
    * and an empty price, which shows nothing, for an older one.
    */
   private nearestPrice(price: Price, priceTime: number, blockTimestamp: number): Price | undefined {
-    if (Math.abs(blockTimestamp - priceTime) <= PRICE_REACH_SECONDS) { return price; }
-    return Date.now() / 1000 - blockTimestamp <= LIVE_PRICE_REACH_SECONDS ? undefined : this.getEmptyPrice();
+    const gap = Math.abs(blockTimestamp - priceTime);
+    if (gap > STORED_PRICE_GAP_SECONDS && Date.now() / 1000 - blockTimestamp <= LIVE_PRICE_REACH_SECONDS) { return undefined; }
+    return gap <= PRICE_REACH_SECONDS ? price : this.getEmptyPrice();
   }
 
   priceObservable$: Observable<Conversion>;
@@ -305,35 +308,27 @@ export class PriceService {
           };
         }
 
-        const priceTimestamps = Object.keys(historicalPrice.prices).map(Number);
-        priceTimestamps.push(Number.MAX_SAFE_INTEGER);
-        priceTimestamps.sort((a, b) => b - a);
+        const priceTimestamps = Object.keys(historicalPrice.prices).map(Number).sort((x, y) => x - y);
 
         const prices: Price[] = [];
 
         for (const timestamp of timestamps) {
+          // The last price at or before the time, as everywhere else, so a payment has one value on every page.
           let left = 0;
-          let right = priceTimestamps.length - 1;
-          let match = -1;
-
-          // Binary search to find the closest larger element
-          while (left <= right) {
+          let right = priceTimestamps.length;
+          while (left < right) {
             const mid = Math.floor((left + right) / 2);
-            if (priceTimestamps[mid] > timestamp) {
-              match = mid;
+            if (priceTimestamps[mid] <= timestamp) {
               left = mid + 1;
             } else {
-              right = mid - 1;
+              right = mid;
             }
           }
-
-          if (match !== -1) {
-            const priceTimestamp = priceTimestamps[match];
-            prices.push(this.nearestPrice({
-              price: historicalPrice.prices[priceTimestamp],
-              exchangeRates: historicalPrice.exchangeRates,
-            }, priceTimestamp, timestamp));
-          }
+          const priceTimestamp = priceTimestamps[Math.max(0, left - 1)];
+          prices.push(priceTimestamp === undefined ? this.nearestPrice(this.getEmptyPrice(), -Infinity, timestamp) : this.nearestPrice({
+            price: historicalPrice.prices[priceTimestamp],
+            exchangeRates: historicalPrice.exchangeRates,
+          }, priceTimestamp, timestamp));
         }
         return prices;
       }));

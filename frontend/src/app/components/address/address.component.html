@@ -189,6 +189,7 @@
     <app-universe-asset-inventory *ngIf="address && !address.is_pubkey && network !== 'liquid' && network !== 'liquidtestnet'"
       scope="address" chain="bitcoin" [key]="addressString" [revision]="(chainStats?.tx_count ?? '') + ':' + assetChecks" (finding)="assetFinding = $event"></app-universe-asset-inventory>
     <app-universe-address-assets [utxos]="utxos" [sourceState]="utxoSourceState" [inventory]="address?.is_pubkey ? null : assetFinding" (recheck)="assetChecks = assetChecks + 1" (sourceRetry)="retryAddress()"></app-universe-address-assets>
+    <app-universe-coin-check *ngIf="utxoSourceState === 'complete' && utxos?.length && address && !address.is_pubkey && network === ''" [utxos]="utxos"></app-universe-coin-check>
     <div *ngIf="utxoSourceState === 'complete' && !reconstructionOffered && !address?.is_pubkey" class="my-2 text-right">
       <button class="btn btn-link btn-sm p-0" (click)="offerIndependentReconstruction()" [disabled]="!canOfferIndependentReconstruction"
         title="Rebuild this address's outputs from a second, independent source">Verify outputs</button>
@@ -202,11 +203,12 @@
     <div class="title-tx activity-head">
       <h2 class="text-left">
         <ng-container i18n="address.activity">Activity</ng-container>&ngsp;
-        <span class="activity-count" *ngIf="transactions && !activityMissing && (mempoolStats.tx_count + chainStats.tx_count) > transactions.length">{{ transactions.length | number }} of {{ mempoolStats.tx_count + chainStats.tx_count | number }}</span>
+        <span class="activity-count" *ngIf="transactions && activityView !== 'trades' && !activityMissing && (mempoolStats.tx_count + chainStats.tx_count) > transactions.length">{{ transactions.length | number }} of {{ mempoolStats.tx_count + chainStats.tx_count | number }}</span>
       </h2>
       <div class="view-toggle" *ngIf="!activityMissing" role="group" aria-label="Activity view">
-        <button type="button" [class.active]="activityView === 'simple'" [attr.aria-pressed]="activityView === 'simple'" (click)="activityView = 'simple'" i18n="address.view-simple">Simple</button>
-        <button type="button" [class.active]="activityView === 'detailed'" [attr.aria-pressed]="activityView === 'detailed'" (click)="activityView = 'detailed'" i18n="address.view-detailed">Detailed</button>
+        <button type="button" [class.active]="activityView === 'simple'" [attr.aria-pressed]="activityView === 'simple'" (click)="showActivity('simple')" i18n="address.view-simple">Simple</button>
+        <button type="button" [class.active]="activityView === 'detailed'" [attr.aria-pressed]="activityView === 'detailed'" (click)="showActivity('detailed')" i18n="address.view-detailed">Detailed</button>
+        <button type="button" *ngIf="canListTrades" [class.active]="activityView === 'trades'" [attr.aria-pressed]="activityView === 'trades'" (click)="showActivity('trades')" i18n="@@address.view-trades">Trades</button>
       </div>
     </div>
 
@@ -221,7 +223,10 @@
           <button type="button" class="btn btn-primary address-retry" (click)="retryAddress()" i18n="address.error.again">Try again</button>
         }
       </div>
-    } @else if (activityView === 'simple') {
+    } @else if (activityView === 'trades' && canListTrades) {
+      <app-universe-address-trades [address]="address.address" [transactions]="transactions" [total]="mempoolStats.tx_count + chainStats.tx_count"
+        [txBase]="'/tx' | relativeUrl"></app-universe-address-trades>
+    } @else if (activityView !== 'detailed') {
       <app-universe-address-activity [transactions]="transactions" [address]="address.address" [txBase]="'/tx' | relativeUrl"
         [loading]="isLoadingTransactions" [canLoadMore]="!fullyLoaded && !!transactions && (mempoolStats.tx_count + chainStats.tx_count) > transactions.length"
         (more)="loadMore()"></app-universe-address-activity>

@@ -35834,6 +35834,138 @@
         <source>Local data could not be deleted. Unlock the vault and retry. Nothing was partially deleted.</source>
         <target>无法删除本地数据。请解锁保险库后重试。没有任何内容被部分删除。</target>
       </trans-unit>
+      <trans-unit id="b201aba5fa2048baa02ddbe2a3ba7a83c2b4fa85" datatype="html">
+        <source>Before you send</source>
+        <target>发送之前</target>
+      </trans-unit>
+      <trans-unit id="5ea93914c61309d8d66996bfeebb93564864f14e" datatype="html">
+        <source>Some wallets spend coins that carry art or tokens. See which ones to keep.</source>
+        <target>有些钱包会花掉带有艺术品或代币的币。看看哪些该保留。</target>
+      </trans-unit>
+      <trans-unit id="8ef64f126afefc67bd27ae877734ee2e002abbae" datatype="html">
+        <source>Check the coins</source>
+        <target>检查这些币</target>
+      </trans-unit>
+      <trans-unit id="619790a8941e85a0d1e75d9206831b47c5dcfa83" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ row.more }}"/> more</source>
+        <target>另有 <x id="INTERPOLATION" equiv-text="{{ row.more }}"/> 项</target>
+      </trans-unit>
+      <trans-unit id="97b09f5df0820df9288f911cab1b8f5367386cf4" datatype="html">
+        <source>Some coins are not in a block yet. Check again when they are.</source>
+        <target>有些币还没有进入区块。进入后请再检查一次。</target>
+      </trans-unit>
+      <trans-unit id="08bbb93974ca90cb8dd76772f8721fbbebe5d1ad" datatype="html">
+        <source>Some coins could not be checked. Keep them until they are.</source>
+        <target>有些币无法检查。检查完成前请先保留。</target>
+      </trans-unit>
+      <trans-unit id="088cdfa90211593a06e29b14756ab9ed8dd45dce" datatype="html">
+        <source>Show all <x id="INTERPOLATION" equiv-text="{{ v.keep.length }}"/></source>
+        <target>显示全部 <x id="INTERPOLATION" equiv-text="{{ v.keep.length }}"/> 个</target>
+      </trans-unit>
+      <trans-unit id="ee5b4f5625fe9064046f79d57bb39a1a965e4a4d" datatype="html">
+        <source>Copy the coins to keep</source>
+        <target>复制要保留的币</target>
+      </trans-unit>
+      <trans-unit id="1b0e57e5ce5629e4a41f678871e87da29e1b5f45" datatype="html">
+        <source>Your browser did not allow copying.</source>
+        <target>你的浏览器不允许复制。</target>
+      </trans-unit>
+      <trans-unit id="02eb1cce9976ced3c3d8e8f774d4f9c1fee0ba37" datatype="html">
+        <source>Your wallet does not read this list. Lock these coins there first.</source>
+        <target>你的钱包不会读取这份名单。请先在钱包里锁定这些币。</target>
+      </trans-unit>
+      <trans-unit id="18b2960d9cff71e23bdb419db8201b01a92a09d8" datatype="html">
+        <source>Checked for: <x id="INTERPOLATION" equiv-text="{{ v.protocols }}"/>.</source>
+        <target>检查范围：<x id="INTERPOLATION" equiv-text="{{ v.protocols }}"/>。</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.between" datatype="html">
+        <source>Expected between <x id="from" equiv-text="from"/> and <x id="to" equiv-text="to"/></source>
+        <target>预计在 <x id="from" equiv-text="from"/> 至 <x id="to" equiv-text="to"/> 之间</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.far" datatype="html">
+        <source>More than 100 years away.</source>
+        <target>还要一百多年。</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.stay" datatype="html">
+        <source>The block shows here when it is mined.</source>
+        <target>区块被挖出后会显示在这里。</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.calendar" datatype="html">
+        <source>Add to calendar</source>
+        <target>加入日历</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.halving" datatype="html">
+        <source>A halving block. From here miners make <x id="n" equiv-text="n"/> new BTC per block.</source>
+        <target>减半区块。从这里起，矿工每个区块产出 <x id="n" equiv-text="n"/> 个新 BTC。</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.title" datatype="html">
+        <source>Block <x id="block" equiv-text="block"/>: <x id="n" equiv-text="n"/> to go</source>
+        <target>区块 <x id="block" equiv-text="block"/>：还剩 <x id="n" equiv-text="n"/> 个</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.about" datatype="html">
+        <source>Bitcoin block <x id="block" equiv-text="block"/> is not mined yet. See how many blocks are left and when to expect it.</source>
+        <target>比特币区块 <x id="block" equiv-text="block"/> 尚未挖出。查看还剩多少区块以及预计时间。</target>
+      </trans-unit>
+      <trans-unit id="mempool.to-come.reminder" datatype="html">
+        <source>Bitcoin block <x id="block" equiv-text="block"/> is close</source>
+        <target>比特币区块 <x id="block" equiv-text="block"/> 即将到来</target>
+      </trans-unit>
+      <trans-unit id="address.view-trades" datatype="html">
+        <source>Trades</source>
+        <target>买卖</target>
+      </trans-unit>
+      <trans-unit id="address.trades.items" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ row.items }}"/> items</source>
+        <target><x id="INTERPOLATION" equiv-text="{{ row.items }}"/> 件</target>
+      </trans-unit>
+      <trans-unit id="address.trades.none" datatype="html">
+        <source>No trades found.</source>
+        <target>没有找到买卖记录。</target>
+      </trans-unit>
+      <trans-unit id="address.trades.none-yet" datatype="html">
+        <source>No trades found yet.</source>
+        <target>暂时没有找到买卖记录。</target>
+      </trans-unit>
+      <trans-unit id="address.trades.read-all" datatype="html">
+        <source>All payments read</source>
+        <target>已读取全部付款</target>
+      </trans-unit>
+      <trans-unit id="address.trades.read-some" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ read | number }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ total | number }}"/> payments read</source>
+        <target>已读取 <x id="INTERPOLATION" equiv-text="{{ read | number }}"/> / <x id="INTERPOLATION_1" equiv-text="{{ total | number }}"/> 笔付款</target>
+      </trans-unit>
+      <trans-unit id="address.trades.progress" datatype="html">
+        <source>Payments read</source>
+        <target>已读取的付款</target>
+      </trans-unit>
+      <trans-unit id="address.trades.failed" datatype="html">
+        <source>Older payments did not load. What was read is kept.</source>
+        <target>较早的付款没有加载。已读取的内容会保留。</target>
+      </trans-unit>
+      <trans-unit id="address.trades.read-older" datatype="html">
+        <source>Read older payments</source>
+        <target>读取较早的付款</target>
+      </trans-unit>
+      <trans-unit id="address.trades.stop" datatype="html">
+        <source>Stop</source>
+        <target>停止</target>
+      </trans-unit>
+      <trans-unit id="address.trades.save" datatype="html">
+        <source>Save as a spreadsheet</source>
+        <target>保存为表格</target>
+      </trans-unit>
+      <trans-unit id="address.trades.note" datatype="html">
+        <source>Prices leave out fees. Sales made by accepting an offer are not listed.</source>
+        <target>价格不含手续费。通过接受报价完成的出售不会列出。</target>
+      </trans-unit>
+      <trans-unit id="address.trades.no-price" datatype="html">
+        <source>No price for that day</source>
+        <target>当天没有价格</target>
+      </trans-unit>
+      <trans-unit id="address.trades.half-priced" datatype="html">
+        <source>Some prices are missing</source>
+        <target>部分价格缺失</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

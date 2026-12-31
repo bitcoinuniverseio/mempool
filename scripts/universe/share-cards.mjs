@@ -6,7 +6,7 @@
  * Every card leads with real artwork, because what people come here for is
  * the collections, tokens and communities built on Bitcoin, not block data.
  *
- *   - Section cards (home, collections, tokens, protocols, pulse, explorer)
+ *   - Section cards (home, collections, tokens, protocols, pulse, explorer, to-come)
  *     and one card per protocol go to frontend/src/resources/universe/share
  *     and ship with the app.
  *   - One card per collection goes to --collections-out. Those are uploaded
@@ -363,6 +363,17 @@ function collectionCard(collection) {
 
 /* ---------- rendering ---------- */
 
+/** A PNG as JPEG where macOS's own converter is missing: the browser that drew it also converts it. */
+async function jpegWithChrome(png, base) {
+  const data = (await readFile(png)).toString('base64');
+  await writeFile(base + '-jpeg.html', `<body><script>const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);document.body.textContent=c.toDataURL('image/jpeg',0.84)};i.src='data:image/png;base64,${data}'</script></body>`);
+  const { stdout } = await run(CHROME, ['--headless=new', '--disable-gpu', '--virtual-time-budget=5000', `--user-data-dir=${base}-profile`, '--dump-dom', 'file://' + base + '-jpeg.html'], { timeout: 90_000, maxBuffer: 64 << 20 });
+  await rm(base + '-jpeg.html', { force: true });
+  const jpeg = stdout.match(/>data:image\/jpeg;base64,([A-Za-z0-9+/=]+)</)?.[1];
+  if (!jpeg) throw new Error('the browser returned no JPEG');
+  return Buffer.from(jpeg, 'base64');
+}
+
 async function render(html, outFile) {
   await mkdir(WORK, { recursive: true });
   await mkdir(path.dirname(outFile), { recursive: true });
@@ -373,7 +384,8 @@ async function render(html, outFile) {
     '--force-device-scale-factor=1', '--window-size=1200,630', '--virtual-time-budget=20000',
     `--user-data-dir=${base}-profile`, `--screenshot=${base}.png`, 'file://' + base + '.html',
   ], { timeout: 90_000 });
-  await run('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '84', base + '.png', '--out', outFile]);
+  if (process.platform === 'darwin') await run('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '84', base + '.png', '--out', outFile]);
+  else await writeFile(outFile, await jpegWithChrome(base + '.png', base));
   await rm(base + '-profile', { recursive: true, force: true });
   await rm(base + '.png', { force: true });
   await rm(base + '.html', { force: true });
@@ -445,6 +457,11 @@ async function main() {
     title: 'See what every block <span class="pink">carries</span>',
     lede: 'Blocks, transactions and addresses, with the art and tokens inside them.',
     art: pick(71),
+  }));
+  section('to-come', mosaicCard({
+    title: 'This block is<br><span class="pink">on its way</span>',
+    lede: 'See how many blocks are left and when to expect it.',
+    art: pick(97),
   }));
   if (want('protocol')) {
     await mkdir(SECTION_OUT, { recursive: true });

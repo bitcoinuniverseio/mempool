@@ -54,10 +54,13 @@ function segment(value) {
  *   sectionCard(name)            URL path of a section card, or null
  *   protocolCard(id)             URL path of a protocol card, or null
  *   protocolName(id)             display name, or null
+ *   newestBlock                  height of Bitcoin's newest block, or null when not known for sure
  */
 export function shareMetaFor(pathname, context) {
   const origin = context.origin.replace(/\/$/, '');
-  let rest = pathname.replace(LOCALE_PREFIX, '').replace(NETWORK_PREFIX, '') || '/';
+  const local = pathname.replace(LOCALE_PREFIX, '');
+  let rest = local.replace(NETWORK_PREFIX, '') || '/';
+  const mainnet = rest === (local || '/');
   let chain = 'Bitcoin';
   const chainMatch = CHAIN_PREFIX.exec(rest);
   if (chainMatch) {
@@ -158,6 +161,18 @@ export function shareMetaFor(pathname, context) {
       description: 'An inscription on Bitcoin: its art, its owner and where it has moved.',
       image: card('explorer'),
       alt: 'Artwork from Bitcoin collections',
+    };
+  } else if (head === 'block' && second && mainnet && chain === 'Bitcoin'
+    && /^\d{1,9}$/.test(second) && context.newestBlock > 0 && Number(second) > context.newestBlock + 2) {
+    // Previews are kept for days, so they name the month and leave the count to the page.
+    const when = new Date((context.now ?? Date.now()) + (Number(second) - context.newestBlock) * 600_000);
+    const near = Number(second) - context.newestBlock <= 525_600;
+    const month = when.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    meta = {
+      title: `Countdown to Bitcoin block ${grouped(second)} | ${SITE}`,
+      description: `Not mined yet.${near ? ` Expected around ${month}.` : ''} See how many blocks are left.`,
+      image: card('to-come'),
+      alt: 'Artwork from Bitcoin collections with the words This block is on its way',
     };
   } else if (head === 'block' && second) {
     const ref = segment(second);

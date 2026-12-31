@@ -7,7 +7,7 @@ import { AddressComponent } from './address.component';
 import { ADDRESS_READ_DEADLINE_MS } from '@app/shared/address-read-deadline';
 
 afterEach(() => vi.useRealTimers());
-function setup(history: Observable<unknown>, txCount = 0) {
+function setup(history: Observable<unknown>, txCount = 0, fragment: string | null = null) {
   document.body.scrollTo = vi.fn();
   const params = convertToParamMap({ id: 'tb1qtr70drlutyyu72c0hssvze9v3he8q5mpucqgmv' });
   const stats = { funded_txo_count: 0, funded_txo_sum: 0, spent_txo_count: 0, spent_txo_sum: 0, tx_count: txCount };
@@ -17,7 +17,7 @@ function setup(history: Observable<unknown>, txCount = 0) {
     connectionState$: new Subject(), loadingIndicators$: of({}), mempoolTransactions$: new Subject(),
     mempoolRemovedTransactions$: new Subject(), blockTransactions$: new Subject() };
   const websocket = { want: vi.fn(), startTrackAddress: vi.fn(), stopTrackingAddress: vi.fn(), stopTrackAccelerations: vi.fn() };
-  const component = new AddressComponent({ paramMap: new BehaviorSubject(params), fragment: of(null), snapshot: { paramMap: params } } as never,
+  const component = new AddressComponent({ paramMap: new BehaviorSubject(params), fragment: of(fragment), snapshot: { paramMap: params } } as never,
     api as never, websocket as never, state as never, {} as never, {} as never,
     { setTitle: vi.fn(), setDescription: vi.fn(), logSoft404: vi.fn() } as never, new UntypedFormBuilder(), {} as never);
   component.ngOnInit();
@@ -51,6 +51,16 @@ describe('address page controller recovery', () => {
     const blank = setup(of([]), 3).component; expect(blank.activityMissing).toBe(true); blank.ngOnDestroy();
     const none = setup(of([])).component; expect(none.activityMissing).toBe(false); none.ngOnDestroy();
     const waiting = setup(new Subject<unknown>(), 3).component; expect(waiting.activityMissing).toBe(false); waiting.ngOnDestroy();
+  });
+  it('opens on the trades from their own link, and keeps the link in step with the view', () => {
+    const { component } = setup(of([]), 0, 'trades');
+    expect(component.activityView).toBe('trades');
+    component.showActivity('simple'); expect(location.hash).toBe('');
+    component.showActivity('trades'); expect(location.hash).toBe('#trades');
+    history.replaceState(null, '', '#psbt=abc');
+    component.showActivity('detailed'); expect(location.hash).toBe('#psbt=abc'); expect(component.activityView).toBe('detailed');
+    history.replaceState(null, '', location.pathname); component.ngOnDestroy();
+    const plain = setup(of([])).component; expect(plain.activityView).toBe('simple'); plain.ngOnDestroy();
   });
   it('a stalled history request is cancelled, leaves a usable retry and drains load-more on destruction', () => {
     vi.useFakeTimers(); const stopped = vi.fn();

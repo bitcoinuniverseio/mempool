@@ -192,7 +192,11 @@ export class AddressComponent implements OnInit, OnDestroy {
 
   fullyLoaded = false;
   /** Compact activity feed by default; the full inputs and outputs list on request. */
-  activityView: 'simple' | 'detailed' = 'simple';
+  activityView: 'simple' | 'detailed' | 'trades' = 'simple';
+  /** Sales are read from Bitcoin transactions, for addresses that have a history to page through. */
+  get canListTrades(): boolean {
+    return !!this.address && !this.address.is_pubkey && this.network !== 'liquid' && this.network !== 'liquidtestnet';
+  }
   chainStats: AddressStats;
   /** The list of payments failed, or came back empty for an address that has some. */
   get activityMissing(): boolean {
@@ -298,6 +302,7 @@ export class AddressComponent implements OnInit, OnDestroy {
     this.fragmentSubscription = this.route.fragment.subscribe((fragment) => {
       if (fragment) {
         this.taprootFragment = new URLSearchParams(fragment.replace(/\+/g, '%2B')); // URLSearchParams decodes "+" as space, so normalize to preserve base64 fragments
+        if (this.taprootFragment.has('trades')) { this.activityView = 'trades'; }
         this.submitPsbt();
       } else {
         this.taprootFragment = undefined;
@@ -759,6 +764,13 @@ export class AddressComponent implements OnInit, OnDestroy {
       control.setValue(sanitized, { emitEvent: false });
     }
     return sanitized;
+  }
+
+  /** The trades have their own link, so another app or a friend can open them directly. */
+  showActivity(view: 'simple' | 'detailed' | 'trades'): void {
+    this.activityView = view;
+    if (location.hash && location.hash !== '#trades') { return; }
+    history.replaceState(history.state, '', location.pathname + location.search + (view === 'trades' ? '#trades' : ''));
   }
 
   submitPsbt(): void {

@@ -435,7 +435,7 @@ const HUB_DATA_PATHS = [
   /^\/alkanes\/trade$/,
   /^\/op20\/indexer$/,
   /^\/satflow\/collection-stats\/floors$/,
-  /^\/market\/prices$/,
+  /^\/market\/prices(?:\/bitcoin\/days)?$/,
 ];
 const HUB_MEDIA_PATHS = [
   /^\/collection-media\/assets\/[0-9a-f]{64}\/[a-z][a-z0-9-]{0,19}$/,
@@ -1183,9 +1183,19 @@ export const showcase = createShowcaseService({
   resize: (id, found, width) => mediaCache.get(`show:${id}`, async () => found, { width }),
 });
 
+/** Bitcoin's newest block as last read, for previews of blocks that are not mined yet. */
+let newestBlock = { height: null, at: 0 };
+
 function warmNewestBlock() {
   let lastTip = null;
   const tick = async () => {
+    try {
+      const read = await fetch(new URL('/api/v1/blocks/tip/height', BACKEND), { signal: AbortSignal.timeout(10_000) });
+      const height = Number((await read.text()).trim());
+      if (read.status === 200 && Number.isSafeInteger(height) && height > 0) newestBlock = { height, at: Date.now() };
+    } catch {
+      // The next tick tries again.
+    }
     try {
       const tip = await fetch(new URL('/api/v1/blocks/tip/hash', BACKEND), { signal: AbortSignal.timeout(10_000) });
       const hash = (await tip.text()).trim();
@@ -1833,6 +1843,7 @@ export function shareContext() {
         : null;
     },
     protocolName: shareProtocolName,
+    newestBlock: Date.now() - newestBlock.at < 3 * 3600_000 ? newestBlock.height : null,
   };
 }
 

@@ -63,6 +63,20 @@ test('sections lead with their own cards', () => {
   assert.match(shareMetaFor('/collections', context()).description, /^161 Bitcoin collections/);
 });
 
+test('a block that is not mined yet is shared as a countdown', () => {
+  const at = { newestBlock: 982_263, now: Date.UTC(2026, 11, 30) };
+  const meta = shareMetaFor('/block/1000000', context(at));
+  assert.equal(meta.title, 'Countdown to Bitcoin block 1,000,000 | Universe Explorer');
+  assert.equal(meta.description, 'Not mined yet. Expected around May 2027. See how many blocks are left.');
+  assert.match(meta.image, /to-come\.jpg/);
+  assert.equal(shareMetaFor('/es/block/1000000', context(at)).title, meta.title);
+  assert.equal(shareMetaFor('/block/99999999', context(at)).description, 'Not mined yet. See how many blocks are left.');
+  for (const [path, context_] of [['/block/982263', context(at)], ['/block/982265', context(at)], ['/block/1000000', context()],
+    ['/testnet4/block/1000000', context(at)], ['/dogecoin/block/7000000', context(at)]]) {
+    assert.doesNotMatch(shareMetaFor(path, context_).title, /Countdown/, path);
+  }
+});
+
 test('locale, network and chain prefixes are read through', () => {
   assert.equal(shareMetaFor('/es/collection/pizza-pets', context()).title, 'Pizza Pets Game | Universe Explorer');
   assert.equal(shareMetaFor('/testnet4/block/12', context()).title, 'Bitcoin block 12 | Universe Explorer');
