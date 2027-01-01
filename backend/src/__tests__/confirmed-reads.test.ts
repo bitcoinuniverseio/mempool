@@ -280,9 +280,10 @@ describe('a proof that fails while the live read is silent', () => {
   });
   it('does not inherit a comparison that was running out', async () => {
     index.hang = true;
-    const shared = new ConfirmedReads(new OperatedIndex(origin, 'mainnet', () => held, 300));
+    // Long enough for a busy machine: with 300 ms the second proof ran out too, and nothing was left to answer.
+    const shared = new ConfirmedReads(new OperatedIndex(origin, 'mainnet', () => held, 3_000));
     const early = shared.blockHash(100).catch(() => 'failed');
-    await new Promise(resolve => setTimeout(resolve, 150));
+    await new Promise(resolve => setTimeout(resolve, 1_500));
     index.hang = false;
     expect(await liveOrProven(silent, () => shared.blockHash(100), isMissing, 1)).toEqual({ value: id('block100'), proven: true });
     expect(await early).toBe('failed');
