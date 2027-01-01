@@ -32,24 +32,34 @@
 }
 
 .live-dot {
-  animation: aw-pulse 2s ease-in-out infinite;
   background: var(--u-state-proven);
   border-radius: 50%;
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--u-state-proven) 60%, transparent);
   display: inline-block;
   height: 10px;
+  position: relative;
   width: 10px;
+
+  // The ring that grows from 10px to 28px and fades. Size and opacity cost
+  // nothing while the dot is off screen, a growing shadow does.
+  &::after {
+    animation: aw-pulse 2s ease-in-out infinite;
+    background: inherit;
+    border-radius: inherit;
+    content: '';
+    inset: 0;
+    opacity: 0;
+    position: absolute;
+  }
 }
 
 @keyframes aw-sheen {
-  from { background-position: 100% 0; }
-  to { background-position: 0 0; }
+  from { transform: translateX(-66.6667%); }
+  to { transform: none; }
 }
 
 @keyframes aw-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--u-state-proven) 55%, transparent); }
-  70% { box-shadow: 0 0 0 9px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
+  0% { opacity: 0.55; transform: none; }
+  70%, 100% { opacity: 0; transform: scale(2.8); }
 }
 
 .aw-stats {
@@ -130,9 +140,7 @@
 
 .tile {
   aspect-ratio: 1;
-  // A soft sheen while the piece loads; the check only sits behind loaded art.
-  animation: aw-sheen 1.4s ease-in-out infinite;
-  background: linear-gradient(100deg, var(--u-skeleton) 30%, var(--u-skeleton-sheen) 50%, var(--u-skeleton) 70%) 0 0 / 300% 100%;
+  background: var(--u-skeleton);
   border: 1px solid var(--u-border);
   border-radius: 14px;
   display: block;
@@ -142,6 +150,16 @@
   transition: transform var(--u-duration-fast) ease, box-shadow var(--u-duration-fast) ease, border-color var(--u-duration-fast) ease;
 
   &.skel { border: 0; }
+
+  // A soft sheen while the piece loads; the check only sits behind loaded art.
+  &::before {
+    animation: aw-sheen 1.4s ease-in-out infinite;
+    background: linear-gradient(100deg, var(--u-skeleton) 30%, var(--u-skeleton-sheen) 50%, var(--u-skeleton) 70%);
+    content: '';
+    inset: 0 auto 0 0;
+    position: absolute;
+    width: 300%;
+  }
 
   &.hero { grid-column: span 2; grid-row: span 2; }
 
@@ -156,10 +174,8 @@
     &.pixel { image-rendering: pixelated; }
   }
 
-  &.ready {
-    animation: none;
-    background: var(--u-surface-sunken);
-  }
+  &.ready { background: var(--u-surface-sunken); }
+  &.ready::before { content: none; }
 
   // Pale drawings on a clear canvas would vanish on a light tile.
   &.ready.pale { background: #1a1424; }
@@ -174,8 +190,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot { animation: none; }
-  .tile, .tile img { animation: none; transition: none; }
+  .live-dot::after, .tile::before { animation: none; }
+  .tile, .tile img { transition: none; }
   .tile:hover { transform: none; }
 }
 
