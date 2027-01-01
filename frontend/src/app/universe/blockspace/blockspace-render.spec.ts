@@ -33,7 +33,8 @@ describe('rendered blockspace unknown evidence', () => {
   const view = TestBed.createComponent(BlockspaceOverviewComponent); view.detectChanges();
   const tiles = (kind: string): number => view.nativeElement.querySelectorAll('.tile' + kind).length;
   const turn = (width: number, height: number): void => measured([{ contentRect: { width, height } }]);
-  expect([tiles(''), tiles('.snug'), tiles('.tiny')]).toEqual([3, 0, 0]);
+  // Nobody knows yet how large the map is, so nothing may be cut off.
+  expect([tiles(''), tiles('.snug'), tiles('.tiny')]).toEqual([3, 3, 3]);
   turn(2600, 1000); expect(tiles('.snug')).toBe(0);
   // Inside their gap: 202 by 94, 46 by 69 and 46 by 19 pixels. Only the last has no room for a picture.
   turn(260, 100); expect([tiles('.snug'), tiles('.tiny')]).toEqual([3, 1]);

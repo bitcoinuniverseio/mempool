@@ -2854,9 +2854,9 @@
     },
     {
       "path": "frontend/src/app/universe/blockspace/blockspace-overview.component.ts",
-      "sha256": "38db24185b4f74c00a124edd30ecad720e84460ce5ebcac9682848fef3a7e06a",
+      "sha256": "91862e11e0b918d0f8519f0e7bb325bf0f397c0264c233f7af4e44e87665ecf1",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6104
+      "bytes": 6121
     },
     {
       "path": "frontend/src/app/universe/blockspace/blockspace-regimes.component.ts",
@@ -3064,9 +3064,9 @@
     },
     {
       "path": "frontend/src/app/universe/consensus/consensus-compare.component.ts",
-      "sha256": "2e3a1a737519c21d34c2bf00f7dd936e43f4989a25501fa70b10486800e669ad",
+      "sha256": "f336217fb97933204aaddfe6d0154dda58dc5781e7b324892d419aeb169afe96",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6573
+      "bytes": 6716
     },
     {
       "path": "frontend/src/app/universe/consensus/consensus-proposal-detail.component.ts",
@@ -10890,7 +10890,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/consensus-compare.component.ts",
-          "sha256": "2e3a1a737519c21d34c2bf00f7dd936e43f4989a25501fa70b10486800e669ad",
+          "sha256": "f336217fb97933204aaddfe6d0154dda58dc5781e7b324892d419aeb169afe96",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11517,7 +11517,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/blockspace/blockspace-overview.component.ts",
-          "sha256": "38db24185b4f74c00a124edd30ecad720e84460ce5ebcac9682848fef3a7e06a",
+          "sha256": "91862e11e0b918d0f8519f0e7bb325bf0f397c0264c233f7af4e44e87665ecf1",
           "sha256Encoding": "utf8-lf"
         }
       },

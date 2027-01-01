@@ -114,6 +114,13 @@ test('a self-reloading page or any other error is never measured again', () => {
   assert.equal(survive(['page-creation'], { error: 'net::ERR_CONNECTION_REFUSED' }).length, 0);
 });
 
+test('a tab that hangs while it is emptied costs the next route one new browser, a slow page none', () => {
+  for (const error of ['TimeoutError: page.goto: Timeout 45000ms exceeded.', "SecurityError: Failed to read the 'sessionStorage' property from 'Window': Access is denied for this document."]) {
+    assert.equal(survive(Array(3).fill('session-reset'), { error }).length, 1);
+    assert.equal(survive(['navigation'], { error }).length, 0);
+  }
+});
+
 // A separate process, because only a real one shows which event Node raises.
 // The driver throws the same way: from a `.then` on a connection message.
 function strayRun(body, told = 'Target page, context or browser has been closed') {

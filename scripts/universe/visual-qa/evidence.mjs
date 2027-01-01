@@ -1,5 +1,8 @@
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { validatePng } from './image-diff.mjs';
+
+const PLAYWRIGHT_VERSION = createRequire(import.meta.url)('playwright/package.json').version;
 
 /**
  * Deterministic case ID generation.
@@ -54,7 +57,7 @@ export function createEvidenceRecord(metadata, imageBuffer) {
     orientation: metadata.orientation || (metadata.viewport_width > metadata.viewport_height ? 'landscape' : 'portrait'),
     device_scale_factor: metadata.device_scale_factor || 1,
     browser_name: metadata.browser_name || 'chromium',
-    browser_version: metadata.browser_version || '1.49.0',
+    browser_version: metadata.browser_version || `playwright ${PLAYWRIGHT_VERSION}`,
     browser_revision: metadata.browser_revision || 'playwright-pinned',
     operating_system: metadata.operating_system || process.platform,
     font_fingerprint: metadata.font_fingerprint || 'system-fonts-ready',
