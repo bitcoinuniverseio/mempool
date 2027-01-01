@@ -15,7 +15,7 @@ import crypto from 'crypto-js';
 import loadingIndicators from '../loading-indicators';
 import memoryCache from '../memory-cache';
 import { readIndexedTip } from './electrum-indexed-tip';
-import { fetchElectrumTransactionPage } from './electrum-transaction-page';
+import { fetchElectrumTransactionPage, newestFirst } from './electrum-transaction-page';
 import { collectElectrumAddressStats } from './electrum-address-stats';
 import { readElectrumUtxoMetadata } from './electrum-utxo-metadata';
 import { addressBitcoinClient } from './bitcoin-client';
@@ -162,7 +162,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
       loadingIndicators.setProgress('address-' + address, 0);
 
       const history = await this.$getScriptHashHistory(addressInfo.scriptPubKey);
-      history.sort((a, b) => (b.height || 9999999) - (a.height || 9999999));
+      history.sort(newestFirst);
 
       let startingIndex = 0;
       if (lastSeenTxId) {
@@ -239,7 +239,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
       if (!history) {
         throw new Error('failed to get scripthash history');
       }
-      history.sort((a, b) => (b.height || 9999999) - (a.height || 9999999));
+      history.sort(newestFirst);
 
       let startingIndex = 0;
       if (lastSeenTxId) {
