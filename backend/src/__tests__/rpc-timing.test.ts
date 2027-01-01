@@ -28,7 +28,8 @@ describe('the stages of a request to the node', () => {
     const [first, second] = seen;
     expect(first).toMatchObject({ method: 'getblockcount', failed: false }); expect(second).toMatchObject({ method: 'getblockhash', failed: false });
     expect(first.stages.queue).toBeLessThan(80); expect(second.stages.queue).toBeGreaterThanOrEqual(150);
-    for (const { stages: value, bytes } of seen) { expect(value.answer).toBeGreaterThanOrEqual(75); expect(value.body).toBeGreaterThanOrEqual(75); expect(value.decode).toBeGreaterThanOrEqual(0); expect(bytes).toBeGreaterThan(10); }
+    // The first byte can reach us late on a busy machine. That time then counts as answer, not as transfer.
+    for (const { stages: value, bytes } of seen) { expect(value.answer).toBeGreaterThanOrEqual(75); expect(value.body).toBeGreaterThanOrEqual(40); expect(value.answer + value.body).toBeGreaterThanOrEqual(150); expect(value.decode).toBeGreaterThanOrEqual(0); expect(bytes).toBeGreaterThan(10); }
   });
   it('reports a failed call once, with the stage it ended in, and a batch by its method', async () => {
     let calls = 0; await serve(reply(async (res, text) => { if (calls++ === 0) { return; } res.end(text); }), { timeout: 300 });

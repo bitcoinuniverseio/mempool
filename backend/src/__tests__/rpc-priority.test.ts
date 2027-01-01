@@ -73,9 +73,9 @@ describe('the node client while page reads hold their connections', () => {
   afterEach(async () => { client.agent.destroy(); server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); });
 
   it('answers the steps of a new block at once, 29 December 2026', async () => {
-    // The pages wait as long as it takes, so steps that waited for them would never end, however slow the machine is.
-    client.opts.timeout = 60_000;
-    const pages = Array.from({ length: 40 }, () => client.call('getrawtransaction', ['x']).catch(error => error.code));
+    client.opts.timeout = 15_000; // a busy test machine must not end the page reads
+    let open = 40;
+    const pages = Array.from({ length: 40 }, () => client.call('getrawtransaction', ['x']).catch(error => error.code).finally(() => { open--; }));
     await arrived(held, 7);
     const steps = await withTipPriority(async () => {
       const done: string[] = [];
@@ -83,10 +83,11 @@ describe('the node client while page reads hold their connections', () => {
       return done;
     });
     expect(steps).toEqual(['getblockcount', 'getblockhash', 'getblock', 'getrawmempool']);
-    expect(held).toHaveLength(7);
-    while (held.length) { held.splice(0).forEach(answer => answer()); await settle(); }
+    // Every page read is still waiting, so the steps did not wait for one.
+    expect(held).toHaveLength(7); expect(open).toBe(40);
+    while (open) { held.splice(0).forEach(answer => answer()); await settle(); }
     expect(await Promise.all(pages)).toEqual(Array(40).fill('getrawtransaction'));
-  });
+  }, 30_000);
 
   it('ends a call that waited past its deadline without sending it, and stays usable', async () => {
     const pages = Array.from({ length: 9 }, () => client.call('getrawtransaction', ['x']).catch(error => error.code));

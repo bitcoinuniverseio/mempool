@@ -39,7 +39,7 @@ export class TxArtComponent implements OnChanges, OnDestroy {
     return !!this.art && !this.pieces.length && this.extra === 0 && (this.operations.length + (this.art.rune ? 1 : 0)) <= 1
       && txLeadOf(this.art) !== null;
   }
-  /** Changes when the transaction confirms or is replaced. */
+  /** Changes when the transaction confirms or is replaced. Null while its status is not known. */
   @Input() revision: string | null = null;
   /** The decoded art, or null while reading or when there is none. */
   @Output() loaded = new EventEmitter<TxArt | null>();
@@ -51,25 +51,42 @@ export class TxArtComponent implements OnChanges, OnDestroy {
   private frames = new Map<string, SafeResourceUrl>();
   private sub?: Subscription;
   private readKey = '';
+  private readTxid: string | null = null;
+  private readRevision: string | null = null;
+  private answered = false;
 
   constructor(private service: OnchainArtService, private cd: ChangeDetectorRef, private sanitizer: DomSanitizer) {}
 
   ngOnChanges(): void {
     const key = `${this.txid}|${this.revision}`;
     if (key === this.readKey) {return;}
+    const [txid, revision] = [this.readTxid, this.readRevision];
     this.readKey = key;
+    this.readTxid = this.txid;
+    this.readRevision = this.revision;
+    if (txid === this.txid) {
+      // The status only became known: what was read, or is being read, already belongs to it.
+      if (revision === null && (this.answered || this.sub?.closed === false)) {return;}
+      // Same transaction: what is on screen stays until the new answer is here.
+    } else {
+      const hadArt = !!this.art;
+      this.art = null;
+      this.answered = false;
+      this.mint = null;
+      this.failed.clear();
+      this.crops.clear();
+      // Deferred: the page reads this in the same check that ran ngOnChanges.
+      if (hadArt) {void Promise.resolve().then(() => this.loaded.emit(null));}
+    }
     this.sub?.unsubscribe();
-    const hadArt = !!this.art;
-    this.art = null;
-    this.mint = null;
-    this.failed.clear();
-    this.crops.clear();
-    // Deferred: the page reads this in the same check that ran ngOnChanges.
-    if (hadArt) {void Promise.resolve().then(() => this.loaded.emit(null));}
     if (!this.txid || !this.service.available) {return;}
     this.sub = this.service.tx$(this.txid).pipe(
       switchMap(art => {
-        this.art = art && (art.inscriptions.length || art.rune) ? art : null;
+        // No answer says nothing new about this transaction.
+        if (art) {
+          this.answered = true;
+          this.art = art.inscriptions.length || art.rune ? art : null;
+        }
         this.loaded.emit(this.art);
         this.cd.markForCheck();
         const id = art?.rune?.mint;
