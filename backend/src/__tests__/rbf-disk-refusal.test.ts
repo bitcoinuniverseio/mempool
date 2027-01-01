@@ -223,6 +223,11 @@ describe('replacement history while the disk refuses for now', () => {
   it('reclaims old segments although a background write is running at the end of every save', async () => {
     const first = cache(), write = first.bodies.writeSegment.bind(first.bodies), sync = first.bodies.syncSegments.bind(first.bodies);
     let gate: Promise<void> | null = null, open = (): void => undefined, round = 0;
+    // The pointer may be replaced during this read. The reader refuses it then, and the next look finds the new one.
+    const named = (n: number): boolean => {
+      try { return !!readRbfHistoryManifest(directory, 'signet')?.bodies.some(body => body.txid === id(n)); }
+      catch (e: any) { if (e.code === 'snapshot-changed') { return false; } throw e; }
+    };
     first.bodies.writeSegment = async (record: any) => { await gate; return write(record); };
     first.bodies.syncSegments = async (references: any) => {
       await sync(references); gate = new Promise(resolve => { open = resolve; });
@@ -231,8 +236,9 @@ describe('replacement history while the disk refuses for now', () => {
     for (; round < 6; round++) {
       first.add([tx(2 * round)], tx(2 * round + 1));
       const saving = first.saveHistory(directory, 'signet'), end = performance.now() + 60_000;
-      while (!readRbfHistoryManifest(directory, 'signet')?.bodies.some(body => body.txid === id(2 * round + 1)) && performance.now() < end) { await new Promise(resolve => setTimeout(resolve, 20)); }
-      open(); await saving; gate = null; await first.updateCache();
+      // The gate opens whatever happens here. Left closed, it would hold the clean-up and break the tests after this one.
+      try { while (!named(2 * round + 1) && performance.now() < end) { await new Promise(resolve => setTimeout(resolve, 20)); } } finally { open(); }
+      await saving; gate = null; await first.updateCache();
       for (const n of [2 * round + 1, 1_001 + 2 * round]) { first.mined(id(n)); first.remove(id(n)); }
     }
     // The last round, and at most what the current and the previous index name.
