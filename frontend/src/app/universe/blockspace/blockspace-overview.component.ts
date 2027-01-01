@@ -86,9 +86,9 @@ export class BlockspaceOverviewComponent implements OnInit, OnDestroy {
     return this.measure === 'space' ? slice.space : slice.fees;
   }
 
-  /** True if the tile is at most this wide or this high, in pixels. False until the map is measured. */
+  /** True if the tile is at most this wide or this high, in pixels. True until the map is measured, so nothing is cut off. */
   fits(tile: MapTile<Slice>, width: number, height = width): boolean {
-    return this.box.width > 0 && (tile.w / 100 * this.box.width - TILE_GAP <= width || tile.h / 100 * this.box.height - TILE_GAP <= height);
+    return !this.box.width || tile.w / 100 * this.box.width - TILE_GAP <= width || tile.h / 100 * this.box.height - TILE_GAP <= height;
   }
 
   pct(part: unknown, total: unknown): string {
