@@ -403,7 +403,7 @@ jobs:
 
       - name: The unfinished-page gate fires on the states that shipped
         working-directory: scripts/universe/visual-qa
-        run: node --test progress-gate.test.mjs mobile-session.test.mjs capture-gate.test.mjs capture-args.test.mjs plain-http.test.mjs turns.test.mjs
+        run: node --test progress-gate.test.mjs mobile-session.test.mjs capture-gate.test.mjs capture-args.test.mjs plain-http.test.mjs turns.test.mjs stuck-browser.test.mjs
 
       # A misspelt flag once measured every page for days instead of nine.
       - name: The checking tools refuse flags they do not know
@@ -1025,7 +1025,7 @@ jobs:
       queue: max
     runs-on: [self-hosted, Linux, X64, universe]
     container:
-      image: mcr.microsoft.com/playwright:v1.49.0-noble
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
       # WebKit launched inside the image and then lost its browser process
       # seven minutes in, on a page open. A container gets 64 MB of /dev/shm by
       # default, which is where the engine puts its shared buffers, and it does

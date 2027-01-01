@@ -24,7 +24,8 @@ import api from '../api/bitcoin/bitcoin-api-factory';
 import blocks from '../api/blocks';
 import transactionUtils from '../api/transaction-utils';
 import routes from '../api/bitcoin/bitcoin.routes';
-import { ConfirmedReads, liveOrProven } from '../api/bitcoin/confirmed-reads';
+import { BlockHashReads } from '../api/bitcoin/block-hash-reads';
+import { ConfirmedReads, LIVE_HEAD_START_MS, liveOrProven } from '../api/bitcoin/confirmed-reads';
 import { HeldBlock, OperatedIndex } from '../api/bitcoin/operated-index';
 
 const id = (text: string): string => createHash('sha256').update(text).digest('hex');
@@ -47,7 +48,7 @@ const describeTx = (tx: Transaction, fee: number) => ({
 });
 
 /** An electrs whose node is gone: it answers from what it has written. */
-const index = { tip: 98, genesis: GENESIS, hash: (height: number): string => id(`block${height}`), minedAt: 95 as number | null, hang: false, body: (value: any) => value, hex: (value: string) => value, afterStatus: (): void => undefined, noBodies: false, bodiesAsked: 0 };
+const index = { tip: 98, genesis: GENESIS, hash: (height: number): string => id(`block${height}`), minedAt: 95 as number | null, hang: false, body: (value: any) => value, hex: (value: string) => value, afterStatus: (): void => undefined, noBodies: false, bodiesAsked: 0, asked: [] as string[] };
 function answer(path: string): [number, unknown] {
   if (path === '/blocks/tip/height') { return [200, index.tip]; }
   const height = /^\/block-height\/(\d+)$/.exec(path);
@@ -60,6 +61,7 @@ function answer(path: string): [number, unknown] {
   return [200, part === 'hex' ? index.hex(tx.toHex()) : index.body(describeTx(tx, tx === payment ? 100 : 0))];
 }
 const electrs = http.createServer((req, res) => {
+  index.asked.push(req.url!);
   if (index.hang) { return; }
   // Light mode with a dead node: the block is known, the transaction itself never arrives.
   if (/^\/tx\/[0-9a-f]{64}(\/hex)?$/.test(req.url!)) { index.bodiesAsked++; if (index.noBodies) { return; } }
@@ -278,12 +280,50 @@ describe('a proof that fails while the live read is silent', () => {
   });
   it('does not inherit a comparison that was running out', async () => {
     index.hang = true;
-    const shared = new ConfirmedReads(new OperatedIndex(origin, 'mainnet', () => held, 300));
+    // Long enough for a busy machine: with 300 ms the second proof ran out too, and nothing was left to answer.
+    const shared = new ConfirmedReads(new OperatedIndex(origin, 'mainnet', () => held, 3_000));
     const early = shared.blockHash(100).catch(() => 'failed');
-    await new Promise(resolve => setTimeout(resolve, 150));
+    await new Promise(resolve => setTimeout(resolve, 1_500));
     index.hang = false;
     expect(await liveOrProven(silent, () => shared.blockHash(100), isMissing, 1)).toEqual({ value: id('block100'), proven: true });
     expect(await early).toBe('failed');
+  });
+});
+
+describe('how long readers of a height wait for a silent node', () => {
+  beforeEach(() => { jest.useFakeTimers(); });
+  afterEach(() => { jest.useRealTimers(); });
+  const silent = (): Promise<string> => new Promise(() => undefined);
+  const reader = (reads: BlockHashReads, source: object): { answer: unknown } => {
+    const seen: { answer: unknown } = { answer: null };
+    void reads.read(40, source as ConfirmedReads).then(answer => { seen.answer = answer; });
+    return seen;
+  };
+  it('is one head start for the first, and nothing for those who come when it is over', async () => {
+    const reads = new BlockHashReads(silent, () => false), source = { blockHash: async (): Promise<string> => 'proven' };
+    const first = reader(reads, source);
+    await jest.advanceTimersByTimeAsync(LIVE_HEAD_START_MS - 1);
+    expect(first.answer).toBeNull();
+    await jest.advanceTimersByTimeAsync(1);
+    expect(first.answer).toEqual({ value: 'proven', proven: true });
+    const next = reader(reads, source);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(next.answer).toEqual({ value: 'proven', proven: true });
+  });
+  it('shares a proof only while it runs, and tries once more together when it fails', async () => {
+    const outcomes: { resolve: (hash: string) => void; reject: (error: Error) => void }[] = [];
+    const source = { blockHash: jest.fn(() => new Promise<string>((resolve, reject) => { outcomes.push({ resolve, reject }); })) };
+    const reads = new BlockHashReads(silent, () => false), crowd = Array.from({ length: 50 }, () => reader(reads, source));
+    await jest.advanceTimersByTimeAsync(LIVE_HEAD_START_MS);
+    expect(source.blockHash).toHaveBeenCalledTimes(1);
+    outcomes[0].reject(new Error('stalled')); await jest.advanceTimersByTimeAsync(0);
+    expect(source.blockHash).toHaveBeenCalledTimes(2);
+    outcomes[1].resolve('before'); await jest.advanceTimersByTimeAsync(0);
+    expect(crowd.map(one => one.answer)).toEqual(Array(50).fill({ value: 'before', proven: true }));
+    const later = reader(reads, source); await jest.advanceTimersByTimeAsync(0);
+    expect(source.blockHash).toHaveBeenCalledTimes(3);
+    outcomes[2].resolve('after'); await jest.advanceTimersByTimeAsync(0);
+    expect(later.answer).toEqual({ value: 'after', proven: true });
   });
 });
 
@@ -309,16 +349,15 @@ describe('the block at a height while the node hangs', () => {
   beforeEach(hang);
   afterEach(recover);
 
-  it('gives the proven hash within the page budget, and asks the node once per height', async () => {
-    const start = Date.now();
+  it('gives the proven hash without the node, and asks the node and the index once per height', async () => {
+    const before = index.asked.length;
+    // The node is released only after this test, so every answer here came without it.
     const answers = await Promise.all(Array.from({ length: 100 }, (_, n) => get(n % 2 ? 40 : 100)));
-    expect(Date.now() - start).toBeLessThan(5_000);
     expect(answers).toEqual(Array.from({ length: 100 }, (_, n) => proven(id(n % 2 ? 'block40' : 'block100'))));
     expect(asked().sort()).toEqual([100, 40]);
-    // The node is known to be silent by now, so the next reader does not wait for it again.
-    const next = Date.now();
-    expect(await get(40)).toEqual(proven(id('block40')));
-    expect(Date.now() - next).toBeLessThan(1_000);
+    // Work, not time: a machine that is busy enough answers a hundred readers late, however little it has to do.
+    // One proof takes at most six requests. Each reader with their own made about 200.
+    expect(index.asked.length - before).toBeLessThan(40);
   });
   it('does not send a hanging node one read for every height a crawler visits', async () => {
     const heights = Array.from({ length: 60 }, (_, n) => n + 1);

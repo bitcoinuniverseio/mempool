@@ -28,10 +28,16 @@ describe('replacement history while the disk refuses for now', () => {
   const restored = async (): Promise<any> => {
     const second = cache(); expect(await second.loadManifest(directory, readRbfHistoryManifest(directory, 'signet')!, {}, new Map())).toBe(true); return second;
   };
+  const load = (limit?: number): void => {
+    jest.isolateModules(() => {
+      if (limit) { jest.doMock('../api/rbf-snapshot', () => ({ ...jest.requireActual('../api/rbf-snapshot'), RBF_SNAPSHOT_MAX_BYTES: limit })); }
+      state = require('../api/rbf-snapshot').rbfRestoreState; RbfCache = jest.requireActual('../api/rbf-cache').RbfCache;
+    });
+    jest.dontMock('../api/rbf-snapshot'); state.beginRestore(); state.completeRestore('no-file');
+  };
   beforeEach(async () => {
     directory = fs.mkdtempSync(join(await fs.promises.realpath(tmpdir()), 'rbf-refusal-')); refuse = null; now = Date.now();
-    jest.isolateModules(() => { state = jest.requireActual('../api/rbf-snapshot').rbfRestoreState; RbfCache = jest.requireActual('../api/rbf-cache').RbfCache; });
-    state.beginRestore(); state.completeRestore('no-file');
+    load();
     jest.spyOn(Date, 'now').mockImplementation(() => now);
     const open = fs.promises.open.bind(fs.promises);
     jest.spyOn(fs.promises, 'open').mockImplementation(async (...args: Parameters<typeof fs.promises.open>) => {
@@ -199,7 +205,9 @@ describe('replacement history while the disk refuses for now', () => {
   });
 
   it('never publishes new bodies with old metadata after the memory limit ended a save halfway', async () => {
-    const first = cache(), live = Array.from({ length: 24 }, (_, n) => tx(2 * n + 1, 1_500_000)); await first.configureBodyPersistence(directory);
+    // A quarter of the real limit and of the bodies that pass it. Reading 36 MB back twice, character by character, took a busy machine two minutes.
+    load(8 * 1024 * 1024);
+    const first = cache(), live = Array.from({ length: 24 }, (_, n) => tx(2 * n + 1, 375_000)); await first.configureBodyPersistence(directory);
     for (const [n, replacement] of live.entries()) { first.add([tx(2 * n)], replacement); if (n % 8 === 7) { first.saveInBackground(); await settle(first); } }
     refuse = { on: 'sync', name: 'rbf-history-', code: 'ENOSPC' };
     await expect(first.saveHistory(directory, 'signet')).rejects.toMatchObject({ code: 'ENOSPC' }); refuse = null;
