@@ -861,16 +861,17 @@ test('hub data: prices are read ahead twice a day, and half an hour after a visi
   }
 });
 
-test('hub data: a price older than half an hour is never shown', async () => {
+test('hub data: a price older than half an hour is never shown', async (t) => {
   clearHubDataCache();
   const [, market, floor] = collectionPagePaths('nodemonkes');
   const id = `${'a'.repeat(64)}i0`;
   let answer;
-  const up = await hubUpstream((n, req) => answer(n, req));
-  const priced = (price) => (n, req) => [200, JSON.stringify(req.url.startsWith('/satflow/')
+  // Test cache age independently of how long a loopback request takes.
+  t.mock.method(globalThis, 'fetch', async (url) => answer(url));
+  const priced = (price) => (url) => Response.json(url.pathname.startsWith('/satflow/')
     ? { data: [{ slug: 'nodemonkes', floor: price }] }
-    : { items: [{ inscriptionId: id, name: 'One', price, unitPrice: price, totalPrice: price, listingData: { price } }] })];
-  const routes = [market, floor].map((path) => ({ upstream: up.upstream, path, hub: 'data' }));
+    : { items: [{ inscriptionId: id, name: 'One', price, unitPrice: price, totalPrice: price, listingData: { price } }] });
+  const routes = [market, floor].map((path) => ({ upstream: 'http://127.0.0.1', path, hub: 'data' }));
   let clock = 1_000_000;
   const now = () => clock;
   const ask = async (route) => {
@@ -889,14 +890,20 @@ test('hub data: a price older than half an hour is never shown', async () => {
       assert.equal(recent.headers['x-hub-cache'], 'stale');
       assert.match(String(recent.body), /100/, 'a recent copy is shown at once');
     }
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    // Let both in-memory refreshes finish before aging their results.
+    await new Promise((resolve) => setImmediate(resolve));
+    for (const route of routes) {
+      const refreshed = await ask(route);
+      assert.equal(refreshed.headers['x-hub-cache'], 'fresh');
+      assert.match(String(refreshed.body), /200/);
+    }
 
     clock += 31 * 60_000;
     answer = priced('300');
     for (const route of routes) assert.match(String((await ask(route)).body), /300/, 'the visitor gets the current price');
 
     clock += 31 * 60_000;
-    answer = () => [503, '{}'];
+    answer = () => Response.json({}, { status: 503 });
     for (const route of routes) {
       const old = await ask(route);
       assert.equal(old.status, 200);
@@ -908,7 +915,6 @@ test('hub data: a price older than half an hour is never shown', async () => {
     assert.equal(JSON.parse((await ask(routes[0])).body).items[0].inscriptionId, id, 'the pictures stay');
   } finally {
     clearHubDataCache();
-    await up.close();
   }
 });
 
