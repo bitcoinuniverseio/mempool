@@ -331,6 +331,18 @@ export function classifyHost(rawHost) {
   return { host, category: 'unknown' };
 }
 
+/**
+ * The category of a bare name, judged once. The files of a build, and its four
+ * languages, repeat the same names, and judging each of them again took nearly
+ * all of this check's time.
+ */
+const categories = new Map();
+function categoryOf(name) {
+  let category = categories.get(name);
+  if (category === undefined) categories.set(name, category = classifyHost(name).category);
+  return category;
+}
+
 /** Character ranges covered by a disclaimer sentence in this text. */
 function disclaimerSpans(contents) {
   const spans = [];
@@ -397,12 +409,12 @@ export function extractReferences(contents) {
   }
   for (const match of contents.matchAll(HOST_TOKEN_PATTERN)) {
     const start = match.index;
-    if (covered.some(([from, to]) => start >= from && start < to)) continue;
-    const host = normalizeHost(match[0]);
     // Only classified hosts are worth a bare-token finding; every dotted
     // identifier in a code base would otherwise be a host.
-    const { category } = classifyHost(host);
+    const category = categoryOf(match[0]);
     if (category !== 'forbidden' && category !== 'lookalike') continue;
+    if (covered.some(([from, to]) => start >= from && start < to)) continue;
+    const host = normalizeHost(match[0]);
     references.push({
       index: start, raw: match[0], origin: host, host, port: '', protocol: '',
       hasCredentials: false, absolute: false,
