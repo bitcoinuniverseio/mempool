@@ -72,6 +72,18 @@ for (const [what, script] of [
     assert.ok(waited >= STILL_LIMIT_MS - 50, `${waited} ms`);
   });
 }
+test('a short page is read after it opened its guide, a long one does not wait for that', async () => {
+  const script = (height) => `{
+    const main = document.querySelector('main');
+    main.innerHTML = '<section style="height:${height}px">heading</section><app-universe-feature-guide><details><summary>How it works</summary>steps</details></app-universe-feature-guide>';
+    ${height < 420 ? "setTimeout(() => { main.querySelector('details').open = true; }, 1200);" : ''}
+  }`;
+  const short = await read(script(200));
+  assert.match(short.text, /steps/);
+  const long = await read(script(800));
+  assert.doesNotMatch(long.text, /steps/);
+  assert.ok(long.waited < PLENTY_MS, `${long.waited} ms`);
+});
 test('a page that moves on to another address is read there', async () => {
   const { text } = await read(() => {
     document.querySelector('main').textContent = 'moving';

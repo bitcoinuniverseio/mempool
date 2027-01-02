@@ -7,9 +7,9 @@
  * it was read before.
  *
  * Still means all of this at once, for half a second: there is text in the page,
- * no placeholder, no open request, nothing added to or removed from the body,
- * and a page that answers at once. A busy machine makes that come later, never
- * sooner.
+ * no placeholder, no open request, nothing added to or removed from the body, no
+ * guide about to open, and a page that answers at once. A busy machine makes that
+ * come later, never sooner.
  */
 export const STILL_LIMIT_MS = 2_600;
 const QUIET_MS = 500;
@@ -48,6 +48,9 @@ function bodyIsStill(quiet) {
   }
   if (performance.now() - window.__changedAt < quiet) return false;
   const main = document.querySelector('main');
+  // A short page opens its own guide after 1.8 seconds: feature-guide.component.ts.
+  const guide = document.querySelector('app-universe-feature-guide');
+  if (guide?.querySelector('details:not([open])') && guide.previousElementSibling?.getBoundingClientRect().height < 420) return false;
   return Boolean(main?.innerText.trim())
     && !main.querySelector('[aria-busy="true"], .skeleton-loader, .skeleton-row, .spinner-border, .load-status-spinner, .loadingGraphs');
 }
