@@ -1131,7 +1131,7 @@ jobs:
       # The frontend build arrives through the host's local artifact store.
       volumes:
         - /opt/actions-runner/_local-artifacts:/opt/actions-runner/_local-artifacts
-    # The same 783 page loads, three at a time.
+    # The same 978 page loads, three at a time.
     timeout-minutes: 180
     defaults:
       run:
