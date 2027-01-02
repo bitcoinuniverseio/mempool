@@ -58,6 +58,8 @@
 
   .hidden-content {
     color: transparent;
+    // Keep the full value selectable even when link colors override transparency.
+    opacity: 0;
     position: absolute;
     max-width: 300px;
     overflow: hidden;
