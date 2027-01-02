@@ -32,18 +32,47 @@ for (const trickle of [false, true]) {
   });
 }
 
-test('actual HTTP 504 is preserved and retries share one total budget', async () => {
+test('actual HTTP 504 is preserved without a transport error', async () => {
   let count = 0;
   await withServer((req, res) => {
     count++; res.writeHead(504); res.end('{"error":"gateway-timeout"}');
   }, async (origin) => {
-    const result = await executeSyntheticRequest({ origin, path: '/', timeoutMs: 180, maxRetries: 2 });
+    const result = await executeSyntheticRequest({ origin, path: '/', timeoutMs: 2000, maxRetries: 1 });
     assert.equal(result.status, 504);
     assert.equal(result.httpStatus, 504);
     assert.equal(result.transportError, null);
-    assert.ok(count <= 2);
+    assert.equal(count, 2);
   });
 });
+
+for (const resumeMs of [100, 180, 200]) {
+  test(`504 retries share one deadline when the timer resumes at ${resumeMs}ms`, async (t) => {
+    const attempts = resumeMs < 180 ? 2 : 1;
+    let now = 0;
+    let calls = 0;
+    t.mock.method(performance, 'now', () => now);
+    t.mock.method(globalThis, 'setTimeout', (callback, delay) => {
+      if (delay === 100) {
+        now = resumeMs;
+        queueMicrotask(callback);
+      }
+    });
+    const before = operationLog.length;
+    const result = await executeSyntheticRequest({
+      path: '/', timeoutMs: 180, maxRetries: 2,
+      fetchFn: async () => {
+        calls++;
+        return { status: 504, text: async () => '{"error":"gateway-timeout"}' };
+      },
+    });
+    assert.equal(calls, attempts);
+    assert.equal(operationLog.length, before + attempts);
+    assert.equal(result.status, 504);
+    assert.equal(result.httpStatus, 504);
+    assert.deepEqual(result.body, { error: 'gateway-timeout' });
+    assert.equal(result.transportError, null);
+  });
+}
 
 test('POST timeout cannot retry a write', async () => {
   let count = 0;
