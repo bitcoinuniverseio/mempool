@@ -658,6 +658,11 @@ jobs:
         working-directory: scripts/universe/visual-qa
         run: node --test contrast-probe.ci.test.mjs
 
+      - name: A page is read when it stands still, not before
+        if: matrix.slice == 1
+        working-directory: scripts/universe/visual-qa
+        run: node --test page-still.ci.test.mjs
+
       - name: Every route renders and finishes, at a phone and a desktop width
         working-directory: scripts/universe/visual-qa
         run: >-
@@ -1113,8 +1118,10 @@ jobs:
     # runner started.
     needs: frontend-build
     if: needs.frontend-build.outputs.pages != 'unchanged'
+    # A new name, because the job now takes a fraction of the time: under the old
+    # one it waited hours behind runs that still carry the slow version.
     concurrency:
-      group: universe-ci-line-mobile-engines
+      group: universe-ci-line-phone-engines
       cancel-in-progress: false
       queue: max
     runs-on: [self-hosted, Linux, X64, universe]
@@ -1130,7 +1137,7 @@ jobs:
       # The frontend build arrives through the host's local artifact store.
       volumes:
         - /opt/actions-runner/_local-artifacts:/opt/actions-runner/_local-artifacts
-    # The same 783 page loads, one at a time.
+    # The same 978 page loads, three at a time.
     timeout-minutes: 180
     defaults:
       run:
@@ -1184,6 +1191,11 @@ jobs:
       # WebKit measured empty pages here and passed until 27 December 2026.
       - name: WebKit draws pages, and an empty one fails
         working-directory: scripts/universe/visual-qa
+        env:
+          # Without a graphics card WebKit imitates one on the processor.
+          # Let it paint directly.
+          WEBKIT_SKIA_ENABLE_CPU_RENDERING: '1'
+          LP_NUM_THREADS: '1'
         run: UNIVERSE_BROWSER_ENGINE=webkit node --test blank-page.ci.test.mjs
 
       # The full window set and the full route list, on the engine Safari is
@@ -1191,14 +1203,25 @@ jobs:
       # is the one place worth paying for the whole matrix twice.
       - name: Every window a phone can be, on WebKit
         working-directory: scripts/universe/visual-qa
+        env:
+          WEBKIT_SKIA_ENABLE_CPU_RENDERING: '1'
+          LP_NUM_THREADS: '1'
         run: |
-          # Keep one WebKit engine alive at a time on the shared runner.
-          # Preserve every shard result and run Firefox even if one shard fails.
-          status=0
+          # Three parts at once, like the Chromium check: an engine mostly waits
+          # for pages to settle. Tried on 29 December 2026 and taken back, because
+          # not every part reported its pages. That was WebKit 18.2, now it is 26.5. A part
+          # that misses a page fails, and every part keeps its result.
+          pids=""
           for shard in $(seq 1 3); do
             node mobile-check.mjs --base=http://127.0.0.1:$GATEWAY_PORT \
               --browser=webkit --out=./artifacts-mobile-webkit-$shard --shard=$shard/3 \
-              > ./artifacts-mobile-webkit-$shard.log 2>&1 || status=1
+              > ./artifacts-mobile-webkit-$shard.log 2>&1 &
+            pids="$pids $!"
+          done
+          status=0
+          for pid in $pids; do wait "$pid" || status=1; done
+          for shard in $(seq 1 3); do
+            echo "----- shard $shard -----"
             cat ./artifacts-mobile-webkit-$shard.log
           done
           exit $status

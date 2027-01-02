@@ -7,12 +7,17 @@ const config: Config.InitialOptions = {
   transform: {
     '^.+\\.tsx?$': ['ts-jest', { tsconfig: 'tsconfig.test.json' }],
   },
+  moduleNameMapper: {
+    '^typescript$': '<rootDir>/test-support/typescript.js',
+  },
   testEnvironment: 'node',
   verbose: true,
   automock: false,
   // Loaded runners take several times longer on the filesystem and socket suites.
   testTimeout: 30_000,
-  collectCoverage: true,
+  // Measuring coverage makes a run take more than three times the processor time,
+  // and CI keeps no report. `npm test` measures it and holds the threshold.
+  collectCoverage: false,
   collectCoverageFrom: ['./src/**/**.ts'],
   coverageProvider: 'v8',
   coverageThreshold: {

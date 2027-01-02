@@ -48,6 +48,7 @@ import { marketSample, pageRoutes } from './page-fixtures.mjs';
 import { assetFixtures, assetSampleIds, savedStorageSeed } from './asset-fixtures.mjs';
 import { contrastProbe } from './contrast-probe.mjs';
 import { progressProbe } from './progress-probe.mjs';
+import { waitUntilStill, watchRequests } from './page-still.mjs';
 import { FixtureRouter } from './fixture-router.mjs';
 import { assertCaptureArgs, assertNotEmpty } from './capture-args.mjs';
 
@@ -847,11 +848,16 @@ async function run() {
           });
           page.on('pageerror', (e) => consoleErrors.push(String(e)));
 
+          const requests = watchRequests(page);
           const startedAt = Date.now();
           const answered = watchCase({ scope: label, engine: BROWSER, kill: started.kill });
           try {
             await page.goto(BASE + route.path, { waitUntil: 'domcontentloaded', timeout: 45_000 });
-            await page.waitForTimeout(state === 'loading' ? 1_200 : 2_600);
+            // A page with its data is read once it stands still. The failure
+            // states keep the full pause: what they wait for is a request that
+            // gives up, and a page is quiet while that happens.
+            if (state === 'populated') await waitUntilStill(page, requests);
+            else await page.waitForTimeout(state === 'loading' ? 1_200 : 2_600);
 
             // A route may name a control to open before anything is measured.
             // A menu that never opens is a menu nothing checks. When the
@@ -885,8 +891,14 @@ async function run() {
             const obscured = [];
             if (!args.skipAxe) {
               try {
+                // Only violations are read below, so axe need not describe
+                // every node that passed. Its usual mode also carries all
+                // results through a second, empty page to join them with those
+                // of embedded frames. Without a frame there is nothing to join.
                 const axe = await new AxeBuilder({ page })
+                  .options({ resultTypes: ['violations'] })
                   .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+                  .setLegacyMode(page.frames().length === 1)
                   .analyze();
                 violations = axe.violations.map((v) => ({
                   id: v.id,
