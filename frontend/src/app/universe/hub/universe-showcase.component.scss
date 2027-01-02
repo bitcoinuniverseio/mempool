@@ -319,7 +319,7 @@
 
   // Nothing is coming any more: no sheen, and quiet behind the message.
   > .still { opacity: 0.55; }
-  > .still .skel { animation: none; background: var(--u-skeleton); }
+  > .still .skel::before { content: none; }
 
   > .hub-state {
     align-self: center;

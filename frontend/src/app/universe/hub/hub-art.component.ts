@@ -37,11 +37,14 @@ const MISSING_ART = new Set<string>();
     }
     .art.loaded { background: var(--u-surface-sunken); }
     /* While real art loads: a quiet sheen, not a letter that then swaps out. */
-    .art.waiting {
-      background: linear-gradient(100deg, var(--u-skeleton) 30%, var(--u-skeleton-sheen) 50%, var(--u-skeleton) 70%) 0 0 / 300% 100%;
+    .art.waiting { background: var(--u-skeleton); }
+    /* A strip that slides by: a moving background repaints on every frame, also off screen. */
+    .art.waiting::before {
+      content: ''; position: absolute; inset: 0 auto 0 0; width: 300%;
+      background: linear-gradient(100deg, var(--u-skeleton) 30%, var(--u-skeleton-sheen) 50%, var(--u-skeleton) 70%);
       animation: art-sheen 1.4s ease-in-out infinite;
     }
-    @keyframes art-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
+    @keyframes art-sheen { from { transform: translateX(-66.6667%); } to { transform: none; } }
     .orb {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       color: #fff; font-weight: 800;
@@ -60,7 +63,7 @@ const MISSING_ART = new Set<string>();
     /* Very tall or wide art shows whole instead of losing its head or edges. */
     .whole img { object-fit: contain; }
     .pixel img { image-rendering: pixelated; }
-    @media (prefers-reduced-motion: reduce) { img { transition: none; transform: none; } .art.waiting { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { img { transition: none; transform: none; } .art.waiting::before { animation: none; } }
   `],
 })
 export class HubArtComponent implements OnChanges, OnDestroy {
