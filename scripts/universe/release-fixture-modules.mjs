@@ -25,6 +25,14 @@ while (pending.length) {
 }
 process.stdout.write(JSON.stringify([...files].map(name => name.split(path.sep).join('/')).sort()));
 `;
-export function validatorModuleClosure(entries = ['protocol-contract.mjs', 'reconciled-release.mjs', 'protocol-functional-projection.mjs'], root = dirname(fileURLToPath(import.meta.url))) {
-  return JSON.parse(execFileSync(process.execPath, ['--experimental-vm-modules', '-e', worker, root, JSON.stringify(entries)], { encoding: 'utf8', timeout: 10_000, stdio: ['ignore', 'pipe', 'pipe'] }));
+const here = dirname(fileURLToPath(import.meta.url));
+const known = new Map();
+export function validatorModuleClosure(entries = ['protocol-contract.mjs', 'reconciled-release.mjs', 'protocol-functional-projection.mjs'], root = here) {
+  // These modules do not change while a test file runs, and every fixture asks for them again.
+  const key = root === here ? JSON.stringify(entries) : null;
+  if (known.has(key)) return [...known.get(key)];
+  // The limit ends a hung process. Ten seconds were too few to start one on a busy runner.
+  const names = JSON.parse(execFileSync(process.execPath, ['--experimental-vm-modules', '-e', worker, root, JSON.stringify(entries)], { encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] }));
+  if (key) known.set(key, names);
+  return [...names];
 }
