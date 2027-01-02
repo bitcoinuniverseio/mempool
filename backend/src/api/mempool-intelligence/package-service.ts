@@ -260,7 +260,7 @@ async function $simulateWith(node: SimulationNode, rawTxs: string[]): Promise<Pa
 
   const pool = mempool.getMempool();
   const incrementalRelayFeeSatPerVb = await $incrementalRelayFeeSatPerVb();
-  const diagram = intelligence.getDiagram(pool);
+  const diagram = await intelligence.getDiagram(pool);
 
   return simulatePackage({
     candidates,
