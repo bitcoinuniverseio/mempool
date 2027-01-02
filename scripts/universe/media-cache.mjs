@@ -125,8 +125,9 @@ export function createShrinker(sharpPath, { timeoutMs = 15_000, log = () => {} }
 /**
  * @param dir       where artwork is kept; without one only memory is used
  * @param shrinker  from createShrinker, or null
+ * @param maxAgeMs  how long a copy may be used; artwork never goes out of date
  */
-export function createMediaCache({ dir = null, shrinker = null, memoryBytes = 96 * 1024 * 1024, diskBytes = 20 * 1024 ** 3, readsAtOnce = 10, now = Date.now } = {}) {
+export function createMediaCache({ dir = null, shrinker = null, memoryBytes = 96 * 1024 * 1024, diskBytes = 20 * 1024 ** 3, readsAtOnce = 10, maxAgeMs = Infinity, now = Date.now } = {}) {
   const memory = new Map();
   let memoryUsed = 0;
   const flights = new Map();
@@ -164,7 +165,7 @@ export function createMediaCache({ dir = null, shrinker = null, memoryBytes = 96
       const head = JSON.parse(raw.subarray(0, end).toString('utf8'));
       const body = raw.subarray(end + 1);
       if (body.length !== head.length || typeof head.type !== 'string') return null;
-      return { type: head.type, body };
+      return { type: head.type, body, at: Number(head.at) || 0 };
     } catch {
       return null;
     }
@@ -176,7 +177,7 @@ export function createMediaCache({ dir = null, shrinker = null, memoryBytes = 96
     const temporary = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}`;
     try {
       await fs.mkdir(dirname(file), { recursive: true });
-      await fs.writeFile(temporary, Buffer.concat([Buffer.from(`${JSON.stringify({ type: entry.type, length: entry.body.length })}\n`), entry.body]));
+      await fs.writeFile(temporary, Buffer.concat([Buffer.from(`${JSON.stringify({ type: entry.type, length: entry.body.length, at: entry.at })}\n`), entry.body]));
       await fs.rename(temporary, file);
     } catch {
       fs.unlink(temporary).catch(() => {});
@@ -184,14 +185,16 @@ export function createMediaCache({ dir = null, shrinker = null, memoryBytes = 96
   }
 
   async function known(key) {
+    const current = (entry) => maxAgeMs === Infinity || now() - entry.at < maxAgeMs;
     const hit = memory.get(key);
-    if (hit) {
+    if (hit && current(hit)) {
       memory.delete(key);
       memory.set(key, hit);
       return hit;
     }
     const stored = await readDisk(key);
-    if (stored) remember(key, stored);
+    if (!stored || !current(stored)) return null;
+    remember(key, stored);
     return stored;
   }
 
@@ -221,7 +224,9 @@ export function createMediaCache({ dir = null, shrinker = null, memoryBytes = 96
       try {
         const found = await load();
         if (!found?.body?.length || found.body.length > BODY_MAX) throw failure(404, 'empty or oversized');
-        const entry = { type: found.type || 'application/octet-stream', body: found.body };
+        const entry = { type: found.type || 'application/octet-stream', body: found.body, at: now() };
+        // A source that is not sure yet says so: the answer is given, not kept.
+        if (found.keep === false) return { ...entry, kept: false };
         remember(key, entry);
         await writeDisk(key, entry);
         missing.delete(key);
@@ -248,7 +253,7 @@ export function createMediaCache({ dir = null, shrinker = null, memoryBytes = 96
       let entry = full;
       try {
         const body = await shrinker.shrink(full.body, width);
-        if (body.length < full.body.length) entry = { type: 'image/webp', body };
+        if (body.length < full.body.length) entry = { type: 'image/webp', body, at: full.at };
       } catch {
         // Not decodable here: the original is still the right answer, just not kept as the small one.
         return full;
