@@ -28,6 +28,12 @@ test('all browser jobs consume one sealed frontend instead of rebuilding on cach
   assert.match(engines, /--browser=webkit[^\n]*--shard=\$shard\/3 \\\n[^\n]*2>&1 &\n\s+pids="\$pids \$!"/);
   assert.match(engines, /for pid in \$pids; do wait "\$pid" \|\| status=1; done/);
   assert.match(engines, /A third engine[^\n]*\n\s+if: \$\{\{ !cancelled\(\) \}\}/);
+  // Firefox the same way, in four parts.
+  const third = engines.split(/\n      - name: /).find(step => step.startsWith('A third engine'));
+  assert.equal((third.match(/2>&1 &\n\s+pids="/g) || []).length, 2);
+  assert.match(third, /for part in late-collections clear-focus late-chain-home; do\n[^\n]*node --test \$part\.ci\.test\.mjs > /);
+  assert.match(third, /for pid in \$pids; do wait "\$pid" \|\| status=1; done/);
+  assert.match(third, /exit \$status\s*$/);
 });
 
 test('the lint and the unit tests run beside the build and both must pass before it is kept', () => {
@@ -58,7 +64,7 @@ test('focused Firefox regression shares the established container launch environ
   validate(source);
   // Reproduce the actual failing job: a separate regression step launched
   // Firefox as root with the container's pwuser-owned inherited home.
-  const misplaced = source.replace('          UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test address-portfolio-target.ci.test.mjs', '      - name: Misplaced regression\n        run: UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test address-portfolio-target.ci.test.mjs');
+  const misplaced = source.replace('            UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test address-portfolio-target.ci.test.mjs', '      - name: Misplaced regression\n        run: UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test address-portfolio-target.ci.test.mjs');
   assert.throws(() => validate(misplaced));
 });
 
