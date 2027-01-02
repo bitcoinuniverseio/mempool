@@ -265,9 +265,38 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
 
+      # The Rust and Go parts below change a few times a year, but were compiled
+      # from nothing in every run. What they were built from is the name of the
+      # saved copy: their files, the compilers and the C library. Any change
+      # there finds no copy and builds as before.
+      - name: Name the compilers the native parts are built with
+        id: compilers
+        run: |
+          set -euo pipefail
+          found="$(rustc -Vv; cargo -V; cc --version | head -n 1; getconf GNU_LIBC_VERSION)"
+          echo "$found"
+          echo "key=$(printf '%s' "$found" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the compiled Rust packages of rust-gbt
+        id: saved-gbt
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '2'
+        with:
+          path: rust/gbt/target
+          key: rust-gbt-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.compilers.outputs.key }}-${{ hashFiles('rust/gbt/**') }}
+
       - name: Install (builds rust-gbt)
         working-directory: backend
         run: npm ci
+
+      - name: Keep the compiled Rust packages of rust-gbt
+        if: steps.saved-gbt.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        with:
+          path: rust/gbt/target
+          key: ${{ steps.saved-gbt.outputs.cache-primary-key }}
 
       - name: Build
         working-directory: backend
@@ -291,12 +320,36 @@ jobs:
         working-directory: rust/arkade-codec
         run: npm ci
 
+      - name: Fetch the native engines built from these sources
+        id: saved-engines
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '2'
+        with:
+          path: |
+            rust/script-trace/script-trace
+            tools/simplicity-proof-checker/target/release/universe-simplicity-proof-checker
+            tools/bolt12-proof/bin/universe-bolt12-proof
+          key: native-engines-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.compilers.outputs.key }}-${{ hashFiles('rust/script-trace/**', 'tools/simplicity-proof-checker/**', 'tools/bolt12-proof/**') }}
+
       - name: Build the native engines the unit tests exercise
+        if: steps.saved-engines.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           (cd rust/script-trace && go build -o script-trace .)
           (cd tools/simplicity-proof-checker && cargo build --release --locked)
           (cd tools/bolt12-proof && cargo build --release --locked && cp target/release/universe-bolt12-proof bin/universe-bolt12-proof)
+
+      - name: Keep the native engines
+        if: steps.saved-engines.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        with:
+          path: |
+            rust/script-trace/script-trace
+            tools/simplicity-proof-checker/target/release/universe-simplicity-proof-checker
+            tools/bolt12-proof/bin/universe-bolt12-proof
+          key: ${{ steps.saved-engines.outputs.cache-primary-key }}
 
       - name: Check locked native codec setup
         run: node --test scripts/universe/native-codec-ci.test.mjs
