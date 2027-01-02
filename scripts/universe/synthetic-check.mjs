@@ -195,6 +195,10 @@ export async function executeSyntheticRequest({
 
       // Retry transient 5xx on safe reads if attempts remain.
       await new Promise((r) => setTimeout(r, 100 * attempt));
+      // A busy event loop can resume after the shared deadline.
+      if (performance.now() >= deadline) {
+        return { status: responseStatus, httpStatus: responseStatus, body, text, transportError: null };
+      }
     } catch (err) {
       const totalMs = Math.round(performance.now() - t0);
       const isTimeout = controller.signal.aborted && controller.signal.reason?.name === 'TimeoutError';
