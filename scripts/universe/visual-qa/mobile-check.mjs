@@ -43,7 +43,8 @@ import { fileURLToPath } from 'url';
 import { CHROMIUM_ARGS } from './chromium-args.mjs';
 import { ROUTES, installFixtures } from './capture.mjs';
 import { readArgs, selectIds } from './qa-args.mjs';
-import { waitUntilStill, watchNextPage } from './page-still.mjs';
+import { gotoRead } from './open-page.mjs';
+import { STILL_LIMIT_SHARED_MS, waitUntilStill, watchNextPage } from './page-still.mjs';
 import { afterLostBrowser } from './lost-browser.mjs';
 import { allowPlainHttp } from './plain-http.mjs';
 import { handleStrayErrors, namedAfterCrash } from './stray-errors.mjs';
@@ -846,10 +847,12 @@ function shardRoutes(list, spec) {
  * driver, which ends the process and loses the shard. Returns the tab in use.
  */
 async function gotoWithOneRetry(page, url) {
-  const options = { waitUntil: 'domcontentloaded', timeout: 45_000 };
+  // Firefox can lose the event that `goto` waits for: see open-page.mjs.
+  const open = () => (ENGINE_NAME === 'firefox' ? gotoRead(page, url, 45_000)
+    : page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45_000 }));
   let requests = watchNextPage(page);
   try {
-    await page.goto(url, options);
+    await open();
   } catch (error) {
     if (error?.name !== 'TimeoutError') throw error;
     console.log(`second attempt: ${url}`);
@@ -857,7 +860,7 @@ async function gotoWithOneRetry(page, url) {
     page = await stalled.context().newPage();
     await stalled.close().catch(() => undefined);
     requests = watchNextPage(page);
-    await page.goto(url, options);
+    await open();
   }
   return { page, requests };
 }
@@ -1030,7 +1033,7 @@ async function run() {
             const opened = await gotoWithOneRetry(page, BASE + route.path);
             page = opened.page;
             page.on('request', watchReloads);
-            await waitUntilStill(page, opened.requests, 2_400);
+            await waitUntilStill(page, opened.requests, ENGINE_NAME === 'firefox' ? STILL_LIMIT_SHARED_MS : 2_400);
             // On a busy machine that can still be the loading placeholders, and
             // measuring those says nothing about the page. This only ever waits
             // longer: a page still loading afterwards is measured as it stands,

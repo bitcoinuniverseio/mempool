@@ -87,8 +87,6 @@ const browser = await playwright.chromium.launch({
   args: CHROMIUM_ARGS,
 });
 
-const findings = [];
-
 /** Less text than this is an empty page, not a small one. */
 const ENOUGH_TEXT = 200;
 
@@ -113,6 +111,7 @@ async function readStable(page, fn) {
 }
 
 async function sweep(label, contextOptions) {
+  const findings = [];
   const context = await browser.newContext({ ...contextOptions, serviceWorkers: 'block' });
   await installFixtures(context);
   for (const [id, path] of ROUTES) {
@@ -153,19 +152,22 @@ async function sweep(label, contextOptions) {
     await page.close();
   }
   await context.close();
+  return findings;
 }
 
-await sweep('forced-colors', {
-  viewport: { width: 1280, height: 900 },
-  forcedColors: 'active',
-  colorScheme: 'light',
-});
-
-// Half of 1280 by 900, at twice the pixel density. This is 200% zoom.
-await sweep('zoom-200', {
-  viewport: { width: 640, height: 450 },
-  deviceScaleFactor: 2,
-});
+// Side by side: each page mostly waits until nothing is being loaded.
+const findings = (await Promise.all([
+  sweep('forced-colors', {
+    viewport: { width: 1280, height: 900 },
+    forcedColors: 'active',
+    colorScheme: 'light',
+  }),
+  // Half of 1280 by 900, at twice the pixel density. This is 200% zoom.
+  sweep('zoom-200', {
+    viewport: { width: 640, height: 450 },
+    deviceScaleFactor: 2,
+  }),
+])).flat();
 
 await browser.close();
 

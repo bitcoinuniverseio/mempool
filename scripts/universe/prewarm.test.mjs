@@ -51,7 +51,8 @@ test('reads the full pressure over 300 seconds and changes nothing', async () =>
   assert.equal(await readPressure(path), 6.5); assert.equal(await readPressure(join(root, 'none')), null);
   const before = await stat(join(root, 'f0'));
   const out = execFileSync(process.execPath, [new URL('./prewarm.mjs', import.meta.url).pathname, '--files-per-second=1000', '--max-rise=100', root], { encoding: 'utf8' });
-  assert.match(out, /2 files, 0\.0 MB, in memory: 100\.0%/); assert.equal(await readFile(join(root, 'f0'), 'utf8'), 'x'.repeat(10));
+  // A machine short of memory may drop a file right after it was read, so the share is not fixed.
+  assert.match(out, /2 files, 0\.0 MB, in memory: \d+\.\d%/); assert.equal(await readFile(join(root, 'f0'), 'utf8'), 'x'.repeat(10));
   assert.equal((await stat(join(root, 'f0'))).mtimeMs, before.mtimeMs);
 });
 

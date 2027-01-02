@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, firefox, webkit } from 'playwright';
 import { installFixtures, ROUTES } from './capture.mjs';
+import { gotoRead } from './open-page.mjs';
 
 /**
  * When the live feed is lost the header says so, and the word changes every few
@@ -36,9 +37,7 @@ for (const [width, height] of SIZES) {
       // Open and silent, until this test closes it or answers.
       await context.routeWebSocket('**/api/v1/ws', (feed) => { feeds.push(feed); feed.onMessage(() => {}); });
       const page = await context.newPage();
-      // Firefox reports the empty first page late: see late-collections.ci.test.mjs.
-      await page.waitForEvent('domcontentloaded', { timeout: 1000 }).catch(() => undefined);
-      await page.goto(new URL(ROUTES.find((route) => route.id === 'tx').path, base).href, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+      await gotoRead(page, new URL(ROUTES.find((route) => route.id === 'tx').path, base).href, 60_000);
       // Asked from here: the page's own security rules refuse waitForFunction.
       const says = async (word) => {
         const end = Date.now() + 30_000; let now;
