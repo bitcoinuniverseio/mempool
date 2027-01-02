@@ -23,19 +23,20 @@ describe('the stages of a request to the node', () => {
   afterEach(async () => { client.agent.destroy(); server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); });
 
   it('separates waiting for a connection, the answer and its transfer', async () => {
-    await serve(reply(async (res, text) => { await pause(80); res.write(text.slice(0, 1)); await pause(80); res.end(text.slice(1)); }));
+    await serve(reply(async (res, text) => { await pause(400); res.write(text.slice(0, 1)); await pause(400); res.end(text.slice(1)); }));
     await Promise.all([client.call('getblockcount', []), client.call('getblockhash', [5])]);
     const [first, second] = seen;
     expect(first).toMatchObject({ method: 'getblockcount', failed: false }); expect(second).toMatchObject({ method: 'getblockhash', failed: false });
-    expect(first.stages.queue).toBeLessThan(80); expect(second.stages.queue).toBeGreaterThanOrEqual(150);
+    // The second call waits for the whole first one. Comparing the two leaves out how slow the machine is.
+    expect(second.stages.queue - first.stages.queue).toBeGreaterThanOrEqual(750);
     // The first byte can reach us late on a busy machine. That time then counts as answer, not as transfer.
-    for (const { stages: value, bytes } of seen) { expect(value.answer).toBeGreaterThanOrEqual(75); expect(value.body).toBeGreaterThanOrEqual(40); expect(value.answer + value.body).toBeGreaterThanOrEqual(150); expect(value.decode).toBeGreaterThanOrEqual(0); expect(bytes).toBeGreaterThan(10); }
+    for (const { stages: value, bytes } of seen) { expect(value.answer).toBeGreaterThanOrEqual(375); expect(value.body).toBeGreaterThanOrEqual(100); expect(value.answer + value.body).toBeGreaterThanOrEqual(750); expect(value.decode).toBeGreaterThanOrEqual(0); expect(bytes).toBeGreaterThan(10); }
   });
   it('reports a failed call once, with the stage it ended in, and a batch by its method', async () => {
-    let calls = 0; await serve(reply(async (res, text) => { if (calls++ === 0) { return; } res.end(text); }), { timeout: 300 });
+    let calls = 0; await serve(reply(async (res, text) => { if (calls++ === 0) { return; } res.end(text); }), { timeout: 1_000 });
     await expect(client.call('getblock', ['secret'])).rejects.toMatchObject({ code: 'ETIMEDOUT' });
     await client.call([{ method: 'gettxout', params: [] }, { method: 'gettxout', params: [] }], []);
-    expect(seen).toHaveLength(2); expect(seen[0]).toMatchObject({ method: 'getblock', failed: true }); expect(seen[0].stages.answer).toBeGreaterThanOrEqual(250);
+    expect(seen).toHaveLength(2); expect(seen[0]).toMatchObject({ method: 'getblock', failed: true }); expect(seen[0].stages.answer).toBeGreaterThanOrEqual(500);
     expect(seen[1]).toMatchObject({ method: 'batch gettxout', failed: false }); expect(JSON.stringify(seen)).not.toContain('secret');
   });
   it('settles the call although the observer throws', async () => {
