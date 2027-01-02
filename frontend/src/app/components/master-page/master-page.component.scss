@@ -233,12 +233,31 @@
 //
 // Silent while healthy. When it does speak it carries a word, not a coloured
 // pill on its own, so the meaning survives without colour.
+//
+// The word comes and goes every few seconds while a lost feed is retried, so
+// it takes no room in the row: on a phone it used to wrap onto a line of its
+// own and push the whole page down and up again, and on any screen it slid
+// the buttons beside it. It hangs from the header's lower edge instead.
 
 .connection-status {
   align-items: center;
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: 0 0 var(--u-radius-md) var(--u-radius-md);
+  border-top: 0;
   display: flex;
-  flex-shrink: 0;
   gap: var(--u-space-2);
+  // In line with the row above it, also where that stops at the page width.
+  inset-inline-end: max(
+    var(--u-space-3),
+    var(--u-safe-right),
+    calc((100% - var(--u-width-page)) / 2 + var(--u-space-5))
+  );
+  padding: 0 var(--u-space-2) 2px;
+  // Whatever it touches underneath can still be pressed.
+  pointer-events: none;
+  position: absolute;
+  top: 100%;
 
   &:empty {
     display: none;

@@ -1014,6 +1014,10 @@ jobs:
         working-directory: scripts/universe/visual-qa
         run: UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT node --test address-portfolio-target.ci.test.mjs
 
+      - name: Losing the live feed moves nothing on the page
+        working-directory: scripts/universe/visual-qa
+        run: UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT node --test lost-feed.ci.test.mjs
+
       - name: Every window a phone can be, measured with a thumb
         working-directory: scripts/universe/visual-qa
         run: |
