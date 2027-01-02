@@ -162,6 +162,9 @@ jobs:
       - name: Workflow inputs remain data and builds preserve the runner host
         run: node --test scripts/universe/workflow-safety.test.mjs scripts/universe/backend-startup-check.test.mjs
 
+      - name: A check beside another step cannot lose its result
+        run: node --test scripts/universe/beside.test.mjs
+
       - name: The production synthetic check parses
         run: node --check scripts/universe/synthetic-check.mjs
 
@@ -435,13 +438,14 @@ jobs:
         working-directory: frontend
         run: npm ci
 
-      - name: Lint
+      # The build keeps one to two processors busy, and neither the lint nor the
+      # unit tests read anything it writes. They run beside it, one
+      # after the other. The steps "Lint" and "Unit tests" below give their
+      # result, also when the build fails.
+      - name: Start the lint and the unit tests beside the build
+        id: beside
         working-directory: frontend
-        run: npm run lint
-
-      - name: Unit tests
-        working-directory: frontend
-        run: npm run test:ci
+        run: bash ../scripts/universe/beside.sh start "$RUNNER_TEMP/beside" "lint=npm run lint" "unit-tests=npm run test:ci"
 
       # The runner host shares memory across every job it holds. A webpack
       # build left to size its own worker pool will grow into whatever the
@@ -469,6 +473,15 @@ jobs:
 
       - name: No em dash in what the build actually ships
         run: node scripts/universe/check-text.mjs frontend/dist
+
+      # Before the browser below, which should have the machine to itself.
+      - name: Lint
+        if: ${{ !cancelled() && steps.beside.outcome == 'success' }}
+        run: bash scripts/universe/beside.sh result "$RUNNER_TEMP/beside" lint
+
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.beside.outcome == 'success' }}
+        run: bash scripts/universe/beside.sh result "$RUNNER_TEMP/beside" unit-tests
 
       - name: Install the visual QA harness
         working-directory: scripts/universe/visual-qa

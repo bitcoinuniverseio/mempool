@@ -30,6 +30,21 @@ test('all browser jobs consume one sealed frontend instead of rebuilding on cach
   assert.match(engines, /A third engine[^\n]*\n\s+if: \$\{\{ !cancelled\(\) \}\}/);
 });
 
+test('the lint and the unit tests run beside the build and both must pass before it is kept', () => {
+  const source = workflow('universe-ci');
+  const job = source.slice(source.indexOf('\n  frontend-build:\n'), source.indexOf('\n  routes:\n'));
+  const at = text => { assert.equal(job.split(text).length, 2, text); return job.indexOf(text); };
+  const start = at('beside.sh start "$RUNNER_TEMP/beside" "lint=npm run lint" "unit-tests=npm run test:ci"');
+  const build = at('run: npm run build:universe');
+  const kept = at('frontend-ci-artifact.mjs seal');
+  assert.ok(start < build);
+  for (const [name, key] of [['Lint', 'lint'], ['Unit tests', 'unit-tests']]) {
+    const verdict = at(`- name: ${name}\n        if: \${{ !cancelled() && steps.beside.outcome == 'success' }}\n        run: bash scripts/universe/beside.sh result "$RUNNER_TEMP/beside" ${key}\n`);
+    assert.ok(build < verdict && verdict < kept, name);
+  }
+  assert.doesNotMatch(job, /continue-on-error/);
+});
+
 test('focused Firefox regression shares the established container launch environment', () => {
   const source = workflow('universe-ci');
   const validate = text => {
