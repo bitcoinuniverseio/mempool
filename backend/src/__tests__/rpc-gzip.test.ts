@@ -12,5 +12,38 @@ describe('RPC negotiated bounded gzip and status',()=>{
  it('compressed wrong identity remains rejected',async()=>{await serve((_q,r)=>{r.setHeader('Content-Encoding','gzip');r.end(gzipSync(Buffer.from(JSON.stringify({id:'wrong',result:5}))))},async c=>{await expect(c.call('getblockcount',[])).rejects.toMatchObject({code:'ERPC_RESPONSE'})})});
  it('CRC corruption, truncation, trailing garbage and unsupported encodings fail without fallback',async()=>{for(const transform of [(b)=>{const z=gzipSync(b);z[z.length-8]^=1;return z},b=>gzipSync(b).subarray(0,-5),b=>Buffer.concat([gzipSync(b),Buffer.from('invalid')])])await serve((q,r)=>reply(q,r,transform),async c=>{await expect(c.call('echo',[])).rejects.toMatchObject({code:'ERPC_ENCODING'})});let count=0;await serve((q,r)=>{count++;reply(q,r,b=>b,'br')},async c=>{await expect(c.call('echo',[])).rejects.toMatchObject({code:'ERPC_ENCODING'});expect(count).toBe(1)})});
  it('wire cap and expansion cap reject separately including a gzip bomb',async()=>{await serve((q,r)=>reply(q,r,gzipSync),async c=>{c.opts.maxWireResponseBytes=10;await expect(c.call('echo',[])).rejects.toMatchObject({code:'ERPC_SIZE'})});await serve((q,r)=>{let body='';q.on('data',b=>body+=b);q.on('end',()=>{r.setHeader('Content-Encoding','gzip');r.end(gzipSync(Buffer.from(JSON.stringify({id:JSON.parse(body).id,result:'x'.repeat(1024*1024)}))))})},async c=>{c.opts.maxResponseBytes=1024;c.opts.maxWireResponseBytes=4096;await expect(c.call('echo',[])).rejects.toMatchObject({code:'ERPC_SIZE'})})});
- it('absolute timeout and abort cover compressed bodies and recover next call',async()=>{let first=true;await serve((q,r)=>{if(!first){reply(q,r,gzipSync);return}first=false;r.setHeader('Content-Encoding','gzip');r.write(gzipSync(Buffer.from('{')).subarray(0,5));const t=setInterval(()=>r.write(Buffer.from([0])),10);r.on('close',()=>clearInterval(t))},async c=>{c.opts.timeout=50;await expect(c.call('echo',[])).rejects.toMatchObject({code:'ETIMEDOUT'});c.opts.timeout=10000;await expect(c.call('echo',[])).resolves.toBe('é😀')});await serve((_q,r)=>{r.setHeader('Content-Encoding','gzip');r.write(gzipSync(Buffer.from('{')).subarray(0,5))},async c=>{const a=new AbortController();setTimeout(()=>a.abort(),30);await expect(c.call('echo',[],{signal:a.signal})).rejects.toMatchObject({code:'EABORTED'})})});
+ it('absolute timeout and abort cover compressed bodies and recover next call', async () => {
+   // Trickle a valid gzip prefix. Appending arbitrary zeroes can cause a
+   // decompression error before the client reaches its deadline.
+   const compressed = gzipSync(Buffer.alloc(4096), { level: 0 });
+   function stream(r: http.ServerResponse, onChunk: () => void) {
+     r.setHeader('Content-Encoding', 'gzip');
+     let offset = 32;
+     r.write(compressed.subarray(0, offset));
+     const timer = setInterval(() => {
+       r.write(compressed.subarray(offset, offset + 1));
+       offset++;
+       onChunk();
+     }, 10);
+     r.on('close', () => clearInterval(timer));
+   }
+
+   let chunks = 0;
+   await serve((q, r) => {
+     if (chunks) return reply(q, r, gzipSync);
+     stream(r, () => { chunks++; });
+   }, async c => {
+     // Allow loopback setup on a busy runner, then require actual progress.
+     c.opts.timeout = 1000;
+     await expect(c.call('echo', [])).rejects.toMatchObject({ code: 'ETIMEDOUT' });
+     expect(chunks).toBeGreaterThan(0);
+     c.opts.timeout = 10000;
+     await expect(c.call('echo', [])).resolves.toBe('é😀');
+   });
+
+   const controller = new AbortController();
+   await serve((_q, r) => stream(r, () => controller.abort()), async c => {
+     await expect(c.call('echo', [], { signal: controller.signal })).rejects.toMatchObject({ code: 'EABORTED' });
+   });
+ });
 });

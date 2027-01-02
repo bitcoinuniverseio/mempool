@@ -133,7 +133,7 @@ jobs:
         run: node scripts/universe/check-origins.mjs
 
       - name: Gateway routing
-        run: node --test scripts/universe/gateway.test.mjs scripts/universe/read-bridge.test.mjs scripts/universe/prewarm.test.mjs scripts/universe/gateway-https.test.mjs scripts/universe/onchain-art.test.mjs scripts/universe/chain-showcase.test.mjs scripts/universe/share-meta.test.mjs scripts/universe/precompress.test.mjs scripts/universe/name-release.test.mjs
+        run: node --test scripts/universe/gateway.test.mjs scripts/universe/read-bridge.test.mjs scripts/universe/prewarm.test.mjs scripts/universe/gateway-https.test.mjs scripts/universe/onchain-art.test.mjs scripts/universe/block-summaries.test.mjs scripts/universe/media-cache.test.mjs scripts/universe/chain-showcase.test.mjs scripts/universe/share-meta.test.mjs scripts/universe/precompress.test.mjs scripts/universe/name-release.test.mjs
 
       - name: The Explorer admin address redirects to the Control Center
         run: node --test scripts/universe/admin-redirect.test.mjs
@@ -1018,6 +1018,10 @@ jobs:
       - name: The address portfolio link retains its touch target
         working-directory: scripts/universe/visual-qa
         run: UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT node --test address-portfolio-target.ci.test.mjs
+
+      - name: Losing the live feed moves nothing on the page
+        working-directory: scripts/universe/visual-qa
+        run: UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT node --test lost-feed.ci.test.mjs
 
       - name: Every window a phone can be, measured with a thumb
         working-directory: scripts/universe/visual-qa

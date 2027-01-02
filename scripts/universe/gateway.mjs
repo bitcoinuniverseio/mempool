@@ -49,6 +49,7 @@ import { createReadStream, existsSync, readFileSync, renameSync, statSync, write
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { artRouteFor, createArtService, loadHidden } from './art-service.mjs';
 import { createDogeRpc, createElectrum, createShowcaseService, showcaseRouteFor } from './chain-showcase.mjs';
+import { backendReader, blockSummaryHashFor, createBlockSummaries } from './block-summaries.mjs';
 import { createMediaCache, createShrinker, firstOf, requestedWidth } from './media-cache.mjs';
 import { routeMapFor, withPreloads } from './route-preloads.mjs';
 import { rewriteShareMeta, shareMetaFor } from './share-meta.mjs';
@@ -1085,6 +1086,12 @@ const shrinker = createShrinker(process.env.UNIVERSE_GATEWAY_SHARP || null, { lo
 /** Every artwork this gateway has read, on disk, in the sizes pages ask for (see media-cache.mjs). */
 export const mediaCache = createMediaCache({ dir: STATE_DIR ? join(STATE_DIR, 'media') : null, shrinker });
 
+/** Block pictures this gateway has read, kept so the next visitor does not wait for the whole block (see block-summaries.mjs). */
+const blockSummaries = createBlockSummaries({
+  read: backendReader(BACKEND, UPSTREAM_TIMEOUT_MS, (attempt, waited) => restartRetryDelay(attempt, waited)),
+  dir: STATE_DIR ? join(STATE_DIR, 'block-summaries') : null,
+});
+
 // systemd's StateDirectory gives the gateway a writable folder; without one
 // the art list simply starts cold. The hidden list lets an operator pull art
 // from every wall (one inscription id or content sha256 per line).
@@ -1236,11 +1243,17 @@ export const showcase = createShowcaseService({
 
 function warmNewestBlock() {
   let lastTip = null;
+  let lastSummary = null;
   const tick = async () => {
     try {
       const tip = await fetch(new URL('/api/v1/blocks/tip/hash', BACKEND), { signal: AbortSignal.timeout(10_000) });
       const hash = (await tip.text()).trim();
-      if (tip.status !== 200 || !/^[0-9a-f]{64}$/.test(hash) || hash === lastTip) return;
+      if (tip.status !== 200 || !/^[0-9a-f]{64}$/.test(hash)) return;
+      if (hash !== lastSummary) {
+        // Read while the backend still holds it, with the times it first saw the transactions.
+        blockSummaries.warm(hash).then(() => { lastSummary = hash; }, () => {});
+      }
+      if (hash === lastTip) return;
       lastTip = hash;
       const key = `/api/block/${hash}/txs/0`;
       if (!immutableCache.has(key)) {
@@ -2111,6 +2124,14 @@ const server = http.createServer((request, response) => {
     const immutableKey = (request.method === 'GET' || request.method === 'HEAD')
       ? immutableApiKeyFor(pathname, new URL(request.url, 'http://gateway').search)
       : null;
+    // The facts of a whole block for its picture: read once, then kept.
+    const summaryHash = route.upstream === BACKEND && (request.method === 'GET' || request.method === 'HEAD')
+      ? blockSummaryHashFor(pathname, search)
+      : null;
+    if (summaryHash) {
+      blockSummaries.serve(request, response, summaryHash).catch(() => response.destroy());
+      return;
+    }
     if (immutableKey) {
       serveImmutableApi(request, response, immutableKey, route).catch(() => {
         if (!response.headersSent) {
@@ -2382,8 +2403,9 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, drain);
   // Opt out with UNIVERSE_GATEWAY_WARM_TIP=0, e.g. in tests that count upstream calls.
   if (!ESPLORA && process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0') warmNewestBlock();
-  setTimeout(() => mediaCache.trim(), 10 * 60_000).unref();
-  setInterval(() => mediaCache.trim(), 12 * 3600_000).unref();
+  const trim = () => mediaCache.trim().then(() => blockSummaries.trim());
+  setTimeout(trim, 10 * 60_000).unref();
+  setInterval(trim, 12 * 3600_000).unref();
   routeMapFor(ROOT);
   if (warmWanted('ART')) art.warm();
   if (warmWanted('SHOWCASE')) showcase.warm();
