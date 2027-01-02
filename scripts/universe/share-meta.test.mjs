@@ -94,7 +94,7 @@ test('the document gets the page preview, escaped, and nothing else changes', ()
 
 test('the page title and plain description stay the app base values', () => {
   // The app reads both at start-up and builds every later title from them, so
-  // a per-page value here showed up as "KNOT HEADS - KNOT HEADS | ..." in tabs.
+  // a per-page value here showed up as "Collection name - Collection name | ..." in tabs.
   const html = rewriteShareMeta(template, shareMetaFor('/collection/pizza-pets', context()));
   assert.equal(html.match(/<title>[^<]*<\/title>/)[0], template.match(/<title>[^<]*<\/title>/)[0]);
   assert.equal(html.match(/<meta name="description"[^>]*>/)[0], template.match(/<meta name="description"[^>]*>/)[0]);
