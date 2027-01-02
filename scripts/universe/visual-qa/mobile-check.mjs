@@ -43,6 +43,7 @@ import { fileURLToPath } from 'url';
 import { CHROMIUM_ARGS } from './chromium-args.mjs';
 import { ROUTES, installFixtures } from './capture.mjs';
 import { readArgs, selectIds } from './qa-args.mjs';
+import { waitUntilStill, watchNextPage } from './page-still.mjs';
 import { afterLostBrowser } from './lost-browser.mjs';
 import { allowPlainHttp } from './plain-http.mjs';
 import { handleStrayErrors, namedAfterCrash } from './stray-errors.mjs';
@@ -846,6 +847,7 @@ function shardRoutes(list, spec) {
  */
 async function gotoWithOneRetry(page, url) {
   const options = { waitUntil: 'domcontentloaded', timeout: 45_000 };
+  let requests = watchNextPage(page);
   try {
     await page.goto(url, options);
   } catch (error) {
@@ -854,9 +856,10 @@ async function gotoWithOneRetry(page, url) {
     const stalled = page;
     page = await stalled.context().newPage();
     await stalled.close().catch(() => undefined);
+    requests = watchNextPage(page);
     await page.goto(url, options);
   }
-  return page;
+  return { page, requests };
 }
 
 async function run() {
@@ -1024,9 +1027,10 @@ async function run() {
             // budget. That is the harness, not the product, and it runs after three
             // WebKit shards have had the machine. A page that genuinely never loads
             // still fails, because it fails twice.
-            page = await gotoWithOneRetry(page, BASE + route.path);
+            const opened = await gotoWithOneRetry(page, BASE + route.path);
+            page = opened.page;
             page.on('request', watchReloads);
-            await page.waitForTimeout(2_400);
+            await waitUntilStill(page, opened.requests, 2_400);
             // On a busy machine that can still be the loading placeholders, and
             // measuring those says nothing about the page. This only ever waits
             // longer: a page still loading afterwards is measured as it stands,
