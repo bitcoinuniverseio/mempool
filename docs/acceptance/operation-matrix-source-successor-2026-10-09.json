@@ -1906,9 +1906,9 @@
     },
     {
       "path": "backend/src/api/bitcoin/electrum-api.ts",
-      "sha256": "1944f7f2cc2ef1686c00897393a57464ac132a8bd63b396e4947fa64a91a14d9",
+      "sha256": "3e380a2974a996a954040484eb1e4562464c8bef4fcae14de3f62c8c176b864e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 21338
+      "bytes": 21263
     },
     {
       "path": "backend/src/api/capabilities.routes.ts",
