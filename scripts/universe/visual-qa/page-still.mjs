@@ -26,6 +26,19 @@ export function watchRequests(page) {
   return requests;
 }
 
+const followed = new WeakMap();
+
+/**
+ * For a tab that opens one page after the other: call it before each page. What
+ * the page before left open is forgotten, because Chromium never reports its end.
+ */
+export function watchNextPage(page) {
+  if (!followed.has(page)) followed.set(page, watchRequests(page));
+  const requests = followed.get(page);
+  requests.open.clear();
+  return requests;
+}
+
 /** Runs in the page: is a whole page on screen whose body was left alone for `quiet`? */
 function bodyIsStill(quiet) {
   if (!window.__changedAt) {

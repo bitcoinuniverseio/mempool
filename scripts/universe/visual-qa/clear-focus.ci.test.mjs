@@ -49,12 +49,22 @@ async function open(id, [width, height]) {
       document.addEventListener = function (type, ...rest) { return type === 'focusin' ? undefined : EventTarget.prototype.addEventListener.call(this, type, ...rest); };
     });
   }
-  const page = await context.newPage();
-  // Firefox reports the empty first page late: see late-collections.ci.test.mjs.
-  await page.waitForEvent('domcontentloaded', { timeout: 1000 }).catch(() => undefined);
-  await page.goto(new URL(ROUTES.find((route) => route.id === id).path, base).href, { waitUntil: 'domcontentloaded', timeout: 90000 });
-  await page.waitForTimeout(2600);
-  return { context, page };
+  // One second attempt, in its own tab, for a page that stalls on a busy machine.
+  // It covers loading only: what is measured is measured once.
+  for (let attempt = 1; ; attempt += 1) {
+    const page = await context.newPage();
+    // Firefox reports the empty first page late: see late-collections.ci.test.mjs.
+    await page.waitForEvent('domcontentloaded', { timeout: 1000 }).catch(() => undefined);
+    try {
+      await page.goto(new URL(ROUTES.find((route) => route.id === id).path, base).href, { waitUntil: 'domcontentloaded', timeout: 45_000 });
+      await page.waitForTimeout(2600);
+      return { context, page };
+    } catch (error) {
+      if (error?.name !== 'TimeoutError' || attempt === 2) { await context.close(); throw error; }
+      console.log(`${id} stalled at ${width}x${height}, second attempt`);
+      await page.close().catch(() => undefined);
+    }
+  }
 }
 
 for (const [id, size] of CASES) {
@@ -76,7 +86,7 @@ for (const [id, size] of CASES) {
   });
 }
 
-test('a tap or a click never moves the page', { timeout: 90000 }, async () => {
+test('a tap or a click never moves the page', { timeout: 150000 }, async () => {
   const { context, page } = await open('home', [390, 844]);
   try {
     // A link that the bar covers in part, pressed on the part that shows.
@@ -96,7 +106,7 @@ test('a tap or a click never moves the page', { timeout: 90000 }, async () => {
   } finally { await context.close(); }
 });
 
-test('Back returns to where the reader was', { timeout: 90000 }, async () => {
+test('Back returns to where the reader was', { timeout: 150000 }, async () => {
   const { context, page } = await open('blocks', [390, 844]);
   try {
     for (let i = 0; i < 40; i++) await page.keyboard.press('Tab');

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { after, before, beforeEach, test } from 'node:test';
 import { chromium } from 'playwright';
-import { STILL_LIMIT_MS, waitUntilStill, watchRequests } from './page-still.mjs';
+import { STILL_LIMIT_MS, waitUntilStill, watchNextPage, watchRequests } from './page-still.mjs';
 
 // The route check reads a page as soon as it stands still. Reading it earlier
 // than that would pass a page that had not shown its fault yet.
@@ -78,4 +78,21 @@ test('a page that moves on to another address is read there', async () => {
     setTimeout(() => location.assign('/next'), 200);
   }, STILL_LIMIT_MS);
   assert.equal(text, '');
+});
+test('a tab that opens one page after the other is followed once, and each page is waited for', async () => {
+  const address = `http://127.0.0.1:${server.address().port}/`;
+  const requests = watchNextPage(page);
+  await page.goto(address, { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => { document.querySelector('main').textContent = 'first'; fetch('/never').catch(() => undefined); });
+  assert.equal(watchNextPage(page), requests);
+  await page.goto(address, { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => {
+    const main = document.querySelector('main');
+    main.textContent = 'heading';
+    fetch('/slow').then((answer) => answer.text()).then((answer) => { main.textContent = answer; });
+  });
+  const started = Date.now();
+  await waitUntilStill(page, requests, PLENTY_MS);
+  assert.equal(await page.evaluate(() => document.querySelector('main').textContent), 'late');
+  assert.ok(Date.now() - started < PLENTY_MS, 'a request of the page before held this one up');
 });
