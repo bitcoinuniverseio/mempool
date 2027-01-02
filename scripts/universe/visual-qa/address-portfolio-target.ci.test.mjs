@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, firefox } from 'playwright';
 import { installFixtures, ROUTES } from './capture.mjs';
+import { gotoRead } from './open-page.mjs';
 import { mobileProbe, TOUCH_FLOOR, FIELD_FLOOR } from './mobile-check.mjs';
 
 // A new controlled CI browser only. Never attach to a user/browser session.
@@ -35,7 +36,7 @@ export async function openAddress(browser, options, { url = new URL(route.path, 
       const page = await context.newPage();
       page.on('request', (request) => waiting.add(request));
       for (const event of ['requestfinished', 'requestfailed']) page.on(event, (request) => { waiting.delete(request); finished += 1; });
-      await page.goto(url, { waitUntil: 'domcontentloaded', timeout });
+      await gotoRead(page, url, timeout);
       await page.locator(ready).waitFor({ state: 'visible', timeout });
       return { context, page };
     } catch (error) {

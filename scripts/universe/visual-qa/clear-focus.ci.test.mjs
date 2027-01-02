@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, firefox, webkit } from 'playwright';
 import { installFixtures, ROUTES } from './capture.mjs';
+import { gotoRead } from './open-page.mjs';
+import { STILL_LIMIT_SHARED_MS, waitUntilStill, watchRequests } from './page-still.mjs';
 
 /**
  * What has the focus must never sit under the header or the bottom bar, not
@@ -53,11 +55,10 @@ async function open(id, [width, height]) {
   // It covers loading only: what is measured is measured once.
   for (let attempt = 1; ; attempt += 1) {
     const page = await context.newPage();
-    // Firefox reports the empty first page late: see late-collections.ci.test.mjs.
-    await page.waitForEvent('domcontentloaded', { timeout: 1000 }).catch(() => undefined);
     try {
-      await page.goto(new URL(ROUTES.find((route) => route.id === id).path, base).href, { waitUntil: 'domcontentloaded', timeout: 45_000 });
-      await page.waitForTimeout(2600);
+      const requests = watchRequests(page);
+      await gotoRead(page, new URL(ROUTES.find((route) => route.id === id).path, base).href, 45_000);
+      await waitUntilStill(page, requests, STILL_LIMIT_SHARED_MS);
       return { context, page };
     } catch (error) {
       if (error?.name !== 'TimeoutError' || attempt === 2) { await context.close(); throw error; }

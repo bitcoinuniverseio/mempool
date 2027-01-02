@@ -3,8 +3,8 @@
  *
  * Every page used to get the same 2.6 seconds. Most were done after one, and the
  * rest of it was spent looking at a finished page. This never waits longer than
- * those 2.6 seconds, so a page that is still busy by then is read exactly when
- * it was read before.
+ * those 2.6 seconds unless it is asked to, so a page that is still busy by then
+ * is read exactly when it was read before.
  *
  * Still means all of this at once, for half a second: there is text in the page,
  * no placeholder, no open request, nothing added to or removed from the body, no
@@ -12,6 +12,12 @@
  * come later, never sooner.
  */
 export const STILL_LIMIT_MS = 2_600;
+/**
+ * For Firefox, which runs beside other Firefoxes and gets less of the machine.
+ * With the limit above it read two home pages before their collections were
+ * drawn. A page that stands still is never waited for this long.
+ */
+export const STILL_LIMIT_SHARED_MS = 10_000;
 const QUIET_MS = 500;
 const LOOK_EVERY_MS = 100;
 const SLOW_ANSWER_MS = 150;

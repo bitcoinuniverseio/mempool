@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { chromium, firefox } from 'playwright';
 import { installFixtures } from './capture.mjs';
 import { focusWalk } from './mobile-check.mjs';
+import { gotoRead } from './open-page.mjs';
 
 // Run 51849105500 failed on this by chance: the home page's collections come
 // from the marketplace, and that day they landed while a picture further down
@@ -60,12 +61,8 @@ async function openHome(browser, [width, height], answer, tokens = rows) {
   const open = async () => {
     for (let attempt = 1; ; attempt += 1) {
       const page = await context.newPage();
-      // The empty page a tab starts with reports its own load a moment late.
-      // Firefox took that for ours in 1 to 3 of 100 opens, and `goto` then waited
-      // for a load that was long over. With this, none of 230 did.
-      await page.waitForEvent('domcontentloaded', { timeout: 1000 }).catch(() => undefined);
       try {
-        await page.goto(base.href, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+        await gotoRead(page, base.href, 60_000);
         await page.locator(PICTURE).nth(2).waitFor({ timeout: 60_000 });
         return page;
       } catch (error) {
@@ -176,9 +173,28 @@ test('what lands late does not move the link in focus', { timeout: 900_000 }, as
 test('a section is as high as its placeholder, and no gap is left', { timeout: 1_500_000 }, async () => {
   const browser = await ({ chromium, firefox })[engine].launch({ headless: true });
   const box = (page, q) => page.evaluate((s) => { const b = document.querySelector(s).getBoundingClientRect(); return { top: b.top, bottom: b.bottom, height: b.height }; }, q);
+  const SIZES = [[320, 568], [390, 844], [700, 900], [1440, 900]];
+  /** Draws an open page at another window size. What it shows is settled, so only its layout changes. */
+  const turnTo = async (page, [width, height]) => {
+    await page.setViewportSize({ width, height });
+    assert.equal(await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(innerWidth))))), width);
+  };
+  /** From one to nine tokens: always the same height. What is left leads to all of them. */
+  const checkTokens = async (page, size, count, tall) => {
+    await page.locator(ROW).nth(Math.min(count, 8) - 1).waitFor({ timeout: 60_000 });
+    const section = await box(page, TOKENS);
+    assert.ok(Math.abs(section.height - tall) <= 1, `${size[0]}: ${count} tokens make it ${section.height}px instead of ${tall}px`);
+    const all = page.locator(`${TOKENS} .all-tokens`);
+    // Seven in two columns leave one free place beside the last, and no line.
+    assert.equal(await all.isVisible(), count < (size[0] < 900 ? 8 : 7), `${size[0]}: ${count} tokens`);
+    if (await all.isVisible()) {
+      const { bottom, height } = await box(page, `${TOKENS} .all-tokens`);
+      assert.ok(section.bottom - bottom <= 2 && height >= 44, `${size[0]}: a gap under ${count} tokens`);
+    }
+  };
   try {
-    for (const size of [[320, 568], [390, 844], [700, 900], [1440, 900]]) {
-      let tall = 0;
+    const tall = new Map();
+    for (const size of SIZES) {
       let land;
       const landing = new Promise((done) => { land = done; });
       const { context, open } = await openHome(browser, size, held(full, landing), held(rows, landing));
@@ -190,40 +206,42 @@ test('a section is as high as its placeholder, and no gap is left', { timeout: 1
         await page.locator(ROW).nth(7).waitFor({ timeout: 60_000 });
         const come = [await box(page, COLLECTIONS), await box(page, TOKENS)];
         come.forEach((now, i) => assert.ok(Math.abs(now.height - wait[i].height) <= 1, `${size[0]}: ${wait[i].height}px became ${now.height}px`));
-        tall = come[1].height;
+        tall.set(size, come[1].height);
         const last = await box(page, `${ROW}:last-child`);
         assert.ok(come[1].bottom - last.bottom <= 2, `${size[0]}: empty space under the tokens`);
         assert.ok(come[0].bottom - (await box(page, `${COLLECTIONS} .rail`)).bottom <= 2, `${size[0]}: empty space under the collections`);
       } finally { await context.close(); }
 
-      // From one to nine tokens: always the same height. What is left leads to
-      // all of them, on the page that has them.
-      for (const count of [1, 3, 7, 8, 9]) {
-        const short = await openHome(browser, size, full, some(count));
-        try {
-          const page = await short.open();
-          await page.locator(ROW).nth(Math.min(count, 8) - 1).waitFor({ timeout: 60_000 });
-          const section = await box(page, TOKENS);
-          assert.ok(Math.abs(section.height - tall) <= 1, `${size[0]}: ${count} tokens make it ${section.height}px instead of ${tall}px`);
-          const all = page.locator(`${TOKENS} .all-tokens`);
-          // Seven in two columns leave one free place beside the last, and no line.
-          assert.equal(await all.isVisible(), count < (size[0] < 900 ? 8 : 7), `${size[0]}: ${count} tokens`);
-          if (await all.isVisible()) {
-            const { bottom, height } = await box(page, `${TOKENS} .all-tokens`);
-            assert.ok(section.bottom - bottom <= 2 && height >= 44, `${size[0]}: a gap under ${count} tokens`);
-            if (count === 3) {
-              await all.click();
-              await page.waitForURL('**/tokens', { waitUntil: 'commit' });
-              await page.locator('app-token-row').nth(2).waitFor({ timeout: 60_000 });
-            }
-          }
-        } finally { await short.context.close(); }
-      }
-
-      // Refused: the message lies on the placeholder, which stays to be seen.
-      const failed = await openHome(browser, size, refused, refused);
+      // Three tokens lead to the page that has them all.
+      const short = await openHome(browser, size, full, few);
       try {
-        const page = await failed.open();
+        const page = await short.open();
+        await checkTokens(page, size, 3, tall.get(size));
+        await page.locator(`${TOKENS} .all-tokens`).click();
+        await page.waitForURL('**/tokens', { waitUntil: 'commit' });
+        await page.locator('app-token-row').nth(2).waitFor({ timeout: 60_000 });
+      } finally { await short.context.close(); }
+    }
+
+    // The other answers are opened once and drawn at every size. Opening home
+    // again for each size took most of this test's time.
+    for (const count of [1, 7, 8, 9]) {
+      const short = await openHome(browser, SIZES[0], full, some(count));
+      try {
+        const page = await short.open();
+        for (const size of SIZES) {
+          await turnTo(page, size);
+          await checkTokens(page, size, count, tall.get(size));
+        }
+      } finally { await short.context.close(); }
+    }
+
+    // Refused: the message lies on the placeholder, which stays to be seen.
+    const failed = await openHome(browser, SIZES[0], refused, refused);
+    try {
+      const page = await failed.open();
+      for (const size of SIZES) {
+        await turnTo(page, size);
         for (const section of [COLLECTIONS, TOKENS]) {
           await page.locator(said(section)).waitFor({ timeout: 60_000 });
           const message = await box(page, said(section));
@@ -233,8 +251,9 @@ test('a section is as high as its placeholder, and no gap is left', { timeout: 1
           assert.ok(await page.locator(`${section} .pending.still .skel`).first().isVisible(), `${size[0]}: nothing to be seen behind the message`);
           await page.locator(`${said(section)} button`).click({ trial: true });
         }
-      } finally { await failed.context.close(); }
-    }
+      }
+    } finally { await failed.context.close(); }
+
     const { context, open } = await openHome(browser, [320, 568], noCollections);
     try {
       const page = await open();

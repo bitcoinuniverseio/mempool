@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, firefox } from 'playwright';
 import { installFixtures } from './capture.mjs';
+import { gotoRead } from './open-page.mjs';
 import { showcaseFixtures } from './showcase-fixtures.mjs';
 
 // The Dogecoin and Zcash homes get collections, tokens and art in one answer.
@@ -48,10 +49,8 @@ test('nothing moves on the Dogecoin and Zcash homes when their answer lands', { 
         let page;
         for (let attempt = 1; ; attempt += 1) {
           page = await context.newPage();
-          // Firefox reports the empty first page late: see late-collections.ci.test.mjs.
-          await page.waitForEvent('domcontentloaded', { timeout: 1000 }).catch(() => undefined);
           try {
-            await page.goto(new URL(`/${chain}`, base).href, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+            await gotoRead(page, new URL(`/${chain}`, base).href, 60_000);
             await page.locator(link).waitFor({ timeout: 60_000 });
             break;
           } catch (error) {
