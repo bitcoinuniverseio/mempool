@@ -73,37 +73,47 @@
         [chainTipHeight]="latestBlock?.height"
         [art]="txArt"
       ></app-universe-tx-explainer>
-      <app-tx-art *ngIf="txId" (loaded)="txArt = $event" [txid]="txId" [revision]="tx?.status?.block_hash || (tx?.status?.confirmed ? 'confirmed' : 'unconfirmed')"></app-tx-art>
+      <!-- Read at once, shown together with the summary: on its own it pushed the page down twice. -->
+      <app-tx-art *ngIf="txId" [hidden]="isLoadingTx" (loaded)="txArt = $event" [txid]="txId"
+        [revision]="tx && !isLoadingTx ? (tx.status?.block_hash || (tx.status?.confirmed ? 'confirmed' : 'unconfirmed')) : null"></app-tx-art>
     </div>
     <app-universe-sale-receipt *ngIf="tx && !isLoadingTx && !replaced" [tx]="tx" [price]="tx.price"></app-universe-sale-receipt>
-    <app-transaction-details
-      [network]="network"
-      [tx]="tx"
-      [isLoadingTx]="isLoadingTx"
-      [isMobile]="isMobile"
-      [transactionTime]="transactionTime"
-      [isLoadingFirstSeen]="isLoadingFirstSeen"
-      [featuresEnabled]="featuresEnabled"
-      [auditStatus]="auditStatus"
-      [filters]="filters"
-      [miningStats]="miningStats"
-      [pool]="pool"
-      [isAcceleration]="isAcceleration"
-      [acceleratorAvailable]="acceleratorAvailable"
-      [accelerateCtaType]="accelerateCtaType"
-      [notAcceleratedOnLoad]="notAcceleratedOnLoad"
-      [showAccelerationSummary]="showAccelerationSummary"
-      [eligibleForAcceleration]="eligibleForAcceleration"
-      [hasEffectiveFeeRate]="hasEffectiveFeeRate"
-      [cpfpInfo]="cpfpInfo"
-      [hasCpfp]="hasCpfp"
-      [accelerationInfo]="accelerationInfo"
-      [replaced]="replaced"
-      [isCached]="isCached"
-      [ETA$]="ETA$"
-      (accelerateClicked)="onAccelerateClicked()"
-      (toggleCpfp$)="this.showCpfpDetails = !this.showCpfpDetails"
-    ></app-transaction-details>
+    <!-- The waiting rows are replaced, not moved: the summary above them can be higher than its reserve. -->
+    @if (isLoadingTx) {
+      <ng-container *ngTemplateOutlet="details"></ng-container>
+    } @else {
+      <ng-container *ngTemplateOutlet="details"></ng-container>
+    }
+    <ng-template #details>
+      <app-transaction-details
+        [network]="network"
+        [tx]="tx"
+        [isLoadingTx]="isLoadingTx"
+        [isMobile]="isMobile"
+        [transactionTime]="transactionTime"
+        [isLoadingFirstSeen]="isLoadingFirstSeen"
+        [featuresEnabled]="featuresEnabled"
+        [auditStatus]="auditStatus"
+        [filters]="filters"
+        [miningStats]="miningStats"
+        [pool]="pool"
+        [isAcceleration]="isAcceleration"
+        [acceleratorAvailable]="acceleratorAvailable"
+        [accelerateCtaType]="accelerateCtaType"
+        [notAcceleratedOnLoad]="notAcceleratedOnLoad"
+        [showAccelerationSummary]="showAccelerationSummary"
+        [eligibleForAcceleration]="eligibleForAcceleration"
+        [hasEffectiveFeeRate]="hasEffectiveFeeRate"
+        [cpfpInfo]="cpfpInfo"
+        [hasCpfp]="hasCpfp"
+        [accelerationInfo]="accelerationInfo"
+        [replaced]="replaced"
+        [isCached]="isCached"
+        [ETA$]="ETA$"
+        (accelerateClicked)="onAccelerateClicked()"
+        (toggleCpfp$)="this.showCpfpDetails = !this.showCpfpDetails"
+      ></app-transaction-details>
+    </ng-template>
   }
 
   <ng-template [ngIf]="!isLoadingTx && !error">

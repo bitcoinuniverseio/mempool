@@ -42,12 +42,24 @@ test('nothing moves on the Dogecoin and Zcash homes when their answer lands', { 
       const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', reducedMotion: 'reduce' });
       try {
         await installFixtures(context, 'populated');
-        await context.route(`**/api/v1/showcase/${chain}`, async (route) => { await landing; await route.fulfill(answer(chain)); });
-        const page = await context.newPage();
-        // Firefox reports the empty first page late: see late-collections.ci.test.mjs.
-        await page.waitForEvent('domcontentloaded', { timeout: 1000 }).catch(() => undefined);
-        await page.goto(new URL(`/${chain}`, base).href, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-        await page.locator(link).waitFor({ timeout: 60_000 });
+        await context.route(`**/api/v1/showcase/${chain}`, async (route) => { await landing; await route.fulfill(answer(chain)).catch((error) => { if (!route.request().frame().page().isClosed()) throw error; }); });
+        // One second attempt, in its own tab, for a page that stalls on a busy
+        // machine. It covers loading only: see late-collections.ci.test.mjs.
+        let page;
+        for (let attempt = 1; ; attempt += 1) {
+          page = await context.newPage();
+          // Firefox reports the empty first page late: see late-collections.ci.test.mjs.
+          await page.waitForEvent('domcontentloaded', { timeout: 1000 }).catch(() => undefined);
+          try {
+            await page.goto(new URL(`/${chain}`, base).href, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+            await page.locator(link).waitFor({ timeout: 60_000 });
+            break;
+          } catch (error) {
+            if (error?.name !== 'TimeoutError' || attempt === 2) throw error;
+            console.log(`stalled at ${scope}, second attempt`);
+            await page.close().catch(() => undefined);
+          }
+        }
         await page.waitForTimeout(800);
         await page.locator(link).focus();
         const look = () => page.evaluate(async () => {
