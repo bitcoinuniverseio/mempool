@@ -826,6 +826,92 @@ test('hub data: every catalog collection has its page reads pinned warm', async 
   }
 });
 
+test('hub data: prices are read ahead twice a day, and half an hour after a visit', async () => {
+  clearHubDataCache();
+  const [detail, market, floor] = collectionPagePaths('nodemonkes');
+  const catalog = { data: { complete: true, revision: 'abc', collectionCount: 1, readyCollectionCount: 1, collections: [{ slug: 'nodemonkes', collectionId: 'nodemonkes', state: 'ready' }] } };
+  const reads = {};
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const path = url.pathname + url.search;
+    reads[path] = (reads[path] ?? 0) + 1;
+    return new Response(path === '/collection-cache/catalog/ordinals' ? JSON.stringify(catalog) : '{"items":[]}');
+  };
+  try {
+    let clock = 1_000_000;
+    const now = () => clock;
+    const ask = (path) => serveHubData({ method: 'GET' }, recorder(), hubRouteFor(`/hub${path.split('?')[0]}`, `/hub${path}`), now);
+    const run = async (ms) => {
+      for (const end = clock + ms; clock < end; clock += 5 * 60_000) await warmHubData(now);
+    };
+    await ask('/collection-cache/catalog/ordinals');
+    await run(24 * 60 * 60_000);
+    assert.equal(reads[detail], 72, 'name and cover every 20 minutes');
+    assert.equal(reads[market], 2, 'the market twice a day');
+    assert.equal(reads[floor], 2, 'the floor twice a day');
+
+    await ask(market);
+    const before = reads[market];
+    await run(6 * 60 * 60_000);
+    assert.ok(reads[market] - before >= 6, 'a visited market is followed');
+    assert.ok(reads[market] - before <= 8, 'for half an hour, not for six');
+  } finally {
+    globalThis.fetch = realFetch;
+    clearHubDataCache();
+  }
+});
+
+test('hub data: a price older than half an hour is never shown', async () => {
+  clearHubDataCache();
+  const [, market, floor] = collectionPagePaths('nodemonkes');
+  const id = `${'a'.repeat(64)}i0`;
+  let answer;
+  const up = await hubUpstream((n, req) => answer(n, req));
+  const priced = (price) => (n, req) => [200, JSON.stringify(req.url.startsWith('/satflow/')
+    ? { data: [{ slug: 'nodemonkes', floor: price }] }
+    : { items: [{ inscriptionId: id, name: 'One', price, unitPrice: price, totalPrice: price, listingData: { price } }] })];
+  const routes = [market, floor].map((path) => ({ upstream: up.upstream, path, hub: 'data' }));
+  let clock = 1_000_000;
+  const now = () => clock;
+  const ask = async (route) => {
+    const response = recorder();
+    await serveHubData({ method: 'GET' }, response, route, now, 50);
+    return response;
+  };
+  try {
+    answer = priced('100');
+    for (const route of routes) await ask(route);
+
+    clock += 29 * 60_000;
+    answer = priced('200');
+    for (const route of routes) {
+      const recent = await ask(route);
+      assert.equal(recent.headers['x-hub-cache'], 'stale');
+      assert.match(String(recent.body), /100/, 'a recent copy is shown at once');
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    clock += 31 * 60_000;
+    answer = priced('300');
+    for (const route of routes) assert.match(String((await ask(route)).body), /300/, 'the visitor gets the current price');
+
+    clock += 31 * 60_000;
+    answer = () => [503, '{}'];
+    for (const route of routes) {
+      const old = await ask(route);
+      assert.equal(old.status, 200);
+      assert.equal(old.headers['x-hub-cache'], 'unpriced');
+      assert.equal(old.headers['cache-control'], 'no-store');
+      assert.equal(old.headers['content-length'], String(old.body.length));
+      assert.doesNotMatch(String(old.body), /300/, 'no old price');
+    }
+    assert.equal(JSON.parse((await ask(routes[0])).body).items[0].inscriptionId, id, 'the pictures stay');
+  } finally {
+    clearHubDataCache();
+    await up.close();
+  }
+});
+
 test('hub data: concurrent misses share one upstream read', async () => {
   clearHubDataCache();
   const up = await hubUpstream(() => [200, '{"ok":true}']);

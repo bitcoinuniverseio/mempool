@@ -63,7 +63,7 @@ class MempoolIntelligenceRoutes {
     res.setHeader('Expires', new Date(Date.now() + 5000).toUTCString());
   }
 
-  private getClusters(req: Request, res: Response): void {
+  private async getClusters(req: Request, res: Response): Promise<void> {
     try {
       const offset = readBound(req.query.offset, 0, 1_000_000);
       const limit = readBound(req.query.limit, DEFAULT_LIMIT, MAX_LIMIT);
@@ -82,7 +82,7 @@ class MempoolIntelligenceRoutes {
         handleError(req, res, 400, 'minTxCount must be a whole number of at least 1');
         return;
       }
-      const result = intelligence.listClusters(
+      const result = await intelligence.listClusters(
         mempool.getMempool(), offset, limit, Date.now(), minTxCount,
       );
       MempoolIntelligenceRoutes.setLiveCache(res);
@@ -92,14 +92,14 @@ class MempoolIntelligenceRoutes {
     }
   }
 
-  private getCluster(req: Request, res: Response): void {
+  private async getCluster(req: Request, res: Response): Promise<void> {
     try {
       const reference = req.params.reference;
       if (!TXID.test(reference)) {
         handleError(req, res, 400, 'A cluster is addressed by a 64 character transaction id');
         return;
       }
-      const found = intelligence.getCluster(mempool.getMempool(), reference.toLowerCase());
+      const found = await intelligence.getCluster(mempool.getMempool(), reference.toLowerCase());
       if (!found) {
         // A cluster only exists while its members are unconfirmed. Saying so
         // is different from saying the id was never valid, so the message
@@ -114,9 +114,9 @@ class MempoolIntelligenceRoutes {
     }
   }
 
-  private getDiagram(req: Request, res: Response): void {
+  private async getDiagram(req: Request, res: Response): Promise<void> {
     try {
-      const result = intelligence.getDiagram(mempool.getMempool());
+      const result = await intelligence.getDiagram(mempool.getMempool());
       MempoolIntelligenceRoutes.setLiveCache(res);
       res.json(result);
     } catch (e) {
@@ -124,14 +124,14 @@ class MempoolIntelligenceRoutes {
     }
   }
 
-  private getPackage(req: Request, res: Response): void {
+  private async getPackage(req: Request, res: Response): Promise<void> {
     try {
       const txid = req.params.txid;
       if (!TXID.test(txid)) {
         handleError(req, res, 400, 'A transaction id is 64 hexadecimal characters');
         return;
       }
-      const found = intelligence.getPackageFor(mempool.getMempool(), txid.toLowerCase());
+      const found = await intelligence.getPackageFor(mempool.getMempool(), txid.toLowerCase());
       if (!found) {
         handleError(req, res, 404, 'That transaction is not in this node mempool');
         return;

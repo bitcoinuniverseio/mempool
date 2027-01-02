@@ -1,4 +1,6 @@
 import { defaultMock, isolatedBackend, quietLogger } from '../../test-support/isolated-backend-helper';
+import { MempoolIndex } from '../api/mempool-index';
+import { MainThreadTurn } from '../api/main-thread-turn';
 
 const MINUTES = 60_000;
 const ids = (count: number, prefix = 't') => Array.from({ length: count }, (_, n) => `${prefix}${n}`);
@@ -8,6 +10,7 @@ function fixture(secondNode = false) {
   const config = { MEMPOOL: { BACKEND: 'electrum', CLEAR_PROTECTION_MINUTES: 20, USE_SECOND_NODE_FOR_MINFEE: secondNode },
     ESPLORA: { BATCH_QUERY_BASE_SIZE: 1000 }, REDIS: { ENABLED: false }, STATISTICS: { TX_PER_SECOND_SAMPLE_PERIOD: 150 } };
   const mempool = isolatedBackend('api/mempool.ts', {
+    './mempool-index': { MempoolIndex }, './main-thread-turn': { MainThreadTurn },
     '../config': defaultMock(config), '../logger': quietLogger,
     './common': { Common: { stripTransaction: (tx: unknown) => tx } },
     './transaction-utils': defaultMock({ $getMempoolTransactionsExtended: async (txids: string[]) => txids.map(txid => ({ txid, vsize: 100 })),

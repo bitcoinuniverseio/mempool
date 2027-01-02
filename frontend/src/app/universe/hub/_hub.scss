@@ -386,21 +386,32 @@
 }
 
 // Loading, empty and error states.
+// The sheen is a wide strip that slides by. A moving background would make the
+// browser repaint the page on every frame, even for a place far off screen.
 .skel {
-  animation: hub-sheen 1.4s ease-in-out infinite;
-  background: linear-gradient(100deg, var(--u-skeleton) 30%, var(--u-skeleton-sheen) 50%, var(--u-skeleton) 70%);
-  background-size: 300% 100%;
+  background: var(--u-skeleton);
   border-radius: 18px;
   display: block;
+  overflow: hidden;
+  position: relative;
+
+  &::before {
+    animation: hub-sheen 1.4s ease-in-out infinite;
+    background: linear-gradient(100deg, var(--u-skeleton) 30%, var(--u-skeleton-sheen) 50%, var(--u-skeleton) 70%);
+    content: '';
+    inset: 0 auto 0 0;
+    position: absolute;
+    width: 300%;
+  }
 }
 
 @keyframes hub-sheen {
-  0% { background-position: 100% 0; }
-  100% { background-position: 0 0; }
+  from { transform: translateX(-66.6667%); }
+  to { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skel { animation: none; }
+  .skel::before { animation: none; }
 }
 
 .hub-state {

@@ -69,6 +69,11 @@ describe('reserved Universe routes through the Angular router', () => {
     expect(router.url).toBe(url);
   }, 30_000);
 
+  it('fetches transactions and blocks ahead of a click, but not the large documentation', () => {
+    const ahead = masterPageRoutes[0].children!.filter(route => route.data?.preload).map(route => route.path);
+    expect(['tx', 'block', 'docs'].filter(path => ahead.includes(path))).toEqual(['tx', 'block']);
+  });
+
   it('knows the one lightning address that moved', () => {
     expect(movedPaths).toEqual([['lightning/rfq', 'lightning/offers']]);
   });

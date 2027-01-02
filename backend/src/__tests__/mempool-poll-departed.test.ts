@@ -1,10 +1,13 @@
 import { defaultMock, isolatedBackend, quietLogger } from '../../test-support/isolated-backend-helper';
+import { MempoolIndex } from '../api/mempool-index';
+import { MainThreadTurn } from '../api/main-thread-turn';
 
 function fixture(entry: (txid: string) => Promise<unknown>, fetched: string[], secondRead: string[] = [], batched?: (txids: string[]) => Promise<unknown>, redis = false) {
   const reads = new Map<string, number>();
   const config = { MEMPOOL: { BACKEND: 'electrum', CLEAR_PROTECTION_MINUTES: 20 }, ESPLORA: { BATCH_QUERY_BASE_SIZE: 1000 }, REDIS: { ENABLED: redis } };
   const saveInBackground = jest.fn();
   const mempool = isolatedBackend('api/mempool.ts', {
+    './mempool-index': { MempoolIndex }, './main-thread-turn': { MainThreadTurn },
     '../config': defaultMock(config), '../logger': quietLogger,
     './common': { Common: { stripTransaction: (tx: unknown) => tx } },
     './transaction-utils': defaultMock({ $getMempoolTransactionsExtended: async (txids: string[]) =>

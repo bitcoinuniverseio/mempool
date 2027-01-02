@@ -6,7 +6,7 @@
 #![allow(clippy::cast_sign_loss)]
 #![allow(clippy::float_cmp)]
 
-use napi::bindgen_prelude::Result;
+use napi::bindgen_prelude::{Float64Array, Result, Uint32Array};
 use napi_derive::napi;
 use thread_transaction::ThreadTransaction;
 use thread_acceleration::ThreadAcceleration;
@@ -135,18 +135,23 @@ impl GbtGenerator {
 
 /// The result from calling the gbt function.
 ///
-/// This tuple contains the following:
-///        blocks: A 2D Vector of transaction IDs (u32), the inner Vecs each represent a block.
+/// Flat typed arrays: node takes them over without a copy. Nested Vecs become one JS array per
+/// cluster and per rate, and on a mempool of 180,000 transactions that alone held node's main
+/// thread for a third of a second after every change.
+///
+///        blocks: One array of transaction IDs (u32) per block.
 /// block_weights: A Vector of total weights per block.
-///      clusters: A 2D Vector of transaction IDs representing clusters of dependent mempool transactions
-///         rates: A Vector of tuples containing transaction IDs (u32) and effective fee per vsize (f64)
-#[napi(constructor)]
+///      clusters: Clusters of dependent mempool transactions one after the other, each as its
+///                number of members followed by their transaction IDs
+///         rates: Pairs of transaction ID and effective fee per vsize (a u32 fits inside f64)
+///      overflow: Transaction IDs that fit in no block
+#[napi(object)]
 pub struct GbtResult {
-    pub blocks: Vec<Vec<u32>>,
+    pub blocks: Vec<Uint32Array>,
     pub block_weights: Vec<u32>,
-    pub clusters: Vec<Vec<u32>>,
-    pub rates: Vec<Vec<f64>>, // Tuples not supported. u32 fits inside f64
-    pub overflow: Vec<u32>,
+    pub clusters: Uint32Array,
+    pub rates: Float64Array,
+    pub overflow: Uint32Array,
 }
 
 /// All on another thread, this runs an arbitrary task in between

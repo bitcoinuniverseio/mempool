@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import http from 'http';
 import net from 'net';
+import { monitorEventLoopDelay } from 'perf_hooks';
 import express from 'express';
 import config from '../config';
 
@@ -91,9 +92,20 @@ describe('routes a payment is decided on, while a source fails', () => {
   const healthy = async (): Promise<void> => {
     const restarted = Object.values(mode).includes('silent until restarted');
     Object.assign(mode, { core: 'ok', electrs: 'ok', fulcrum: 'ok' }); held.splice(0).forEach(request => restarted ? request.close() : request.answer());
-    const end = Date.now() + 40_000; let answers = await askAll();
-    while (answers.some(answer => answer.status !== 200) && Date.now() < end) { await new Promise(resolve => setTimeout(resolve, 250)); answers = await askAll(); }
-    expect(answers.filter(answer => answer.status !== 200)).toEqual([]);
+    const begin = Date.now(), pauses = monitorEventLoopDelay({ resolution: 20 }); pauses.enable();
+    const rounds: string[] = [];
+    const round = async (): Promise<{ path: string; status: number; body: string }[]> => {
+      const asked = Date.now(), result = await askAll();
+      rounds.push(`${asked - begin} ms, took ${Date.now() - asked} ms: ${result.map(answer => answer.status).join(' ')}`); return result;
+    };
+    let answers = await round();
+    while (answers.some(answer => answer.status !== 200) && Date.now() < begin + 40_000) { await new Promise(resolve => setTimeout(resolve, 250)); answers = await round(); }
+    pauses.disable();
+    const failed = answers.filter(answer => answer.status !== 200);
+    // Seen once on a busy runner and not repeatable: say what the next one needs to be explained.
+    const count = (sockets: object): number => Object.values(sockets).flat().length;
+    const pools = clients.map(({ rpc: { agent, slots } }) => ({ open: count(agent.sockets), free: count(agent.freeSockets), waiting: count(agent.requests), active: slots.active, queued: slots.first.length + slots.rest.length }));
+    expect({ failed, ...(failed.length ? { rounds, longestPauseMs: Math.round(pauses.max / 1e6), pools } : {}) }).toEqual({ failed: [] });
     const [balance, history, unspent, , status] = answers.map(answer => { try { return JSON.parse(answer.body); } catch { return answer.body; } });
     expect(balance.chain_stats.funded_txo_sum).toBe(100); expect(history).toHaveLength(1); expect(unspent).toHaveLength(1); expect(status.confirmed).toBe(true); expect(answers[9].body).toBe(hash(20));
   };

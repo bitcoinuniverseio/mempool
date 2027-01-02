@@ -14,6 +14,8 @@ import { Acceleration } from './services/acceleration';
 import accelerationApi from './services/acceleration';
 import redisCache from './redis-cache';
 import blocks from './blocks';
+import { MempoolIndex } from './mempool-index';
+import { MainThreadTurn } from './main-thread-turn';
 import type { PollTiming } from './fee-api';
 
 class Mempool {
@@ -26,6 +28,8 @@ class Mempool {
   }
   private mempoolCacheDelta: number = -1;
   private mempoolCache: { [txId: string]: MempoolTransactionExtended } = {};
+  /** Holds the same transactions as mempoolCache: change both together. */
+  private index = new MempoolIndex();
   private mempoolCandidates: { [txid: string ]: boolean } = {};
   private spendMap = new Map<string, MempoolTransactionExtended>();
   private recentlyDeleted: MempoolTransactionExtended[][] = []; // buffer of transactions deleted in recent mempool updates
@@ -147,6 +151,16 @@ class Mempool {
     return this.mempoolCache;
   }
 
+  /** How many transactions the mempool holds, without listing them. */
+  public getSize(): number {
+    return this.index.size;
+  }
+
+  public removeTransaction(txid: string): void {
+    delete this.mempoolCache[txid];
+    this.index.delete(txid);
+  }
+
   public getSpendMap(): Map<string, MempoolTransactionExtended> {
     return this.spendMap;
   }
@@ -158,6 +172,7 @@ class Mempool {
   /** @asyncUnsafe */
   public async $setMempool(mempoolData: { [txId: string]: MempoolTransactionExtended }) {
     this.mempoolCache = mempoolData;
+    this.index.rebuild(Object.keys(mempoolData));
     let count = 0;
     const redisTimer = Date.now();
     if (config.MEMPOOL.CACHE_ENABLED && config.REDIS.ENABLED) {
@@ -210,6 +225,7 @@ class Mempool {
             if (!this.mempoolCache[extendedTransaction.txid]) {
               newTransactions.push(extendedTransaction);
               this.mempoolCache[extendedTransaction.txid] = extendedTransaction;
+              this.index.add(extendedTransaction.txid);
             }
             count++;
           }
@@ -301,7 +317,7 @@ class Mempool {
     let hasChange: boolean = false;
     // As the node stated it before this snapshot was taken.
     const nodeLoading = this.nodeMempoolLoading;
-    const currentMempoolSize = Object.keys(this.mempoolCache).length;
+    const currentMempoolSize = this.index.size;
     this.updateTimerProgress(timer, 'got raw mempool');
     const diff = transactions.length - currentMempoolSize;
     let newTransactions: MempoolTransactionExtended[] = [];
@@ -328,6 +344,7 @@ class Mempool {
 
     let intervalTimer = Date.now();
 
+    this.index.beginSnapshot();
     let loaded = false;
     if (config.MEMPOOL.BACKEND === 'esplora' && currentMempoolSize < transactions.length * 0.5 && transactions.length > 20_000) {
       this.inSync = false;
@@ -339,6 +356,9 @@ class Mempool {
             await redisCache.$addTransaction(tx);
           }
         }
+        for (const txid of transactions) {
+          this.index.list(txid);
+        }
         loaded = true;
       } catch (e) {
         logger.err('failed to load mempool in bulk from esplora, falling back to fetching individual transactions');
@@ -346,7 +366,16 @@ class Mempool {
     }
 
     if (!loaded) {
-      const remainingTxids = transactions.filter(txid => !this.mempoolCache[txid]);
+      const remainingTxids: string[] = [];
+      const turn = new MainThreadTurn();
+      for (let i = 0; i < transactions.length; i++) {
+        if (!this.index.list(transactions[i])) {
+          remainingTxids.push(transactions[i]);
+        }
+        if (i % 1024 === 1023 && turn.over) {
+          await turn.end();
+        }
+      }
       // The esplora bound is a query size. Against Core the batched read takes a
       // post-block backlog in one pass instead of one time-limited slice per poll.
       const sliceLength = config.MEMPOOL.BACKEND === 'esplora' ? config.ESPLORA.BATCH_QUERY_BASE_SIZE : 5000;
@@ -366,6 +395,8 @@ class Mempool {
 
         for (const transaction of txs) {
           this.mempoolCache[transaction.txid] = transaction;
+          this.index.add(transaction.txid);
+          this.index.list(transaction.txid);
           if (this.inSync) {
             this.txPerSecondArray.push(new Date().getTime());
             this.vBytesPerSecondArray.push({
@@ -458,20 +489,15 @@ class Mempool {
 
     if (this.mempoolProtection !== 1 && !nodeLoading) {
       this.mempoolProtection = 0;
-      // Index object for faster search
-      const inSnapshot = new Set(transactions);
-
       // Delete evicted transactions from mempool
-      for (const tx in this.mempoolCache) {
-        if (!inSnapshot.has(tx)) {
-          deletedTransactions.push(this.mempoolCache[tx]);
-        }
+      for (const txid of this.index.unlisted()) {
+        deletedTransactions.push(this.mempoolCache[txid]);
       }
       for (const tx of deletedTransactions) {
         // The old RBF cache retained this shared object. Freeze its final complete DTO
         // before the mempool releases ownership; immutable body storage must not lose annotations.
         rbfCache.freezeLiveBody(tx);
-        delete this.mempoolCache[tx.txid];
+        this.removeTransaction(tx.txid);
       }
     }
 
@@ -540,7 +566,7 @@ class Mempool {
     if (this.inSync && time > 10_000) {
       logger.info(`Mempool poll took ${time} ms: ${readDone - start} ms reading ${newTransactions.length} new and removing ${deletedTransactions.length}, ${end - readDone} ms publishing (${callbacksDone - readDone} ms templates and clients), longest event loop delay ${Math.round((this.eventLoopDelay?.max ?? 0) / 1e6)} ms, from a snapshot now ${end - snapshotAt} ms old; slowest batch ${reading.slowestMs} ms, ${reading.failedBatches} failed batches, ${reading.oneByOne} read one by one`);
     }
-    logger.debug(`Mempool updated in ${time / 1000} seconds. New size: ${Object.keys(this.mempoolCache).length} (${diff > 0 ? '+' + diff : diff})`);
+    logger.debug(`Mempool updated in ${time / 1000} seconds. New size: ${this.index.size} (${diff > 0 ? '+' + diff : diff})`);
   }
 
   public getAccelerations(): { [txid: string]: Acceleration } {

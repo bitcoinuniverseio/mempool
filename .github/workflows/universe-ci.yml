@@ -265,9 +265,38 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
 
+      # The Rust and Go parts below change a few times a year, but were compiled
+      # from nothing in every run. What they were built from is the name of the
+      # saved copy: their files, the compilers and the C library. Any change
+      # there finds no copy and builds as before.
+      - name: Name the compilers the native parts are built with
+        id: compilers
+        run: |
+          set -euo pipefail
+          found="$(rustc -Vv; cargo -V; cc --version | head -n 1; getconf GNU_LIBC_VERSION)"
+          echo "$found"
+          echo "key=$(printf '%s' "$found" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the compiled Rust packages of rust-gbt
+        id: saved-gbt
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '2'
+        with:
+          path: rust/gbt/target
+          key: rust-gbt-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.compilers.outputs.key }}-${{ hashFiles('rust/gbt/**') }}
+
       - name: Install (builds rust-gbt)
         working-directory: backend
         run: npm ci
+
+      - name: Keep the compiled Rust packages of rust-gbt
+        if: steps.saved-gbt.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        with:
+          path: rust/gbt/target
+          key: ${{ steps.saved-gbt.outputs.cache-primary-key }}
 
       - name: Build
         working-directory: backend
@@ -291,12 +320,36 @@ jobs:
         working-directory: rust/arkade-codec
         run: npm ci
 
+      - name: Fetch the native engines built from these sources
+        id: saved-engines
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '2'
+        with:
+          path: |
+            rust/script-trace/script-trace
+            tools/simplicity-proof-checker/target/release/universe-simplicity-proof-checker
+            tools/bolt12-proof/bin/universe-bolt12-proof
+          key: native-engines-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.compilers.outputs.key }}-${{ hashFiles('rust/script-trace/**', 'tools/simplicity-proof-checker/**', 'tools/bolt12-proof/**') }}
+
       - name: Build the native engines the unit tests exercise
+        if: steps.saved-engines.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           (cd rust/script-trace && go build -o script-trace .)
           (cd tools/simplicity-proof-checker && cargo build --release --locked)
           (cd tools/bolt12-proof && cargo build --release --locked && cp target/release/universe-bolt12-proof bin/universe-bolt12-proof)
+
+      - name: Keep the native engines
+        if: steps.saved-engines.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        with:
+          path: |
+            rust/script-trace/script-trace
+            tools/simplicity-proof-checker/target/release/universe-simplicity-proof-checker
+            tools/bolt12-proof/bin/universe-bolt12-proof
+          key: ${{ steps.saved-engines.outputs.cache-primary-key }}
 
       - name: Check locked native codec setup
         run: node --test scripts/universe/native-codec-ci.test.mjs
@@ -339,11 +392,39 @@ jobs:
     # over every route is the `routes` job below, and the required check named
     # "Frontend build" is the verdict over both.
     timeout-minutes: 90
+    outputs:
+      pages: ${{ steps.scope.outputs.pages }}
     steps:
       - name: Provide universe host tools
         uses: bitcoinuniverseio/universe-ci-actions/universe-host-tools@49c5ceb7e97bd33b567513b3135e0eb5525d89e5
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # The merge commit and its two parents, for the next step.
+          fetch-depth: 2
+
+      # The browser jobs load the built site against fixed answers and never
+      # start the backend. Neither the site nor those checks read backend/,
+      # rust/ or docs/, so a pull request that only touches these cannot change
+      # a page. The build, its unit tests (two of them do read these folders)
+      # and its bundle checks still run. So does every job for a pull request
+      # into main and for every push. Anything unclear means: check the pages.
+      - name: Can this pull request change a page
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          TARGET: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          pages=check
+          if [ "$EVENT" = pull_request ] && [ "$TARGET" = develop ] && git rev-parse -q --verify HEAD^2 > /dev/null; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            if [ -n "$files" ] && ! grep -qvE '^(backend|rust|docs)/' <<< "$files"; then
+              pages=unchanged
+            fi
+          fi
+          echo "pages: $pages"
+          echo "pages=$pages" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -499,6 +580,7 @@ jobs:
   routes:
     name: Every route (${{ matrix.slice }} of 3)
     needs: frontend-build
+    if: needs.frontend-build.outputs.pages != 'unchanged'
     concurrency:
       group: universe-ci-line-routes-${{ matrix.slice }}
       cancel-in-progress: false
@@ -622,9 +704,14 @@ jobs:
         env:
           BUILD: ${{ needs.frontend-build.result }}
           ROUTES: ${{ needs.routes.result }}
+          PAGES: ${{ needs.frontend-build.outputs.pages }}
         run: |
-          echo "build: $BUILD, routes: $ROUTES"
-          test "$BUILD" = success && test "$ROUTES" = success
+          echo "build: $BUILD, routes: $ROUTES, pages: $PAGES"
+          if [ "$PAGES" = unchanged ]; then
+            test "$BUILD" = success && test "$ROUTES" = skipped
+          else
+            test "$BUILD" = success && test "$ROUTES" = success
+          fi
 
   # The deep visual pass, in three shards.
   #
@@ -659,7 +746,8 @@ jobs:
     # three concurrent builds from every run. The cache is keyed by commit, so
     # a shard can only ever pick up the build made from its own source, and a
     # miss falls back to building rather than failing.
-    needs: frontend
+    needs: [frontend-build, frontend]
+    if: needs.frontend-build.outputs.pages != 'unchanged'
     concurrency:
       group: universe-ci-line-visual-${{ matrix.shard }}
       cancel-in-progress: false
@@ -837,7 +925,8 @@ jobs:
     # Waiting costs nothing here. The shards already gate on the frontend job,
     # so the run is as long as the longest shard either way, and a run now
     # makes exactly one build.
-    needs: frontend
+    needs: [frontend-build, frontend]
+    if: needs.frontend-build.outputs.pages != 'unchanged'
     concurrency:
       group: universe-ci-line-mobile
       cancel-in-progress: false
@@ -1019,6 +1108,7 @@ jobs:
     # That clean-up was repaired the same day and now stops only what its own
     # runner started.
     needs: frontend-build
+    if: needs.frontend-build.outputs.pages != 'unchanged'
     concurrency:
       group: universe-ci-line-mobile-engines
       cancel-in-progress: false

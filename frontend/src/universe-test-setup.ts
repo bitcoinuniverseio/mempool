@@ -13,3 +13,13 @@ import '@angular/localize/init';
  * class annotation is evaluated.
  */
 import '@angular/compiler';
+
+/**
+ * Every browser this site supports has `crypto.subtle`. jsdom brings a crypto
+ * object without it, and in a shared test worker that is the one a page sees.
+ * Node's own is a real implementation, so digests stay real.
+ */
+import { webcrypto } from 'node:crypto';
+if (globalThis.crypto?.subtle === undefined) {
+  Object.defineProperty(globalThis, 'crypto', { configurable: true, writable: true, value: webcrypto });
+}

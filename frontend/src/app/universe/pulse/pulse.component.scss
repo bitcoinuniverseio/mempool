@@ -50,17 +50,21 @@
 
   &.state-observed {
     background: var(--u-state-proven);
-    box-shadow: 0 0 0 4px var(--u-state-proven-surface);
-    animation: pulse-ring 2s ease-out infinite;
+    position: relative;
+
+    // The ring, and the dot again above it. A growing shadow would make the
+    // browser repaint the page on every frame.
+    &::before, &::after { border-radius: inherit; content: ''; inset: 0; position: absolute; }
+    &::before { animation: pulse-ring 2s ease-out infinite; background: var(--u-state-proven-surface); }
+    &::after { background: inherit; }
   }
   &.state-stale { background: var(--u-state-partial); }
   &.state-unavailable { background: var(--u-state-unavailable); }
 }
 
 @keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 var(--u-state-proven-surface); }
-  70% { box-shadow: 0 0 0 8px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
+  0% { opacity: 1; transform: none; }
+  70%, 100% { opacity: 0; transform: scale(2.6); }
 }
 
 .pause-btn {
@@ -208,6 +212,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .event:first-child { animation: none; }
+  .live-dot.state-observed::before { animation: none; transform: scale(1.8); }
 }
 
 .protocol-tag {

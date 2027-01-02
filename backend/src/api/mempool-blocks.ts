@@ -6,10 +6,21 @@ import config from '../config';
 import { Worker } from 'worker_threads';
 import path from 'path';
 import mempool from './mempool';
+import { MainThreadTurn } from './main-thread-turn';
 import { Acceleration } from './services/acceleration';
 import PoolsRepository from '../repositories/PoolsRepository';
 
 const MAX_UINT32 = Math.pow(2, 32) - 1;
+
+/** What a template builder found, by short numerical uid. */
+interface TemplateResult {
+  blocks: ArrayLike<number>[];
+  blockWeights: number[] | null;
+  /** One cluster after the other: its number of members, then their uids. */
+  clusters: Uint32Array;
+  /** Pairs of a uid and its new effective fee rate. */
+  rates: ArrayLike<number>;
+}
 
 class MempoolBlocks {
   /** @asyncUnsafe The signal owner calls this only after the main loop drains. */
@@ -25,8 +36,17 @@ class MempoolBlocks {
   private rustGbtGenerator: GbtGenerator = new GbtGenerator(config.MEMPOOL.BLOCK_WEIGHT_UNITS, config.MEMPOOL.MEMPOOL_BLOCKS_AMOUNT);
 
   private nextUid: number = 1;
-  private uidMap: Map<number, string> = new Map(); // map short numerical uids to full txids
+  private txByUid: (MempoolTransactionExtended | undefined)[] = []; // transactions by short numerical uid
   private txidMap: Map<string, number> = new Map(); // map full txids back to short numerical uids
+
+  // What the last result gave each transaction, by uid. Between two polls almost every cluster
+  // stays as it is, and its members keep their lists instead of getting equal new ones.
+  private clusters: Uint32Array = new Uint32Array(0);
+  private clusterAt: Uint32Array = new Uint32Array(0); // place of a transaction's cluster in clusters, plus one
+  private ancestorsByUid: (Ancestor[] | undefined)[] = [];
+  private descendantsByUid: (Ancestor[] | undefined)[] = [];
+  private classifiedByUid: (TransactionClassified | undefined)[] = [];
+  private rateByUid: Float64Array = new Float64Array(0);
 
   private pools: { [id: number]: PoolTag } = {};
 
@@ -75,26 +95,41 @@ class MempoolBlocks {
       } else if (!mempoolBlocks[i] && prevBlocks[i]) {
         removed = prevBlocks[i].transactions.map(tx => tx.txid);
       } else if (mempoolBlocks[i] && prevBlocks[i]) {
-        const prevIds = {};
-        const newIds = {};
-        prevBlocks[i].transactions.forEach(tx => {
-          prevIds[tx.txid] = tx;
-        });
-        mempoolBlocks[i].transactions.forEach(tx => {
-          newIds[tx.txid] = true;
-        });
-        prevBlocks[i].transactions.forEach(tx => {
-          if (!newIds[tx.txid]) {
-            removed.push(tx.txid);
+        // A transaction without a change keeps its preview object, and nearly all of them keep
+        // their order: walk both lists side by side and only look up what is left over.
+        const previous = prevBlocks[i].transactions;
+        const left: TransactionClassified[] = [];
+        const unmatched: TransactionClassified[] = [];
+        let at = 0;
+        for (const tx of mempoolBlocks[i].transactions) {
+          let ahead = at;
+          const reach = Math.min(at + 16, previous.length);
+          while (ahead < reach && previous[ahead] !== tx) { ahead++; }
+          if (ahead < reach) {
+            while (at < ahead) { left.push(previous[at++]); }
+            at++;
+          } else {
+            unmatched.push(tx);
           }
-        });
-        mempoolBlocks[i].transactions.forEach(tx => {
-          if (!prevIds[tx.txid]) {
+        }
+        while (at < previous.length) { left.push(previous[at++]); }
+
+        const before = new Map<string, TransactionClassified>();
+        for (const tx of left) {
+          before.set(tx.txid, tx);
+        }
+        for (const tx of unmatched) {
+          const old = before.get(tx.txid);
+          if (!old) {
             added.push(tx);
-          } else if (tx.rate !== prevIds[tx.txid].rate || tx.acc !== prevIds[tx.txid].acc) {
-            changed.push(tx);
+          } else {
+            if (tx !== old && (tx.rate !== old.rate || tx.acc !== old.acc)) {
+              changed.push(tx);
+            }
+            before.delete(tx.txid);
           }
-        });
+        }
+        removed = Array.from(before.keys());
       }
       mempoolBlockDeltas.push({
         added: added.map(this.compressTx),
@@ -164,12 +199,12 @@ class MempoolBlocks {
         this.txSelectionWorker?.once('error', reject);
       });
       this.txSelectionWorker.postMessage({ type: 'set', mempool: strippedMempool });
-      const { blocks, rates, clusters } = this.convertResultTxids(await workerResultPromise);
+      const result = this.convertWorkerResult(await workerResultPromise);
 
       // clean up thread error listener
       this.txSelectionWorker?.removeListener('error', threadErrorListener);
 
-      const processed = this.processBlockTemplates(newMempool, blocks, null, Object.entries(rates), Object.values(clusters), candidates, accelerations, accelerationPool, saveResults);
+      const processed = await this.$processBlockTemplates(newMempool, result, candidates, accelerations, accelerationPool, saveResults);
 
       logger.debug(`makeBlockTemplates completed in ${(Date.now() - start)/1000} seconds`);
 
@@ -194,7 +229,8 @@ class MempoolBlocks {
     const addedAndChanged: MempoolTransactionExtended[] = useAccelerations ? accelerationDelta.map(txid => newMempool[txid]).filter(tx => tx != null).concat(added) : added;
 
     for (const tx of addedAndChanged) {
-      this.setUid(tx, false);
+      // The number of a transaction that is already known stays: its first one would never be freed.
+      this.setUid(tx, true);
     }
     const removedTxs = removed.filter(tx => tx.uid != null) as MempoolTransactionExtended[];
 
@@ -223,14 +259,14 @@ class MempoolBlocks {
         this.txSelectionWorker?.once('error', reject);
       });
       this.txSelectionWorker.postMessage({ type: 'update', added: addedStripped, removed: removedTxs.map(tx => tx.uid) as number[] });
-      const { blocks, rates, clusters } = this.convertResultTxids(await workerResultPromise);
+      const result = this.convertWorkerResult(await workerResultPromise);
 
       this.removeUids(removedTxs);
 
       // clean up thread error listener
       this.txSelectionWorker?.removeListener('error', threadErrorListener);
 
-      this.processBlockTemplates(newMempool, blocks, null, Object.entries(rates), Object.values(clusters), candidates, accelerations, null, saveResults);
+      await this.$processBlockTemplates(newMempool, result, candidates, accelerations, null, saveResults);
       logger.debug(`updateBlockTemplates completed in ${(Date.now() - start) / 1000} seconds`);
     } catch (e) {
       logger.err('updateBlockTemplates failed. ' + (e instanceof Error ? e.message : e));
@@ -275,16 +311,15 @@ class MempoolBlocks {
     // run the block construction algorithm in a separate thread, and wait for a result
     const rustGbt = saveResults ? this.rustGbtGenerator : new GbtGenerator(config.MEMPOOL.BLOCK_WEIGHT_UNITS, config.MEMPOOL.MEMPOOL_BLOCKS_AMOUNT);
     try {
-      const { blocks, blockWeights, rates, clusters, overflow } = this.convertNapiResultTxids(
-        await rustGbt.make(transactions as RustThreadTransaction[], convertedAccelerations as RustThreadAcceleration[], this.nextUid),
-      );
+      const result = await rustGbt.make(transactions as RustThreadTransaction[], convertedAccelerations as RustThreadAcceleration[], this.nextUid);
+      this.checkUids(result);
       if (saveResults) {
         this.rustInitialized = true;
       }
       const expectedSize = transactions.length;
-      const resultMempoolSize = blocks.reduce((total, block) => total + block.length, 0) + overflow.length;
-      logger.debug(`RUST updateBlockTemplates returned ${resultMempoolSize} txs out of ${expectedSize} in the mempool, ${overflow.length} were unmineable`);
-      const processed = this.processBlockTemplates(newMempool, blocks, blockWeights, rates, clusters, candidates, accelerations, accelerationPool, saveResults);
+      const resultMempoolSize = result.blocks.reduce((total, block) => total + block.length, 0) + result.overflow.length;
+      logger.debug(`RUST updateBlockTemplates returned ${resultMempoolSize} txs out of ${expectedSize} in the mempool, ${result.overflow.length} were unmineable`);
+      const processed = await this.$processBlockTemplates(newMempool, result, candidates, accelerations, accelerationPool, saveResults);
       logger.debug(`RUST makeBlockTemplates completed in ${(Date.now() - start)/1000} seconds`);
       return processed;
     } catch (e) {
@@ -301,17 +336,21 @@ class MempoolBlocks {
     return this.$rustMakeBlockTemplates(transactions, newMempool, candidates, false, useAccelerations, accelerationPool);
   }
 
-  /** @asyncSafe */
-  public async $rustUpdateBlockTemplates(transactions: string[], newMempool: { [txid: string]: MempoolTransactionExtended }, added: MempoolTransactionExtended[], removed: MempoolTransactionExtended[], candidates: GbtCandidates | undefined, useAccelerations: boolean, accelerationPool?: number): Promise<MempoolBlockWithTransactions[]> {
+  /**
+   * `transactionCount` is the number of candidates, or of the whole mempool without candidates.
+   *
+   * @asyncSafe
+   */
+  public async $rustUpdateBlockTemplates(transactionCount: number, newMempool: { [txid: string]: MempoolTransactionExtended }, added: MempoolTransactionExtended[], removed: MempoolTransactionExtended[], candidates: GbtCandidates | undefined, useAccelerations: boolean, accelerationPool?: number): Promise<MempoolBlockWithTransactions[]> {
     // GBT optimization requires that uids never get too sparse
     // as a sanity check, we should also explicitly prevent uint32 uid overflow
-    if (this.nextUid + added.length >= Math.min(Math.max(262144, 2 * transactions.length), MAX_UINT32)) {
+    if (this.nextUid + added.length >= Math.min(Math.max(262144, 2 * transactionCount), MAX_UINT32)) {
       this.resetRustGbt();
     }
 
     if (!this.rustInitialized) {
       // need to reset the worker
-      return this.$rustMakeBlockTemplates(transactions, newMempool, candidates, true, useAccelerations, accelerationPool);
+      return this.$rustMakeBlockTemplates(Object.keys(candidates?.txs ?? newMempool), newMempool, candidates, true, useAccelerations, accelerationPool);
     }
 
     const start = Date.now();
@@ -337,21 +376,21 @@ class MempoolBlocks {
 
     // run the block construction algorithm in a separate thread, and wait for a result
     try {
-      const { blocks, blockWeights, rates, clusters, overflow } = this.convertNapiResultTxids(
-        await this.rustGbtGenerator.update(
-          added as RustThreadTransaction[],
-          removedTxs.map(tx => tx.uid) as number[],
-          convertedAccelerations as RustThreadAcceleration[],
-          this.nextUid,
-        ),
+      const result = await this.rustGbtGenerator.update(
+        added as RustThreadTransaction[],
+        removedTxs.map(tx => tx.uid) as number[],
+        convertedAccelerations as RustThreadAcceleration[],
+        this.nextUid,
       );
-      const resultMempoolSize = blocks.reduce((total, block) => total + block.length, 0) + overflow.length;
-      logger.debug(`RUST updateBlockTemplates returned ${resultMempoolSize} txs out of ${transactions.length} candidates, ${overflow.length} were unmineable`);
-      if (transactions.length !== resultMempoolSize) {
-        throw new Error(`GBT returned wrong number of transactions ${transactions.length} vs ${resultMempoolSize}, cache is probably out of sync`);
+      this.checkUids(result);
+      const resultMempoolSize = result.blocks.reduce((total, block) => total + block.length, 0) + result.overflow.length;
+      logger.debug(`RUST updateBlockTemplates returned ${resultMempoolSize} txs out of ${transactionCount} candidates, ${result.overflow.length} were unmineable`);
+      if (transactionCount !== resultMempoolSize) {
+        throw new Error(`GBT returned wrong number of transactions ${transactionCount} vs ${resultMempoolSize}, cache is probably out of sync`);
       } else {
-        const processed = this.processBlockTemplates(newMempool, blocks, blockWeights, rates, clusters, candidates, accelerations, accelerationPool, true);
+        // First: transactions that left keep the last values they had.
         this.removeUids(removedTxs);
+        const processed = await this.$processBlockTemplates(newMempool, result, candidates, accelerations, accelerationPool, true);
         logger.debug(`RUST updateBlockTemplates completed in ${(Date.now() - start)/1000} seconds`);
         return processed;
       }
@@ -362,25 +401,21 @@ class MempoolBlocks {
     }
   }
 
-  private processBlockTemplates(mempool: { [txid: string]: MempoolTransactionExtended }, blocks: string[][], blockWeights: number[] | null, rates: [string, number][], clusters: string[][], candidates: GbtCandidates | undefined, accelerations: { [txid: string]: Acceleration }, accelerationPool, saveResults): MempoolBlockWithTransactions[] {
-    for (const txid of Object.keys(candidates?.txs ?? mempool)) {
-      const tx = mempool[txid];
-      if (tx) {
-        // Runs over the whole mempool after every change: an empty list stays the one it is.
-        tx.cpfpDirty = false;
-        if (tx.ancestors?.length !== 0) { tx.ancestors = []; }
-        if (tx.descendants?.length !== 0) { tx.descendants = []; }
-        tx.bestDescendant = null;
-      }
-    }
-    for (const [txid, rate] of rates) {
-      const tx = mempool[txid];
-      if (tx) {
-        tx.cpfpDirty = (rate !== tx.effectiveFeePerVsize);
-        tx.effectiveFeePerVsize = rate;
-        tx.cpfpChecked = true;
-      }
-    }
+  /**
+   * Others get their turn between two stretches of this. They may then find transactions with
+   * their new place next to some with the last one, but never a transaction that is half done.
+   * Only the main loop calls this, and it waits, so no transaction comes or goes meanwhile.
+   *
+   * @asyncUnsafe
+   */
+  private async $processBlockTemplates(mempool: { [txid: string]: MempoolTransactionExtended }, result: TemplateResult, candidates: GbtCandidates | undefined, accelerations: { [txid: string]: Acceleration }, accelerationPool, saveResults): Promise<MempoolBlockWithTransactions[]> {
+    const { blocks, blockWeights } = result;
+    const txByUid = this.txByUid;
+    const turn = new MainThreadTurn();
+    // The result was just copied and checked.
+    await turn.end();
+    await this.$applyRatesAndClusters(result, candidates, turn);
+    await turn.end();
 
     const lastBlockIndex = blocks.length - 1;
     let hasBlockStack = blocks.length >= 8;
@@ -390,57 +425,22 @@ class MempoolBlocks {
       if (blockWeights && blockWeights[7] !== null) {
         stackWeight = blockWeights[7];
       } else {
-        stackWeight = blocks[lastBlockIndex].reduce((total, tx) => total + (mempool[tx]?.weight || 0), 0);
+        stackWeight = 0;
+        for (let i = 0; i < blocks[lastBlockIndex].length; i++) {
+          stackWeight += txByUid[blocks[lastBlockIndex][i]]?.weight || 0;
+        }
       }
       hasBlockStack = stackWeight > config.MEMPOOL.BLOCK_WEIGHT_UNITS;
       feeStatsCalculator = new OnlineFeeStatsCalculator(stackWeight, 0.5, [10, 20, 30, 40, 50, 60, 70, 80, 90]);
-    }
-
-    for (const cluster of clusters) {
-      // One entry per member, shared by the lists of all its relatives. Nothing changes an
-      // entry afterwards, and a copy per pair grows with the square of the cluster.
-      const members: (MempoolTransactionExtended | undefined)[] = [];
-      const relatives: Ancestor[] = [];
-      for (const txid of cluster) {
-        const member: MempoolTransactionExtended | undefined = mempool[txid];
-        members.push(member);
-        if (member) {
-          relatives.push({ txid, fee: member.fee, weight: (member.adjustedVsize * 4) });
-        } else {
-          logger.debug('A transaction of a cluster is missing from the mempool: ' + txid);
-        }
-      }
-      // Position among the members that are present.
-      let position = 0;
-      for (let index = 0; index < members.length; index++) {
-        const mempoolTx = members[index];
-        if (!mempoolTx) {
-          continue;
-        }
-        for (let later = index + 1; later < members.length; later++) {
-          const firstSeen = members[later]?.firstSeen;
-          if (members[later] && (!mempoolTx.lastBoosted || (firstSeen && firstSeen > mempoolTx.lastBoosted))) {
-            mempoolTx.lastBoosted = firstSeen;
-          }
-        }
-        const after = relatives.length - 1 - position;
-        if (mempoolTx.ancestors?.length !== position || mempoolTx.descendants?.length !== after) {
-          mempoolTx.cpfpDirty = true;
-        }
-        // New lists, never the old ones filled again: a reader may still hold those.
-        if (position || mempoolTx.ancestors?.length !== 0) { mempoolTx.ancestors = relatives.slice(0, position); }
-        if (after || mempoolTx.descendants?.length !== 0) { mempoolTx.descendants = relatives.slice(position + 1); }
-        mempoolTx.cpfpChecked = true;
-        position++;
-      }
     }
 
     const isAcceleratedBy : { [txid: string]: number[] | false } = {};
 
     const sizeLimit = (config.MEMPOOL.BLOCK_WEIGHT_UNITS / 4) * 1.2;
     // update this thread's mempool with the results
-    let mempoolTx: MempoolTransactionExtended;
+    let mempoolTx: MempoolTransactionExtended | undefined;
     let acceleration: Acceleration;
+    const hasAccelerations = Object.keys(accelerations).length > 0;
     const mempoolBlocks: MempoolBlockWithTransactions[] = [];
     for (let blockIndex = 0; blockIndex < blocks.length; blockIndex++) {
       const block = blocks[blockIndex];
@@ -451,18 +451,25 @@ class MempoolBlocks {
       const transactions: MempoolTransactionExtended[] = [];
 
       // backfill purged transactions
+      const purged: MempoolTransactionExtended[] = [];
       if (candidates?.txs && blockIndex === blocks.length - 1) {
         for (const txid of Object.keys(mempool)) {
           if (!candidates.txs[txid]) {
-            block.push(txid);
+            purged.push(mempool[txid]);
           }
         }
       }
 
-      for (let i = 0; i < block.length; i++) {
-        const txid = block[i];
-        mempoolTx = mempool[txid];
+      const length = block.length + purged.length;
+      const transactionIds: string[] = new Array(length);
+      for (let i = 0; i < length; i++) {
+        if (i % 1024 === 1023 && turn.over) {
+          await turn.end();
+        }
+        mempoolTx = i < block.length ? txByUid[block[i]] : purged[i - block.length];
+        transactionIds[i] = mempoolTx?.txid ?? '';
         if (mempoolTx) {
+          const txid = mempoolTx.txid;
           // save position in projected blocks, in place: readers copy it
           if (mempoolTx.position) {
             mempoolTx.position.block = blockIndex;
@@ -471,7 +478,7 @@ class MempoolBlocks {
             mempoolTx.position = { block: blockIndex, vsize: totalVsize + (mempoolTx.vsize / 2) };
           }
 
-          if (txid in accelerations) {
+          if (hasAccelerations && txid in accelerations) {
             acceleration = accelerations[txid];
             if (isAcceleratedBy[txid] || (acceleration && (!accelerationPool || acceleration.pools.includes(accelerationPool)))) {
               if (!mempoolTx.acceleration) {
@@ -522,8 +529,11 @@ class MempoolBlocks {
           }
         }
       }
+      if (turn.over) {
+        await turn.end();
+      }
       mempoolBlocks[blockIndex] = this.dataToMempoolBlocks(
-        block,
+        transactionIds,
         transactions,
         totalSize,
         totalWeight,
@@ -532,14 +542,164 @@ class MempoolBlocks {
       );
     };
 
+    await turn.end();
     if (saveResults) {
       const deltas = this.calculateMempoolDeltas(this.mempoolBlocks, mempoolBlocks);
+      // The last turn. From here to the messages about these blocks nobody else may run: a client
+      // that subscribes in between would get the new blocks and then the changes to them again.
+      await turn.end();
       this.mempoolBlocks = mempoolBlocks;
       this.mempoolBlockDeltas = deltas;
       this.updateAccelerationPositions(mempool, accelerations, mempoolBlocks);
     }
 
     return mempoolBlocks;
+  }
+
+  /**
+   * Gives every transaction of a result its effective fee rate and its relatives. Runs over the
+   * whole mempool after every change, so it only builds lists for clusters that are not the same
+   * as last time. A turn only ends between two clusters: all members of one change together.
+   *
+   * @asyncUnsafe
+   */
+  private async $applyRatesAndClusters({ clusters, rates }: TemplateResult, candidates: GbtCandidates | undefined, turn: MainThreadTurn): Promise<void> {
+    const { txByUid, ancestorsByUid, descendantsByUid } = this;
+    if (this.rateByUid.length < this.nextUid) {
+      this.rateByUid = new Float64Array(this.nextUid + 65536);
+    }
+    const rateByUid = this.rateByUid.fill(NaN);
+    for (let i = 0; i < rates.length; i += 2) {
+      rateByUid[rates[i]] = rates[i + 1];
+    }
+    const related = new Uint8Array(this.nextUid);
+    for (let at = 0; at < clusters.length; at += clusters[at] + 1) {
+      for (let i = at + 1; i <= at + clusters[at]; i++) {
+        related[clusters[i]] = 1;
+      }
+    }
+
+    const applyRate = (uid: number): void => {
+      const tx = txByUid[uid];
+      if (!tx) {
+        return;
+      }
+      // Anything else is not part of this result and stays as it is.
+      if (tx.uid === uid && (!candidates || candidates.txs[tx.txid])) {
+        tx.cpfpDirty = false;
+        if (!tx.ancestors || (!related[uid] && tx.ancestors.length)) { tx.ancestors = []; }
+        if (!tx.descendants || (!related[uid] && tx.descendants.length)) { tx.descendants = []; }
+        tx.bestDescendant = null;
+      }
+      const rate = rateByUid[uid];
+      if (!Number.isNaN(rate)) {
+        tx.cpfpDirty = (rate !== tx.effectiveFeePerVsize);
+        tx.effectiveFeePerVsize = rate;
+        tx.cpfpChecked = true;
+      }
+    };
+    for (let uid = 1; uid < txByUid.length; uid++) {
+      if (!related[uid]) {
+        applyRate(uid);
+      }
+      if (uid % 1024 === 0 && turn.over) {
+        await turn.end();
+      }
+    }
+
+    const clusterAt = new Uint32Array(this.nextUid);
+    let seen = 0;
+    for (let at = 0; at < clusters.length; at += clusters[at] + 1) {
+      if (++seen % 256 === 0 && turn.over) {
+        await turn.end();
+      }
+      const same = this.sameCluster(clusters, at);
+      for (let i = at + 1; i <= at + clusters[at]; i++) {
+        applyRate(clusters[i]);
+      }
+      if (same) {
+        for (let i = at + 1; i <= at + clusters[at]; i++) {
+          const mempoolTx = txByUid[clusters[i]] as MempoolTransactionExtended;
+          mempoolTx.cpfpDirty = true;
+          mempoolTx.cpfpChecked = true;
+          clusterAt[clusters[i]] = at + 1;
+        }
+        continue;
+      }
+      // One entry per member, shared by the lists of all its relatives. Nothing changes an
+      // entry afterwards, and a copy per pair grows with the square of the cluster.
+      const members: MempoolTransactionExtended[] = [];
+      const relatives: Ancestor[] = [];
+      for (let i = at + 1; i <= at + clusters[at]; i++) {
+        const member = txByUid[clusters[i]];
+        if (member) {
+          members.push(member);
+          relatives.push({ txid: member.txid, fee: member.fee, weight: (member.adjustedVsize * 4) });
+        } else {
+          logger.debug('A transaction of a cluster is missing from the mempool: ' + clusters[i]);
+        }
+      }
+      for (let position = 0; position < members.length; position++) {
+        const mempoolTx = members[position];
+        const uid = mempoolTx.uid as number;
+        for (let later = position + 1; later < members.length; later++) {
+          const firstSeen = members[later].firstSeen;
+          if (!mempoolTx.lastBoosted || (firstSeen && firstSeen > mempoolTx.lastBoosted)) {
+            mempoolTx.lastBoosted = firstSeen;
+          }
+        }
+        if (members.length > 1) {
+          mempoolTx.cpfpDirty = true;
+        }
+        // New lists, never the old ones filled again: a reader may still hold those.
+        mempoolTx.ancestors = ancestorsByUid[uid] = relatives.slice(0, position);
+        mempoolTx.descendants = descendantsByUid[uid] = relatives.slice(position + 1);
+        mempoolTx.cpfpChecked = true;
+        // An incomplete cluster is built again next time.
+        clusterAt[uid] = members.length === clusters[at] ? at + 1 : 0;
+      }
+    }
+    this.clusters = clusters;
+    this.clusterAt = clusterAt;
+  }
+
+  /** The members, their order and the lists they carry are those of the last result. */
+  private sameCluster(clusters: Uint32Array, at: number): boolean {
+    const before = this.clusters;
+    const beforeAt = (this.clusterAt[clusters[at + 1]] || 0) - 1;
+    if (beforeAt < 0) {
+      return false;
+    }
+    for (let i = 0; i <= clusters[at]; i++) {
+      if (before[beforeAt + i] !== clusters[at + i]) {
+        return false;
+      }
+    }
+    for (let i = 1; i <= clusters[at]; i++) {
+      const uid = clusters[at + i];
+      const tx = this.txByUid[uid];
+      // A request for the relatives of a transaction writes its own lists into the mempool.
+      if (!tx || tx.ancestors !== this.ancestorsByUid[uid] || tx.descendants !== this.descendantsByUid[uid]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** The preview of a transaction, the same object for as long as nothing in it changes. */
+  private classify(tx: MempoolTransactionExtended): TransactionClassified {
+    // A transaction outside the candidates can hold a number that was given again since.
+    const uid = tx.uid !== undefined && this.txByUid[tx.uid] === tx ? tx.uid : undefined;
+    const known = uid === undefined ? undefined : this.classifiedByUid[uid];
+    if (known && known.rate === tx.effectiveFeePerVsize && known.acc === (tx.acceleration || undefined) && known.fee === (tx.fee || 0)
+      && known.time === (tx.firstSeen || undefined) && tx.flags && known.flags === tx.flags && tx.flags === Common.getTransactionFlags(tx)) {
+      return known;
+    }
+    const classified = Common.classifyTransaction(tx);
+    if (uid !== undefined) {
+      this.classifiedByUid[uid] = classified;
+    }
+    return classified;
   }
 
   private dataToMempoolBlocks(transactionIds: string[], transactions: MempoolTransactionExtended[], totalSize: number, totalWeight: number, totalFees: number, feeStats?: EffectiveFeeStats ): MempoolBlockWithTransactions {
@@ -554,13 +714,17 @@ class MempoolBlocks {
       medianFee: feeStats.medianFee, // Common.percentile(transactions.map((tx) => tx.effectiveFeePerVsize), config.MEMPOOL.RECOMMENDED_FEE_PERCENTILE),
       feeRange: feeStats.feeRange, //Common.getFeesInRange(transactions, rangeLength),
       transactionIds: transactionIds,
-      transactions: transactions.map((tx) => Common.classifyTransaction(tx)),
+      transactions: transactions.map((tx) => this.classify(tx)),
     };
   }
 
   private resetUids(): void {
-    this.uidMap.clear();
+    this.txByUid = [];
     this.txidMap.clear();
+    this.clusterAt = new Uint32Array(0);
+    this.ancestorsByUid = [];
+    this.descendantsByUid = [];
+    this.classifiedByUid = [];
     this.nextUid = 1;
   }
 
@@ -568,7 +732,7 @@ class MempoolBlocks {
     if (!this.txidMap.has(tx.txid) || !skipSet) {
       const uid = this.nextUid;
       this.nextUid++;
-      this.uidMap.set(uid, tx.txid);
+      this.txByUid[uid] = tx;
       this.txidMap.set(tx.txid, uid);
       tx.uid = uid;
       return uid;
@@ -588,66 +752,37 @@ class MempoolBlocks {
     for (const tx of txs) {
       const uid = this.txidMap.get(tx.txid);
       if (uid != null) {
-        this.uidMap.delete(uid);
+        this.txByUid[uid] = undefined;
+        this.ancestorsByUid[uid] = undefined;
+        this.descendantsByUid[uid] = undefined;
+        this.classifiedByUid[uid] = undefined;
         this.txidMap.delete(tx.txid);
       }
       tx.uid = undefined;
     }
   }
 
-  private convertResultTxids({ blocks, rates, clusters }: { blocks: number[][], rates: Map<number, number>, clusters: Map<number, number[]>})
-    : { blocks: string[][], rates: { [root: string]: number }, clusters: { [root: string]: string[] }} {
-    const convertedBlocks: string[][] = blocks.map(block => block.map(uid => {
-      return this.uidMap.get(uid) || '';
-    }));
-    const convertedRates = {};
-    for (const rateUid of rates.keys()) {
-      const rateTxid = this.uidMap.get(rateUid);
-      if (rateTxid) {
-        convertedRates[rateTxid] = rates.get(rateUid);
-      }
+  private convertWorkerResult({ blocks, rates, clusters }: { blocks: number[][], rates: Map<number, number>, clusters: Map<number, number[]> }): TemplateResult {
+    const flatClusters: number[] = [];
+    for (const members of clusters.values()) {
+      flatClusters.push(members.length, ...members);
     }
-    const convertedClusters = {};
-    for (const rootUid of clusters.keys()) {
-      const rootTxid = this.uidMap.get(rootUid);
-      if (rootTxid) {
-        const members = clusters.get(rootUid)?.map(uid => {
-          return this.uidMap.get(uid);
-        });
-        convertedClusters[rootTxid] = members;
-      }
-    }
-    return { blocks: convertedBlocks, rates: convertedRates, clusters: convertedClusters } as { blocks: string[][], rates: { [root: string]: number }, clusters: { [root: string]: string[] }};
+    return { blocks, blockWeights: null, rates: Array.from(rates).flat(), clusters: Uint32Array.from(flatClusters) };
   }
 
-  private convertNapiResultTxids({ blocks, blockWeights, rates, clusters, overflow }: GbtResult)
-    : { blocks: string[][], blockWeights: number[], rates: [string, number][], clusters: string[][], overflow: string[] } {
-    const convertedBlocks: string[][] = blocks.map(block => block.map(uid => {
-      const txid = this.uidMap.get(uid);
-      if (txid !== undefined) {
-        return txid;
-      } else {
-        throw new Error('GBT returned a block containing a transaction with unknown uid');
-      }
-    }));
-    const convertedRates: [string, number][] = [];
-    for (const [rateUid, rate] of rates) {
-      const rateTxid = this.uidMap.get(rateUid) as string;
-      convertedRates.push([rateTxid, rate]);
+  /** Throws before anything is changed when a result names a transaction this process did not send. */
+  private checkUids({ blocks, overflow, clusters, rates }: GbtResult): void {
+    if (!ArrayBuffer.isView(clusters) || !ArrayBuffer.isView(rates)) {
+      throw new Error('the compiled gbt module is not of this version, build rust/gbt again');
     }
-    const convertedClusters: string[][] = [];
-    for (const cluster of clusters) {
-      convertedClusters.push(cluster.map(uid => this.uidMap.get(uid)) as string[]);
-    }
-    const convertedOverflow: string[] = overflow.map(uid => {
-      const txid = this.uidMap.get(uid);
-      if (txid !== undefined) {
-        return txid;
-      } else {
-        throw new Error('GBT returned an unmineable transaction with unknown uid');
+    const txByUid = this.txByUid;
+    for (const uids of [...blocks, overflow]) {
+      for (let i = 0; i < uids.length; i++) {
+        if (!txByUid[uids[i]]) {
+          throw new Error('GBT returned a transaction with unknown uid');
+        }
       }
-    });
-    return { blocks: convertedBlocks, blockWeights, rates: convertedRates, clusters: convertedClusters, overflow: convertedOverflow };
+    }
   }
 
   public compressTx(tx: TransactionClassified): TransactionCompressed {

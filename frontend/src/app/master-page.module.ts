@@ -104,7 +104,6 @@ export const masterPageRoutes: Routes = [
       {
         path: 'docs',
         loadChildren: () => import('@app/docs/docs.module').then(m => m.DocsModule),
-        data: { preload: true },
       },
       {
         path: 'api',

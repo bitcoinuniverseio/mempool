@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -21,6 +21,30 @@ import { fileURLToPath } from 'node:url';
  * Only files this product owns are under it; the inherited components in that
  * tree ship no specs.
  */
+const include = [
+  'src/app/universe/**/*.spec.ts',
+  'src/app/shared/**/*.spec.ts',
+  'src/app/components/**/*.spec.ts',
+  // The shared request cache the three API services use. Its two faults
+  // were only reachable through a network switch and through a retry, so
+  // they are asserted here rather than in a browser check.
+  'src/app/services/**/*.spec.ts',
+];
+
+// These reach @bitcoinerlab/descriptors, a CommonJS package that loads an ES
+// module through `require`. Node can do that, a shared worker of Vitest cannot:
+// it stops with "Cannot use import statement outside a module". A new spec that
+// fails with those words belongs in this list.
+const needOwnProcess = [
+  'src/app/universe/intelligence-platform/intelligence-platform.spec.ts',
+  'src/app/universe/intelligence-platform/watchlist-descriptor.spec.ts',
+  'src/app/universe/intelligence-platform/watchlist-root-descriptor.spec.ts',
+  'src/app/universe/intelligence-platform/watchlists-input.spec.ts',
+  'src/app/universe/intelligence-platform/watchlists-ownership.spec.ts',
+  'src/app/universe/intelligence-platform/watchlists-start.spec.ts',
+  'src/app/universe/portfolio/workers/discovery.worker.spec.ts',
+];
+
 export default defineConfig({
   // The root tsconfig.json is solution-style and carries no compiler options,
   // so esbuild has to be told that Angular uses legacy TypeScript decorators.
@@ -76,17 +100,18 @@ export default defineConfig({
     testTimeout: 60_000,
     hookTimeout: 60_000,
     environment: 'node',
+    // A new process for each file loaded jsdom and Angular from nothing 480
+    // times. Each of the two workers now keeps them loaded. Every file still
+    // gets its own page and its own copy of every module it imports.
+    pool: 'vmForks',
+    // A worker that has grown past this is replaced before its next file.
+    poolOptions: { vmForks: { memoryLimit: '1GB' } },
     globals: true,
     setupFiles: ['./src/universe-test-setup.ts'],
-    include: [
-      'src/app/universe/**/*.spec.ts',
-      'src/app/shared/**/*.spec.ts',
-      'src/app/components/**/*.spec.ts',
-      // The shared request cache the three API services use. Its two faults
-      // were only reachable through a network switch and through a retry, so
-      // they are asserted here rather than in a browser check.
-      'src/app/services/**/*.spec.ts',
-    ],
     reporters: ['default'],
+    projects: [
+      { extends: true, test: { name: 'shared', include, exclude: [...configDefaults.exclude, ...needOwnProcess] } },
+      { extends: true, test: { name: 'own-process', include: needOwnProcess, pool: 'forks', poolOptions: { forks: { singleFork: false, maxForks: 1, minForks: 1 } } } },
+    ],
   },
 });
