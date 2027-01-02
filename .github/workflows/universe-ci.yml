@@ -1114,8 +1114,10 @@ jobs:
     # runner started.
     needs: frontend-build
     if: needs.frontend-build.outputs.pages != 'unchanged'
+    # A new name, because the job now takes a fraction of the time: under the old
+    # one it waited hours behind runs that still carry the slow version.
     concurrency:
-      group: universe-ci-line-mobile-engines
+      group: universe-ci-line-phone-engines
       cancel-in-progress: false
       queue: max
     runs-on: [self-hosted, Linux, X64, universe]
