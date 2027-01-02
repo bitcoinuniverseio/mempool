@@ -339,11 +339,39 @@ jobs:
     # over every route is the `routes` job below, and the required check named
     # "Frontend build" is the verdict over both.
     timeout-minutes: 90
+    outputs:
+      pages: ${{ steps.scope.outputs.pages }}
     steps:
       - name: Provide universe host tools
         uses: bitcoinuniverseio/universe-ci-actions/universe-host-tools@49c5ceb7e97bd33b567513b3135e0eb5525d89e5
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # The merge commit and its two parents, for the next step.
+          fetch-depth: 2
+
+      # The browser jobs load the built site against fixed answers and never
+      # start the backend. Neither the site nor those checks read backend/,
+      # rust/ or docs/, so a pull request that only touches these cannot change
+      # a page. The build, its unit tests (two of them do read these folders)
+      # and its bundle checks still run. So does every job for a pull request
+      # into main and for every push. Anything unclear means: check the pages.
+      - name: Can this pull request change a page
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          TARGET: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          pages=check
+          if [ "$EVENT" = pull_request ] && [ "$TARGET" = develop ] && git rev-parse -q --verify HEAD^2 > /dev/null; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            if [ -n "$files" ] && ! grep -qvE '^(backend|rust|docs)/' <<< "$files"; then
+              pages=unchanged
+            fi
+          fi
+          echo "pages: $pages"
+          echo "pages=$pages" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -499,6 +527,7 @@ jobs:
   routes:
     name: Every route (${{ matrix.slice }} of 3)
     needs: frontend-build
+    if: needs.frontend-build.outputs.pages != 'unchanged'
     concurrency:
       group: universe-ci-line-routes-${{ matrix.slice }}
       cancel-in-progress: false
@@ -622,9 +651,14 @@ jobs:
         env:
           BUILD: ${{ needs.frontend-build.result }}
           ROUTES: ${{ needs.routes.result }}
+          PAGES: ${{ needs.frontend-build.outputs.pages }}
         run: |
-          echo "build: $BUILD, routes: $ROUTES"
-          test "$BUILD" = success && test "$ROUTES" = success
+          echo "build: $BUILD, routes: $ROUTES, pages: $PAGES"
+          if [ "$PAGES" = unchanged ]; then
+            test "$BUILD" = success && test "$ROUTES" = skipped
+          else
+            test "$BUILD" = success && test "$ROUTES" = success
+          fi
 
   # The deep visual pass, in three shards.
   #
@@ -659,7 +693,8 @@ jobs:
     # three concurrent builds from every run. The cache is keyed by commit, so
     # a shard can only ever pick up the build made from its own source, and a
     # miss falls back to building rather than failing.
-    needs: frontend
+    needs: [frontend-build, frontend]
+    if: needs.frontend-build.outputs.pages != 'unchanged'
     concurrency:
       group: universe-ci-line-visual-${{ matrix.shard }}
       cancel-in-progress: false
@@ -837,7 +872,8 @@ jobs:
     # Waiting costs nothing here. The shards already gate on the frontend job,
     # so the run is as long as the longest shard either way, and a run now
     # makes exactly one build.
-    needs: frontend
+    needs: [frontend-build, frontend]
+    if: needs.frontend-build.outputs.pages != 'unchanged'
     concurrency:
       group: universe-ci-line-mobile
       cancel-in-progress: false
@@ -1019,6 +1055,7 @@ jobs:
     # That clean-up was repaired the same day and now stops only what its own
     # runner started.
     needs: frontend-build
+    if: needs.frontend-build.outputs.pages != 'unchanged'
     concurrency:
       group: universe-ci-line-mobile-engines
       cancel-in-progress: false

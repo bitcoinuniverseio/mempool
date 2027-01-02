@@ -50,11 +50,82 @@ test('the longest browser job starts with the build and waits for nothing else',
   const job = name => source.slice(source.indexOf(`\n  ${name}:\n`)).slice(1).split(/\n  [a-z][a-z-]*:\n/)[0];
   const engines = job('mobile-engines');
   assert.match(engines, /^    needs: frontend-build$/m);
-  // Without its own condition it is skipped only when the build failed, and
-  // then the required check "Frontend build" is red.
-  assert.doesNotMatch(engines, /^    if:/m);
+  // It is skipped only when the build failed, and then the required check
+  // "Frontend build" is red, or when the change cannot reach a page.
+  assert.deepEqual(engines.match(/^    if:.*$/gm), ["    if: needs.frontend-build.outputs.pages != 'unchanged'"]);
   assert.match(job('frontend'), /^    needs: \[frontend-build, routes\]$/m);
   assert.match(job('frontend'), /^    if: always\(\)$/m);
+});
+
+test('browser jobs are left out only for a pull request into develop that cannot change a page', () => {
+  const source = workflow('universe-ci');
+  const job = name => source.slice(source.indexOf(`\n  ${name}:\n`)).slice(1).split(/\n  [a-z][a-z-]*:\n/)[0];
+  const script = (text, name) => text.split(`- name: ${name}\n`)[1].match(/ run: \|\n((?: {10}[^\n]*\n|\n)+)/)[1].replace(/^ {10}/gm, '');
+  for (const name of ['routes', 'visual', 'mobile', 'mobile-engines']) {
+    assert.match(job(name), /^    needs: (frontend-build|\[frontend-build, frontend\])$/m, name);
+    assert.deepEqual(job(name).match(/^    if:.*$/gm), ["    if: needs.frontend-build.outputs.pages != 'unchanged'"], name);
+  }
+  for (const name of ['docs', 'backend', 'frontend-build']) assert.doesNotMatch(job(name), /^    if:/m, name);
+  assert.match(job('frontend-build'), /fetch-depth: 2\n/);
+
+  const scope = script(job('frontend-build'), 'Can this pull request change a page');
+  const directory = mkdtempSync(join(tmpdir(), 'page-scope-'));
+  const git = (...args) => {
+    const result = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: directory, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  const put = (path, text) => { mkdirSync(join(directory, path, '..'), { recursive: true }); writeFileSync(join(directory, path), text); };
+  const decide = (event = 'pull_request', target = 'develop') => {
+    const output = join(directory, '.git', 'step-output');
+    writeFileSync(output, '');
+    const result = spawnSync('bash', ['-c', scope], { cwd: directory, encoding: 'utf8', env: { ...process.env, EVENT: event, TARGET: target, GITHUB_OUTPUT: output } });
+    assert.equal(result.status, 0, result.stderr);
+    return readFileSync(output, 'utf8').trim();
+  };
+  try {
+    git('init', '-q', '-b', 'develop');
+    put('backend/a.ts', 'a long enough line to be seen as the same file\n'); put('frontend/b.ts', 'another long enough line to be seen as the same file\n'); put('frontend/c.ts', 'stays\n');
+    git('add', '.'); git('commit', '-qm', 'base');
+    // What a pull request run checks out: the change merged into its base,
+    // which has moved on with a page change of its own.
+    const merged = change => {
+      git('checkout', '-q', 'develop'); git('checkout', '-q', '-B', 'change'); change();
+      git('add', '-A'); git('commit', '-q', '--allow-empty', '-m', 'change');
+      git('checkout', '-q', '-B', 'base', 'develop'); put('frontend/other.ts', 'x'); git('add', '-A'); git('commit', '-qm', 'base moves');
+      git('merge', '-q', '--no-ff', '-m', 'merge', 'change');
+    };
+    merged(() => { put('backend/a.ts', 'new\n'); put('rust/x.rs', 'x'); put('docs/y.md', 'y'); });
+    assert.equal(decide(), 'pages=unchanged');
+    assert.equal(decide('pull_request', 'main'), 'pages=check');
+    assert.equal(decide('push', ''), 'pages=check');
+    assert.equal(decide('workflow_dispatch', ''), 'pages=check');
+    for (const path of ['frontend/b.ts', 'scripts/universe/x.mjs', '.github/workflows/universe-ci.yml', 'README.md', 'frontend/src/app/docs/x.ts', 'backend-tools/x', 'backend/\u00e9.ts']) {
+      merged(() => { put('backend/a.ts', 'new\n'); put(path, 'new\n'); });
+      assert.equal(decide(), 'pages=check', path);
+    }
+    merged(() => git('mv', 'frontend/b.ts', 'backend/b.ts'));
+    assert.equal(decide(), 'pages=check', 'a file moved out of the frontend');
+    merged(() => {});
+    assert.equal(decide(), 'pages=check', 'no changed file');
+    git('checkout', '-q', 'change');
+    assert.equal(decide(), 'pages=check', 'not a merge commit');
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+
+  // The required check says what really happened, never more.
+  const verdict = script(job('frontend'), 'The build and every route passed');
+  for (const [BUILD, ROUTES, PAGES, passes] of [
+    ['success', 'success', 'check', true], ['success', 'skipped', 'unchanged', true],
+    ['success', 'skipped', 'check', false], ['success', 'skipped', '', false],
+    ['success', 'failure', 'check', false], ['success', 'cancelled', 'check', false],
+    ['failure', 'skipped', 'unchanged', false], ['failure', 'skipped', '', false],
+    ['success', 'failure', 'unchanged', false],
+  ]) {
+    const result = spawnSync('bash', ['-eo', 'pipefail', '-c', verdict], { encoding: 'utf8', env: { ...process.env, BUILD, ROUTES, PAGES } });
+    assert.equal(result.status === 0, passes, `${BUILD} ${ROUTES} ${PAGES}`);
+  }
 });
 
 test('smoke origin remains one literal argument in every actual smoke command', () => {
