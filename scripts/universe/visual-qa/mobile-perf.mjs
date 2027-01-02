@@ -115,16 +115,11 @@ const BUDGETS = {
  * at one height, so the box is the same before and after the transaction is
  * read. See the note beside `.data` in `tracker.component.scss`.
  *
- * Both entries below were found on 2027-01-01, when this check moved from
- * Chromium 131 to 151. The same build read 0.038 and 0.01 before. The pages did
- * not change: parts that arrive late push down what is already on screen, and
- * people on a current browser see it. The transaction figure is the highest of
- * three runs (0.249 in CI, 0.712 on a busy machine). Remove both with the fix.
+ * Two more were found on 2027-01-01, when this check moved from Chromium 131 to
+ * 151: 0.712 on the transaction page and 0.123 on the Dogecoin one. Both are
+ * 0.01 now. The art waits for the summary, and the assets go below the flow.
  */
-const KNOWN_LAYOUT_DEBT = {
-  tx: { cls: 0.712, note: 'The art, the summary and its details arrive one after another above the fee table.' },
-  'dogecoin-tx': { cls: 0.123, note: 'The list of assets arrives above the actions and the flow.' },
-};
+const KNOWN_LAYOUT_DEBT = {};
 
 /** How much worse than the recorded figure counts as a regression rather than
  *  noise. Two runs of the same commit moved this by 0.005. */

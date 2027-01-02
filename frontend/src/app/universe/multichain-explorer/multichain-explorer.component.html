@@ -159,9 +159,6 @@
       <p *ngIf="tx.expiry?.state === 'expired'" i18n="universe.chain.tx-expired-note">This payment ran out of time.</p>
     </section>
 
-    <app-universe-transaction-assets *ngIf="reference" [txid]="reference" [chain]="chain"
-      [statusRevision]="tx.statusLabel"></app-universe-transaction-assets>
-
     <section class="panel actions" *ngIf="tx.candidateActions.length || tx.confirmedActions.length"
              aria-labelledby="tx-actions-heading">
       <h2 id="tx-actions-heading" i18n="universe.chain.tx-actions-title">Tokens and art</h2>
@@ -231,6 +228,10 @@
       <button type="button" class="show-more" *ngIf="tx.inputs.length > partyRows || tx.outputs.length > partyRows"
               (click)="partyRows = partyRows + 50" i18n="universe.chain.show-more">Show more</button>
     </section>
+
+    <!-- Arrives last, so it goes below what is already on screen. -->
+    <app-universe-transaction-assets *ngIf="reference" [txid]="reference" [chain]="chain"
+      [statusRevision]="tx.statusLabel"></app-universe-transaction-assets>
 
     <p class="panel private-note" *ngIf="hasPrivatePart(tx)">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z"/></svg>
