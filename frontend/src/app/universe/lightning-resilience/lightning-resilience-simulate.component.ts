@@ -47,7 +47,7 @@ interface Field { key: string; label: string; max: number; }
   `,
   styles: [`
     .play { display: grid; gap: 16px; }
-    .picture, form { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); padding: 20px; }
+    .picture, form { border-top: 1px solid var(--u-border); padding: 20px 0; }
     .picture { text-align: center; transition: opacity 150ms ease; }
     .picture p { font-size: 1.1rem; margin: 4px 0 0; text-wrap: balance; }
     app-slot-grid { margin-bottom: 12px; }
@@ -63,7 +63,7 @@ interface Field { key: string; label: string; max: number; }
     input[type=range] { accent-color: var(--u-brand); cursor: pointer; height: 44px; width: 100%; }
     .switch { align-items: center; cursor: pointer; justify-content: flex-start; min-height: 48px; position: relative; }
     .switch input { height: 100%; inset: 0; margin: 0; opacity: 0; position: absolute; width: 100%; }
-    .switch i { background: var(--u-text-muted); border-radius: 999px; flex: none; height: 30px; position: relative; transition: background 150ms ease; width: 52px; }
+    .switch i { background: var(--u-text-muted); border-radius: var(--u-radius-sm); flex: none; height: 30px; position: relative; transition: background 150ms ease; width: 52px; }
     .switch i::after { background: var(--u-surface-raised); border-radius: 50%; content: ''; height: 24px; left: 3px; position: absolute; top: 3px; transition: transform 150ms ease; width: 24px; }
     .switch input:checked + i { background: var(--u-brand); }
     .switch input:checked + i::after { transform: translateX(22px); }

@@ -87,11 +87,12 @@
 
 .card-title {
   color: var(--title-fg);
-  font-size: 1rem;
+  font-size: 0.875rem;
   margin-bottom: 0.5rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  // Longer languages wrap instead of losing words.
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .progress {

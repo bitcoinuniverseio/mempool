@@ -70,6 +70,7 @@
   min-height: 56px;
   display: block;
   @media (min-width: 485px) {
+    align-items: flex-end;
     display: flex;
     flex-direction: row;
   }
@@ -102,11 +103,13 @@
       }
     }
     .card-title {
-      font-size: 1rem;
+      font-size: 0.875rem;
       color: var(--title-fg);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      max-width: 100%;
+      // Longer languages wrap instead of losing words.
+      line-height: 1.25;
+      overflow-wrap: break-word;
+      text-wrap: balance;
     }
     .card-text {
       font-size: 18px;
@@ -124,7 +127,6 @@
   max-width: 80px;
   margin: 15px auto 3px;
 }
-
 
 td {
   .difference {

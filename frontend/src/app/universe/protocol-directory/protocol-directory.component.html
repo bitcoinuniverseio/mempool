@@ -1,18 +1,19 @@
 <div class="container-xl protocol-directory" *ngIf="vm$ | async as vm">
   <div class="dir-head">
     <h1 i18n="universe.protocols.title">Protocols</h1>
-    <div class="status-filter-bar" role="group" aria-label="Filter protocols by availability" *ngIf="!vm.loading && !vm.error">
+    <div class="status-filter-bar" role="group" aria-label="Filter protocols" i18n-aria-label="@@mempool.dir.filter" *ngIf="!vm.loading && !vm.error">
       <button type="button" class="filter-pill" [class.active]="statusFilter === 'all'" (click)="setStatusFilter('all')">
-        All <span class="pill-count">{{ vm.totalCount }}</span>
+        <ng-container i18n="@@mempool.dir.all">All</ng-container>&ngsp;<span class="pill-count">{{ vm.totalCount }}</span>
       </button>
       <button type="button" class="filter-pill" [class.active]="statusFilter === 'readable'" (click)="setStatusFilter('readable')">
-        <span class="dot dot-live" aria-hidden="true"></span> Live <span class="pill-count">{{ vm.liveCount ?? '?' }}</span>
+        <ng-container i18n="@@mempool.dir.live">Live</ng-container>&ngsp;<span class="pill-count">{{ vm.liveCount ?? '?' }}</span>
       </button>
       <button type="button" class="filter-pill" [class.active]="statusFilter === 'unavailable'" (click)="setStatusFilter('unavailable')">
-        <span class="dot dot-idle" aria-hidden="true"></span> Not live yet <span class="pill-count">{{ (vm.totalCount || 0) - (vm.liveCount || 0) }}</span>
+        <ng-container i18n="@@mempool.dir.not-live">Not live yet</ng-container>&ngsp;<span class="pill-count">{{ (vm.totalCount || 0) - (vm.liveCount || 0) }}</span>
       </button>
     </div>
   </div>
+  <ng-content />
 
   <ng-container *ngIf="!vm.loading; else loadingSkeleton">
     <div *ngIf="vm.error" class="registry-unavailable" role="alert">
@@ -30,10 +31,9 @@
         <ul class="protocol-grid">
           <li *ngFor="let protocol of group.protocols; trackBy: trackByProtocol">
             <a class="protocol-tile" [class.is-soon]="isSoon(protocol, vm.sourcesByAuthority)" [routerLink]="[protocol.id]"
-              [style.--tile-glow]="logoFor(protocol) ? 'url(' + logoFor(protocol).src + ')' : null"
               [attr.title]="sourceDetail(sourceFor(protocol, vm.sourcesByAuthority)) || availabilityLabel(availability(protocol, vm.sourcesByAuthority))">
               <span class="tile-mark" aria-hidden="true" [ngClass]="logoFor(protocol) ? 'tile-' + logoFor(protocol).tile : 'monogram'">
-                <img *ngIf="logoFor(protocol) as logo" [src]="logo.src" alt="" width="52" height="52" loading="lazy" decoding="async">
+                <img *ngIf="logoFor(protocol) as logo" [src]="logo.src" alt="" width="40" height="40" loading="lazy" decoding="async">
                 <ng-container *ngIf="!logoFor(protocol)">{{ monogram(protocol) }}</ng-container>
               </span>
               <span class="tile-body">

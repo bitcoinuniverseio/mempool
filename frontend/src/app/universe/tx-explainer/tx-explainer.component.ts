@@ -204,13 +204,8 @@ function formatScriptTypeLabel(raw?: string): string {
   styles: [`
     .txh {
       margin: 1rem 0 1.25rem;
-      padding: 1.1rem 1.15rem;
-      border: 1px solid var(--u-border);
-      border-radius: var(--u-radius-lg);
-      background:
-        radial-gradient(120% 140% at 0% 0%, var(--u-brand-subtle), transparent 55%),
-        var(--u-surface-raised);
-      box-shadow: var(--u-shadow-md);
+      padding: 1.1rem 0;
+      border-top: 1px solid var(--u-border);
       animation: txh-in 0.35s ease both;
     }
     @keyframes txh-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -218,17 +213,16 @@ function formatScriptTypeLabel(raw?: string): string {
     .txh-top { display: flex; align-items: center; gap: 0.85rem; }
     .txh-coin { flex: none; width: 44px; height: 44px; }
     .txh-art {
-      flex: none; width: 52px; height: 52px; border-radius: var(--u-radius-md); overflow: hidden;
+      flex: none; width: 52px; height: 52px; border-radius: 8px; overflow: hidden;
       background: var(--u-surface-sunken); box-shadow: 0 0 0 1px var(--u-border);
       transition: transform 0.15s ease;
     }
-    .txh-art:hover { transform: scale(1.04); }
     .txh-art.no-link { pointer-events: none; }
     .txh-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .txh-kicker {
       display: flex; align-items: center; gap: 0.35rem; margin: 0 0 0.15rem;
       font-size: var(--u-text-xs); font-weight: var(--u-weight-semibold); color: var(--u-text-secondary);
-      text-transform: uppercase; letter-spacing: 0.06em;
+       
     }
     .txh-title {
       font-size: clamp(1.15rem, 4vw, 1.6rem);
@@ -251,7 +245,7 @@ function formatScriptTypeLabel(raw?: string): string {
       display: inline-flex; align-items: center; gap: 0.35rem;
       margin-top: 0.35rem;
       padding: 0.2rem 0.6rem;
-      border-radius: 999px;
+      border-radius: var(--u-radius-sm);
       font-size: var(--u-text-xs);
       font-weight: var(--u-weight-semibold);
     }
@@ -270,18 +264,18 @@ function formatScriptTypeLabel(raw?: string): string {
     .txh-speed {
       display: inline-flex; align-items: center; gap: 0.35rem;
       margin-left: 0.5rem; padding: 0.3rem 0.75rem;
-      border-radius: 999px; font-size: var(--u-text-sm); font-weight: 600;
+      border-radius: var(--u-radius-sm); font-size: var(--u-text-sm); font-weight: 600;
       color: var(--u-brand-contrast); background: var(--u-brand);
       text-decoration: none; transition: transform 0.15s ease, background 0.15s ease;
     }
-    .txh-speed:hover { background: var(--u-brand-hover); transform: translateY(-1px); color: var(--u-brand-contrast); }
+    .txh-speed:hover { background: var(--u-brand-hover); color: var(--u-brand-contrast); }
     .txh-speed:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { .txh-speed { transition: none; } }
     .txh-copy {
       flex: none; align-self: flex-start;
       display: inline-grid; place-items: center;
       width: 44px; height: 44px;
-      border: 0; border-radius: 12px;
+      border: 0; border-radius: var(--u-radius-sm);
       background: transparent;
       color: var(--u-text-secondary);
       cursor: pointer;
@@ -296,9 +290,7 @@ function formatScriptTypeLabel(raw?: string): string {
     }
     .txh-fact {
       display: flex; align-items: center; gap: 0.55rem;
-      padding: 0.55rem 0.7rem;
-      border-radius: var(--u-radius-md);
-      background: var(--u-surface-sunken);
+      padding: 0.55rem 0;
       min-width: 0;
     }
     .txh-fact svg, .txh-fact > img { flex: none; color: var(--u-brand); }

@@ -1,6 +1,6 @@
 .page { padding-block: 2rem 4rem; }
 h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); font-weight: 700; margin: 0 0 24px; }
-.card-box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(760px, 66.5905vw, 1026px); padding: 24px 16px; }
+.card-box { border-top: 1px solid var(--u-border); color: var(--u-text-primary); margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(760px, 66.5905vw, 1026px); padding: 24px 0; }
 .mid { align-items: center; display: flex; flex-direction: column; gap: 12px; text-align: center; }
 h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
 .card-box > h2 { text-align: center; }
@@ -15,12 +15,12 @@ p { margin: 0; overflow-wrap: anywhere; }
 .hot { stroke: var(--u-brand); stroke-width: 4; }
 .lock, .copy { fill: var(--u-brand-subtle); stroke: var(--u-brand); }
 .asks { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); list-style: none; margin: 16px 0 0; padding: 0; }
-.asks li { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: flex; gap: 12px; padding: 14px; }
+.asks li { align-items: center; display: flex; gap: 12px; padding: 14px 0; }
 .asks svg { color: var(--u-brand); fill: none; flex: none; height: 40px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 40px; }
-.bar { background: var(--u-surface-inset); border-radius: 999px; display: block; height: 14px; overflow: hidden; }
+.bar { background: var(--u-surface-inset); border-radius: var(--u-radius-sm); display: block; height: 14px; overflow: hidden; }
 .bar i { background: var(--u-brand); display: block; height: 100%; min-width: 3px; }
 .facts, .cards { display: grid; gap: 12px; list-style: none; margin: 16px 0 0; padding: 0; }
-.facts li, .cards li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: grid; gap: 4px; overflow-wrap: anywhere; padding: 14px; }
+.facts li, .cards li { display: grid; gap: 4px; overflow-wrap: anywhere; padding: 14px 0; }
 .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; }
 .btn, .btn:hover { text-decoration: none; }
 .go, .pair { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 16px; }

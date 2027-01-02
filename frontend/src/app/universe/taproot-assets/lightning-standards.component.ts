@@ -37,7 +37,7 @@ interface StandardsViewModel {
     .price { font-size: clamp(1.6rem, 7vw, 2.4rem); font-weight: 700; line-height: 1.15; }
     .state:not(.good) { color: var(--u-state-unavailable); }
     .what { font-size: 1.2rem; }
-    .qr { background: var(--u-logo-plate); border-radius: var(--u-radius-md); height: auto; max-width: 100%; padding: 12px; }
+    .qr { background: var(--u-logo-plate); border-radius: 8px; height: auto; max-width: 100%; padding: 12px; }
     .more { margin: 12px 0; text-align: center; }
     .card-box > h2 { text-align: center; }
     details { width: 100%; }

@@ -201,7 +201,7 @@ const STEPS = ['In line', 'Sending', 'In a block'];
     h1 { font-size: clamp(1.6rem, 1rem + 2.3vw, 3rem); margin: 0 auto 20px; max-width: clamp(720px, 63.0857vw, 972px); }
     h2 { font-size: 1.4rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
-    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 20px; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 28px 16px; text-align: center; }
+    .panel { align-items: center; border-top: 1px solid var(--u-border); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 20px; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 28px 0; text-align: center; }
     .picture { color: var(--u-text-muted); fill: none; max-width: clamp(440px, 41.9048vw, 616px); stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; width: 100%; }
     .wire, .layer, .lock { stroke: var(--u-brand); }
     .layer { fill: var(--u-brand); fill-opacity: .08; }
@@ -210,13 +210,13 @@ const STEPS = ['In line', 'Sending', 'In a block'];
     form > label { font-weight: 700; margin: 0 0 -8px; text-align: left; }
     textarea { font-family: monospace; }
     fieldset { border: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); margin: 0; padding: 0; }
-    .way { align-items: center; border: 2px solid var(--u-border); border-radius: var(--u-radius-md); cursor: pointer; display: flex; gap: 12px; margin: 0; min-height: 64px; padding: 10px 14px; text-align: left; }
+    .way { align-items: center; border: 2px solid var(--u-border); border-radius: var(--u-radius-sm); cursor: pointer; display: flex; gap: 12px; margin: 0; min-height: 64px; padding: 10px 14px; text-align: left; }
     .way.on { background: var(--u-brand-subtle); border-color: var(--u-brand); }
     .way:focus-within { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     .way input { accent-color: var(--u-brand); flex: none; height: 22px; width: 22px; }
     .way b { display: block; }
     .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 52px; padding-inline: 24px; }
-    .wrong { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); padding: 12px 16px; }
+    .wrong { border-top: 1px solid var(--u-border); padding: 12px 0; }
     ol { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 0; padding: 0; }
     li { font-weight: 600; position: relative; }
     li span { background: var(--u-surface-raised); border: 3px solid var(--u-border-strong); border-radius: 50%; display: block; height: 28px; margin: 0 auto 8px; position: relative; width: 28px; z-index: 1; }

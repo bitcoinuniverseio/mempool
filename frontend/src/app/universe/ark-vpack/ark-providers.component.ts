@@ -30,7 +30,7 @@ import { ARK_STYLES, ArkHeadComponent, ArkPictureComponent, waits } from './ark-
   `,
   styles: [ARK_STYLES, `
     .list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); list-style: none; margin: 0; padding: 0; }
-    .list > li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 10px; padding: 20px 16px; }
+    .list > li { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: grid; gap: 10px; padding: 20px 0; }
     .list > li:only-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 480px); }
   `],
 })

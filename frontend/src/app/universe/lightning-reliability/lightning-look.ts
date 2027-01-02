@@ -71,7 +71,7 @@ export class ShareRingComponent {
     </section>
   `,
   styles: [`
-    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
+    .panel { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 0; text-align: center; }
     svg { color: var(--u-text-secondary); fill: none; max-width: clamp(440px, 41.9048vw, 616px); stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
     .hot { stroke: var(--u-brand); }
     .fill { fill: var(--u-brand); stroke-width: 1; }
@@ -84,19 +84,19 @@ export class LightningOffComponent { @Input() says = $localize`:@@mempool.ln-wor
 export const LIGHTNING_STYLES = `
   h2 { font-size: 1.35rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
   p { margin: 0; }
-  .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 16px; text-align: center; }
+  .panel { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: clamp(720px, 63.0857vw, 972px); padding: 24px 0; text-align: center; }
   .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; }
   .btn, .btn:hover { text-decoration: none; }
   .btn + .btn { margin-left: 0; }
   .rows { display: grid; gap: 12px; list-style: none; margin: 0 auto; max-width: clamp(720px, 63.0857vw, 972px); padding: 0; text-align: left; width: 100%; }
-  .rows > li, .rows > li > a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; min-height: 60px; padding: 12px 16px; text-decoration: none; }
+  .rows > li, .rows > li > a { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; min-height: 60px; padding: 12px 0; text-decoration: none; }
   .rows > li.link { background: none; border: 0; padding: 0; }
   .rows > li > a { flex: 1; }
   .rows > li > a:hover { border-color: var(--u-brand); }
   .rows b { overflow-wrap: anywhere; }
   .panel .rows > li { background: var(--u-surface-inset); border: 0; }
   .facts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0; width: 100%; }
-  .facts div { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 14px; }
+  .facts div { padding: 14px 0; }
   .facts dt { color: var(--u-text-secondary); font-weight: 400; }
   .facts dd { font-size: 1.2rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
   .good { color: var(--u-state-proven); }

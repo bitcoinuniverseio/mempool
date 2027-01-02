@@ -11,7 +11,7 @@
   width: 40px;
   height: 40px;
   padding: 0;
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   border: 1px solid var(--u-border, var(--border));
   background: var(--u-surface-raised, var(--box-bg)) !important;
   color: var(--u-text-secondary, var(--fg)) !important;

@@ -44,7 +44,6 @@ input:checked+.slider {
 }
 
 input:focus+.slider {
-  box-shadow: 0 0 1px var(--u-brand);
 }
 
 input:checked+.slider:before {
@@ -55,7 +54,7 @@ input:checked+.slider:before {
 
 /* Rounded sliders */
 .slider.round {
-  border-radius: 17px;
+  border-radius: var(--u-radius-sm);
 }
 
 .slider.round:before {

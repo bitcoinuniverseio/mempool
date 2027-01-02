@@ -40,12 +40,12 @@ import { ARK_STYLES, ArkHeadComponent, ArkPictureComponent } from './ark-look';
   `,
   styles: [ARK_STYLES, `
     .ways { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); list-style: none; margin: 0 auto 16px; font-size: clamp(1rem, 0.55rem + 0.7vw, 1.2rem); max-width: clamp(720px, 63.0857vw, 972px); padding: 0; }
-    .ways li { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 12px; justify-items: center; padding: 20px 16px; text-align: center; }
+    .ways li { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: grid; gap: 12px; justify-items: center; padding: 20px 0; text-align: center; }
     .ways svg { fill: none; height: 44px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.800; width: 44px; }
     .ways .btn { width: 100%; }
     .wallets { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; list-style: none; margin: 0; padding: 0; }
     .wallets li { display: grid; gap: 8px; justify-items: center; }
-    .wallets img, .wallets i { border-radius: 14px; }
+    .wallets img, .wallets i { border-radius: var(--u-radius-sm); }
     .wallets i { align-items: center; background: var(--u-surface-inset); display: flex; font-size: 1.6rem; font-style: normal; font-weight: 700; height: 56px; justify-content: center; width: 56px; }
     p a { align-items: center; display: inline-flex; min-height: 44px; }
   `],

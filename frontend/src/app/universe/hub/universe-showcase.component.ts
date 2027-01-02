@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { BehaviorSubject, Observable, catchError, combineLatest, map, of, shareReplay, startWith, switchMap } from 'rxjs';
-import { UniverseApiService } from '@app/universe/universe-api.service';
+import { BehaviorSubject, Observable, combineLatest, map, shareReplay, startWith, switchMap } from 'rxjs';
 import { HubArtComponent } from './hub-art.component';
 import { CollectionCardComponent } from './collection-card.component';
 import { TokenRowComponent } from './token-row.component';
@@ -12,13 +11,11 @@ import {
   HubToken, RankedCollection, TokenKind, UniverseHubService,
 } from './universe-hub.service';
 
-interface OrbitItem {
+interface StageArt {
   readonly key: string;
   readonly label: string;
   readonly image: string | null;
   readonly link: string;
-  readonly logo: boolean;
-  readonly tile?: 'light' | 'dark';
 }
 
 const TOKEN_TABS: ReadonlyArray<{ readonly kind: TokenKind; readonly label: string; readonly logo: string }> = [
@@ -28,6 +25,7 @@ const TOKEN_TABS: ReadonlyArray<{ readonly kind: TokenKind; readonly label: stri
 ];
 
 const TOKEN_ROWS = 8;
+const STAGE_ART = 12;
 
 /**
  * The home page's first screen: Bitcoin's collections, tokens and
@@ -69,16 +67,11 @@ export class UniverseShowcaseComponent {
 
   readonly top$ = this.collections$.pipe(map(list => list ? list.slice(0, 15) : list));
 
-  readonly orbit$: Observable<{ inner: OrbitItem[]; outer: OrbitItem[] }> = this.collections$.pipe(
-    map(list => {
-      const inner: OrbitItem[] = this.protocols.slice(0, 8).map(p => ({
-        key: 'p-' + p.id, label: p.name, image: p.logo, link: '/protocols/' + p.id, logo: true, tile: p.tile,
-      }));
-      const outer: OrbitItem[] = (list || []).filter(c => c.image).slice(0, 12).map(c => ({
-        key: 'c-' + c.slug, label: c.name, image: c.image, link: '/collection/' + c.slug, logo: false,
-      }));
-      return { inner, outer };
-    }),
+  /** The first screen's art: the top collections, by their own pictures. */
+  readonly stageArt$: Observable<StageArt[]> = this.collections$.pipe(
+    map(list => (list || []).filter(c => c.image).slice(0, STAGE_ART).map(c => ({
+      key: 'c-' + c.slug, label: c.name, image: c.image, link: '/collection/' + c.slug,
+    }))),
   );
 
   readonly tokens$: Observable<{ kind: TokenKind; rows: HubToken[] | null | undefined }> = combineLatest([this.tab$, this.retry$]).pipe(
@@ -88,13 +81,7 @@ export class UniverseShowcaseComponent {
     )),
   );
 
-  readonly protocolCount$: Observable<number | null> = this.api.getProtocols$().pipe(
-    // Same count the protocol directory shows: Bitcoin protocols only.
-    map(response => (response.protocols || []).filter(p => p.chain === 'bitcoin').length || null),
-    catchError(() => of(null)),
-  );
-
-  constructor(private hub: UniverseHubService, private api: UniverseApiService) {}
+  constructor(private hub: UniverseHubService) {}
 
   selectTab(kind: TokenKind): void {
     this.tab$.next(kind);
@@ -112,6 +99,9 @@ export class UniverseShowcaseComponent {
     if (!el) {return;}
     el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'smooth' });
   }
+
+  /** Places still waiting for a picture, so the grid keeps its height. */
+  stageRoom(filled: number): undefined[] { return Array.from({ length: STAGE_ART - filled }); }
 
   /** Free lines under a short list where it has two columns. */
   wideRoom(rows: number): number { return Math.ceil(TOKEN_ROWS / 2) - Math.ceil(rows / 2); }

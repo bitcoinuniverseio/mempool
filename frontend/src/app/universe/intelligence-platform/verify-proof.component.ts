@@ -92,9 +92,9 @@ import { EXAMPLE_MESSAGE, EXAMPLE_PAYMENT, formatOf, paymentIn, splitSigned, squ
     p { margin: 0; overflow-wrap: anywhere; }
     svg { fill: none; flex: none; height: 48px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 48px; }
     .modes { display: grid; gap: 0.75rem; grid-template-columns: 1fr 1fr; margin-bottom: 1rem; }
-    .modes button { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: flex; flex-direction: column; font-weight: 600; gap: 8px; justify-content: center; min-height: 116px; padding: 12px 8px; }
+    .modes button { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: flex; flex-direction: column; font-weight: 600; gap: 8px; justify-content: center; min-height: 116px; padding: 12px 8px; }
     .modes button[aria-pressed=true] { background: var(--u-brand-subtle); border-color: var(--u-brand); }
-    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: block; margin-bottom: 1rem; padding: 1.25rem; }
+    .card { border-top: 1px solid var(--u-border); display: block; margin-bottom: 1rem; padding: 1.25rem 0; }
     label { display: block; font-weight: 600; margin: 0 0 4px; }
     input, textarea { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; margin-bottom: 1rem; min-height: 48px; padding: 8px 12px; width: 100%; }
     ::placeholder { color: var(--u-text-secondary); opacity: 1; }

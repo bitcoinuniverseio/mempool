@@ -1106,6 +1106,14 @@ export const masterPageRoutes: Routes = [
         data: { networks: ['bitcoin'] },
       },
       { path: 'names', redirectTo: '/protocols/names' },
+      // Addresses people type from memory. They used to end on "Nothing here".
+      ...['runes', 'ordinals', 'brc20', 'stamps', 'alkanes'].map(path => ({ path, redirectTo: `/protocols/${path}` })),
+      { path: 'brc-20', redirectTo: '/protocols/brc20' },
+      { path: 'inscriptions', redirectTo: '/protocols/ordinals' },
+      { path: 'fees', redirectTo: '/mempool' },
+      { path: 'charts', redirectTo: '/graphs' },
+      { path: 'status', redirectTo: '/system-status' },
+      { path: 'faq', redirectTo: '/docs/faq' },
       { path: 'holdings', redirectTo: '/portfolio' },
       {
         path: 'portfolio',

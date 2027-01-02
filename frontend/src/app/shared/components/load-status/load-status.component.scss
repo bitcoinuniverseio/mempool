@@ -59,11 +59,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--u-space-2);
-  padding: var(--u-space-2) var(--u-space-3);
   margin-bottom: var(--u-space-3);
-  border: 1px solid var(--u-state-partial-border);
-  border-radius: var(--u-radius-md);
-  background: var(--u-state-partial-surface);
   color: var(--u-state-partial);
   font-size: var(--u-text-sm);
 
@@ -89,7 +85,7 @@
   min-height: 40px;
   padding: 0 16px;
   border: 1px solid var(--u-border-strong);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   background: var(--u-surface-raised);
   color: var(--u-text-primary);
   font-weight: 600;

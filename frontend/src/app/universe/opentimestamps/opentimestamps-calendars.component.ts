@@ -34,9 +34,9 @@ import { TIMESTAMP_STYLES, TimestampHeadComponent } from './timestamp-look';
     </div>
   `,
   styles: [TIMESTAMP_STYLES, `
-    img { border-radius: 14px; }
+    img { border-radius: var(--u-radius-sm); }
     ul { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; list-style: none; margin: 0; padding: 0; }
-    li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; flex: 0 1 calc((100% - 24px) / 3); gap: 6px; min-width: min(100%, 290px); overflow-wrap: anywhere; padding: 16px; }
+    li { border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: grid; flex: 0 1 calc((100% - 24px) / 3); gap: 6px; min-width: min(100%, 290px); overflow-wrap: anywhere; padding: 16px 0; }
     @media (max-width: 700px) { li { flex-basis: 100%; } }
     .state { font-weight: 700; }
     .good { color: var(--u-state-proven); }

@@ -39,7 +39,7 @@
 
 .query {
   background: var(--u-surface-page);
-  border: 1px solid var(--u-border);
+  border: 1px solid var(--u-border-strong);
   border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   flex: 1 1 14rem;
@@ -106,7 +106,7 @@
 .chip {
   background: var(--u-surface-inset);
   border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-secondary);
   font-size: var(--u-text-xs);
   padding: 0.1em 0.6em;
@@ -146,9 +146,7 @@
 .group-title {
   color: var(--u-text-faint);
   font-size: var(--u-text-xs);
-  letter-spacing: 0.04em;
   padding: var(--u-space-3) var(--u-space-4) var(--u-space-1);
-  text-transform: uppercase;
 }
 
 .empty {
@@ -190,7 +188,6 @@
   flex: none;
   font-size: var(--u-text-xs);
 }
-
 
 .batch {
   display: flex;
@@ -244,7 +241,6 @@
   th {
     color: var(--u-text-faint);
     font-size: var(--u-text-xs);
-    text-transform: uppercase;
   }
 }
 
@@ -290,10 +286,10 @@ svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linej
 
 .field { flex: 1 1 0; min-width: 0; position: relative; }
 .field svg { color: var(--u-text-muted); left: 12px; pointer-events: none; position: absolute; top: 12px; }
-.query { font-size: 1.125rem; height: 48px; padding: 0 12px 0 44px; width: 100%; }
+.query { font-size: 1.125rem; height: 48px; padding: 0 0 0; width: 100%; }
 .query::placeholder { color: var(--u-text-muted); opacity: 1; }
 .tools { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: var(--u-space-2); }
-.tool { align-items: center; border-radius: var(--u-radius-pill); display: inline-flex; font-size: 1rem; gap: 6px; justify-content: center; margin: 0; min-height: 44px; padding: 0 14px; }
+.tool { align-items: center; border-radius: var(--u-radius-sm); display: inline-flex; font-size: 1rem; gap: 6px; justify-content: center; margin: 0; min-height: 44px; padding: 0 14px; }
 .tool.shut { height: 48px; padding: 0; width: 48px; }
 
 .try { overflow-y: auto; padding: var(--u-space-4); }
@@ -303,7 +299,7 @@ svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linej
   align-items: center;
   background: var(--u-surface-inset);
   border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   display: flex;
   flex-direction: column;

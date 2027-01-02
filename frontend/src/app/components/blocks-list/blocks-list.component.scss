@@ -38,6 +38,11 @@ tr, td, th {
   }
 }
 
+// Small enough that longer languages keep the whole column name.
+th.widget {
+  font-size: 0.875rem;
+}
+
 .clear-link {
   color: var(--u-brand);
 
@@ -311,7 +316,6 @@ tr, td, th {
   text-align: left;
 }
 
-
 // Plain relative times ("12 minutes ago") everywhere; the exact time is the
 // cell's tooltip.
 .ts-full,
@@ -334,7 +338,7 @@ tr, td, th {
       "when fees txs";
     gap: var(--u-space-2) var(--u-space-3);
     padding: var(--u-space-3) var(--u-space-1);
-    border-radius: 10px;
+    border-radius: var(--u-radius-sm);
     transition: background-color 160ms ease;
 
     &:hover {

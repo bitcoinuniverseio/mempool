@@ -72,7 +72,7 @@ import { plainSummary, rulesLabel } from './proposal-view';
       .text-muted {
         color: var(--u-text-muted) !important;
       }
-      .compare { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-collapse: separate; border-radius: 16px; border-spacing: 0; width: 100%; }
+      .compare { border-top: 1px solid var(--u-border); border-collapse: separate; border-spacing: 0; width: 100%; }
       .compare th, .compare td { padding: 16px; text-align: start; vertical-align: middle; white-space: normal; }
       .compare tbody th, .compare tbody td { border-top: 1px solid var(--u-border); }
       .compare thead th { color: var(--u-text-secondary); font-size: 14px; }
@@ -86,7 +86,7 @@ import { plainSummary, rulesLabel } from './proposal-view';
       @media (max-width: 1099px) {
         .compare, .compare tbody { background: none; border: 0; display: block; }
         .compare thead { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }
-        .compare tr { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: block; margin-bottom: 16px; padding: 16px; }
+        .compare tr { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-sm); display: block; margin-bottom: 16px; padding: 16px; }
         .compare tbody th, .compare tbody td { border: 0; display: block; padding: 0 0 12px; }
         .compare tbody td:last-child { padding: 0; }
         .compare td { display: flex !important; justify-content: space-between; }

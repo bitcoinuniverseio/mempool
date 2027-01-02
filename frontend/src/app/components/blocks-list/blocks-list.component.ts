@@ -11,6 +11,7 @@ import { OpenGraphService } from '@app/services/opengraph.service';
 import { seoDescriptionNetwork } from '@app/shared/common.utils';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { LoadState, classifyLoadFailure, isRetryableFailure } from '@app/shared/load-state';
+import { mergeNewBlocks } from './merge-new-blocks';
 
 /**
  * Overall budget for one page of blocks, retries included. The same figure
@@ -193,21 +194,22 @@ export class BlocksList implements OnInit {
     ])
       .pipe(
         scan((acc, blocks) => {
-          if (this.page > 1 || acc.length === 0 || (this.page === 1 && this.lastPage !== 1)) {
-            this.lastPage = this.page;
-            return blocks[0];
+          const fresh = this.page > 1 || acc.length === 0 || this.lastPage !== 1;
+          const listed = fresh ? blocks[0] : acc;
+          this.lastPage = this.page;
+          if (this.page > 1 || !blocks[1]?.length) {
+            return listed;
           }
-          if (blocks[1] && blocks[1].length) {
-            this.blocksCount = Math.max(this.blocksCount, blocks[1][0].height) + 1;
-            if (this.isMempoolModule) {
-              // @ts-ignore: Need to add an extra field for the template
-              blocks[1][0].extras.pool.logo = `/resources/mining-pools/` +
-                blocks[1][0].extras.pool.slug + '.svg';
+          this.blocksCount = Math.max(this.blocksCount, blocks[1][0].height + 1);
+          if (this.isMempoolModule) {
+            for (const block of blocks[1]) {
+              if (block.extras?.pool) {
+                // @ts-ignore: Need to add an extra field for the template
+                block.extras.pool.logo = `/resources/mining-pools/` + block.extras.pool.slug + '.svg';
+              }
             }
-            acc.unshift(blocks[1][0]);
-            acc = acc.slice(0, this.widget ? 6 : 15);
           }
-          return acc;
+          return mergeNewBlocks(listed, blocks[1], this.widget ? 6 : 15);
         }, []),
         switchMap((blocks) => {
           if (this.isMempoolModule && this.auditAvailable) {

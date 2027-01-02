@@ -58,7 +58,7 @@ h1 {
   /* Touch layouts take the 44px floor. */
   @media (pointer: coarse), (max-width: 991.98px) { min-height: var(--u-touch-target); }
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   border: 1px solid var(--u-border);
   background: var(--u-surface-sunken, transparent);
   color: var(--u-text-primary, inherit);
@@ -84,7 +84,7 @@ h1 {
 .legend-bar {
   width: 72px;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   background: linear-gradient(90deg, #5b2fa6 0%, #c40059 60%, #e0568f 100%);
   &.age-scale {
     background: linear-gradient(90deg, #4393a3 0%, #8a5100 55%, #c40059 100%);

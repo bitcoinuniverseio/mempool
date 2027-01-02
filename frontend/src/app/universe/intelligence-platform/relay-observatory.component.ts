@@ -142,13 +142,13 @@ export function peerDots(transport: any): PeerDot[] {
     .rl-page h1 { margin: 0 0 var(--u-space-4); }
     .rl-page h2 { font-size: 1.125rem; font-weight: 600; margin: 0; }
     .rl-page p { margin: 0; }
-    .rl-card { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); min-width: 0; padding: var(--u-space-4); }
+    .rl-card { border-top: 1px solid var(--u-border); min-width: 0; padding: var(--u-space-4) 0; }
     .rl-page [aria-live] > .rl-card { margin-top: var(--u-space-4); }
     .rl-ask { display: flex; flex-wrap: wrap; gap: var(--u-space-2); }
-    .rl-ask input { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-pill); color: var(--u-text-primary); flex: 1 1 14rem; font-size: 1rem; min-height: 2.75rem; min-width: 0; padding: 0 var(--u-space-4); }
+    .rl-ask input { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); flex: 1 1 14rem; font-size: 1rem; min-height: 2.75rem; min-width: 0; padding: 0 var(--u-space-4); }
     .rl-ask input::placeholder { color: var(--u-text-secondary); opacity: 1; }
     .rl-page .rl-hint { color: var(--u-state-unavailable); margin-top: var(--u-space-2); }
-    .rl-button { align-items: center; background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-pill); color: var(--u-text-primary); display: inline-flex; font-weight: 600; min-height: 2.75rem; padding: 0 var(--u-space-4); text-decoration: none; }
+    .rl-button { align-items: center; background: transparent; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: inline-flex; font-weight: 600; min-height: 2.75rem; padding: 0 var(--u-space-4); text-decoration: none; }
     .rl-button:hover { background: var(--u-surface-hover); }
     .rl-button.main { background: var(--u-brand); border-color: var(--u-brand); color: var(--u-brand-contrast); }
     .rl-button:disabled { background: var(--u-surface-disabled); border-color: var(--u-border); color: var(--u-text-secondary); }
@@ -175,7 +175,7 @@ export function peerDots(transport: any): PeerDot[] {
     .rl-state i.on { background: var(--u-state-proven); }
     .rl-list { list-style: none; margin: var(--u-space-2) 0 0; padding: 0; }
     .rl-list li + li { border-top: 1px solid var(--u-border); }
-    .rl-list button { align-items: center; background: transparent; border: 0; border-radius: var(--u-radius-md); color: var(--u-text-primary); display: flex; gap: var(--u-space-3); min-height: 3.25rem; padding: var(--u-space-1) var(--u-space-2); text-align: left; width: 100%; }
+    .rl-list button { align-items: center; background: transparent; border: 0; border-radius: var(--u-radius-sm); color: var(--u-text-primary); display: flex; gap: var(--u-space-3); min-height: 3.25rem; padding: var(--u-space-1) var(--u-space-2); text-align: left; width: 100%; }
     .rl-list button:hover { background: var(--u-surface-hover); }
     .rl-what { align-items: baseline; display: flex; flex: 1; flex-wrap: wrap; gap: 0 var(--u-space-2); min-width: 0; }
     .rl-what b { min-width: 3.75rem; }

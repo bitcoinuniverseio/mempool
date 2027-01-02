@@ -43,11 +43,11 @@ export class SwapHeadComponent {
   `,
   styles: [`
     :host { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-    a { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 16px; min-height: 92px; padding: 16px; text-decoration: none; }
+    a { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; gap: 16px; min-height: 92px; padding: 16px 0; text-decoration: none; }
     a:hover { border-color: var(--u-brand); }
     a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     span { flex: 1; min-width: 0; }
-    .mark { border-radius: 14px; flex: none; height: 56px; overflow: hidden; width: 56px; }
+    .mark { border-radius: 8px; flex: none; height: 56px; overflow: hidden; width: 56px; }
     .tile { background: #fff; }
     img { display: block; object-fit: contain; }
     b { display: block; font-size: 1.15rem; }
@@ -80,7 +80,7 @@ export interface Way { heading: string; from: Kind; to: Kind; steps: readonly st
     </div>
   `,
   styles: [`
-    ol { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: grid; gap: 0 8px; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 0; padding: 28px 8px 24px; text-align: center; }
+    ol { border-top: 1px solid var(--u-border); display: grid; gap: 0 8px; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 0; padding: 28px 0 24px; text-align: center; }
     li { align-items: center; display: flex; flex-direction: column; gap: 12px; position: relative; }
     li + li::before { border-top: 3px dashed var(--u-brand); content: ''; left: calc(-50% + 44px); position: absolute; right: calc(50% + 44px); top: 35px; }
     li img { background: #fff; border-radius: 50%; object-fit: contain; }

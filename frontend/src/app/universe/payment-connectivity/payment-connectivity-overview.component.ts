@@ -68,28 +68,26 @@ export const PAYMENT_TOOLS: readonly { name: string; does: string; path: string;
     .tools, .apps { display: grid; gap: var(--u-space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
     .tool {
       align-items: center;
-      background: var(--u-surface-raised);
-      border: 1px solid var(--u-border);
-      border-radius: var(--u-radius-lg);
+      border-top: 1px solid var(--u-border);
       color: var(--u-text-primary);
       display: flex;
       gap: var(--u-space-4);
       height: 100%;
-      padding: var(--u-space-4);
+      padding: var(--u-space-4) 0;
       text-decoration: none;
       transition: border-color 150ms, box-shadow 150ms;
     }
-    .tool:hover { border-color: var(--u-brand); box-shadow: var(--u-shadow-md); }
+    .tool:hover { border-color: var(--u-brand); }
     .tool:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
-    .tool img, .drawn { border-radius: 14px; flex: 0 0 48px; height: 48px; object-fit: cover; }
+    .tool img, .drawn { border-radius: 8px; flex: 0 0 48px; height: 48px; object-fit: cover; }
     .drawn { background: var(--u-brand-subtle); color: var(--u-brand); display: grid; place-items: center; }
     svg { fill: none; flex-shrink: 0; height: 26px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 26px; }
     .go { color: var(--u-text-secondary); height: 20px; margin-left: auto; width: 20px; }
     .words { display: grid; min-width: 0; }
     .words span, .maker { color: var(--u-text-secondary); font-size: var(--u-text-sm); }
-    .apps li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: grid; padding: var(--u-space-4); }
+    .apps li { border-top: 1px solid var(--u-border); display: grid; padding: var(--u-space-4) 0; }
     .can { display: flex; flex-wrap: wrap; gap: var(--u-space-2); margin-top: var(--u-space-2); }
-    .can span { background: var(--u-surface-sunken); border-radius: var(--u-radius-pill); font-size: var(--u-text-sm); padding: 0 var(--u-space-3); }
+    .can span { font-size: var(--u-text-sm); }
     @media (prefers-reduced-motion: reduce) { .tool { transition: none; } }
   `],
 })

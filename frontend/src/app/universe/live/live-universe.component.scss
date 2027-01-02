@@ -27,11 +27,9 @@
 .lane {
   --lane: var(--u-brand);
 
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-lg);
+  border-top: 1px solid var(--u-border);
   overflow: hidden;
-  padding: var(--u-space-4) var(--u-space-4) 0;
+  padding: var(--u-space-4) 0 0;
 }
 
 .lane-head {
@@ -156,7 +154,7 @@ a.figure {
   align-items: center;
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border-strong);
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   display: inline-flex;
   font-size: var(--u-text-sm);
@@ -208,13 +206,11 @@ a.figure {
 }
 
 .feed {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-lg);
+  border-top: 1px solid var(--u-border);
   list-style: none;
   margin: 0;
   overflow: hidden;
-  padding: 0;
+  padding: 0 0;
 }
 
 .story {
@@ -252,12 +248,10 @@ a.figure {
 }
 
 .quiet {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-lg);
+  border-top: 1px solid var(--u-border);
   color: var(--u-text-secondary);
   margin: 0;
-  padding: var(--u-space-5);
+  padding: var(--u-space-5) 0;
   text-align: center;
 }
 
@@ -318,7 +312,7 @@ a.figure {
 
 // Technical tables scroll inside their own frame, so the page never moves.
 .board {
-  border-radius: var(--u-radius-md);
+  border-radius: 8px;
   overflow-x: auto;
 
   &:focus-visible { outline: 2px solid var(--u-focus-ring); }
@@ -371,7 +365,7 @@ a.figure {
     margin-bottom: var(--u-space-4);
   }
 
-  .lane { padding: var(--u-space-3) var(--u-space-3) 0; }
+  .lane { padding: var(--u-space-3) 0 0; }
 
   .figures {
     margin-top: var(--u-space-2);

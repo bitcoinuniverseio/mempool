@@ -33,13 +33,9 @@
 
 .freshness {
   align-items: center;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-pill);
   display: inline-flex;
   font-size: var(--u-text-sm);
   gap: 0.45rem;
-  padding: 0.35rem 0.8rem;
 
   // The word is always present, so the state never depends on the colour.
   --tone: var(--universe-state-neutral);
@@ -68,7 +64,7 @@
 .error {
   @include u.universe-surface;
 
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 0;
   border-left: 4px solid var(--universe-state-unavailable-border);
 }
 
@@ -103,7 +99,7 @@
   i {
     animation: cluster-breathe 1.4s var(--u-ease-in-out) infinite alternate;
     background: var(--u-skeleton);
-    border-radius: var(--u-radius-md);
+    border-radius: var(--u-radius-sm);
     height: 48px;
   }
 }
@@ -113,10 +109,8 @@
 }
 
 .cluster-table {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
+  border-top: 1px solid var(--u-border);
   border-collapse: separate;
-  border-radius: var(--u-radius-lg);
   border-spacing: 0;
   overflow: hidden;
   width: 100%;
@@ -187,7 +181,7 @@
   button {
     background: var(--u-surface-raised);
     border: 1px solid var(--u-border-strong);
-    border-radius: var(--u-radius-pill);
+    border-radius: var(--u-radius-sm);
     color: var(--u-text-primary);
     min-height: 44px;
     padding-inline: 1.1rem;

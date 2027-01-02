@@ -25,7 +25,7 @@
 .entry {
   @include u.universe-surface;
 
-  padding: 1rem 1.25rem;
+  padding: 1rem 0;
   margin-bottom: 1.5rem;
 
   label {
@@ -50,7 +50,6 @@
   }
 }
 
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -66,7 +65,7 @@
 .error {
   @include u.universe-surface;
 
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 0;
   max-width: 68ch;
   border-left: 4px solid var(--universe-state-unavailable-border);
 }
@@ -111,16 +110,12 @@ section {
 
 .unit { display: inline; }
 
-
-
-
 .file-name {
   margin: 0.5rem 0 0;
   font-size: 0.85rem;
 
   code { margin-left: 0.35rem; word-break: break-all; }
 }
-
 
 .findings {
   list-style: none;
@@ -130,7 +125,7 @@ section {
   li {
     @include u.universe-surface;
 
-    padding: 0.75rem 1rem;
+    padding: 0.75rem 0;
     margin-bottom: 0.5rem;
     border-left: 4px solid var(--universe-state-proven-border);
 
@@ -158,9 +153,6 @@ section {
 .tag {
   font-size: 0.75rem;
   font-weight: 400;
-  border: 1px solid var(--u-border);
-  border-radius: 999px;
-  padding: 0.1rem 0.5rem;
   color: var(--u-text-muted);
 }
 
@@ -205,7 +197,6 @@ section {
   font-style: italic;
 }
 
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -221,7 +212,7 @@ section {
 .dropzone {
   align-items: center;
   border: 2px dashed var(--u-border-strong);
-  border-radius: var(--u-radius-lg);
+  border-radius: var(--u-radius-sm);
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -254,7 +245,7 @@ svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linej
 .payment {
   @include u.universe-surface;
 
-  padding: 1.25rem;
+  padding: 1.25rem 0;
 
   h2 { font-size: clamp(1.75rem, 5vw, 2.5rem); margin: 0 0 1rem; text-align: center; }
   h3 { color: var(--u-text-muted); font-size: 1rem; margin: 0 0 0.5rem; text-align: center; }
@@ -263,17 +254,15 @@ svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linej
 
 .chips { display: flex; gap: 0.5rem; justify-content: center; margin: 0 0 0.5rem; }
 .chips:empty { display: none; }
-.chip { border: 1px dashed var(--u-border-strong); border-radius: 999px; padding: 0.15rem 0.75rem; }
+.chip { border: 1px dashed var(--u-border-strong); border-radius: var(--u-radius-sm); padding: 0.15rem 0.75rem; }
 
 .warnings li {
   align-items: center;
-  background: var(--u-state-unavailable-surface);
-  border: 1px solid var(--u-state-unavailable-border);
-  border-radius: var(--u-radius-md);
+  border-top: 1px solid var(--u-border);
   display: flex;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 0;
 
   svg { color: var(--u-state-unavailable); flex: none; height: 32px; width: 32px; }
   strong { display: block; }
@@ -285,19 +274,16 @@ svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linej
 
 .coin {
   align-items: center;
-  background: var(--u-surface-inset);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
+  border-top: 1px solid var(--u-border);
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
   margin-bottom: 0.75rem;
-  padding: 0.85rem 1rem;
+  padding: 0.85rem 0;
   text-align: center;
 
   strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
   .address { color: inherit; font-size: 1rem; overflow-wrap: anywhere; }
-  &.change, &.fee { background: transparent; }
   &.fee { border-style: dashed; }
 }
 
@@ -323,6 +309,6 @@ svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linej
   .arrow { justify-self: center; transform: rotate(90deg); }
 }
 
-.actions .btn, .dropzone .btn, .all > .btn { border-radius: 999px; }
+.actions .btn, .dropzone .btn, .all > .btn { border-radius: var(--u-radius-sm); }
 .actions .btn:not(.btn-primary) { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); color: inherit; }
 #payment-heading { font-weight: 700; outline: none; scroll-margin-top: 6rem; }

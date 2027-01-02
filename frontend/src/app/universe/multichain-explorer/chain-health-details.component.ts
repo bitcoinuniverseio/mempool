@@ -47,7 +47,7 @@ import { ChainReasonListComponent } from './chain-reason-list.component';
   `,
   styles: [`
     :host { display: block; min-width: 0; color: var(--u-text-secondary); font-size: var(--u-text-sm); }
-    details { padding: var(--u-space-3); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); }
+    details { padding: var(--u-space-3) 0; border-top: 1px solid var(--u-border); }
     summary {
       cursor: pointer; min-height: 44px; display: flex; align-items: center;
       flex-wrap: wrap; gap: var(--u-space-2); overflow-wrap: anywhere;
@@ -65,7 +65,7 @@ import { ChainReasonListComponent } from './chain-reason-list.component';
     app-chain-reason-list { margin-top: var(--u-space-2); }
     button {
       color: var(--u-text-primary); background: var(--u-surface-sunken);
-      border: 1px solid var(--u-border); border-radius: var(--u-radius-md);
+      border: 1px solid var(--u-border); border-radius: var(--u-radius-sm);
       min-height: 44px; padding: var(--u-space-2) var(--u-space-3); cursor: pointer;
     }
     .refresh { margin-top: var(--u-space-3); }

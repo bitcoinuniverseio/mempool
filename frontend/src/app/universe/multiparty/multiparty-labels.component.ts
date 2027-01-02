@@ -25,14 +25,14 @@ import { SHARED_WALLET_STYLES, SharedWalletHeadComponent } from './shared-wallet
   styles: [SHARED_WALLET_STYLES, `
     .u-sample-badge { align-self: center; }
     .move { align-items: center; display: grid; gap: 16px; }
-    ul { border: 2px solid var(--u-border-strong); border-radius: 22px; display: grid; gap: 4px; list-style: none; margin: 0 auto; max-width: 320px; padding: 16px 12px; width: 100%; }
-    li { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: grid; gap: 10px; grid-template-columns: 28px 1fr auto; min-height: 48px; padding: 6px 12px; text-align: left; }
+    ul { border-top: 1px solid var(--u-border); display: grid; gap: 4px; list-style: none; margin: 0 auto; max-width: 320px; padding: 16px 0; width: 100%; }
+    li { align-items: center; display: grid; gap: 10px; grid-template-columns: 28px 1fr auto; min-height: 48px; padding: 6px 0; text-align: left; }
     li svg { color: var(--u-brand); height: 26px; width: 26px; }
     svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
     .file { align-items: center; display: flex; flex-direction: column; gap: 4px; }
     .file svg { color: var(--u-text-muted); height: 72px; stroke-width: 3; width: 136px; }
     .page { stroke: var(--u-brand); }
-    .maker { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 16px; margin: 16px auto 0; max-width: 480px; padding: 16px; text-decoration: none; }
+    .maker { align-items: center; border-top: 1px solid var(--u-border); color: var(--u-text-primary); display: flex; gap: 16px; margin: 16px auto 0; max-width: 480px; padding: 16px 0; text-decoration: none; }
     .maker:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     .maker b { display: block; font-size: 1.15rem; }
     @media (max-width: 767px) { .file svg { transform: rotate(90deg); margin: 24px 0; } .file svg .page { transform: rotate(-90deg); transform-box: fill-box; transform-origin: center; } }

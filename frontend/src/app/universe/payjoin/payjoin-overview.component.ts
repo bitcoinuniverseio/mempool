@@ -63,7 +63,7 @@ export const WAYS: Way[] = [
     h1 { font-weight: 700; margin: 0; text-align: center; }
     .lead-in { font-size: 1.125rem; margin: .5rem 0 1.5rem; text-align: center; }
     .ways { display: grid; gap: 1rem; }
-    figure { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); margin: 0; padding: 1.25rem 1rem; }
+    figure { border-top: 1px solid var(--u-border); color: var(--u-text-primary); margin: 0; padding: 1.25rem 0; }
     .good { border: 2px solid var(--u-brand); }
     h2 { font-size: 1.375rem; font-weight: 700; margin: 0 0 .5rem; text-align: center; }
     .flow { display: block; margin: 0 auto; max-width: 420px; width: 100%; }

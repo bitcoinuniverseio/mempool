@@ -1,24 +1,24 @@
 <div class="container-xl product-page studio">
   <header class="studio-head">
-    <h1>Data</h1>
-    <nav class="seg" aria-label="Data views">
-      <a [routerLink]="'/data' | relativeUrl" class="active" aria-current="page">Datasets</a>
-      <a [routerLink]="'/data/live' | relativeUrl">Live</a>
+    <h1 i18n="@@mempool.data.data">Data</h1>
+    <nav class="seg" i18n-aria-label="@@mempool.data.views" aria-label="Data views">
+      <a [routerLink]="'/data' | relativeUrl" class="active" aria-current="page" i18n="@@mempool.data.datasets">Datasets</a>
+      <a [routerLink]="'/data/live' | relativeUrl" i18n="@@mempool.data.live">Live</a>
     </nav>
   </header>
 
   <ng-container *ngIf="vm$ | async as vm">
     <div class="state-card loading" role="status" *ngIf="vm.kind === 'loading'">
-      <span class="spinner" aria-hidden="true"></span><span>Loading…</span>
+      <span class="spinner" aria-hidden="true"></span><span i18n="@@mempool.data.loading">Loading…</span>
     </div>
     <div class="state-card error" role="alert" *ngIf="vm.kind === 'error'">
-      <span>Not available right now.</span>
-      <button type="button" class="btn btn-sm btn-primary" (click)="loadCatalog()">Retry</button>
+      <span i18n="@@mempool.data.off">Not available right now.</span>
+      <button type="button" class="btn btn-sm btn-primary" (click)="loadCatalog()" i18n="@@mempool.data.retry">Retry</button>
     </div>
 
     <ng-container *ngIf="vm.kind === 'ready'">
       <!-- Pick a dataset: one tap, no dropdown. -->
-      <div class="dataset-grid" role="radiogroup" aria-label="Dataset">
+      <div class="dataset-grid" role="radiogroup" i18n-aria-label="@@mempool.data.dataset" aria-label="Dataset">
         <button
           type="button"
           *ngFor="let d of vm.datasets"
@@ -40,18 +40,18 @@
         </button>
         <div class="source-chip" [title]="'Snapshot ' + vm.snapshotId">
           <span class="dot" aria-hidden="true"></span>
-          <span>Block {{ vm.source.tipHeight | number }}</span>
+          <span i18n="@@mempool.data.at-block">Block {{ vm.source.tipHeight | number }}</span>
           <span class="muted">· {{ vm.source.network }}</span>
         </div>
       </div>
-      <p class="unavailable" *ngIf="(vm.unavailable | keyvalue)?.length">Some data is not available right now.</p>
+      <p class="unavailable" *ngIf="(vm.unavailable | keyvalue)?.length" i18n="@@mempool.data.some-off">Some data is not available right now.</p>
 
       <section class="panel results" id="dataQueryResults" *ngIf="vm.selectedDataset">
         <!-- Controls run the query as they change: no Run button. -->
         <div class="toolbar">
           <label class="ctl">
-            <span class="ctl-label">Sort</span>
-            <select id="queryOrder" class="ds-control" [(ngModel)]="orderBy" (ngModelChange)="scheduleQuery()" aria-label="Sort by">
+            <span class="ctl-label" i18n="@@mempool.data.sort">Sort</span>
+            <select id="queryOrder" class="ds-control" [(ngModel)]="orderBy" (ngModelChange)="scheduleQuery()" i18n-aria-label="@@mempool.data.sort-by" aria-label="Sort by">
               <option *ngFor="let f of vm.selectedDataset.fields" [value]="f.name">{{ fieldLabel(f.name) }}</option>
             </select>
           </label>
@@ -60,18 +60,18 @@
             class="icon-btn"
             id="queryDirection"
             (click)="toggleDirection()"
-            [attr.aria-label]="orderDirection === 'desc' ? 'Descending, switch to ascending' : 'Ascending, switch to descending'"
-            [title]="orderDirection === 'desc' ? 'Newest first' : 'Oldest first'"
+            [attr.aria-label]="orderDirection === 'desc' ? words.toAscending : words.toDescending"
+            [title]="orderDirection === 'desc' ? words.newest : words.oldest"
           >
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" [class.flip]="orderDirection === 'asc'" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
           </button>
 
           <label class="ctl filter">
-            <span class="ctl-label">Filter</span>
-            <select id="queryFilterField" class="ds-control" [(ngModel)]="filterField" (ngModelChange)="scheduleQuery()" aria-label="Filter field">
+            <span class="ctl-label" i18n="@@mempool.data.filter">Filter</span>
+            <select id="queryFilterField" class="ds-control" [(ngModel)]="filterField" (ngModelChange)="scheduleQuery()" i18n-aria-label="@@mempool.data.filter-field" aria-label="Filter field">
               <option *ngFor="let f of vm.selectedDataset.fields" [value]="f.name">{{ fieldLabel(f.name) }}</option>
             </select>
-            <select id="queryFilterOperator" class="ds-control op" [(ngModel)]="filterOperator" (ngModelChange)="scheduleQuery()" aria-label="Comparison">
+            <select id="queryFilterOperator" class="ds-control op" [(ngModel)]="filterOperator" (ngModelChange)="scheduleQuery()" i18n-aria-label="@@mempool.data.compare" aria-label="Comparison">
               <option *ngFor="let op of operators" [value]="op.value">{{ op.label }}</option>
             </select>
             <input
@@ -81,18 +81,18 @@
               (ngModelChange)="scheduleQuery()"
               (keydown.enter)="runQuery()"
               [placeholder]="filterPlaceholder(vm.selectedDataset)"
-              aria-label="Filter value"
+              i18n-aria-label="@@mempool.data.filter-value" aria-label="Filter value"
               autocomplete="off"
               spellcheck="false"
             />
           </label>
 
-          <div class="seg small" role="group" aria-label="Rows per page">
+          <div class="seg small" role="group" i18n-aria-label="@@mempool.data.per-page" aria-label="Rows per page">
             <button type="button" *ngFor="let n of pageSizes" [class.active]="queryLimit === n" [attr.aria-pressed]="queryLimit === n" (click)="setLimit(n)">{{ n }}</button>
           </div>
         </div>
 
-        <div class="columns" role="group" aria-label="Columns">
+        <div class="columns" role="group" i18n-aria-label="@@mempool.data.columns" aria-label="Columns">
           <button
             type="button"
             *ngFor="let f of vm.selectedDataset.fields"
@@ -106,21 +106,21 @@
         <div class="result-head">
           <span class="count" *ngIf="vm.queryResult">
             {{ vm.queryResult.rowCount ? (queryOffset + 1 | number) + '–' + (queryOffset + vm.queryResult.rowCount | number) : '0' }}
-            <span class="muted">of {{ vm.queryResult.totalAvailable | number }}</span>
+            <span class="muted" i18n="@@mempool.data.of">of {{ vm.queryResult.totalAvailable | number }}</span>
           </span>
           <span class="count muted" *ngIf="vm.executing" role="status"><span class="spinner" aria-hidden="true"></span></span>
           <span class="grow"></span>
           <ng-container *ngIf="vm.queryResult">
-            <button type="button" class="icon-btn" (click)="prevPage()" [disabled]="queryOffset === 0" aria-label="Previous page">
+            <button type="button" class="icon-btn" (click)="prevPage()" [disabled]="queryOffset === 0" i18n-aria-label="@@mempool.data.prev" aria-label="Previous page">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
             </button>
-            <button type="button" class="icon-btn" (click)="nextPage()" [disabled]="vm.queryResult.nextOffset === null" aria-label="Next page">
+            <button type="button" class="icon-btn" (click)="nextPage()" [disabled]="vm.queryResult.nextOffset === null" i18n-aria-label="@@mempool.data.next" aria-label="Next page">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
             </button>
-            <button type="button" class="btn-dl" (click)="exportFiltered('csv')" title="Download these rows as CSV">
+            <button type="button" class="btn-dl" (click)="exportFiltered('csv')" i18n-title="@@mempool.data.csv" title="Download these rows as CSV">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>CSV
             </button>
-            <button type="button" class="btn-dl" (click)="exportFiltered('json')" title="Download these rows as JSON">
+            <button type="button" class="btn-dl" (click)="exportFiltered('json')" i18n-title="@@mempool.data.json" title="Download these rows as JSON">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>JSON
             </button>
           </ng-container>
@@ -128,10 +128,10 @@
 
         <div class="state-card error inline" *ngIf="vm.queryError" role="alert">
           <span>{{ vm.queryError }}</span>
-          <button type="button" class="btn btn-sm btn-primary" (click)="runQuery()" [disabled]="vm.executing">Retry</button>
+          <button type="button" class="btn btn-sm btn-primary" (click)="runQuery()" [disabled]="vm.executing" i18n="@@mempool.data.retry">Retry</button>
         </div>
 
-        <div class="query-results-scroll" tabindex="0" role="region" aria-label="Results" data-scroll-region="true" *ngIf="vm.queryResult">
+        <div class="query-results-scroll" tabindex="0" role="region" i18n-aria-label="@@mempool.data.results" aria-label="Results" data-scroll-region="true" *ngIf="vm.queryResult">
           <table class="data-table result-table">
             <thead>
               <tr>
@@ -145,13 +145,13 @@
                   <ng-template #plain>{{ display(vm.queryResult.columns[i], cell) }}</ng-template>
                 </td>
               </tr>
-              <tr *ngIf="!vm.queryResult.rows?.length"><td class="empty" [attr.colspan]="vm.queryResult.columns?.length || 1">No rows match</td></tr>
+              <tr *ngIf="!vm.queryResult.rows?.length"><td class="empty" [attr.colspan]="vm.queryResult.columns?.length || 1" i18n="@@mempool.data.none">No rows match</td></tr>
             </tbody>
           </table>
         </div>
 
         <footer class="full-dl" *ngIf="vm.selectedDataset.supportedFormats?.length">
-          <span class="muted">Full dataset</span>
+          <span class="muted" i18n="@@mempool.data.full">Full dataset</span>
           <a
             *ngFor="let format of vm.selectedDataset.supportedFormats"
             class="chip link"
@@ -167,10 +167,10 @@
       <details class="panel agents" *ngIf="vm.mcpTools?.length">
         <summary>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>
-          <span>For agents</span>
-          <span class="muted">MCP · read-only</span>
+          <span i18n="@@mempool.data.agents">For agents</span>
+          <span class="muted" i18n="@@mempool.data.read-only">MCP · read-only</span>
         </summary>
-        <p class="ds-meta"><span class="mono text-break">{{ vm.mcpEndpoint }}</span> · <a [routerLink]="'/agents' | relativeUrl">Guide</a></p>
+        <p class="ds-meta"><span class="mono text-break">{{ vm.mcpEndpoint }}</span> · <a [routerLink]="'/agents' | relativeUrl" i18n="@@mempool.data.guide">Guide</a></p>
         <article *ngFor="let tool of vm.mcpTools" class="mcp-tool-card">
           <h3>{{ tool.name }}</h3>
           <p class="ds-meta">{{ tool.description }}</p>
@@ -183,11 +183,11 @@
           ></textarea>
           <div class="mcp-actions">
             <button type="button" class="btn btn-sm btn-primary" [disabled]="mcpResults[tool.name]?.running" (click)="runMcpTool(tool)">
-              {{ mcpResults[tool.name]?.running ? 'Running…' : 'Run' }}
+              {{ mcpResults[tool.name]?.running ? words.running : words.run }}
             </button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copyMcpPayload(tool, 'json', vm.mcpEndpoint)">Copy JSON</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copyMcpPayload(tool, 'curl', vm.mcpEndpoint)">Copy curl</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="resetMcpDraft(tool)">Reset</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copyMcpPayload(tool, 'json', vm.mcpEndpoint)" i18n="@@mempool.data.copy-json">Copy JSON</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copyMcpPayload(tool, 'curl', vm.mcpEndpoint)" i18n="@@mempool.data.copy-curl">Copy curl</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="resetMcpDraft(tool)" i18n="@@mempool.data.reset">Reset</button>
             <span class="ds-meta" role="status" *ngIf="mcpResults[tool.name]?.copied">{{ mcpResults[tool.name]?.copied }}</span>
           </div>
           <div *ngIf="mcpResults[tool.name]?.error" class="alert alert-danger mt-2 mb-0" role="alert">

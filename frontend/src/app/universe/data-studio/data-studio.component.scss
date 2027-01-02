@@ -55,10 +55,8 @@
 .ds-meta { font-size: var(--u-text-xs); color: var(--u-text-secondary); overflow-wrap: anywhere; }
 .mcp-tool-card {
   margin-top: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
-  background: var(--u-surface-raised);
+  padding: 1rem 0;
+  border-top: 1px solid var(--u-border);
   max-width: 100%;
   box-sizing: border-box;
 }
@@ -95,7 +93,7 @@
 .seg {
   background: var(--u-surface-inset);
   border: 1px solid var(--u-border);
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   display: inline-flex;
   gap: 2px;
   padding: 3px;
@@ -104,7 +102,7 @@
     align-items: center;
     background: transparent;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--u-radius-sm);
     color: var(--u-text-secondary);
     cursor: pointer;
     display: inline-flex;
@@ -119,7 +117,6 @@
     &:hover { color: var(--u-text-primary); }
     &.active {
       background: var(--u-surface-raised);
-      box-shadow: var(--u-shadow-sm);
       color: var(--u-text-primary);
     }
   }
@@ -128,20 +125,19 @@
 }
 
 .state-card {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md, 8px);
+  border-top: 1px solid var(--u-border);
   margin-bottom: 1rem;
-  padding: 1rem 1.25rem;
+  padding: 1rem 0;
   align-items: center;
   color: var(--u-text-secondary);
   display: flex;
   gap: 0.75rem;
   justify-content: space-between;
 
-  &.inline { background: transparent; border-style: dashed; margin: 0.5rem 0; }
+  &.inline { border-style: dashed; margin: 0.5rem 0; }
   &.loading { justify-content: flex-start; }
   &.error { color: var(--u-text-primary); }
+  .btn { flex-shrink: 0; }
 }
 
 .spinner {
@@ -168,7 +164,7 @@
   align-items: center;
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-lg, 12px);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   cursor: pointer;
   display: flex;
@@ -188,7 +184,7 @@
   .tile-icon {
     align-items: center;
     background: color-mix(in srgb, var(--u-brand) 12%, transparent);
-    border-radius: 10px;
+    border-radius: 8px;
     color: var(--u-brand);
     display: inline-flex;
     flex-shrink: 0;
@@ -245,7 +241,7 @@
   align-items: center;
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border);
-  border-radius: 10px;
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   cursor: pointer;
   display: inline-flex;
@@ -270,7 +266,7 @@
   align-items: center;
   background: transparent;
   border: 1px solid var(--u-border);
-  border-radius: 999px;
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-secondary);
   cursor: pointer;
   display: inline-flex;
@@ -304,7 +300,7 @@
   align-items: center;
   background: transparent;
   border: 1px solid var(--u-border-strong, var(--u-border));
-  border-radius: 10px;
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   cursor: pointer;
   display: inline-flex;
@@ -374,19 +370,15 @@ details.agents {
 
 .live-pill {
   align-items: center;
-  border-radius: 999px;
   display: inline-flex;
   font-size: var(--u-text-sm, 0.875rem);
   font-weight: 600;
   gap: 0.45rem;
-  padding: 0.25rem 0.75rem;
-  background: var(--u-surface-inset);
   color: var(--u-text-secondary);
 
   .dot { background: var(--u-text-muted); border-radius: 50%; height: 8px; width: 8px; }
   &.connected { color: var(--u-text-primary); }
-  &.connected .dot { animation: ds-pulse 1.6s ease-in-out infinite; background: var(--u-state-proven); }
-  &.connecting .dot { background: var(--u-state-partial); }
+  &.connected .dot { animation: ds-pulse 1.6s ease-in-out infinite; }
 }
 @keyframes ds-pulse { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .live-pill.connected .dot { animation: none; } }
@@ -408,7 +400,7 @@ details.agents {
   .ev-icon {
     align-items: center;
     background: color-mix(in srgb, var(--u-brand) 12%, transparent);
-    border-radius: 9px;
+    border-radius: 8px;
     color: var(--u-brand);
     display: inline-flex;
     flex-shrink: 0;

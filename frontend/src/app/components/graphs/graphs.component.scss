@@ -17,7 +17,7 @@
 // One row of chips, one tap per chart. Scrolls sideways on phones.
 .chart-chips {
   display: flex;
-  gap: 0.4rem;
+  gap: 0.5rem 1.25rem;
   flex: 1 1 100%;
   min-width: 0;
   margin: 0 0 0.5rem !important;
@@ -35,26 +35,20 @@
     display: inline-flex;
     align-items: center;
     min-height: var(--u-touch-target);
-    padding: 0 1rem;
-    border-radius: 999px;
-    border: 1px solid var(--u-border);
-    background: var(--u-surface-raised);
     color: var(--u-text-secondary);
     font-weight: 600;
     font-size: 0.9rem;
+    border-bottom: 2px solid transparent;
     white-space: nowrap;
     text-decoration: none;
-    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 
     &:hover {
       color: var(--u-text-primary);
-      background: var(--u-surface-hover);
     }
 
     &.active {
-      color: var(--u-brand-contrast);
-      background: var(--u-brand);
-      border-color: transparent;
+      border-bottom-color: var(--u-brand);
+      color: var(--u-text-primary);
     }
 
     &:focus-visible {

@@ -121,15 +121,15 @@ import type {
   styles: [
     `
       .wrap { max-width: 960px; margin: 0 auto; padding: 16px 8px; display: flex; flex-direction: column; gap: 18px; }
-      .save-cta { align-items: center; background: var(--u-brand); border-radius: 999px; color: var(--u-brand-contrast); display: inline-flex; font-weight: 600; gap: 6px; margin-top: 12px; min-height: 44px; padding: 0 18px; text-decoration: none; transition: transform .15s ease, background-color .15s ease; }
-      .save-cta:hover { background: var(--u-brand-hover); color: var(--u-brand-contrast); text-decoration: none; transform: translateY(-1px); }
+      .save-cta { align-items: center; background: var(--u-brand); border-radius: var(--u-radius-sm); color: var(--u-brand-contrast); display: inline-flex; font-weight: 600; gap: 6px; margin-top: 12px; min-height: 44px; padding: 0 18px; text-decoration: none; transition: transform .15s ease, background-color .15s ease; }
+      .save-cta:hover { background: var(--u-brand-hover); color: var(--u-brand-contrast); text-decoration: none; }
       .save-cta:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
       @media (prefers-reduced-motion: reduce) { .save-cta { transition: none; transform: none !important; } }
       .crumb { font-size: 12.5px; color: var(--u-fg-soft, inherit); }
       .address { margin: 4px 0 0; font-size: 18px; }
       .mono { font-family: monospace; font-size: 13px; word-break: break-all; }
-      .hero { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 14px; border: 1px solid var(--u-separator, rgba(0,0,0,0.08)); }
-      .label { margin: 0; font-size: 12px; text-transform: uppercase; color: var(--u-fg-soft, inherit); }
+      .hero { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; border-top: 1px solid var(--u-border); }
+      .label { margin: 0; font-size: 12px; color: var(--u-fg-soft, inherit); }
       .value { margin: 4px 0 0; font-size: 28px; font-variant-numeric: tabular-nums; }
       .masked { letter-spacing: 2px; }
       table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }

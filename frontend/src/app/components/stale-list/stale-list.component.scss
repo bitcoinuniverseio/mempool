@@ -17,13 +17,10 @@
 
 .fork {
   align-items: stretch;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-lg);
-  box-shadow: var(--u-shadow-sm);
+  border-top: 1px solid var(--u-border);
   display: grid;
   grid-template-columns: auto minmax(3rem, 8rem) minmax(0, 1fr);
-  padding: var(--u-space-5);
+  padding: var(--u-space-5) 0;
 }
 
 // --- Cubes -------------------------------------------------------------------
@@ -69,7 +66,7 @@
 
 .face {
   align-items: center;
-  background: linear-gradient(160deg, var(--u-block-confirmed-from), var(--u-block-confirmed-to));
+  background: var(--u-block-confirmed-from);
   // An edge, so a dark cube still reads as a cube on the dark theme.
   box-shadow: inset 0 0 0 1px var(--u-block-confirmed-top);
   display: flex;
@@ -138,28 +135,22 @@
 
 .branch {
   align-items: center;
-  background: var(--u-surface-page);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
+  border-top: 1px solid var(--u-border);
   color: var(--u-text-primary);
   column-gap: var(--u-space-4);
   display: grid;
   grid-template-areas: 'cube who verdict' 'cube facts facts';
   grid-template-columns: auto minmax(0, 1fr) auto;
-  padding: var(--u-space-3) var(--u-space-4);
+  padding: var(--u-space-3) 0;
   row-gap: var(--u-space-1);
   text-decoration: none;
   transition: border-color var(--u-duration-fast) var(--u-ease-out), transform var(--u-duration-fast) var(--u-ease-out);
 
   &:hover {
     color: var(--u-text-primary);
-    transform: translateX(3px);
   }
 
-  &.won { border-color: var(--u-state-proven-border); }
-
   &.lost {
-    border-color: var(--u-state-unavailable-border);
     border-style: dashed;
 
     // The block is gone from the chain, so its cube is drawn hollow. Text
@@ -193,7 +184,7 @@
 
 .verdict {
   align-items: center;
-  border-radius: var(--u-radius-pill);
+  border-radius: var(--u-radius-sm);
   display: inline-flex;
   font-size: var(--u-text-xs);
   font-weight: var(--u-weight-semibold);
@@ -237,14 +228,12 @@
 
 .quiet {
   align-items: center;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-lg);
+  border-top: 1px solid var(--u-border);
   color: var(--u-text-secondary);
   display: flex;
   flex-wrap: wrap;
   gap: var(--u-space-3);
-  padding: var(--u-space-5);
+  padding: var(--u-space-5) 0;
 }
 
 .skeleton {
@@ -267,7 +256,7 @@
 @media (max-width: 575.98px) {
   .fork {
     grid-template-columns: auto 1.75rem minmax(0, 1fr);
-    padding: var(--u-space-4) var(--u-space-3);
+    padding: var(--u-space-4) 0;
   }
 
   .cube { --size: 38px; --depth: 7px; }
@@ -278,7 +267,7 @@
     column-gap: var(--u-space-3);
     grid-template-areas: 'cube who' 'cube verdict' 'facts facts';
     grid-template-columns: auto minmax(0, 1fr);
-    padding: var(--u-space-3);
+    padding: var(--u-space-3) 0;
   }
 
   .verdict { justify-self: start; }

@@ -35,7 +35,7 @@ input[type='text'] {
   width: 100%;
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border-strong);
-  border-radius: var(--u-radius-md);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   font-family: var(--u-font-mono, monospace);
   padding: 0.6rem 0.8rem;
@@ -64,7 +64,7 @@ input[type='text'] {
   justify-items: start;
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border-strong);
-  border-radius: var(--u-radius-md);
+  border-radius: var(--u-radius-sm);
   color: var(--u-text-primary);
   padding: 0.6rem 0.9rem;
   cursor: pointer;
